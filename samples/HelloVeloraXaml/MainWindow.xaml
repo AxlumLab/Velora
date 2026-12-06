@@ -1,0 +1,51 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:HelloVeloraXaml.ViewModels"
+        x:Class="HelloVeloraXaml.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Velora Compiled XAML"
+        Width="520"
+        Height="320"
+        Background="#F8FAFC">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="TitleText"
+                   Grid.Row="0"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   Foreground="#0F172A"
+                   Text="{Binding HeaderText}"
+                   Margin="0,0,0,12" />
+
+        <TextBox x:Name="NameInput"
+                 Grid.Row="1"
+                 Text="{Binding UserName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,8" />
+
+        <CheckBox x:Name="AgreeCheck"
+                  Grid.Row="2"
+                  Content="同意零反射 Compiled Bindings / Agree"
+                  IsChecked="{Binding IsAgreed, Mode=TwoWay}"
+                  Margin="0,0,0,12" />
+
+        <Button x:Name="SubmitButton"
+                Grid.Row="3"
+                Content="提交 / Submit"
+                Command="{Binding SubmitCommand}"
+                Padding="12,6"
+                Margin="0,0,0,12" />
+
+        <TextBlock x:Name="StatusText"
+                   Grid.Row="4"
+                   FontSize="14"
+                   Foreground="#334155"
+                   Text="{Binding StatusText}" />
+    </Grid>
+</Window>

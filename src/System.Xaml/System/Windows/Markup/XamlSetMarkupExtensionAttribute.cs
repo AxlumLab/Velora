@@ -1,0 +1,15 @@
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+namespace System.Windows.Markup;
+
+[AttributeUsage(AttributeTargets.Class)]
+public sealed class XamlSetMarkupExtensionAttribute : Attribute
+{
+    public XamlSetMarkupExtensionAttribute(string? xamlSetMarkupExtensionHandler)
+    {
+        XamlSetMarkupExtensionHandler = xamlSetMarkupExtensionHandler;
+    }
+
+    public string? XamlSetMarkupExtensionHandler { get; }
+}

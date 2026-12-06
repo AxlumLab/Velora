@@ -1,0 +1,49 @@
+[package]
+name = "wpf-impeller-backend"
+version = "0.1.0"
+edition = "2024"
+description = "Cross-platform Rust + Impeller native backend for Velora"
+
+[lib]
+name = "wpf_impeller_backend"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["gpu-wgpu"]
+# Pure-Rust GPU 2D batch renderer (Vulkan / Metal / DX12); falls back to software when no GPU
+gpu-wgpu = ["dep:wgpu", "dep:pollster", "dep:bytemuck"]
+# Enable once libimpeller.so / impeller.dll is installed on the host
+impeller-sdk = []
+
+[dependencies]
+# Windowing & native handles (Wayland / X11 / Win32 / macOS)
+winit = "0.30"
+raw-window-handle = "0.6"
+softbuffer = "0.4"
+
+# Text shaping, font discovery & glyph rasterization (replaces DirectWriteForwarder)
+swash = "0.2"
+fontdb = "0.23"
+
+# Image decoding (replaces WIC)
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "gif"] }
+
+# Clipboard (replaces Win32 OLE/Clipboard)
+arboard = "3"
+
+# GPU rendering (optional, feature `gpu-wgpu`)
+wgpu = { version = "30", optional = true }
+pollster = { version = "0.4", optional = true }
+bytemuck = { version = "1", features = ["derive"], optional = true }
+
+# Diagnostics
+tracing = "0.1"
+
+[profile.dev]
+incremental = false
+opt-level = 2
+
+[profile.dev.package."*"]
+opt-level = 3
+# Impeller C API Rust bindings (uncomment when linking against Flutter Impeller SDK)
+# impellers = { version = "0.3", optional = true }

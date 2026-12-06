@@ -1,0 +1,33 @@
+<Project>
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+        <Deterministic>true</Deterministic>
+        <Platforms>AnyCPU</Platforms>
+        <Platform>AnyCPU</Platform>
+
+        <!-- Cross-platform Velora (WPF) paths & flags (replacing Arcade) -->
+        <Product>Velora</Product>
+        <Company>Velora</Company>
+        <WPF_XPLAT>true</WPF_XPLAT>
+        <WpfSourceDir>$(MSBuildThisFileDirectory)src/</WpfSourceDir>
+        <WpfSharedDir>$(MSBuildThisFileDirectory)src/Shared/</WpfSharedDir>
+        <WpfCommonDir>$(MSBuildThisFileDirectory)src/Common/</WpfCommonDir>
+        <DefineConstants>$(DefineConstants);WPF_XPLAT</DefineConstants>
+        <AssemblyVersion>10.0.0.0</AssemblyVersion>
+
+        <!-- Package versions for .NET 10 (replacing Arcade Versions.props) -->
+        <SystemSecurityPermissionsPackageVersion>10.0.0</SystemSecurityPermissionsPackageVersion>
+        <SystemWindowsExtensionsPackageVersion>10.0.0</SystemWindowsExtensionsPackageVersion>
+        <SystemDiagnosticsEventLogPackageVersion>10.0.0</SystemDiagnosticsEventLogPackageVersion>
+        <SystemSecurityCryptographyXmlPackageVersion>10.0.0</SystemSecurityCryptographyXmlPackageVersion>
+        <SystemConfigurationConfigurationManagerPackageVersion>10.0.0</SystemConfigurationConfigurationManagerPackageVersion>
+        <SystemIOPackagingPackage>System.IO.Packaging</SystemIOPackagingPackage>
+        <SystemIOPackagingVersion>10.0.0</SystemIOPackagingVersion>
+        <SystemFormatsNrbfVersion>10.0.0</SystemFormatsNrbfVersion>
+    </PropertyGroup>
+</Project>

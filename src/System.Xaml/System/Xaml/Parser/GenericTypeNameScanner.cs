@@ -1,0 +1,376 @@
+﻿// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+#nullable disable
+
+using System.Xaml.MS.Impl;
+
+namespace MS.Internal.Xaml.Parser;
+
+internal enum GenericTypeNameScannerToken
+{
+    NONE,
+    ERROR,
+    OPEN,
+    CLOSE,
+    COLON,
+    COMMA,
+    SUBSCRIPT,
+    NAME
+}
+
+internal class GenericTypeNameScanner : Sample_StringParserBase
+{
+    public const char Space = ' ';
+    public const char OpenParen = '(';
+    public const char CloseParen = ')';
+    public const char Comma = ',';
+    public const char OpenBracket = '[';
+    public const char CloseBracket = ']';
+    public const char Colon = ':';
+    private int _multiCharTokenLength;
+    private int _multiCharTokenStartIdx;
+    private GenericTypeNameScannerToken _pushedBackSymbol;
+    private State _state;
+
+    public GenericTypeNameScanner(string text)
+        : base(text)
+    {
+        _state = State.START;
+        _pushedBackSymbol = GenericTypeNameScannerToken.NONE;
+    }
+
+    public GenericTypeNameScannerToken Token { get; private set; }
+
+    public string MultiCharTokenText { get; private set; }
+
+    public char ErrorCurrentChar { get; private set; }
+
+    public void Read()
+    {
+        if (_pushedBackSymbol != GenericTypeNameScannerToken.NONE)
+        {
+            Token = _pushedBackSymbol;
+            _pushedBackSymbol = GenericTypeNameScannerToken.NONE;
+            return;
+        }
+
+        Token = GenericTypeNameScannerToken.NONE;
+        MultiCharTokenText = string.Empty;
+        _multiCharTokenStartIdx = -1;
+        _multiCharTokenLength = 0;
+
+        while (Token == GenericTypeNameScannerToken.NONE)
+        {
+            if (IsAtEndOfInput)
+            {
+                if (_state == State.INNAME)
+                {
+                    Token = GenericTypeNameScannerToken.NAME;
+                    _state = State.START;
+                }
+
+                if (_state == State.INSUBSCRIPT)
+                {
+                    Token = GenericTypeNameScannerToken.ERROR;
+                    _state = State.START;
+                }
+
+                break;
+            }
+
+            switch (_state)
+            {
+                case State.START:
+                    State_Start();
+                    break;
+
+                case State.INNAME:
+                    State_InName();
+                    break;
+
+                case State.INSUBSCRIPT:
+                    State_InSubscript();
+                    break;
+            }
+        }
+
+        if (Token is GenericTypeNameScannerToken.NAME or GenericTypeNameScannerToken.SUBSCRIPT)
+            MultiCharTokenText = CollectMultiCharToken();
+    }
+
+    // Parse a single subscript (e.g. [] or [,]) at the given position, returning its rank
+    // Returns 0 if the parse failed
+    internal static int ParseSubscriptSegment(ReadOnlySpan<char> subscript, ref int pos)
+    {
+        var openBracketFound = false;
+        var rank = 1;
+        do
+        {
+            switch (subscript[pos])
+            {
+                case OpenBracket:
+                    if (openBracketFound) return 0;
+
+                    openBracketFound = true;
+                    break;
+                case Comma:
+                    if (!openBracketFound) return 0;
+
+                    rank++;
+                    break;
+                case CloseBracket:
+                    if (!openBracketFound) return 0;
+
+                    pos++;
+                    return rank;
+                default:
+                    // Whitespace is allowed inside subscripts
+                    if (!IsWhitespaceChar(subscript[pos])) return 0;
+
+                    break;
+            }
+
+            pos++;
+        } while (pos < subscript.Length);
+
+        // unterminated string
+        return 0;
+    }
+
+    // strips the subscript off the end of typeName, and returns it
+    internal static ReadOnlySpan<char> StripSubscript(ReadOnlySpan<char> typeName, out ReadOnlySpan<char> subscript)
+    {
+        var openBracketNdx = typeName.IndexOf(OpenBracket);
+        if (openBracketNdx < 0)
+        {
+            subscript = [];
+            return typeName;
+        }
+
+        subscript = typeName[openBracketNdx..];
+        return typeName[..openBracketNdx];
+    }
+
+    private void State_Start()
+    {
+        AdvanceOverWhitespace();
+        if (IsAtEndOfInput)
+        {
+            Token = GenericTypeNameScannerToken.NONE;
+            return;
+        }
+
+        switch (CurrentChar)
+        {
+            case OpenParen:
+                Token = GenericTypeNameScannerToken.OPEN;
+                break;
+
+            case CloseParen:
+                Token = GenericTypeNameScannerToken.CLOSE;
+                break;
+
+            case Comma:
+                Token = GenericTypeNameScannerToken.COMMA;
+                break;
+
+            case Colon:
+                Token = GenericTypeNameScannerToken.COLON;
+                break;
+
+            case OpenBracket:
+                StartMultiCharToken();
+                _state = State.INSUBSCRIPT;
+                // No _token set so continue to scan.
+                break;
+
+            default:
+                if (XamlName.IsValidNameStartChar(CurrentChar))
+                {
+                    StartMultiCharToken();
+                    _state = State.INNAME;
+                    // No _token set so continue to scan.
+                }
+                else
+                {
+                    Token = GenericTypeNameScannerToken.ERROR;
+                }
+
+                break;
+        }
+
+        ErrorCurrentChar = CurrentChar;
+        Advance();
+    }
+
+    private void State_InName()
+    {
+        if (IsAtEndOfInput || IsWhitespaceChar(CurrentChar) || CurrentChar == OpenBracket)
+        {
+            Token = GenericTypeNameScannerToken.NAME;
+            _state = State.START;
+            return;
+        }
+
+        switch (CurrentChar)
+        {
+            case OpenParen:
+                _pushedBackSymbol = GenericTypeNameScannerToken.OPEN;
+                Token = GenericTypeNameScannerToken.NAME;
+                _state = State.START;
+                break;
+
+            case CloseParen:
+                _pushedBackSymbol = GenericTypeNameScannerToken.CLOSE;
+                Token = GenericTypeNameScannerToken.NAME;
+                _state = State.START;
+                break;
+
+            case Comma:
+                _pushedBackSymbol = GenericTypeNameScannerToken.COMMA;
+                Token = GenericTypeNameScannerToken.NAME;
+                _state = State.START;
+                break;
+
+            case Colon:
+                _pushedBackSymbol = GenericTypeNameScannerToken.COLON;
+                Token = GenericTypeNameScannerToken.NAME;
+                _state = State.START;
+                break;
+
+            default:
+                if (XamlName.IsValidQualifiedNameChar(CurrentChar))
+                    AddToMultiCharToken();
+                // No _token set so continue to scan.
+                else
+                    Token = GenericTypeNameScannerToken.ERROR;
+
+                break;
+        }
+
+        ErrorCurrentChar = CurrentChar;
+        Advance();
+    }
+
+    private void State_InSubscript()
+    {
+        if (IsAtEndOfInput)
+        {
+            Token = GenericTypeNameScannerToken.ERROR;
+            _state = State.START;
+            return;
+        }
+
+        switch (CurrentChar)
+        {
+            case Comma:
+                AddToMultiCharToken();
+                break;
+
+            case CloseBracket:
+                AddToMultiCharToken();
+                Token = GenericTypeNameScannerToken.SUBSCRIPT;
+                _state = State.START;
+                break;
+
+            default:
+                if (IsWhitespaceChar(CurrentChar))
+                    AddToMultiCharToken();
+                else
+                    Token = GenericTypeNameScannerToken.ERROR;
+
+                break;
+        }
+
+        ErrorCurrentChar = CurrentChar;
+        Advance();
+    }
+
+    private void StartMultiCharToken()
+    {
+        Debug.Assert(_multiCharTokenStartIdx == -1 && _multiCharTokenLength == 0);
+
+        _multiCharTokenStartIdx = _idx;
+        _multiCharTokenLength = 1;
+    }
+
+    private void AddToMultiCharToken()
+    {
+        Debug.Assert(_multiCharTokenStartIdx != -1 && _multiCharTokenLength > 0);
+
+        _multiCharTokenLength += 1;
+    }
+
+    private string CollectMultiCharToken()
+    {
+        if (_multiCharTokenStartIdx == 0 && _multiCharTokenLength == _inputText.Length) return _inputText;
+
+        var result = _inputText.Substring(_multiCharTokenStartIdx, _multiCharTokenLength);
+        return result;
+    }
+
+    internal enum State
+    {
+        START,
+        INNAME,
+        INSUBSCRIPT
+    }
+}
+
+internal class Sample_StringParserBase
+{
+    protected const char NullChar = '\0';
+    protected int _idx;
+
+    protected string _inputText;
+
+    public Sample_StringParserBase(string text)
+    {
+        _inputText = text;
+        _idx = 0;
+    }
+
+    protected char CurrentChar => _inputText[_idx];
+
+    public bool IsAtEndOfInput => _idx >= _inputText.Length;
+
+    protected bool Advance()
+    {
+        ++_idx;
+        if (IsAtEndOfInput)
+        {
+            _idx = _inputText.Length;
+            return false;
+        }
+
+        return true;
+    }
+
+    protected static bool IsWhitespaceChar(char ch)
+    {
+        Debug.Assert(KnownStrings.WhitespaceChars.Length == 5);
+
+        if (ch == KnownStrings.WhitespaceChars[0] ||
+            ch == KnownStrings.WhitespaceChars[1] ||
+            ch == KnownStrings.WhitespaceChars[2] ||
+            ch == KnownStrings.WhitespaceChars[3] ||
+            ch == KnownStrings.WhitespaceChars[4])
+            return true;
+
+        return false;
+    }
+
+    protected bool AdvanceOverWhitespace()
+    {
+        var sawWhitespace = true;
+
+        while (!IsAtEndOfInput && IsWhitespaceChar(CurrentChar))
+        {
+            sawWhitespace = true;
+            Advance();
+        }
+
+        return sawWhitespace;
+    }
+}

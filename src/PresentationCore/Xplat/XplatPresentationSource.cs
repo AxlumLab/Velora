@@ -1,0 +1,614 @@
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+#if WPF_XPLAT
+#nullable enable
+
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Xplat;
+using Wpf.Platform;
+using Wpf.Platform.Input;
+using Wpf.Platform.Rendering;
+using Wpf.Platform.Windowing;
+
+namespace System.Windows.Interop;
+
+internal sealed class XplatCompositionTarget : CompositionTarget
+{
+    private double _dpiScaleX = 1.0;
+    private double _dpiScaleY = 1.0;
+    private Matrix _transformFromDevice = Matrix.Identity;
+    private Matrix _transformToDevice = Matrix.Identity;
+
+    public override Matrix TransformToDevice => _transformToDevice;
+    public override Matrix TransformFromDevice => _transformFromDevice;
+
+    internal void UpdateMetrics(double dpiScaleX, double dpiScaleY)
+    {
+        _dpiScaleX = dpiScaleX > 0 ? dpiScaleX : 1.0;
+        _dpiScaleY = dpiScaleY > 0 ? dpiScaleY : 1.0;
+        _transformToDevice = new Matrix(_dpiScaleX, 0, 0, _dpiScaleY, 0, 0);
+        _transformFromDevice = new Matrix(1.0 / _dpiScaleX, 0, 0, 1.0 / _dpiScaleY, 0, 0);
+    }
+}
+
+public sealed class XplatPresentationSource : PresentationSource, IWindowEventSink, IDisposable
+{
+    private static readonly bool s_perfLog = Environment.GetEnvironmentVariable("VELORA_PERF_LOG") == "1";
+    private readonly XplatCompositionTarget _compositionTarget;
+    private readonly XplatKeyboardInputProvider _keyboardProvider;
+    private readonly XplatMouseInputProvider _mouseProvider;
+    private readonly IRenderBackend _renderBackend;
+    private readonly IWindowBackend _windowBackend;
+    private float _dpiScaleX = 1.0f;
+    private float _dpiScaleY = 1.0f;
+    private bool _isDisposed;
+    private bool _isMouseOverWindow;
+    private CursorKind? _lastCursorKind;
+    private WeakReference<IInputElement>? _lastMouseOverElement;
+
+    private bool _layoutDirty = true;
+    private Size _logicalSize;
+    private int _pendingPhysicalHeight;
+    private int _pendingPhysicalWidth;
+    private bool _pendingSurfaceResize;
+    private int _perfFrameCount;
+    private bool _redrawRequested;
+
+    private Visual? _rootVisual;
+
+    public XplatPresentationSource(WindowCreateOptions options)
+        : this(options, WpfPlatform.Current.Windows, WpfPlatform.Current.Rendering)
+    {
+    }
+
+    public XplatPresentationSource(
+        WindowCreateOptions options,
+        IWindowBackend windowBackend,
+        IRenderBackend renderBackend)
+    {
+        _windowBackend = windowBackend ?? throw new ArgumentNullException(nameof(windowBackend));
+        _renderBackend = renderBackend ?? throw new ArgumentNullException(nameof(renderBackend));
+        _compositionTarget = new XplatCompositionTarget();
+
+        WindowId = _windowBackend.CreateWindow(options, this);
+        SurfaceId = _renderBackend.CreateSurfaceForWindow(WindowId);
+
+        var metrics = _windowBackend.GetMetrics(WindowId);
+        UpdateMetricsInternal(metrics);
+        if (_logicalSize.Width <= 0 || _logicalSize.Height <= 0)
+            _logicalSize = new Size(Math.Max(1, options.Width), Math.Max(1, options.Height));
+
+        _mouseProvider = new XplatMouseInputProvider(this);
+        _keyboardProvider = new XplatKeyboardInputProvider(this);
+
+        AddSource();
+    }
+
+    public WindowId WindowId { get; }
+
+    public SurfaceId SurfaceId { get; }
+
+    public ColorF ClearColor { get; set; } = new(1f, 1f, 1f, 1f);
+    public Size LogicalSize => _logicalSize;
+    public bool IsFocused { get; private set; }
+
+    public override bool IsDisposed => _isDisposed;
+
+    public override Visual? RootVisual
+    {
+        get
+        {
+            VerifyAccess();
+            return _isDisposed ? null : _rootVisual;
+        }
+        set
+        {
+            VerifyAccess();
+            if (_isDisposed || ReferenceEquals(_rootVisual, value)) return;
+
+            var oldRoot = _rootVisual;
+            _rootVisual = value;
+            _compositionTarget.RootVisual = value;
+            RootChanged(oldRoot, value);
+            _layoutDirty = true;
+            UpdateRootLayoutIfNeeded();
+            RequestRedraw();
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_isDisposed) return;
+
+        _isDisposed = true;
+        RootChanged(_rootVisual, null);
+        _rootVisual = null;
+        RemoveSource();
+        ClearContentRenderedListeners();
+
+        _mouseProvider.Dispose();
+        _keyboardProvider.Dispose();
+        _compositionTarget.Dispose();
+
+        _renderBackend.DestroySurface(SurfaceId);
+        _windowBackend.DestroyWindow(WindowId);
+    }
+
+    public void OnResized(WindowId window, WindowMetrics metrics)
+    {
+        if (_isDisposed) return;
+
+        UpdateMetricsInternal(metrics);
+        if (metrics.PhysicalWidth <= 0 || metrics.PhysicalHeight <= 0) return;
+
+        _pendingPhysicalWidth = metrics.PhysicalWidth;
+        _pendingPhysicalHeight = metrics.PhysicalHeight;
+        _pendingSurfaceResize = true;
+        _layoutDirty = true;
+        RequestRedraw();
+    }
+
+    public void OnRedrawRequested(WindowId window)
+    {
+        RenderFrame();
+    }
+
+    public void OnCloseRequested(WindowId window)
+    {
+        if (_isDisposed) return;
+
+        CloseRequested?.Invoke(this, EventArgs.Empty);
+        Dispose();
+    }
+
+    public void OnFocusChanged(WindowId window, bool focused)
+    {
+        if (_isDisposed) return;
+
+        IsFocused = focused;
+        if (focused)
+        {
+            _keyboardProvider.Activate();
+        }
+        else
+        {
+            _isMouseOverWindow = false;
+            _mouseProvider.Deactivate();
+            _keyboardProvider.Deactivate();
+            UpdateRootLayoutIfNeeded();
+            RequestRedraw();
+        }
+    }
+
+    public void OnPointerEvent(WindowId window, in PointerInputEvent e)
+    {
+        if (_isDisposed || _rootVisual == null) return;
+
+        if (Keyboard.PrimaryDevice is Win32KeyboardDevice kbDevice) kbDevice.UpdateXplatModifiers(e.Modifiers);
+
+        var px = (int)Math.Round(e.X * _dpiScaleX);
+        var py = (int)Math.Round(e.Y * _dpiScaleY);
+        var timestamp = unchecked((int)e.TimestampMs);
+
+        var actions = RawMouseActions.None;
+        var wheel = 0;
+
+        if (!_isMouseOverWindow && e.Kind != PointerEventKind.Exited)
+        {
+            _isMouseOverWindow = true;
+            actions |= RawMouseActions.Activate;
+        }
+
+        switch (e.Kind)
+        {
+            case PointerEventKind.Moved:
+            case PointerEventKind.Entered:
+                actions |= RawMouseActions.AbsoluteMove;
+                break;
+            case PointerEventKind.Exited:
+                _isMouseOverWindow = false;
+                _mouseProvider.ClearCaptureFlag();
+                actions |= RawMouseActions.Deactivate;
+                break;
+            case PointerEventKind.ButtonDown:
+                actions |= RawMouseActions.AbsoluteMove | MapButtonDownAction(e.Button);
+                break;
+            case PointerEventKind.ButtonUp:
+                actions |= RawMouseActions.AbsoluteMove | MapButtonUpAction(e.Button);
+                break;
+            case PointerEventKind.Wheel:
+                actions |= RawMouseActions.VerticalWheelRotate;
+                wheel = (int)Math.Round(e.WheelDeltaY * 120.0);
+                break;
+        }
+
+        if (actions != RawMouseActions.None)
+        {
+            _mouseProvider.Report(actions, px, py, wheel, timestamp);
+            UpdateRootLayoutIfNeeded();
+
+            var moveOnly = e.Kind is PointerEventKind.Moved or PointerEventKind.Entered;
+            var over = Mouse.DirectlyOver;
+            IInputElement? last = null;
+            _lastMouseOverElement?.TryGetTarget(out last);
+            var hoverChanged = !ReferenceEquals(over, last);
+            if (hoverChanged) _lastMouseOverElement = over == null ? null : new WeakReference<IInputElement>(over);
+
+            if (!moveOnly || hoverChanged || Mouse.Captured != null || IsRootLayoutInvalid()) RequestRedraw();
+        }
+    }
+
+    public void OnKeyEvent(WindowId window, in KeyInputEvent e)
+    {
+        if (_isDisposed || _rootVisual == null) return;
+
+        if (Keyboard.PrimaryDevice is Win32KeyboardDevice kbDevice)
+        {
+            kbDevice.UpdateXplatModifiers(e.Modifiers);
+            var wpfKey = KeyInterop.KeyFromVirtualKey((int)e.VirtualKeyCode);
+            kbDevice.UpdateXplatKey(wpfKey, e.Kind == KeyEventKind.Down);
+        }
+
+        var actions = e.Kind == KeyEventKind.Down
+            ? RawKeyboardActions.KeyDown | RawKeyboardActions.Activate
+            : RawKeyboardActions.KeyUp | RawKeyboardActions.Activate;
+
+        _keyboardProvider.Report(
+            actions,
+            (int)e.ScanCode,
+            false,
+            (e.Modifiers & KeyModifiers.Alt) != 0,
+            (int)e.VirtualKeyCode,
+            unchecked((int)e.TimestampMs));
+        UpdateRootLayoutIfNeeded();
+        RequestRedraw();
+    }
+
+    public void OnTextInput(WindowId window, string text)
+    {
+        if (_isDisposed || _rootVisual == null || string.IsNullOrEmpty(text)) return;
+
+        var timestamp = Environment.TickCount;
+        foreach (var ch in text)
+        {
+            var report = new RawTextInputReport(
+                this,
+                InputMode.Foreground,
+                timestamp,
+                false,
+                false,
+                char.IsControl(ch),
+                ch);
+            _keyboardProvider.ReportText(report);
+        }
+    }
+
+    public event EventHandler? CloseRequested;
+
+    protected override CompositionTarget GetCompositionTargetCore()
+    {
+        return _compositionTarget;
+    }
+
+    internal override IInputProvider? GetInputProvider(Type inputDevice)
+    {
+        if (inputDevice == typeof(MouseDevice)) return _mouseProvider;
+        if (inputDevice == typeof(KeyboardDevice)) return _keyboardProvider;
+        return null;
+    }
+
+    public void Show()
+    {
+        CheckNotDisposed();
+        _windowBackend.Show(WindowId);
+        _layoutDirty = true;
+        UpdateRootLayoutIfNeeded();
+        _redrawRequested = false;
+        RequestRedraw();
+    }
+
+    public void Hide()
+    {
+        CheckNotDisposed();
+        _windowBackend.Hide(WindowId);
+    }
+
+    public void SetTitle(string? title)
+    {
+        CheckNotDisposed();
+        _windowBackend.SetTitle(WindowId, title ?? string.Empty);
+    }
+
+    public void SetSize(int logicalWidth, int logicalHeight)
+    {
+        CheckNotDisposed();
+        _windowBackend.SetSize(WindowId, logicalWidth, logicalHeight);
+    }
+
+    public void RequestRedraw()
+    {
+        if (!_isDisposed && !_redrawRequested)
+        {
+            _redrawRequested = true;
+            _windowBackend.RequestRedraw(WindowId);
+        }
+    }
+
+    private bool IsRootLayoutInvalid()
+    {
+        return _rootVisual is UIElement root && (!root.IsMeasureValid || !root.IsArrangeValid);
+    }
+
+    private void UpdateRootLayoutIfNeeded()
+    {
+        if (_layoutDirty || IsRootLayoutInvalid())
+        {
+            UpdateRootLayout();
+            _layoutDirty = false;
+        }
+    }
+
+    public void UpdateRootLayout()
+    {
+        if (_isDisposed || _rootVisual is not UIElement rootElement) return;
+
+        if (_logicalSize.Width > 0 && _logicalSize.Height > 0)
+        {
+            rootElement.Measure(_logicalSize);
+            rootElement.Arrange(new Rect(_logicalSize));
+            rootElement.UpdateLayout();
+        }
+    }
+
+    public void RenderFrame()
+    {
+        if (_isDisposed) return;
+
+        _redrawRequested = false;
+
+        var t0 = s_perfLog ? Stopwatch.GetTimestamp() : 0;
+
+        if (_pendingSurfaceResize && _pendingPhysicalWidth > 0 && _pendingPhysicalHeight > 0)
+        {
+            _pendingSurfaceResize = false;
+            _renderBackend.ResizeSurface(SurfaceId, _pendingPhysicalWidth, _pendingPhysicalHeight);
+        }
+
+        UpdateRootLayoutIfNeeded();
+        var t1 = s_perfLog ? Stopwatch.GetTimestamp() : 0;
+
+        XplatVisualRenderer.RenderRoot(_rootVisual, _renderBackend, SurfaceId, ClearColor);
+
+        if (s_perfLog)
+        {
+            var t2 = Stopwatch.GetTimestamp();
+            var freq = Stopwatch.Frequency / 1000.0;
+            var layoutMs = (t1 - t0) / freq;
+            var renderMs = (t2 - t1) / freq;
+            if (++_perfFrameCount % 60 == 0 || layoutMs + renderMs > 16.0)
+                Console.Error.WriteLine(
+                    $"[velora:perf] frame layout={layoutMs:F2}ms render={renderMs:F2}ms size={_logicalSize.Width:F0}x{_logicalSize.Height:F0}");
+        }
+    }
+
+    private static RawMouseActions MapButtonDownAction(PointerButton button)
+    {
+        return button switch
+        {
+            PointerButton.Left => RawMouseActions.Button1Press,
+            PointerButton.Right => RawMouseActions.Button2Press,
+            PointerButton.Middle => RawMouseActions.Button3Press,
+            PointerButton.XButton1 => RawMouseActions.Button4Press,
+            PointerButton.XButton2 => RawMouseActions.Button5Press,
+            _ => RawMouseActions.None
+        };
+    }
+
+    private static RawMouseActions MapButtonUpAction(PointerButton button)
+    {
+        return button switch
+        {
+            PointerButton.Left => RawMouseActions.Button1Release,
+            PointerButton.Right => RawMouseActions.Button2Release,
+            PointerButton.Middle => RawMouseActions.Button3Release,
+            PointerButton.XButton1 => RawMouseActions.Button4Release,
+            PointerButton.XButton2 => RawMouseActions.Button5Release,
+            _ => RawMouseActions.None
+        };
+    }
+
+    private void UpdateMetricsInternal(WindowMetrics metrics)
+    {
+        _dpiScaleX = metrics.DpiScaleX > 0 ? metrics.DpiScaleX : 1.0f;
+        _dpiScaleY = metrics.DpiScaleY > 0 ? metrics.DpiScaleY : 1.0f;
+        _compositionTarget.UpdateMetrics(_dpiScaleX, _dpiScaleY);
+
+        if (metrics.PhysicalWidth > 0 && metrics.PhysicalHeight > 0)
+            _logicalSize = new Size(
+                metrics.PhysicalWidth / _dpiScaleX,
+                metrics.PhysicalHeight / _dpiScaleY);
+    }
+
+    internal void SetPlatformCursor(CursorKind cursorKind)
+    {
+        if (_isDisposed || _lastCursorKind == cursorKind) return;
+
+        _lastCursorKind = cursorKind;
+        _windowBackend.SetCursor(WindowId, cursorKind);
+    }
+
+    private static CursorKind MapCursorType(Cursor? cursor)
+    {
+        if (cursor is null) return CursorKind.Default;
+
+        return cursor.CursorType switch
+        {
+            CursorType.None => CursorKind.None,
+            CursorType.No => CursorKind.No,
+            CursorType.Arrow => CursorKind.Arrow,
+            CursorType.AppStarting => CursorKind.Arrow,
+            CursorType.Cross => CursorKind.Cross,
+            CursorType.Help => CursorKind.Arrow,
+            CursorType.IBeam => CursorKind.IBeam,
+            CursorType.SizeAll => CursorKind.SizeAll,
+            CursorType.SizeNESW => CursorKind.SizeNESW,
+            CursorType.SizeNS => CursorKind.SizeNS,
+            CursorType.SizeNWSE => CursorKind.SizeNWSE,
+            CursorType.SizeWE => CursorKind.SizeWE,
+            CursorType.UpArrow => CursorKind.Arrow,
+            CursorType.Wait => CursorKind.Wait,
+            CursorType.Hand => CursorKind.Hand,
+            CursorType.ScrollNS => CursorKind.SizeNS,
+            CursorType.ScrollWE => CursorKind.SizeWE,
+            CursorType.ScrollAll => CursorKind.SizeAll,
+            _ => CursorKind.Default
+        };
+    }
+
+    private void CheckNotDisposed()
+    {
+        ObjectDisposedException.ThrowIf(_isDisposed, this);
+    }
+
+    private sealed class XplatMouseInputProvider : IMouseInputProvider, IDisposable
+    {
+        private readonly XplatPresentationSource _source;
+        private bool _isCaptured;
+        private InputProviderSite? _site;
+
+        public XplatMouseInputProvider(XplatPresentationSource source)
+        {
+            _source = source;
+            _site = InputManager.Current.RegisterInputProvider(this);
+        }
+
+        public void Dispose()
+        {
+            _isCaptured = false;
+            _site?.Dispose();
+            _site = null;
+        }
+
+        public bool ProvidesInputForRootVisual(Visual v)
+        {
+            return _source._rootVisual == v;
+        }
+
+        public void NotifyDeactivate()
+        {
+            _isCaptured = false;
+        }
+
+        public bool SetCursor(Cursor? cursor)
+        {
+            if (_source._isDisposed) return false;
+
+            _source.SetPlatformCursor(MapCursorType(cursor));
+            return true;
+        }
+
+        public bool CaptureMouse()
+        {
+            if (_source._isDisposed) return false;
+
+            _isCaptured = true;
+            return true;
+        }
+
+        public void ReleaseMouseCapture()
+        {
+            if (!_isCaptured) return;
+
+            _isCaptured = false;
+            _site?.ReportInput(new RawMouseInputReport(InputMode.Foreground, Environment.TickCount, _source,
+                RawMouseActions.CancelCapture, 0, 0, 0, IntPtr.Zero));
+        }
+
+        public int GetIntermediatePoints(IInputElement relativeTo, Point[] points)
+        {
+            return -1;
+        }
+
+        public void ClearCaptureFlag()
+        {
+            _isCaptured = false;
+        }
+
+        public void Deactivate()
+        {
+            _isCaptured = false;
+            _site?.ReportInput(new RawMouseInputReport(InputMode.Foreground, Environment.TickCount, _source,
+                RawMouseActions.Deactivate, 0, 0, 0, IntPtr.Zero));
+        }
+
+        public void Report(RawMouseActions actions, int x, int y, int wheel, int timestamp)
+        {
+            var report = new RawMouseInputReport(InputMode.Foreground, timestamp, _source, actions, x, y, wheel,
+                IntPtr.Zero);
+            _site?.ReportInput(report);
+        }
+    }
+
+    private sealed class XplatKeyboardInputProvider : IKeyboardInputProvider, IDisposable
+    {
+        private readonly XplatPresentationSource _source;
+        private InputProviderSite? _site;
+
+        public XplatKeyboardInputProvider(XplatPresentationSource source)
+        {
+            _source = source;
+            _site = InputManager.Current.RegisterInputProvider(this);
+        }
+
+        public void Dispose()
+        {
+            _site?.Dispose();
+            _site = null;
+        }
+
+        public bool ProvidesInputForRootVisual(Visual v)
+        {
+            return _source._rootVisual == v;
+        }
+
+        public void NotifyDeactivate()
+        {
+            if (Keyboard.PrimaryDevice is Win32KeyboardDevice kbDevice) kbDevice.ClearXplatKeyState();
+        }
+
+        public bool AcquireFocus(bool checkOnly)
+        {
+            return !_source._isDisposed;
+        }
+
+        public void Activate()
+        {
+            _site?.ReportInput(new RawKeyboardInputReport(_source, InputMode.Foreground, Environment.TickCount,
+                RawKeyboardActions.Activate, 0, false, false, 0, IntPtr.Zero));
+        }
+
+        public void Deactivate()
+        {
+            NotifyDeactivate();
+            _site?.ReportInput(new RawKeyboardInputReport(_source, InputMode.Foreground, Environment.TickCount,
+                RawKeyboardActions.Deactivate, 0, false, false, 0, IntPtr.Zero));
+        }
+
+        public void Report(RawKeyboardActions actions, int scanCode, bool isExtendedKey, bool isSystemKey,
+            int virtualKey, int timestamp)
+        {
+            var report = new RawKeyboardInputReport(_source, InputMode.Foreground, timestamp, actions, scanCode,
+                isExtendedKey, isSystemKey, virtualKey, IntPtr.Zero);
+            _site?.ReportInput(report);
+        }
+
+        public void ReportText(RawTextInputReport report)
+        {
+            _site?.ReportInput(report);
+        }
+    }
+}
+
+#endif

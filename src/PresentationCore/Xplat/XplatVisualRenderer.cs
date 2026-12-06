@@ -1,0 +1,111 @@
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+#if WPF_XPLAT
+#nullable enable
+
+using Wpf.Platform.Rendering;
+
+namespace System.Windows.Media.Xplat;
+
+public static class XplatVisualRenderer
+{
+    public static void RenderRoot(
+        Visual? rootVisual,
+        IRenderBackend renderBackend,
+        SurfaceId surfaceId,
+        ColorF? clearColor = null)
+    {
+        ArgumentNullException.ThrowIfNull(renderBackend);
+
+        var displayList = RenderToDisplayList(rootVisual, renderBackend, clearColor);
+        try
+        {
+            renderBackend.Present(surfaceId, displayList);
+        }
+        finally
+        {
+            renderBackend.DestroyDisplayList(displayList);
+        }
+    }
+
+    public static DisplayListId RenderToDisplayList(
+        Visual? rootVisual,
+        IRenderBackend renderBackend,
+        ColorF? clearColor = null)
+    {
+        ArgumentNullException.ThrowIfNull(renderBackend);
+
+        using var builder = renderBackend.CreateDisplayListBuilder();
+        if (clearColor.HasValue) builder.Clear(clearColor.Value);
+
+        if (rootVisual is not null) RenderVisual(rootVisual, builder);
+
+        return builder.Build();
+    }
+
+    public static void RenderVisual(Visual visual, IDisplayListBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(visual);
+        ArgumentNullException.ThrowIfNull(builder);
+
+        var opacity = visual.VisualOpacity;
+        if (opacity <= 0.0) return;
+
+        builder.Save();
+        try
+        {
+            var offset = visual.VisualOffset;
+            if (offset.X != 0.0 || offset.Y != 0.0) builder.Translate((float)offset.X, (float)offset.Y);
+
+            var transform = visual.VisualTransform;
+            if (transform != null && !transform.Value.IsIdentity)
+                builder.Transform(XplatDrawingContext.ToMatrix3x2F(transform.Value));
+
+            var clip = visual.VisualClip;
+            if (clip != null)
+            {
+                if (clip is RectangleGeometry rg && (rg.RadiusX > 0 || rg.RadiusY > 0))
+                    builder.ClipRoundedRect(
+                        XplatDrawingContext.ToRoundedRectF(rg.Rect, rg.RadiusX, rg.RadiusY));
+                else if (!clip.Bounds.IsEmpty) builder.ClipRect(XplatDrawingContext.ToRectF(clip.Bounds));
+            }
+
+            var pushedOpacityLayer = opacity < 1.0;
+            if (pushedOpacityLayer)
+            {
+                var clipBounds = clip != null && !clip.Bounds.IsEmpty
+                    ? clip.Bounds
+                    : visual is UIElement uie && uie.RenderSize.Width > 0 && uie.RenderSize.Height > 0
+                        ? new Rect(uie.RenderSize)
+                        : new Rect(0, 0, 16384, 16384);
+                builder.SaveLayer(XplatDrawingContext.ToRectF(clipBounds), (float)opacity);
+            }
+
+            try
+            {
+                var walker = new XplatDrawingContext(builder);
+                if (visual is DrawingVisual dv)
+                    dv.WalkContent(walker);
+                else if (visual is UIElement uie) uie.XplatWalkContent(walker);
+
+                var childCount = visual.InternalVisualChildrenCount;
+                for (var i = 0; i < childCount; i++)
+                {
+                    var child = visual.InternalGetVisualChild(i);
+                    if (child != null) RenderVisual(child, builder);
+                }
+            }
+            finally
+            {
+                if (pushedOpacityLayer) builder.Restore();
+            }
+        }
+        finally
+        {
+            builder.Restore();
+        }
+    }
+}
+
+#endif

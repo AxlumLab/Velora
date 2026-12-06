@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Wpf.Platform\Wpf.Platform.csproj" />
+    <ProjectReference Include="..\..\src\Wpf.Backend.Impeller\Wpf.Backend.Impeller.csproj" />
+    <ProjectReference Include="..\..\src\System.Xaml\System.Xaml.csproj" />
+    <ProjectReference Include="..\..\src\WindowsBase\WindowsBase.csproj" />
+    <ProjectReference Include="..\..\src\PresentationCore\PresentationCore.csproj" />
+    <ProjectReference Include="..\..\src\PresentationFramework\PresentationFramework.csproj" />
+    <PackageReference Include="ModernWPF" Version="1.4.6" />
+    <PackageReference Include="ModernWpfUI" Version="0.9.6" />
+    
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.SystemWebAdapters" Version="2.3.0" />
+    <PackageReference Include="Microsoft.AspNetCore.SystemWebAdapters.CoreServices" Version="2.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="音乐.ico" />
+    <EmbeddedResource Include="res.ico" />
+  </ItemGroup>
+
+</Project>

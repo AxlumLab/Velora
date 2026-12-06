@@ -1,0 +1,60 @@
+<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Padding="24"
+        Background="#F5F7FA">
+    <Border.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#2563EB" />
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#475569" />
+        <Style TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16" />
+        </Style>
+    </Border.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="TitleText" Grid.Row="0"
+                   Text="{Binding HeaderText}"
+                   Foreground="{StaticResource AccentBrush}"
+                   FontSize="22"
+                   Margin="0,0,0,6" />
+
+        <TextBlock Grid.Row="1"
+                   Text="Velora XAML + MVVM 跨平台演示：输入姓名、切换 CanSubmit 复选框并点击 Submit。"
+                   Foreground="{StaticResource MutedTextBrush}"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,16" />
+
+        <TextBox x:Name="NameInput" Grid.Row="2"
+                 Text="{Binding UserName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Width="320" Height="36"
+                 HorizontalAlignment="Left"
+                 Margin="0,0,0,12" />
+
+        <CheckBox x:Name="EnableCheck" Grid.Row="3"
+                  Content="Enable Submit Command"
+                  IsChecked="{Binding CanSubmit, Mode=TwoWay}"
+                  Margin="0,0,0,14" />
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,0,0,16">
+            <Button x:Name="SubmitBtn"
+                    Content="{Binding ButtonLabel}"
+                    Command="{Binding SubmitCommand}"
+                    Width="170" Height="38" />
+            <TextBlock x:Name="StatusText"
+                       Text="{Binding StatusMessage}"
+                       Margin="16,9,0,0" />
+        </StackPanel>
+
+        <ListBox x:Name="ItemsList" Grid.Row="5"
+                 ItemsSource="{Binding Items}"
+                 Height="160" />
+    </Grid>
+</Border>

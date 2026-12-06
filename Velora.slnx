@@ -1,0 +1,32 @@
+﻿<Solution>
+    <Configurations>
+        <Platform Name="Any CPU"/>
+        <Platform Name="x64"/>
+        <Platform Name="x86"/>
+    </Configurations>
+    <Folder Name="/samples/">
+        <Project Path="samples/HelloImpeller/HelloImpeller.csproj"/>
+        <Project Path="samples/HelloMvvmXaml/HelloMvvmXaml.csproj"/>
+        <Project Path="samples/HelloVeloraAot/HelloVeloraAot.csproj"/>
+        <Project Path="samples/HelloVeloraXaml/HelloVeloraXaml.csproj"/>
+        <Project Path="samples/HelloWpfXplat/HelloWpfXplat.csproj"/>
+    </Folder>
+    <Folder Name="/src/">
+        <Project Path="src/PresentationCore/PresentationCore.csproj"/>
+        <Project Path="src/PresentationFramework/PresentationFramework.csproj"/>
+        <Project Path="src/System.Windows.Primitives/System.Windows.Primitives.csproj"/>
+        <Project Path="src/System.Xaml/System.Xaml.csproj"/>
+        <Project Path="src/Velora.Xaml.Generator/Velora.Xaml.Generator.csproj"/>
+        <Project Path="src/WindowsBase/WindowsBase.csproj"/>
+        <Project Path="src/Wpf.Backend.Impeller/Wpf.Backend.Impeller.csproj"/>
+        <Project Path="src/Wpf.Platform/Wpf.Platform.csproj"/>
+    </Folder>
+    <Folder Name="/src/UIAutomation/">
+        <Project Path="src/UIAutomation/UIAutomationProvider/UIAutomationProvider.csproj"/>
+        <Project Path="src/UIAutomation/UIAutomationTypes/UIAutomationTypes.csproj"/>
+    </Folder>
+    <Folder Name="/tests/">
+        <Project Path="tests/Wpf.Backend.Tests/Wpf.Backend.Tests.csproj"/>
+        <Project Path="tests/Wpf.Managed.Tests/Wpf.Managed.Tests.csproj"/>
+    </Folder>
+</Solution>

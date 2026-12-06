@@ -1,0 +1,18 @@
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+//
+//
+// Description:
+//    IOwnedObject is an internal interface that identifies objects in the
+//    Annotation Framework Object Model that can belong to only one parent.
+//    This restriction is in place to prevent OM structures that cannot be
+//    reproduced from a round-trip serialization/deserialization.
+//
+
+namespace MS.Internal.Annotations;
+
+internal interface IOwnedObject
+{
+    bool Owned { get; set; }
+}

@@ -1,0 +1,202 @@
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+//
+//
+// Description:
+//  This class provides stream implementation that de-obfuscates the bytes that are obfuscated in accordance
+//      with the section under Embbedded Font Obfuscation in the XPS spec.
+//
+//  Recap of font obfuscation:
+//      1. Generate a 128-bit GUID (a 128-bit random number may be use instead)
+//      2. Generate a part name using the GUID
+//      3. XOR the first 32 bytes of the binary data of the font with the binary representation of the GUID
+//      4. in the step #3, start with the LSB of the binary GUID
+//
+// Notes:
+//  The stream is read only
+
+
+using System.IO;
+
+// for ExceptionStringTable
+
+namespace MS.Internal.IO.Packaging;
+
+internal class DeobfuscatingStream : Stream
+{
+    //  if it does, it should dispose the underlying stream when this class is disposed
+    private const long ObfuscatedLength = 32;
+    private readonly byte[] _guid;
+    private readonly bool _ownObfuscatedStream; // Does this class own the underlying stream?
+
+
+    private Stream _obfuscatedStream; // stream we ultimately decompress from and to in the container
+
+    internal DeobfuscatingStream(Stream obfuscatedStream, Uri streamUri, bool leaveOpen)
+    {
+        ArgumentNullException.ThrowIfNull(obfuscatedStream);
+
+        // Make sure streamUri is in the correct form; getting partUri from it will do all necessary checks for error
+        //    conditions; We also have to make sure that it has a part name
+        var partUri = System.IO.Packaging.PackUriHelper.GetPartUri(streamUri);
+        if (partUri == null) throw new InvalidOperationException(SR.InvalidPartName);
+
+        // Normally we should use PackUriHelper.GetStringForPartUri to get the string representation of part Uri
+        //    however, since we already made sure that streamUris is in the correct form (such as to check if it is an absolute Uri
+        //    and there is a correct authority (package)), it doesn't have to be fully validated again.
+        // Get the escaped string for the part name as part names should have only ascii characters
+        var guid = Path.GetFileNameWithoutExtension(
+            streamUri.GetComponents(UriComponents.Path | UriComponents.KeepDelimiter, UriFormat.UriEscaped));
+
+        _guid = GetGuidByteArray(guid);
+        _obfuscatedStream = obfuscatedStream;
+        _ownObfuscatedStream = !leaveOpen;
+    }
+
+    public override long Position
+    {
+        get
+        {
+            CheckDisposed();
+
+            return _obfuscatedStream.Position;
+        }
+        set
+        {
+            CheckDisposed();
+
+            _obfuscatedStream.Position = value;
+        }
+    }
+
+    public override long Length => _obfuscatedStream.Length;
+
+    public override bool CanRead =>
+        // cannot read from a close stream, but don't throw if asked
+        _obfuscatedStream != null && _obfuscatedStream.CanRead;
+
+    public override bool CanSeek =>
+        // cannot seek on a close stream, but don't throw if asked
+        _obfuscatedStream != null && _obfuscatedStream.CanSeek;
+
+    public override bool CanWrite => false;
+
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        CheckDisposed();
+
+        var readPosition = _obfuscatedStream.Position;
+
+        // Read in the raw data from the underlying stream
+        var bytesRead = _obfuscatedStream.Read(buffer, offset, count);
+
+        // Apply de-obfuscatation as necessary
+        Deobfuscate(buffer, offset, bytesRead, readPosition);
+
+        return bytesRead;
+    }
+
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        CheckDisposed();
+
+        throw new NotSupportedException(SR.WriteNotSupported);
+    }
+
+    public override long Seek(long offset, SeekOrigin origin)
+    {
+        CheckDisposed();
+
+        return _obfuscatedStream.Seek(offset, origin);
+    }
+
+    public override void SetLength(long newLength)
+    {
+        CheckDisposed();
+
+        throw new NotSupportedException(SR.SetLengthNotSupported);
+    }
+
+    public override void Flush()
+    {
+        CheckDisposed();
+
+        _obfuscatedStream.Flush();
+    }
+
+
+    protected override void Dispose(bool disposing)
+    {
+        try
+        {
+            if (disposing)
+            {
+                // If this class owns the underlying steam, close it
+                if (_obfuscatedStream != null && _ownObfuscatedStream) _obfuscatedStream.Close();
+                _obfuscatedStream = null;
+            }
+        }
+        finally
+        {
+            base.Dispose(disposing);
+        }
+    }
+
+    private void CheckDisposed()
+    {
+        if (_obfuscatedStream == null)
+            throw new ObjectDisposedException(null, SR.Media_StreamClosed);
+    }
+
+    private void Deobfuscate(byte[] buffer, int offset, int count, long readPosition)
+    {
+        // only the first 32 bytes of the underlying stream are obfuscated
+        //   if the read position is beyond offset 32, there is no need to do de-obfuscation
+        if (readPosition >= ObfuscatedLength || count <= 0)
+            return;
+
+        // Find out how many bytes in the buffer are needed to be XORed
+        // Note on casting:
+        //      count can be safely cast to long since it is int
+        //      We don't need to check for overflow of (readPosition + (long) count) since count is int and readPosition is less than
+        //          ObfuscatedLength
+        //      The result of (Math.Min(ObfuscatedLength, readPosition + (long) count) - readPosition) can be safely cast to int
+        //          since it cannot be bigger than ObfuscatedLength which is 32
+        var bytesToXor = (int)(Math.Min(ObfuscatedLength, unchecked(readPosition + count)) - readPosition);
+
+        var guidBytePosition = _guid.Length - (int)readPosition % _guid.Length - 1;
+
+        for (var i = offset; bytesToXor > 0; --bytesToXor, ++i, --guidBytePosition)
+        {
+            // If we exhausted the Guid bytes, go back to the least significant byte
+            if (guidBytePosition < 0)
+                guidBytePosition = _guid.Length - 1;
+
+            // XOR the obfuscated byte with the appropriate byte from the Guid byte array
+            buffer[i] ^= _guid[guidBytePosition];
+        }
+    }
+
+    private static byte[] GetGuidByteArray(string guidString)
+    {
+        // Make sure we have at least on '-' since Guid constructor will take both dash'ed and non-dash'ed format of GUID string
+        //  while XPS spec requires dash'ed format of GUID
+        if (!guidString.Contains('-')) throw new ArgumentException(SR.InvalidPartName);
+
+        // Use Guid constructor to do error checking in parsing
+        Guid guid = new(guidString);
+
+        // Convert the GUID into string in 32 digits format (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)
+        var wellFormedGuidString = guid.ToString("N");
+
+        // Now it is safe to do parsing of the well-formed GUID string
+        var guidBytes = new byte[16];
+
+        // We don't need to check the length of wellFormedGuidString since it is guaranteed to be 32
+        for (var i = 0; i < guidBytes.Length; i++)
+            guidBytes[i] = Convert.ToByte(wellFormedGuidString.Substring(i * 2, 2), 16);
+
+        return guidBytes;
+    }
+}

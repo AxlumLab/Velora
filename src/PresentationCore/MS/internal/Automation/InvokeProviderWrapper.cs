@@ -1,0 +1,61 @@
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+//
+// 
+//
+// Description: Invoke pattern provider wrapper for WCP
+//
+//
+
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
+
+namespace MS.Internal.Automation;
+
+// Automation/WCP Wrapper class: Implements that UIAutomation I...Provider
+// interface, and calls through to a WCP AutomationPeer which implements the corresponding
+// I...Provider inteface. Marshalls the call from the RPC thread onto the
+// target AutomationPeer's context.
+//
+// Class has two major parts to it:
+// * Implementation of the I...Provider, which uses Dispatcher.Invoke
+//   to call a private method (lives in second half of the class) via a delegate,
+//   if necessary, packages any params into an object param. Return type of Invoke
+//   must be cast from object to appropriate type.
+// * private methods - one for each interface entry point - which get called back
+//   on the right context. These call through to the peer that's actually
+//   implenting the I...Provider version of the interface. 
+internal class InvokeProviderWrapper : MarshalByRefObject, IInvokeProvider
+{
+    private readonly IInvokeProvider _iface;
+
+
+    private readonly AutomationPeer _peer;
+
+
+    private InvokeProviderWrapper(AutomationPeer peer, IInvokeProvider iface)
+    {
+        _peer = peer;
+        _iface = iface;
+    }
+
+
+    public void Invoke()
+    {
+        ElementUtil.Invoke(_peer, Invoke, null);
+    }
+
+
+    internal static object Wrap(AutomationPeer peer, object iface)
+    {
+        return new InvokeProviderWrapper(peer, (IInvokeProvider)iface);
+    }
+
+
+    private object Invoke(object unused)
+    {
+        _iface.Invoke();
+        return null;
+    }
+}

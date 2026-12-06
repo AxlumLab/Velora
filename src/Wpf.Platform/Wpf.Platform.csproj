@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <RootNamespace>Wpf.Platform</RootNamespace>
+        <AssemblyName>Wpf.Platform</AssemblyName>
+    </PropertyGroup>
+</Project>

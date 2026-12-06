@@ -1,0 +1,716 @@
+﻿// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+// Description: D3DImage class
+//                  An ImageSource that displays a user created D3D surface
+
+using System.ComponentModel;
+using System.Threading;
+using System.Windows.Media;
+using System.Windows.Media.Composition;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using MS.Internal;
+using MS.Internal.KnownBoxes;
+using MS.Win32.PresentationCore;
+
+namespace System.Windows.Interop;
+
+public enum D3DResourceType
+{
+    IDirect3DSurface9
+}
+
+public class D3DImage : ImageSource, IAppDomainShutdownListener
+{
+    public static readonly DependencyProperty IsFrontBufferAvailableProperty;
+
+    private static readonly DependencyPropertyKey IsFrontBufferAvailablePropertyKey;
+
+    // Per-instance callback from composition thread plus handlers to notify
+    private readonly UnsafeNativeMethods.InteropDeviceBitmap.FrontBufferAvailableCallback _availableCallback;
+
+    // Event used to synchronize between the UI and composition thread. This prevents the user
+    // from writing to the back buffer while MIL is copying to the front buffer.
+    private readonly ManualResetEvent _canWriteEvent;
+
+    // WeakReference to this used to listen to AddDomain shutdown
+    private readonly WeakReference<IAppDomainShutdownListener> _listener;
+
+    // We'll be adding and removing a lot from CommittingBatch, so create the delegate up front
+    // to avoid creating many during runtime.
+    private readonly EventHandler _sendPresentDelegate;
+
+    // User-specified DPI of their surface
+    private double _dpiX;
+    private double _dpiY;
+
+
+    internal DUCE.MultiChannelResource _duceResource;
+
+    // Set to true when we want to fire Changed in Unlock
+    private bool _isChangePending;
+
+    // True if we're dirty and need to send a present
+    private bool _isDirty;
+    private DependencyPropertyChangedEventHandler _isFrontBufferAvailableChangedHandlers;
+
+    // Whether or not the user wanted software fallback for the last back buffer.
+    private bool _isSoftwareFallbackEnabled;
+
+    // Used to prevent Unlock from registering for commit notification more than once
+    private bool _isWaitingForPresent;
+
+    // Keeps track of how many times the user has nested Lock
+    private uint _lockCount;
+
+    // Handle to our unmanaged interop bitmap that is the front buffer. This can be null!
+    private SafeMILHandle _pInteropDeviceBitmap;
+
+    // Pointer to the user's surface that IS NOT ADDREF'D (hence the unsafe). Used
+    // only for cloning purposes. This can be IntPtr.Zero!
+    private IntPtr _pUserSurfaceUnsafe;
+    private uint _pixelHeight;
+
+    // Size of the user's surface in pixels
+    private uint _pixelWidth;
+
+    // This will be null until the user prints, uses an RTB, or uses a BME. It's the result
+    // of calling CopyBackBuffer() which could be something created by the user. We must
+    // hold onto it indefinitely because we're never sure when the render thread is done
+    // with it (not even ReleaseOnChannel because it queues a command)
+    private BitmapSource _softwareCopy;
+
+    //
+    // This is incremented every time a new back buffer is set and it's passed to the bitmap.
+    // When we recieve a front buffer notification, we ignore it if it doesn't match the current
+    // version. 
+    // 
+    // Of course SetBackBuffer calls detach to tell the old bitmap to stop sending messages, but
+    // it is possible the old buffer queued a message right before detach happened. If the old
+    // back buffer and new back buffer are on the same adapter, it's not really an issue. If they
+    // are on different ones, it's a big problem because we don't want to give incorrect front
+    // buffer updates. Since we have to at least send the adapter back, let's instead use a
+    // version counter that will guarantee we receive no updates from the old bitmap.
+    //
+    // Now if the user happens to call SetBackBuffer 2^32 times exactly we'll end up back
+    // and the same version and could get a bad message, but that won't break anything.
+    //
+    private uint _version;
+
+    // Depending upon timing, we could commit a batch and send a present before the UpdateResource
+    // for a new bitmap happens. This is used to delay the present. See SendPresent().
+    private bool _waitingForUpdateResourceBecauseBitmapChanged;
+
+    static D3DImage()
+    {
+        IsFrontBufferAvailablePropertyKey =
+            DependencyProperty.RegisterReadOnly(
+                "IsFrontBufferAvailable",
+                typeof(bool),
+                typeof(D3DImage),
+                new UIPropertyMetadata(
+                    BooleanBoxes.TrueBox,
+                    IsFrontBufferAvailablePropertyChanged
+                )
+            );
+
+        IsFrontBufferAvailableProperty = IsFrontBufferAvailablePropertyKey.DependencyProperty;
+    }
+
+    public D3DImage() : this(96.0, 96.0)
+    {
+    }
+
+    public D3DImage(double dpiX, double dpiY)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(dpiX);
+        ArgumentOutOfRangeException.ThrowIfNegative(dpiY);
+
+        _canWriteEvent = new ManualResetEvent(true);
+        _availableCallback = Callback;
+        _sendPresentDelegate = SendPresent;
+        _dpiX = dpiX;
+        _dpiY = dpiY;
+
+        _listener = new WeakReference<IAppDomainShutdownListener>(this);
+        AppDomainShutdownMonitor.Add(_listener);
+    }
+
+    public bool IsFrontBufferAvailable => (bool)GetValue(IsFrontBufferAvailableProperty);
+
+
+    public int PixelWidth
+    {
+        get
+        {
+            ReadPreamble();
+
+            return (int)_pixelWidth;
+        }
+    }
+
+    public int PixelHeight
+    {
+        get
+        {
+            ReadPreamble();
+
+            return (int)_pixelHeight;
+        }
+    }
+
+    public sealed override double Width
+    {
+        get
+        {
+            ReadPreamble();
+
+            return PixelsToDIPs(_dpiX, (int)_pixelWidth);
+        }
+    }
+
+    public sealed override double Height
+    {
+        get
+        {
+            ReadPreamble();
+
+            return PixelsToDIPs(_dpiY, (int)_pixelHeight);
+        }
+    }
+
+    public sealed override ImageMetadata Metadata
+    {
+        get
+        {
+            ReadPreamble();
+
+            return null;
+        }
+    }
+
+    // IAppDomainShutdownListener
+    void IAppDomainShutdownListener.NotifyShutdown()
+    {
+        if (_pInteropDeviceBitmap != null)
+            // Stop unmanaged code from sending us messages because the AppDomain is going down
+            UnsafeNativeMethods.InteropDeviceBitmap.Detach(_pInteropDeviceBitmap);
+
+        // The finalizer does the same thing, so it's no longer necessary
+        GC.SuppressFinalize(this);
+    }
+
+    ~D3DImage()
+    {
+        if (_pInteropDeviceBitmap != null)
+            // Stop unmanaged code from sending us messages because we're being collected
+            UnsafeNativeMethods.InteropDeviceBitmap.Detach(_pInteropDeviceBitmap);
+
+        AppDomainShutdownMonitor.Remove(_listener);
+    }
+
+    public void SetBackBuffer(D3DResourceType backBufferType, IntPtr backBuffer)
+    {
+        SetBackBuffer(backBufferType, backBuffer, false);
+    }
+
+    public void SetBackBuffer(D3DResourceType backBufferType, IntPtr backBuffer, bool enableSoftwareFallback)
+    {
+        WritePreamble();
+
+        if (_lockCount == 0) throw new InvalidOperationException(SR.Image_MustBeLocked);
+
+        // In case the user passed in something like "(D3DResourceType)-1"
+        if (backBufferType != D3DResourceType.IDirect3DSurface9)
+            throw new ArgumentOutOfRangeException(nameof(backBufferType));
+
+        // Early-out if the current back buffer equals the new one. If the front buffer
+        // is not available and software fallback is not enabled, _pUserSurfaceUnsafe 
+        // will be null and this check will fail. We don't want a null backBuffer to 
+        // early-out when the front buffer isn't available.
+        if (backBuffer != IntPtr.Zero && backBuffer == _pUserSurfaceUnsafe) return;
+
+        SafeMILHandle newBitmap = null;
+        uint newPixelWidth = 0;
+        uint newPixelHeight = 0;
+
+        // Create a new CInteropDeviceBitmap. Note that a null backBuffer will result 
+        // in a null _pInteropDeviceBitmap at the end
+        if (backBuffer != IntPtr.Zero)
+            HRESULT.Check(UnsafeNativeMethods.InteropDeviceBitmap.Create(
+                backBuffer,
+                _dpiX,
+                _dpiY,
+                ++_version,
+                _availableCallback,
+                enableSoftwareFallback,
+                out newBitmap,
+                out newPixelWidth,
+                out newPixelHeight
+            ));
+
+        //
+        // We need to completely disassociate with the old interop bitmap if it
+        // exists because it won't be deleted until the composition thread is done 
+        // with it or until the garbage collector runs.
+        //
+        if (_pInteropDeviceBitmap != null)
+        {
+            // 1. Tell the old bitmap to stop sending front buffer messages because
+            //    our new back buffer may be on a different adapter. Plus, tell the
+            //    bitmap to release the back buffer in case the user wants to delete
+            //    it immediately.
+            UnsafeNativeMethods.InteropDeviceBitmap.Detach(_pInteropDeviceBitmap);
+
+            // 2. If we were waiting for a present, unhook from commit
+            UnsubscribeFromCommittingBatch();
+
+            // 3. We are no longer dirty
+            _isDirty = false;
+
+            // Note: We don't need to do anything to the event because we're under
+            //       the protection of Lock
+        }
+
+        // If anything about the new surface were unacceptible, we would have recieved
+        // a bad HRESULT from Create() so everything must be good
+        _pInteropDeviceBitmap = newBitmap;
+        _pUserSurfaceUnsafe = backBuffer;
+        _pixelWidth = newPixelWidth;
+        _pixelHeight = newPixelHeight;
+        _isSoftwareFallbackEnabled = enableSoftwareFallback;
+
+        // AddDirtyRect is usually what triggers Changed, but AddDirtyRect isn't allowed with
+        // no back buffer so we mark for Changed here
+        if (_pInteropDeviceBitmap == null) _isChangePending = true;
+
+        RegisterForAsyncUpdateResource();
+        _waitingForUpdateResourceBecauseBitmapChanged = true;
+
+        // WritePostscript will happen at Unlock
+    }
+
+
+    public void Lock()
+    {
+        WritePreamble();
+
+        LockImpl(Duration.Forever);
+    }
+
+    public bool TryLock(Duration timeout)
+    {
+        WritePreamble();
+
+        if (timeout == Duration.Automatic) throw new ArgumentOutOfRangeException(nameof(timeout));
+
+        return LockImpl(timeout);
+    }
+
+    public void Unlock()
+    {
+        WritePreamble();
+
+        if (_lockCount == 0) throw new InvalidOperationException(SR.Image_MustBeLocked);
+
+        --_lockCount;
+
+        if (_isDirty && _lockCount == 0) SubscribeToCommittingBatch();
+
+        if (_isChangePending)
+        {
+            _isChangePending = false;
+
+            WritePostscript();
+        }
+    }
+
+    public void AddDirtyRect(Int32Rect dirtyRect)
+    {
+        WritePreamble();
+
+        if (_lockCount == 0) throw new InvalidOperationException(SR.Image_MustBeLocked);
+
+        if (_pInteropDeviceBitmap == null) throw new InvalidOperationException(SR.D3DImage_MustHaveBackBuffer);
+
+        dirtyRect.ValidateForDirtyRect(nameof(dirtyRect), PixelWidth, PixelHeight);
+        if (dirtyRect.HasArea)
+        {
+            // Unmanaged code will make sure that the rect is well-formed
+            HRESULT.Check(UnsafeNativeMethods.InteropDeviceBitmap.AddDirtyRect(
+                dirtyRect.X,
+                dirtyRect.Y,
+                dirtyRect.Width,
+                dirtyRect.Height,
+                _pInteropDeviceBitmap
+            ));
+
+            // We're now dirty, but we won't consider it a change until Unlock
+            _isDirty = true;
+            _isChangePending = true;
+        }
+    }
+
+    public event DependencyPropertyChangedEventHandler IsFrontBufferAvailableChanged
+    {
+        add
+        {
+            WritePreamble();
+
+            if (value != null) _isFrontBufferAvailableChangedHandlers += value;
+        }
+
+        remove
+        {
+            WritePreamble();
+
+            if (value != null) _isFrontBufferAvailableChangedHandlers -= value;
+        }
+    }
+
+    public new D3DImage Clone()
+    {
+        return (D3DImage)base.Clone();
+    }
+
+    public new D3DImage CloneCurrentValue()
+    {
+        return (D3DImage)base.CloneCurrentValue();
+    }
+
+    protected override Freezable CreateInstanceCore()
+    {
+        return new D3DImage();
+    }
+
+    protected sealed override bool FreezeCore(bool isChecking)
+    {
+        return false;
+    }
+
+    protected override void CloneCore(Freezable sourceFreezable)
+    {
+        base.CloneCore(sourceFreezable);
+
+        CloneCommon(sourceFreezable);
+    }
+
+    protected override void CloneCurrentValueCore(Freezable sourceFreezable)
+    {
+        base.CloneCurrentValueCore(sourceFreezable);
+
+        CloneCommon(sourceFreezable);
+    }
+
+    protected override void GetAsFrozenCore(Freezable sourceFreezable)
+    {
+        base.GetAsFrozenCore(sourceFreezable);
+
+        CloneCommon(sourceFreezable);
+    }
+
+    protected override void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
+    {
+        base.GetCurrentValueAsFrozenCore(sourceFreezable);
+
+        CloneCommon(sourceFreezable);
+    }
+
+    protected internal virtual BitmapSource CopyBackBuffer()
+    {
+        BitmapSource copy = null;
+
+        if (_pInteropDeviceBitmap != null)
+            if (HRESULT.Succeeded(UnsafeNativeMethods.InteropDeviceBitmap.GetAsSoftwareBitmap(
+                    _pInteropDeviceBitmap,
+                    out var pIWICBitmapSource
+                )))
+                // CachedBitmap will AddRef the bitmap
+                copy = new CachedBitmap(pIWICBitmapSource);
+
+        return copy;
+    }
+
+    private void CloneCommon(Freezable sourceFreezable)
+    {
+        var source = (D3DImage)sourceFreezable;
+
+        _dpiX = source._dpiX;
+        _dpiY = source._dpiY;
+
+        Lock();
+        // If we've lost the front buffer, _pUserSurface unsafe will be null
+        SetBackBuffer(D3DResourceType.IDirect3DSurface9, source._pUserSurfaceUnsafe);
+        Unlock();
+    }
+
+    private void SubscribeToCommittingBatch()
+    {
+        if (!_isWaitingForPresent)
+        {
+            // Suppose this D3DImage is not on the main UI thread. This thread will
+            // never commit a batch so we don't want to add an event handler to it
+            // since it will never get removed
+            var mediaContext = MediaContext.From(Dispatcher);
+
+            if (_duceResource.IsOnChannel(mediaContext.Channel))
+            {
+                mediaContext.CommittingBatch += _sendPresentDelegate;
+                _isWaitingForPresent = true;
+            }
+        }
+    }
+
+    private void UnsubscribeFromCommittingBatch()
+    {
+        if (_isWaitingForPresent)
+        {
+            var mediaContext = MediaContext.From(Dispatcher);
+            mediaContext.CommittingBatch -= _sendPresentDelegate;
+            _isWaitingForPresent = false;
+        }
+    }
+
+    private bool LockImpl(Duration timeout)
+    {
+        Debug.Assert(timeout != Duration.Automatic);
+
+        var lockObtained = false;
+
+        if (_lockCount == uint.MaxValue) throw new InvalidOperationException(SR.Image_LockCountLimit);
+
+        if (_lockCount == 0)
+        {
+            if (timeout == Duration.Forever)
+                lockObtained = _canWriteEvent.WaitOne();
+            else
+                lockObtained = _canWriteEvent.WaitOne(timeout.TimeSpan, false);
+
+            // Consider the situation: Lock(); AddDirtyRect(); Unlock(); Lock(); return;
+            // The Unlock will have set us up to send a present packet but since
+            // the user re-locked the buffer we shouldn't copy forward
+            UnsubscribeFromCommittingBatch();
+        }
+
+        ++_lockCount;
+
+        // no WritePostscript because this isn't a "change" yet
+
+        return lockObtained;
+    }
+
+    private static void IsFrontBufferAvailablePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        Debug.Assert(e.OldValue != e.NewValue);
+
+        var isFrontBufferAvailable = (bool)e.NewValue;
+        var img = (D3DImage)d;
+
+        if (!isFrontBufferAvailable)
+            //
+            // This isn't a true "ref" to their surface, so we don't need to do this,
+            // but if the user clones this D3DImage afterwards we don't want to
+            // have a pontentially garbage pointer being copied
+            //
+            // We are not Detach()-ing from or releasing _pInteropDeviceBitmap because 
+            // if we did, we would never get a notification when the front buffer became 
+            // available again.
+            //
+            if (!img._isSoftwareFallbackEnabled)
+                // If software fallback is enabled, we keep this pointer around to make sure SetBackBuffer with
+                // the same surface pointer is still a no-op. The user is responsible for calling SetBackBuffer 
+                // again (possibly with a null value) to force the release of this pointer.
+                img._pUserSurfaceUnsafe = IntPtr.Zero;
+
+        if (img._isFrontBufferAvailableChangedHandlers != null) img._isFrontBufferAvailableChangedHandlers(img, e);
+    }
+
+    private void SendPresent(object sender, EventArgs args)
+    {
+        Debug.Assert(_isDirty);
+        Debug.Assert(_isWaitingForPresent);
+        Debug.Assert(_lockCount == 0);
+
+        //
+        // If we were waiting for present when the bitmap changed, SetBackBuffer removed
+        // us from waiting for present. So if this is true then the NEW bitmap has been 
+        // dirtied before it has been sent to the render thread. We need to delay the
+        // present until after the update resource because the D3DImage resource is still
+        // referencing the old bitmap.
+        //
+        if (_waitingForUpdateResourceBecauseBitmapChanged) return;
+
+        UnsubscribeFromCommittingBatch();
+
+        unsafe
+        {
+            DUCE.MILCMD_D3DIMAGE_PRESENT data;
+            var channel = sender as DUCE.Channel;
+
+            Debug.Assert(_duceResource.IsOnChannel(channel));
+
+            data.Type = MILCMD.MilCmdD3DImagePresent;
+            data.Handle = _duceResource.GetHandle(channel);
+
+            // We need to make sure the event stays alive in case we get collected before
+            // the composition thread processes the packet
+            IntPtr hCurrentProc = MS.Win32.UnsafeNativeMethods.GetCurrentProcess();
+            if (!MS.Win32.UnsafeNativeMethods.DuplicateHandle(
+                    hCurrentProc,
+                    _canWriteEvent.SafeWaitHandle,
+                    hCurrentProc,
+                    out nint hDuplicate,
+                    0,
+                    false,
+                    MS.Win32.UnsafeNativeMethods.DUPLICATE_SAME_ACCESS
+                ))
+                throw new Win32Exception();
+
+            data.hEvent = (ulong)hDuplicate.ToPointer();
+
+            // Send packed command structure
+
+            // Note that the command is sent in its own batch (sendInSeparateBatch  == true) because this method is called under the 
+            // context of the MediaContext.CommitChannel and the command needs to make it into the current set of changes which are 
+            // being commited to the compositor.  If the command would not be added to a separate batch, it would go into the 
+            // "future" batch which would not get submitted this time around. This leads to a dead-lock situation which occurs when 
+            // the app calls Lock on the D3DImage because Lock waits on _canWriteEvent which the compositor sets when it sees the 
+            // Present command. However, since the compositor does not get the Present command, it will not set the event and the 
+            // UI thread will wait forever on the compositor which will cause the application to stop responding.
+
+            channel.SendCommand(
+                (byte*)&data,
+                sizeof(DUCE.MILCMD_D3DIMAGE_PRESENT),
+                true);
+        }
+
+        _isDirty = false;
+
+        // Block on next Lock
+        _canWriteEvent.Reset();
+    }
+
+    private object SetIsFrontBufferAvailable(object isAvailableVersionPair)
+    {
+        var (isFrontBufferAvailable, version) = (Tuple<bool, uint>)isAvailableVersionPair;
+
+        if (_version == version)
+            SetValue(IsFrontBufferAvailablePropertyKey, isFrontBufferAvailable);
+
+        // ...just because DispatcherOperationCallback requires returning an object
+        return null;
+    }
+
+    // NOTE: Called from the render thread!We must execute the reaction on the UI thread.
+    private void Callback(bool isFrontBufferAvailable, uint version)
+    {
+        Tuple<bool, uint> parameters = new(isFrontBufferAvailable, version);
+
+        Dispatcher.BeginInvoke(DispatcherPriority.Normal, new DispatcherOperationCallback(SetIsFrontBufferAvailable),
+            parameters);
+    }
+
+    internal override void UpdateResource(DUCE.Channel channel, bool skipOnChannelCheck)
+    {
+        // If we're told we can skip the channel check, then we must be on channel
+        Debug.Assert(!skipOnChannelCheck || _duceResource.IsOnChannel(channel));
+
+        if (skipOnChannelCheck || _duceResource.IsOnChannel(channel))
+        {
+            base.UpdateResource(channel, skipOnChannelCheck);
+
+            var isSynchronous = channel.IsSynchronous;
+
+            DUCE.MILCMD_D3DIMAGE data;
+            unsafe
+            {
+                data.Type = MILCMD.MilCmdD3DImage;
+                data.Handle = _duceResource.GetHandle(channel);
+                if (_pInteropDeviceBitmap != null)
+                {
+                    UnsafeNativeMethods.MILUnknown.AddRef(_pInteropDeviceBitmap);
+
+                    data.pInteropDeviceBitmap = (ulong)_pInteropDeviceBitmap.DangerousGetHandle().ToPointer();
+                }
+                else
+                {
+                    data.pInteropDeviceBitmap = 0;
+                }
+
+                data.pSoftwareBitmap = 0;
+
+                if (isSynchronous)
+                {
+                    _softwareCopy = CopyBackBuffer();
+
+                    if (_softwareCopy != null)
+                    {
+                        UnsafeNativeMethods.MILUnknown.AddRef(_softwareCopy.WicSourceHandle);
+
+                        data.pSoftwareBitmap = (ulong)_softwareCopy.WicSourceHandle.DangerousGetHandle().ToPointer();
+                    }
+                }
+
+                // Send packed command structure
+                channel.SendCommand(
+                    (byte*)&data,
+                    sizeof(DUCE.MILCMD_D3DIMAGE),
+                    false);
+            }
+
+            // Presents only happen on the async channel so don't let RTB flip this bit
+            if (!isSynchronous) _waitingForUpdateResourceBecauseBitmapChanged = false;
+        }
+    }
+
+
+    internal override DUCE.ResourceHandle AddRefOnChannelCore(DUCE.Channel channel)
+    {
+        if (_duceResource.CreateOrAddRefOnChannel(this, channel, DUCE.ResourceType.TYPE_D3DIMAGE))
+        {
+            AddRefOnChannelAnimations(channel);
+
+            UpdateResource(channel, true /* We already know that we're on channel */);
+
+            // If we are being put onto the asynchronous compositor channel in
+            // a dirty state, we need to subscribe to the commit batch event.
+            if (!channel.IsSynchronous && _isDirty) SubscribeToCommittingBatch();
+        }
+
+        return _duceResource.GetHandle(channel);
+    }
+
+    internal override void ReleaseOnChannelCore(DUCE.Channel channel)
+    {
+        Debug.Assert(_duceResource.IsOnChannel(channel));
+
+        if (_duceResource.ReleaseOnChannel(channel))
+        {
+            ReleaseOnChannelAnimations(channel);
+
+            // If we are being pulled off the asynchronous compositor channel
+            // while we still have a handler hooked to the commit batch event,
+            // remove the handler to avoid situations where would leak the D3DImage
+            if (!channel.IsSynchronous) UnsubscribeFromCommittingBatch();
+        }
+    }
+
+    internal override DUCE.ResourceHandle GetHandleCore(DUCE.Channel channel)
+    {
+        // Note that we are in a lock here already.
+        return _duceResource.GetHandle(channel);
+    }
+
+    internal override int GetChannelCountCore()
+    {
+        // must already be in composition lock here
+        return _duceResource.GetChannelCount();
+    }
+
+    internal override DUCE.Channel GetChannelCore(int index)
+    {
+        // Note that we are in a lock here already.
+        return _duceResource.GetChannel(index);
+    }
+}

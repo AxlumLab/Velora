@@ -1,0 +1,940 @@
+﻿// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Threading;
+using MS.Internal;
+
+namespace System.Windows.Controls;
+
+public class DataGridRow : Control
+{
+    private const byte DATAGRIDROW_stateMouseOverCode = 0;
+    private const byte DATAGRIDROW_stateMouseOverEditingCode = 1;
+    private const byte DATAGRIDROW_stateMouseOverEditingFocusedCode = 2;
+    private const byte DATAGRIDROW_stateMouseOverSelectedCode = 3;
+    private const byte DATAGRIDROW_stateMouseOverSelectedFocusedCode = 4;
+    private const byte DATAGRIDROW_stateNormalCode = 5;
+    private const byte DATAGRIDROW_stateNormalEditingCode = 6;
+    private const byte DATAGRIDROW_stateNormalEditingFocusedCode = 7;
+    private const byte DATAGRIDROW_stateSelectedCode = 8;
+    private const byte DATAGRIDROW_stateSelectedFocusedCode = 9;
+    private const byte DATAGRIDROW_stateNullCode = 255;
+
+    private static readonly string[] _stateNames =
+    [
+        VisualStates.DATAGRIDROW_stateMouseOver,
+        VisualStates.DATAGRIDROW_stateMouseOverEditing,
+        VisualStates.DATAGRIDROW_stateMouseOverEditingFocused,
+        VisualStates.DATAGRIDROW_stateMouseOverSelected,
+        VisualStates.DATAGRIDROW_stateMouseOverSelectedFocused,
+        VisualStates.DATAGRIDROW_stateNormal,
+        VisualStates.DATAGRIDROW_stateNormalEditing,
+        VisualStates.DATAGRIDROW_stateNormalEditingFocused,
+        VisualStates.DATAGRIDROW_stateSelected,
+        VisualStates.DATAGRIDROW_stateSelectedFocused
+    ];
+
+    public static readonly DependencyProperty ItemProperty =
+        DependencyProperty.Register("Item", typeof(object), typeof(DataGridRow),
+            new FrameworkPropertyMetadata(null, OnNotifyRowPropertyChanged));
+
+    public static readonly DependencyProperty ItemsPanelProperty =
+        ItemsControl.ItemsPanelProperty.AddOwner(typeof(DataGridRow));
+
+    public static readonly DependencyProperty HeaderProperty =
+        DependencyProperty.Register("Header", typeof(object), typeof(DataGridRow),
+            new FrameworkPropertyMetadata(null, OnNotifyRowAndRowHeaderPropertyChanged));
+
+    public static readonly DependencyProperty HeaderStyleProperty =
+        DependencyProperty.Register("HeaderStyle", typeof(Style), typeof(DataGridRow),
+            new FrameworkPropertyMetadata(null, OnNotifyRowAndRowHeaderPropertyChanged, OnCoerceHeaderStyle));
+
+    public static readonly DependencyProperty HeaderTemplateProperty =
+        DependencyProperty.Register("HeaderTemplate", typeof(DataTemplate), typeof(DataGridRow),
+            new FrameworkPropertyMetadata(null, OnNotifyRowAndRowHeaderPropertyChanged, OnCoerceHeaderTemplate));
+
+    public static readonly DependencyProperty HeaderTemplateSelectorProperty =
+        DependencyProperty.Register("HeaderTemplateSelector", typeof(DataTemplateSelector), typeof(DataGridRow),
+            new FrameworkPropertyMetadata(null, OnNotifyRowAndRowHeaderPropertyChanged,
+                OnCoerceHeaderTemplateSelector));
+
+    public static readonly DependencyProperty ValidationErrorTemplateProperty =
+        DependencyProperty.Register("ValidationErrorTemplate", typeof(ControlTemplate), typeof(DataGridRow),
+            new FrameworkPropertyMetadata(null, OnNotifyRowPropertyChanged, OnCoerceValidationErrorTemplate));
+
+    public static readonly DependencyProperty DetailsTemplateProperty =
+        DependencyProperty.Register("DetailsTemplate", typeof(DataTemplate), typeof(DataGridRow),
+            new FrameworkPropertyMetadata(null, OnNotifyDetailsTemplatePropertyChanged, OnCoerceDetailsTemplate));
+
+    public static readonly DependencyProperty DetailsTemplateSelectorProperty =
+        DependencyProperty.Register("DetailsTemplateSelector", typeof(DataTemplateSelector), typeof(DataGridRow),
+            new FrameworkPropertyMetadata(null, OnNotifyDetailsTemplatePropertyChanged,
+                OnCoerceDetailsTemplateSelector));
+
+    public static readonly DependencyProperty DetailsVisibilityProperty =
+        DependencyProperty.Register("DetailsVisibility", typeof(Visibility), typeof(DataGridRow),
+            new FrameworkPropertyMetadata(Visibility.Collapsed, OnNotifyDetailsVisibilityChanged,
+                OnCoerceDetailsVisibility));
+
+    public static readonly DependencyProperty AlternationIndexProperty =
+        ItemsControl.AlternationIndexProperty.AddOwner(typeof(DataGridRow));
+
+    public static readonly DependencyProperty IsSelectedProperty = Selector.IsSelectedProperty.AddOwner(
+        typeof(DataGridRow),
+        new FrameworkPropertyMetadata(false,
+            FrameworkPropertyMetadataOptions.BindsTwoWayByDefault | FrameworkPropertyMetadataOptions.Journal,
+            OnIsSelectedChanged));
+
+    public static readonly RoutedEvent SelectedEvent = Selector.SelectedEvent.AddOwner(typeof(DataGridRow));
+
+    public static readonly RoutedEvent UnselectedEvent = Selector.UnselectedEvent.AddOwner(typeof(DataGridRow));
+
+    private static readonly DependencyPropertyKey IsEditingPropertyKey =
+        DependencyProperty.RegisterReadOnly("IsEditing", typeof(bool), typeof(DataGridRow),
+            new FrameworkPropertyMetadata(false, OnNotifyRowAndRowHeaderPropertyChanged));
+
+    public static readonly DependencyProperty IsEditingProperty = IsEditingPropertyKey.DependencyProperty;
+
+    internal static readonly DependencyPropertyKey IsNewItemPropertyKey =
+        DependencyProperty.RegisterReadOnly("IsNewItem", typeof(bool), typeof(DataGridRow),
+            new FrameworkPropertyMetadata(false));
+
+    public static readonly DependencyProperty IsNewItemProperty =
+        IsNewItemPropertyKey.DependencyProperty;
+
+    private double _cellsPresenterResizeHeight;
+
+
+    // Tracks whether row details have been displayed.
+    //      true - row details template has been loaded and has rendered at least once
+    //      false - row details template has either is unset, or has never been asked to render
+    internal bool _detailsLoaded;
+
+
+    static DataGridRow()
+    {
+        VisibilityProperty.OverrideMetadata(typeof(DataGridRow),
+            new FrameworkPropertyMetadata(null, OnCoerceVisibility));
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(DataGridRow),
+            new FrameworkPropertyMetadata(typeof(DataGridRow)));
+        ItemsPanelProperty.OverrideMetadata(typeof(DataGridRow),
+            new FrameworkPropertyMetadata(
+                new ItemsPanelTemplate(new FrameworkElementFactory(typeof(DataGridCellsPanel)))));
+        FocusableProperty.OverrideMetadata(typeof(DataGridRow), new FrameworkPropertyMetadata(false));
+        BackgroundProperty.OverrideMetadata(typeof(DataGridRow),
+            new FrameworkPropertyMetadata(null, OnNotifyRowPropertyChanged, OnCoerceBackground));
+        BindingGroupProperty.OverrideMetadata(typeof(DataGridRow),
+            new FrameworkPropertyMetadata(OnNotifyRowPropertyChanged));
+
+        // Set SnapsToDevicePixels to true so that this element can draw grid lines.  The metadata options are so that the property value doesn't inherit down the tree from here.
+        SnapsToDevicePixelsProperty.OverrideMetadata(typeof(DataGridRow),
+            new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsArrange));
+        IsMouseOverPropertyKey.OverrideMetadata(typeof(DataGridRow),
+            new UIPropertyMetadata(OnNotifyRowAndRowHeaderPropertyChanged));
+        VirtualizingPanel.ShouldCacheContainerSizeProperty.OverrideMetadata(typeof(DataGridRow),
+            new FrameworkPropertyMetadata(null, OnCoerceShouldCacheContainerSize));
+        AutomationProperties.IsOffscreenBehaviorProperty.OverrideMetadata(typeof(DataGridRow),
+            new FrameworkPropertyMetadata(IsOffscreenBehavior.FromClip));
+    }
+
+    public DataGridRow()
+    {
+        Tracker = new ContainerTracking<DataGridRow>(this);
+    }
+
+    // Static arrays to handle state transitions:
+    private static ReadOnlySpan<byte> IdealStateMapping =>
+    [
+        DATAGRIDROW_stateNormalCode,
+        DATAGRIDROW_stateNormalCode,
+        DATAGRIDROW_stateMouseOverCode,
+        DATAGRIDROW_stateMouseOverCode,
+        DATAGRIDROW_stateNullCode,
+        DATAGRIDROW_stateNullCode,
+        DATAGRIDROW_stateNullCode,
+        DATAGRIDROW_stateNullCode,
+        DATAGRIDROW_stateSelectedCode,
+        DATAGRIDROW_stateSelectedFocusedCode,
+        DATAGRIDROW_stateMouseOverSelectedCode,
+        DATAGRIDROW_stateMouseOverSelectedFocusedCode,
+        DATAGRIDROW_stateNormalEditingCode,
+        DATAGRIDROW_stateNormalEditingFocusedCode,
+        DATAGRIDROW_stateMouseOverEditingCode,
+        DATAGRIDROW_stateMouseOverEditingFocusedCode
+    ];
+
+    private static ReadOnlySpan<byte> FallbackStateMapping =>
+    [
+        DATAGRIDROW_stateNormalCode, //DATAGRIDROW_stateMouseOverCode's fallback
+        DATAGRIDROW_stateMouseOverEditingFocusedCode, //DATAGRIDROW_stateMouseOverEditingCode's fallback
+        DATAGRIDROW_stateNormalEditingFocusedCode, //DATAGRIDROW_stateMouseOverEditingFocusedCode's fallback
+        DATAGRIDROW_stateMouseOverSelectedFocusedCode, //DATAGRIDROW_stateMouseOverSelectedCode's fallback
+        DATAGRIDROW_stateSelectedFocusedCode, //DATAGRIDROW_stateMouseOverSelectedFocusedCode's fallback
+        DATAGRIDROW_stateNullCode, //DATAGRIDROW_stateNormalCode's fallback
+        DATAGRIDROW_stateNormalEditingFocusedCode, //DATAGRIDROW_stateNormalEditingCode's fallback
+        DATAGRIDROW_stateSelectedFocusedCode, //DATAGRIDROW_stateNormalEditingFocusedCode's fallback
+        DATAGRIDROW_stateSelectedFocusedCode, //DATAGRIDROW_stateSelectedCode's fallback
+        DATAGRIDROW_stateNormalCode //DATAGRIDROW_stateSelectedFocusedCode's fallback
+    ];
+
+
+    public object Item
+    {
+        get => GetValue(ItemProperty);
+        set => SetValue(ItemProperty, value);
+    }
+
+
+    public ItemsPanelTemplate ItemsPanel
+    {
+        get => (ItemsPanelTemplate)GetValue(ItemsPanelProperty);
+        set => SetValue(ItemsPanelProperty, value);
+    }
+
+
+    private bool IsDataGridKeyboardFocusWithin
+    {
+        get
+        {
+            var dataGrid = DataGridOwner;
+            if (dataGrid != null) return dataGrid.IsKeyboardFocusWithin;
+
+            return false;
+        }
+    }
+
+
+    public object Header
+    {
+        get => GetValue(HeaderProperty);
+        set => SetValue(HeaderProperty, value);
+    }
+
+    public Style HeaderStyle
+    {
+        get => (Style)GetValue(HeaderStyleProperty);
+        set => SetValue(HeaderStyleProperty, value);
+    }
+
+    public DataTemplate HeaderTemplate
+    {
+        get => (DataTemplate)GetValue(HeaderTemplateProperty);
+        set => SetValue(HeaderTemplateProperty, value);
+    }
+
+    public DataTemplateSelector HeaderTemplateSelector
+    {
+        get => (DataTemplateSelector)GetValue(HeaderTemplateSelectorProperty);
+        set => SetValue(HeaderTemplateSelectorProperty, value);
+    }
+
+    public ControlTemplate ValidationErrorTemplate
+    {
+        get => (ControlTemplate)GetValue(ValidationErrorTemplateProperty);
+        set => SetValue(ValidationErrorTemplateProperty, value);
+    }
+
+
+    public DataTemplate DetailsTemplate
+    {
+        get => (DataTemplate)GetValue(DetailsTemplateProperty);
+        set => SetValue(DetailsTemplateProperty, value);
+    }
+
+    public DataTemplateSelector DetailsTemplateSelector
+    {
+        get => (DataTemplateSelector)GetValue(DetailsTemplateSelectorProperty);
+        set => SetValue(DetailsTemplateSelectorProperty, value);
+    }
+
+    public Visibility DetailsVisibility
+    {
+        get => (Visibility)GetValue(DetailsVisibilityProperty);
+        set => SetValue(DetailsVisibilityProperty, value);
+    }
+
+    internal bool DetailsLoaded
+    {
+        get => _detailsLoaded;
+
+        set => _detailsLoaded = value;
+    }
+
+    internal ContainerTracking<DataGridRow> Tracker { get; }
+
+    internal DataGridCellsPresenter CellsPresenter { get; set; }
+
+    internal DataGridDetailsPresenter DetailsPresenter { get; set; }
+
+    internal DataGridRowHeader RowHeader { get; set; }
+
+
+    public int AlternationIndex => (int)GetValue(AlternationIndexProperty);
+
+
+    [Bindable(true)]
+    [Category("Appearance")]
+    public bool IsSelected
+    {
+        get => (bool)GetValue(IsSelectedProperty);
+        set => SetValue(IsSelectedProperty, value);
+    }
+
+    private bool IsSelectable
+    {
+        get
+        {
+            var dataGrid = DataGridOwner;
+            if (dataGrid != null)
+            {
+                var unit = dataGrid.SelectionUnit;
+                return unit is DataGridSelectionUnit.FullRow or
+                    DataGridSelectionUnit.CellOrRowHeader;
+            }
+
+            return true;
+        }
+    }
+
+
+    public bool IsEditing
+    {
+        get => (bool)GetValue(IsEditingProperty);
+        internal set => SetValue(IsEditingPropertyKey, value);
+    }
+
+
+    public bool IsNewItem
+    {
+        get => (bool)GetValue(IsNewItemProperty);
+        internal set => SetValue(IsNewItemPropertyKey, value);
+    }
+
+    internal DataGrid DataGridOwner { get; private set; }
+
+    internal bool DetailsPresenterDrawsGridLines =>
+        DetailsPresenter != null && DetailsPresenter.Visibility == Visibility.Visible;
+
+    protected virtual void OnItemChanged(object oldItem, object newItem)
+    {
+        var cellsPresenter = CellsPresenter;
+        cellsPresenter?.Item = newItem;
+    }
+
+    protected override void OnTemplateChanged(ControlTemplate oldTemplate, ControlTemplate newTemplate)
+    {
+        base.OnTemplateChanged(oldTemplate, newTemplate);
+        CellsPresenter = null;
+        DetailsPresenter = null;
+    }
+
+    internal override void ChangeVisualState(bool useTransitions)
+    {
+        byte idealStateMappingIndex = 0;
+        if (IsSelected ||
+            IsEditing) // this is slightly different than SL because they assume if it's editing it will be selected.
+            idealStateMappingIndex += 8;
+        if (IsEditing) idealStateMappingIndex += 4;
+        if (IsMouseOver) idealStateMappingIndex += 2;
+        if (IsDataGridKeyboardFocusWithin) idealStateMappingIndex += 1;
+
+        var stateCode = IdealStateMapping[idealStateMappingIndex];
+        Debug.Assert(stateCode != DATAGRIDROW_stateNullCode);
+
+        string storyboardName;
+        while (stateCode != DATAGRIDROW_stateNullCode)
+        {
+            if (stateCode == DATAGRIDROW_stateNormalCode)
+            {
+                if (AlternationIndex % 2 == 1)
+                    storyboardName = VisualStates.DATAGRIDROW_stateAlternate;
+                else
+                    storyboardName = VisualStates.DATAGRIDROW_stateNormal;
+            }
+            else
+            {
+                storyboardName = _stateNames[stateCode];
+            }
+
+            if (VisualStateManager.GoToState(this, storyboardName, useTransitions)) break;
+
+            // The state wasn't implemented so fall back to the next one
+            stateCode = FallbackStateMapping[stateCode];
+        }
+
+        base.ChangeVisualState(useTransitions);
+    }
+
+    protected virtual void OnHeaderChanged(object oldHeader, object newHeader)
+    {
+    }
+
+
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.Property == AlternationIndexProperty) NotifyPropertyChanged(this, e, DataGridNotificationTarget.Rows);
+    }
+
+    internal void PrepareRow(object item, DataGrid owningDataGrid)
+    {
+        var fireOwnerChanged = DataGridOwner != owningDataGrid;
+        Debug.Assert(DataGridOwner == null || DataGridOwner == owningDataGrid,
+            "_owner should be null before PrepareRow is called or the same as the owningDataGrid.");
+        var forcePrepareCells = false;
+        DataGridOwner = owningDataGrid;
+
+        if (this != item)
+        {
+            if (Item != item)
+                Item = item;
+            else
+                forcePrepareCells = true;
+        }
+
+        if (IsEditing)
+            // If IsEditing was left on and this container was recycled, reset it here.
+            IsEditing = false;
+
+        // Since we just changed _owner we need to invalidate all child properties that rely on a value supplied by the DataGrid.
+        // A common scenario is when a recycled Row was detached from the visual tree and has just been reattached (we always clear out the
+        // owner when recycling a container).
+        if (fireOwnerChanged) SyncProperties(forcePrepareCells);
+
+        CoerceValue(VirtualizingPanel.ShouldCacheContainerSizeProperty);
+
+        // Re-run validation, but wait until Binding has occured.
+        Dispatcher.BeginInvoke(new DispatcherOperationCallback(DelayedValidateWithoutUpdate),
+            DispatcherPriority.DataBind, BindingGroup);
+    }
+
+    internal void ClearRow(DataGrid owningDataGrid)
+    {
+        Debug.Assert(DataGridOwner == owningDataGrid,
+            "_owner should be the same as the DataGrid that is clearing the row.");
+
+        var cellsPresenter = CellsPresenter;
+        if (cellsPresenter != null) PersistAttachedItemValue(cellsPresenter, HeightProperty);
+
+        PersistAttachedItemValue(this, DetailsVisibilityProperty);
+
+        Item = BindingExpressionBase.DisconnectedItem;
+        var detailsPresenter = DetailsPresenter;
+        detailsPresenter?.Content = BindingExpressionBase.DisconnectedItem;
+
+        DataGridOwner = null;
+    }
+
+    private void PersistAttachedItemValue(DependencyObject objectWithProperty, DependencyProperty property)
+    {
+        var valueSource = DependencyPropertyHelper.GetValueSource(objectWithProperty, property);
+        if (valueSource.BaseValueSource == BaseValueSource.Local)
+        {
+            // attach the local value to the item so it can be restored later.
+            DataGridOwner.ItemAttachedStorage.SetValue(Item, property, objectWithProperty.GetValue(property));
+            objectWithProperty.ClearValue(property);
+        }
+    }
+
+    private void RestoreAttachedItemValue(DependencyObject objectWithProperty, DependencyProperty property)
+    {
+        if (DataGridOwner.ItemAttachedStorage.TryGetValue(Item, property, out var value))
+            objectWithProperty.SetValue(property, value);
+    }
+
+
+    internal void OnRowResizeStarted()
+    {
+        var cellsPresenter = CellsPresenter;
+        if (cellsPresenter != null) _cellsPresenterResizeHeight = cellsPresenter.Height;
+    }
+
+    internal void OnRowResize(double changeAmount)
+    {
+        var cellsPresenter = CellsPresenter;
+        if (cellsPresenter != null)
+        {
+            var newHeight = cellsPresenter.ActualHeight + changeAmount;
+
+            // clamp the CellsPresenter size to the RowHeader size or MinHeight because the header wont shrink any smaller.
+            var minHeight = Math.Max(RowHeader.DesiredSize.Height, MinHeight);
+            if (DoubleUtil.LessThan(newHeight, minHeight)) newHeight = minHeight;
+
+            // clamp the CellsPresenter size to the MaxHeight of Row, because row wouldn't grow any larger
+            var maxHeight = MaxHeight;
+            if (DoubleUtil.GreaterThan(newHeight, maxHeight)) newHeight = maxHeight;
+
+            cellsPresenter.Height = newHeight;
+        }
+    }
+
+    internal void OnRowResizeCompleted(bool canceled)
+    {
+        var cellsPresenter = CellsPresenter;
+        if (cellsPresenter != null && canceled) cellsPresenter.Height = _cellsPresenterResizeHeight;
+    }
+
+    internal void OnRowResizeReset()
+    {
+        var cellsPresenter = CellsPresenter;
+        if (cellsPresenter != null)
+        {
+            cellsPresenter.ClearValue(HeightProperty);
+            DataGridOwner?.ItemAttachedStorage.ClearValue(Item, HeightProperty);
+        }
+    }
+
+
+    protected internal virtual void OnColumnsChanged(ObservableCollection<DataGridColumn> columns,
+        NotifyCollectionChangedEventArgs e)
+    {
+        var cellsPresenter = CellsPresenter;
+        cellsPresenter?.OnColumnsChanged(columns, e);
+    }
+
+
+    private static object OnCoerceHeaderStyle(DependencyObject d, object baseValue)
+    {
+        var row = (DataGridRow)d;
+        return DataGridHelper.GetCoercedTransferPropertyValue(
+            row,
+            baseValue,
+            HeaderStyleProperty,
+            row.DataGridOwner,
+            DataGrid.RowHeaderStyleProperty);
+    }
+
+    private static object OnCoerceHeaderTemplate(DependencyObject d, object baseValue)
+    {
+        var row = (DataGridRow)d;
+        return DataGridHelper.GetCoercedTransferPropertyValue(
+            row,
+            baseValue,
+            HeaderTemplateProperty,
+            row.DataGridOwner,
+            DataGrid.RowHeaderTemplateProperty);
+    }
+
+    private static object OnCoerceHeaderTemplateSelector(DependencyObject d, object baseValue)
+    {
+        var row = (DataGridRow)d;
+        return DataGridHelper.GetCoercedTransferPropertyValue(
+            row,
+            baseValue,
+            HeaderTemplateSelectorProperty,
+            row.DataGridOwner,
+            DataGrid.RowHeaderTemplateSelectorProperty);
+    }
+
+    private static object OnCoerceBackground(DependencyObject d, object baseValue)
+    {
+        var row = (DataGridRow)d;
+        var coercedValue = baseValue;
+
+        switch (row.AlternationIndex)
+        {
+            case 0:
+                coercedValue = DataGridHelper.GetCoercedTransferPropertyValue(
+                    row,
+                    baseValue,
+                    BackgroundProperty,
+                    row.DataGridOwner,
+                    DataGrid.RowBackgroundProperty);
+
+                break;
+            case 1:
+                coercedValue = DataGridHelper.GetCoercedTransferPropertyValue(
+                    row,
+                    baseValue,
+                    BackgroundProperty,
+                    row.DataGridOwner,
+                    DataGrid.AlternatingRowBackgroundProperty);
+
+                break;
+        }
+
+        return coercedValue;
+    }
+
+    private static object OnCoerceValidationErrorTemplate(DependencyObject d, object baseValue)
+    {
+        var row = (DataGridRow)d;
+        return DataGridHelper.GetCoercedTransferPropertyValue(
+            row,
+            baseValue,
+            ValidationErrorTemplateProperty,
+            row.DataGridOwner,
+            DataGrid.RowValidationErrorTemplateProperty);
+    }
+
+    private static object OnCoerceDetailsTemplate(DependencyObject d, object baseValue)
+    {
+        var row = (DataGridRow)d;
+        return DataGridHelper.GetCoercedTransferPropertyValue(
+            row,
+            baseValue,
+            DetailsTemplateProperty,
+            row.DataGridOwner,
+            DataGrid.RowDetailsTemplateProperty);
+    }
+
+    private static object OnCoerceDetailsTemplateSelector(DependencyObject d, object baseValue)
+    {
+        var row = (DataGridRow)d;
+        return DataGridHelper.GetCoercedTransferPropertyValue(
+            row,
+            baseValue,
+            DetailsTemplateSelectorProperty,
+            row.DataGridOwner,
+            DataGrid.RowDetailsTemplateSelectorProperty);
+    }
+
+    private static object OnCoerceDetailsVisibility(DependencyObject d, object baseValue)
+    {
+        var row = (DataGridRow)d;
+        var visibility = DataGridHelper.GetCoercedTransferPropertyValue(
+            row,
+            baseValue,
+            DetailsVisibilityProperty,
+            row.DataGridOwner,
+            DataGrid.RowDetailsVisibilityModeProperty);
+
+        if (visibility is DataGridRowDetailsVisibilityMode visibilityMode)
+        {
+            var hasDetailsTemplate = row.DetailsTemplate != null || row.DetailsTemplateSelector != null;
+            var isRealItem = row.Item != CollectionView.NewItemPlaceholder;
+            visibility = visibilityMode switch
+            {
+                DataGridRowDetailsVisibilityMode.Collapsed => Visibility.Collapsed,
+                DataGridRowDetailsVisibilityMode.Visible => hasDetailsTemplate && isRealItem
+                    ? Visibility.Visible
+                    : Visibility.Collapsed,
+                DataGridRowDetailsVisibilityMode.VisibleWhenSelected => row.IsSelected && hasDetailsTemplate &&
+                                                                        isRealItem
+                    ? Visibility.Visible
+                    : Visibility.Collapsed,
+                _ => Visibility.Collapsed
+            };
+        }
+
+        return visibility;
+    }
+
+    private static object OnCoerceVisibility(DependencyObject d, object baseValue)
+    {
+        var row = (DataGridRow)d;
+        var owningDataGrid = row.DataGridOwner;
+        if (row.Item == CollectionView.NewItemPlaceholder && owningDataGrid != null)
+            return owningDataGrid.PlaceholderVisibility;
+
+        return baseValue;
+    }
+
+    private static object OnCoerceShouldCacheContainerSize(DependencyObject d, object baseValue)
+    {
+        var row = (DataGridRow)d;
+        if (row.Item == CollectionView.NewItemPlaceholder) return false;
+
+        return baseValue;
+    }
+
+
+    private static void OnNotifyRowPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        (d as DataGridRow).NotifyPropertyChanged(d, e, DataGridNotificationTarget.Rows);
+    }
+
+    private static void OnNotifyRowAndRowHeaderPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        (d as DataGridRow).NotifyPropertyChanged(d, e,
+            DataGridNotificationTarget.Rows | DataGridNotificationTarget.RowHeaders);
+    }
+
+    private static void OnNotifyDetailsTemplatePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var row = (DataGridRow)d;
+        row.NotifyPropertyChanged(row, e,
+            DataGridNotificationTarget.Rows | DataGridNotificationTarget.DetailsPresenter);
+
+        // It only makes sense to fire UnloadingRowDetails if the row details are already loaded. The same is true for LoadingRowDetails,
+        // since making row details visible will take care of firing LoadingRowDetails.
+        if (row.DetailsLoaded &&
+            d.GetValue(e.Property) == e.NewValue)
+        {
+            row.DataGridOwner?.OnUnloadingRowDetailsWrapper(row);
+            if (e.NewValue != null)
+                // Invoke LoadingRowDetails, but only after the details template is expanded (so DetailsElement will be available).
+                Dispatcher.CurrentDispatcher.BeginInvoke(
+                    new DispatcherOperationCallback(DataGrid.DelayedOnLoadingRowDetails), DispatcherPriority.Loaded,
+                    row);
+        }
+    }
+
+    private static void OnNotifyDetailsVisibilityChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var row = (DataGridRow)d;
+
+        // Notify the DataGrid at Loaded priority so the template has time to expland.
+        Dispatcher.CurrentDispatcher.BeginInvoke(new DispatcherOperationCallback(DelayedRowDetailsVisibilityChanged),
+            DispatcherPriority.Loaded, row);
+        row.NotifyPropertyChanged(d, e, DataGridNotificationTarget.Rows | DataGridNotificationTarget.DetailsPresenter);
+    }
+
+    private static object DelayedRowDetailsVisibilityChanged(object arg)
+    {
+        var row = (DataGridRow)arg;
+        var dataGrid = row.DataGridOwner;
+        var detailsElement = row.DetailsPresenter?.DetailsElement;
+        if (dataGrid != null)
+        {
+            var detailsEventArgs = new DataGridRowDetailsEventArgs(row, detailsElement);
+            dataGrid.OnRowDetailsVisibilityChanged(detailsEventArgs);
+        }
+
+        return null;
+    }
+
+    internal void NotifyPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e,
+        DataGridNotificationTarget target)
+    {
+        NotifyPropertyChanged(d, string.Empty, e, target);
+    }
+
+    internal void NotifyPropertyChanged(DependencyObject d, string propertyName, DependencyPropertyChangedEventArgs e,
+        DataGridNotificationTarget target)
+    {
+        if (DataGridHelper.ShouldNotifyRows(target))
+        {
+            if (e.Property == DataGrid.RowBackgroundProperty ||
+                e.Property == DataGrid.AlternatingRowBackgroundProperty ||
+                e.Property == BackgroundProperty || e.Property == AlternationIndexProperty)
+            {
+                DataGridHelper.TransferProperty(this, BackgroundProperty);
+            }
+            else if (e.Property == DataGrid.RowHeaderStyleProperty || e.Property == HeaderStyleProperty)
+            {
+                DataGridHelper.TransferProperty(this, HeaderStyleProperty);
+            }
+            else if (e.Property == DataGrid.RowHeaderTemplateProperty || e.Property == HeaderTemplateProperty)
+            {
+                DataGridHelper.TransferProperty(this, HeaderTemplateProperty);
+            }
+            else if (e.Property == DataGrid.RowHeaderTemplateSelectorProperty ||
+                     e.Property == HeaderTemplateSelectorProperty)
+            {
+                DataGridHelper.TransferProperty(this, HeaderTemplateSelectorProperty);
+            }
+            else if (e.Property == DataGrid.RowValidationErrorTemplateProperty ||
+                     e.Property == ValidationErrorTemplateProperty)
+            {
+                DataGridHelper.TransferProperty(this, ValidationErrorTemplateProperty);
+            }
+            else if (e.Property == DataGrid.RowDetailsTemplateProperty || e.Property == DetailsTemplateProperty)
+            {
+                DataGridHelper.TransferProperty(this, DetailsTemplateProperty);
+                DataGridHelper.TransferProperty(this, DetailsVisibilityProperty);
+            }
+            else if (e.Property == DataGrid.RowDetailsTemplateSelectorProperty ||
+                     e.Property == DetailsTemplateSelectorProperty)
+            {
+                DataGridHelper.TransferProperty(this, DetailsTemplateSelectorProperty);
+                DataGridHelper.TransferProperty(this, DetailsVisibilityProperty);
+            }
+            else if (e.Property == DataGrid.RowDetailsVisibilityModeProperty ||
+                     e.Property == DetailsVisibilityProperty || e.Property == IsSelectedProperty)
+            {
+                DataGridHelper.TransferProperty(this, DetailsVisibilityProperty);
+            }
+            else if (e.Property == ItemProperty)
+            {
+                OnItemChanged(e.OldValue, e.NewValue);
+            }
+            else if (e.Property == HeaderProperty)
+            {
+                OnHeaderChanged(e.OldValue, e.NewValue);
+            }
+            else if (e.Property == BindingGroupProperty)
+            {
+                // Re-run validation, but wait until Binding has occured.
+                Dispatcher.BeginInvoke(new DispatcherOperationCallback(DelayedValidateWithoutUpdate),
+                    DispatcherPriority.DataBind, e.NewValue);
+            }
+            else if (e.Property == IsEditingProperty ||
+                     e.Property == IsMouseOverProperty ||
+                     e.Property == IsKeyboardFocusWithinProperty)
+            {
+                UpdateVisualState();
+            }
+        }
+
+        if (DataGridHelper.ShouldNotifyDetailsPresenter(target)) DetailsPresenter?.NotifyPropertyChanged(d, e);
+
+        if (DataGridHelper.ShouldNotifyCellsPresenter(target) ||
+            DataGridHelper.ShouldNotifyCells(target) ||
+            DataGridHelper.ShouldRefreshCellContent(target))
+        {
+            var cellsPresenter = CellsPresenter;
+            cellsPresenter?.NotifyPropertyChanged(d, propertyName, e, target);
+        }
+
+        if (DataGridHelper.ShouldNotifyRowHeaders(target) && RowHeader != null) RowHeader.NotifyPropertyChanged(d, e);
+    }
+
+    private object DelayedValidateWithoutUpdate(object arg)
+    {
+        // Only validate if we have an Item.
+        var bindingGroup = (BindingGroup)arg;
+        if (bindingGroup != null && bindingGroup.Items.Count > 0) bindingGroup.ValidateWithoutUpdate();
+
+        return null;
+    }
+
+    private void SyncProperties(bool forcePrepareCells)
+    {
+        // Coerce all properties on Row that depend on values from the DataGrid
+        // Style is ok since it's equivalent to ItemContainerStyle and has already been invalidated.
+        DataGridHelper.TransferProperty(this, BackgroundProperty);
+        DataGridHelper.TransferProperty(this, HeaderStyleProperty);
+        DataGridHelper.TransferProperty(this, HeaderTemplateProperty);
+        DataGridHelper.TransferProperty(this, HeaderTemplateSelectorProperty);
+        DataGridHelper.TransferProperty(this, ValidationErrorTemplateProperty);
+        DataGridHelper.TransferProperty(this, DetailsTemplateProperty);
+        DataGridHelper.TransferProperty(this, DetailsTemplateSelectorProperty);
+        DataGridHelper.TransferProperty(this, DetailsVisibilityProperty);
+
+        CoerceValue(VisibilityProperty); // Handle NewItemPlaceholder case
+
+        RestoreAttachedItemValue(this, DetailsVisibilityProperty);
+
+        var cellsPresenter = CellsPresenter;
+        if (cellsPresenter != null)
+        {
+            cellsPresenter.SyncProperties(forcePrepareCells);
+            RestoreAttachedItemValue(cellsPresenter, HeightProperty);
+        }
+
+        DetailsPresenter?.SyncProperties();
+
+        RowHeader?.SyncProperties();
+    }
+
+    private static void OnIsSelectedChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        var row = (DataGridRow)sender;
+        var isSelected = (bool)e.NewValue;
+
+        if (isSelected && !row.IsSelectable)
+            throw new InvalidOperationException(SR.DataGridRow_CannotSelectRowWhenCells);
+
+        var grid = row.DataGridOwner;
+        if (grid != null && row.DataContext != null)
+            if (UIElementAutomationPeer.FromElement(grid) is DataGridAutomationPeer gridPeer)
+            {
+                var rowItemPeer =
+                    gridPeer.FindOrCreateItemAutomationPeer(row.DataContext) as DataGridItemAutomationPeer;
+                rowItemPeer?.RaisePropertyChangedEvent(
+                    SelectionItemPatternIdentifiers.IsSelectedProperty,
+                    (bool)e.OldValue,
+                    isSelected);
+            }
+
+        // Update the header's IsRowSelected property
+        row.NotifyPropertyChanged(row, e, DataGridNotificationTarget.Rows | DataGridNotificationTarget.RowHeaders);
+
+        // This will raise the appropriate selection event, which will
+        // bubble to the DataGrid. The base class Selector code will listen
+        // for these events and will update SelectedItems as necessary.
+        row.RaiseSelectionChangedEvent(isSelected);
+
+        row.UpdateVisualState();
+
+        // Update the header's IsRowSelected property
+        row.NotifyPropertyChanged(row, e, DataGridNotificationTarget.Rows | DataGridNotificationTarget.RowHeaders);
+    }
+
+    private void RaiseSelectionChangedEvent(bool isSelected)
+    {
+        if (isSelected)
+            OnSelected(new RoutedEventArgs(SelectedEvent, this));
+        else
+            OnUnselected(new RoutedEventArgs(UnselectedEvent, this));
+    }
+
+    public event RoutedEventHandler Selected
+    {
+        add => AddHandler(SelectedEvent, value);
+
+        remove => RemoveHandler(SelectedEvent, value);
+    }
+
+    protected virtual void OnSelected(RoutedEventArgs e)
+    {
+        RaiseEvent(e);
+    }
+
+    public event RoutedEventHandler Unselected
+    {
+        add => AddHandler(UnselectedEvent, value);
+
+        remove => RemoveHandler(UnselectedEvent, value);
+    }
+
+    protected virtual void OnUnselected(RoutedEventArgs e)
+    {
+        RaiseEvent(e);
+    }
+
+
+    protected override AutomationPeer OnCreateAutomationPeer()
+    {
+        return new DataGridRowAutomationPeer(this);
+    }
+
+
+    internal void ScrollCellIntoView(int index)
+    {
+        var cellsPresenter = CellsPresenter;
+        cellsPresenter?.ScrollCellIntoView(index);
+    }
+
+
+    protected override Size ArrangeOverride(Size arrangeBounds)
+    {
+        var dataGrid = DataGridOwner;
+        dataGrid?.QueueInvalidateCellsPanelHorizontalOffset();
+
+        return base.ArrangeOverride(arrangeBounds);
+    }
+
+
+    public int GetIndex()
+    {
+        var dataGridOwner = DataGridOwner;
+        if (dataGridOwner != null) return dataGridOwner.ItemContainerGenerator.IndexFromContainer(this);
+
+        return -1;
+    }
+
+    public static DataGridRow GetRowContainingElement(FrameworkElement element)
+    {
+        return DataGridHelper.FindVisualParent<DataGridRow>(element);
+    }
+
+    internal DataGridCell TryGetCell(int index)
+    {
+        var cellsPresenter = CellsPresenter;
+        if (cellsPresenter != null)
+            return cellsPresenter.ItemContainerGenerator.ContainerFromIndex(index) as DataGridCell;
+
+        return null;
+    }
+}

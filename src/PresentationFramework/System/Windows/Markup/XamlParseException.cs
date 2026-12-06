@@ -1,0 +1,411 @@
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+//
+// Description:
+//   Parser exceptions
+//
+
+using System.Reflection;
+using System.Runtime.Serialization;
+using System.Text;
+using MS.Internal;
+#if PBTCOMPILER
+namespace MS.Internal.Markup
+#else
+
+
+namespace System.Windows.Markup;
+#endif
+
+[Serializable]
+#if PBTCOMPILER
+internal class XamlParseException : SystemException
+#else
+public class XamlParseException : SystemException
+#endif
+{
+    public XamlParseException()
+    {
+    }
+
+    public XamlParseException(string message)
+        : base(message)
+    {
+    }
+
+    public XamlParseException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
+
+
+    public XamlParseException(string message, int lineNumber, int linePosition)
+        : this(message)
+    {
+        _lineNumber = lineNumber;
+        _linePosition = linePosition;
+    }
+
+
+    public XamlParseException(string message, int lineNumber, int linePosition, Exception innerException)
+        : this(message, innerException)
+    {
+        _lineNumber = lineNumber;
+        _linePosition = linePosition;
+    }
+
+    internal XamlParseException(string message, int lineNumber, int linePosition, Uri baseUri, Exception innerException)
+        : this(message, innerException)
+    {
+        _lineNumber = lineNumber;
+        _linePosition = linePosition;
+        _baseUri = baseUri;
+    }
+
+
+    public int LineNumber
+    {
+        get => _lineNumber;
+        internal set => _lineNumber = value;
+    }
+
+
+    public int LinePosition
+    {
+        get => _linePosition;
+        internal set => _linePosition = value;
+    }
+
+
+    public object KeyContext
+    {
+#if PBTCOMPILER
+        set { _keyContext = value; }
+#else
+        get { return _keyContext; }
+        internal set { _keyContext = value; }
+#endif
+    }
+
+    public string UidContext
+    {
+#if PBTCOMPILER
+        set { _uidContext = value; }
+#else
+        get { return _uidContext; }
+        internal set { _uidContext = value; }
+#endif
+    }
+
+    public string NameContext
+    {
+#if PBTCOMPILER
+        set { _nameContext = value; }
+#else
+        get { return _nameContext; }
+        internal set { _nameContext = value; }
+#endif
+    }
+
+    public Uri BaseUri
+    {
+#if PBTCOMPILER
+        set { _baseUri = value; }
+#else
+        get { return _baseUri; }
+        internal set { _baseUri = value; }
+#endif
+    }
+
+
+#pragma warning disable SYSLIB0051 // Type or member is obsolete
+    protected XamlParseException(
+        SerializationInfo info,
+        StreamingContext context
+    )
+        : base(info, context)
+    {
+        _lineNumber = info.GetInt32("Line");
+        _linePosition = info.GetInt32("Position");
+    }
+#pragma warning restore SYSLIB0051 // Type or member is obsolete
+
+#if ! PBTCOMPILER
+#else
+#endif
+#pragma warning disable CS0672 // Member overrides obsolete member
+#pragma warning disable SYSLIB0051 // Type or member is obsolete
+    public override void GetObjectData(SerializationInfo info, StreamingContext context)
+    {
+        base.GetObjectData(info, context);
+        info.AddValue("Line", _lineNumber);
+        info.AddValue("Position", _linePosition);
+    }
+#pragma warning restore SYSLIB0051 // Type or member is obsolete
+#pragma warning restore CS0672 // Member overrides obsolete member
+
+
+#if ! PBTCOMPILER
+    //
+    // Return the relative file path for current markup stream or file.
+    // If the stream comes from assembly resource with .baml extension, this method
+    // still reports .xaml.
+    // The purpose of this method is to help developer to debug a failed baml stream.
+    //
+    internal static string GetMarkupFilePath(Uri resourceUri)
+    {
+        var bamlFilePath = string.Empty;
+        var xamlFilePath = string.Empty;
+
+        if (resourceUri != null)
+        {
+            if (resourceUri.IsAbsoluteUri)
+                bamlFilePath = resourceUri.GetComponents(UriComponents.Path, UriFormat.Unescaped);
+            else
+                bamlFilePath = resourceUri.OriginalString;
+
+            // Replace the .baml with .xaml file extension.
+            xamlFilePath = bamlFilePath.Replace(BamlExt, XamlExt);
+
+            // Confirm the result has a .xaml file extension.
+            if (-1 == xamlFilePath.LastIndexOf(XamlExt, StringComparison.Ordinal))
+                xamlFilePath = string.Empty;
+        }
+
+        return xamlFilePath;
+    }
+
+
+    [Flags]
+    private enum ContextBits
+    {
+        Type = 1,
+        File = 2,
+        Line = 4
+    }
+
+    //
+    // Apply the context to the original error message.
+    // The context contains :
+    //          Current markup file 
+    //          Current element name in the markup file.
+    // 
+    internal static string GenerateErrorMessageContext(
+        int lineNumber,
+        int linePosition,
+        Uri baseUri,
+        XamlObjectIds xamlObjectIds,
+        Type objectType)
+    {
+        var message = " ";
+        var xamlFile = GetMarkupFilePath(baseUri);
+        string simpleObjectId = null;
+
+        // Calculate the simpleObjectId.  Use the object's name, key, Uid, or
+        // type name, whichever is available (in that order).
+
+        if (xamlObjectIds != null)
+        {
+            if (xamlObjectIds.Name != null)
+                simpleObjectId = xamlObjectIds.Name;
+            else if (xamlObjectIds.Key != null)
+                simpleObjectId = xamlObjectIds.Key.ToString();
+            else if (xamlObjectIds.Uid != null) simpleObjectId = xamlObjectIds.Uid;
+        }
+
+        if (simpleObjectId == null && objectType != null) simpleObjectId = objectType.ToString();
+
+        ContextBits flags = 0;
+
+        if (simpleObjectId != null)
+            flags |= ContextBits.Type;
+
+        if (!string.IsNullOrEmpty(xamlFile))
+            flags |= ContextBits.File;
+
+        if (lineNumber > 0)
+            flags |= ContextBits.Line;
+
+        switch (flags)
+        {
+            case 0:
+                message = string.Empty;
+                break;
+
+            case ContextBits.Type:
+                message = SR.Format(SR.ParserErrorContext_Type, simpleObjectId);
+                break;
+
+            case ContextBits.File:
+                message = SR.Format(SR.ParserErrorContext_File, xamlFile);
+                break;
+
+            case ContextBits.Type | ContextBits.File:
+                message = SR.Format(SR.ParserErrorContext_Type_File, simpleObjectId, xamlFile);
+                break;
+
+            case ContextBits.Line:
+                message = SR.Format(SR.ParserErrorContext_Line, lineNumber, linePosition);
+                break;
+
+            case ContextBits.Type | ContextBits.Line:
+                message = SR.Format(SR.ParserErrorContext_Type_Line, simpleObjectId, lineNumber, linePosition);
+                break;
+
+            case ContextBits.File | ContextBits.Line:
+                message = SR.Format(SR.ParserErrorContext_File_Line, xamlFile, lineNumber, linePosition);
+                break;
+
+            case ContextBits.Type | ContextBits.File | ContextBits.Line:
+                message = SR.Format(SR.ParserErrorContext_Type_File_Line, simpleObjectId, xamlFile, lineNumber,
+                    linePosition);
+                break;
+        }
+
+        return message;
+    }
+
+#endif
+
+
+    //
+    // This method creates a XamlParseException and throws it.  If provided, it incorporates 
+    // the information such as baseUri and elementName into the exception, possibly in the exception
+    // message, and always in the XamlParseException itself.  When an inner exception is provided,
+    // we incorporate its Message into the XamlParseException's message.
+    //
+    // When an exception is thrown during xaml load (compile), we simply identify its location with
+    // the line number and position.  When an exception is thrown at runtime (baml load),
+    // we identify its location with as much information as we can, since we don't have line numbers
+    // available.  So the following identifying information is provided, if available:  BaseUri,
+    // nearest x:Uid in context, nearest x:Name, and nearest x:Key.
+    //
+
+    internal static void ThrowException(
+        string message,
+        Exception innerException,
+        int lineNumber,
+        int linePosition,
+        Uri baseUri,
+        XamlObjectIds currentXamlObjectIds,
+        XamlObjectIds contextXamlObjectIds,
+        Type objectType
+    )
+    {
+        // If there's an inner exception, we'll append its message to our own.
+
+        if (innerException != null && innerException.Message != null)
+        {
+            StringBuilder sb = new(message);
+            if (innerException.Message != string.Empty) sb.Append(' ');
+
+            sb.Append(innerException.Message);
+
+            message = sb.ToString();
+        }
+
+        // If we have line numbers, then we are
+        // parsing a xaml file where the line number has been explicitly set, so
+        // throw a xaml exception.  Otherwise we are parsing a baml file, or we
+        // don't know what the line number is.
+
+        XamlParseException xamlParseException;
+
+#if !PBTCOMPILER
+        var contextMessage = GenerateErrorMessageContext(
+            lineNumber,
+            linePosition,
+            baseUri,
+            currentXamlObjectIds,
+            objectType);
+
+        message = $"{message}  {contextMessage}";
+
+#endif
+
+        // If the exception was a XamlParse exception on the other
+        // side of a Reflection Invoke, then just pull up the Parse exception.
+        if (innerException is TargetInvocationException && innerException.InnerException is XamlParseException)
+        {
+            xamlParseException = (XamlParseException)innerException.InnerException;
+        }
+        else
+        {
+            if (lineNumber > 0)
+            {
+                xamlParseException = new XamlParseException(message, lineNumber, linePosition, innerException);
+            }
+            else
+            {
+#if PBTCOMPILER
+                throw new InvalidOperationException(message);
+#else
+                xamlParseException = new XamlParseException(message, innerException);
+#endif
+            }
+        }
+
+        // Fill in the exception with some more runtime-context information.
+        if (contextXamlObjectIds != null)
+        {
+            xamlParseException.NameContext = contextXamlObjectIds.Name;
+            xamlParseException.UidContext = contextXamlObjectIds.Uid;
+            xamlParseException.KeyContext = contextXamlObjectIds.Key;
+        }
+
+        xamlParseException.BaseUri = baseUri;
+
+
+#if !PBTCOMPILER
+        if (TraceMarkup.IsEnabled)
+            TraceMarkup.TraceActivityItem(TraceMarkup.ThrowException,
+                xamlParseException);
+#endif
+
+        throw xamlParseException;
+    }
+
+    //
+    // Runtime (baml loader) ThrowException wrapper that takes an inner exception and
+    // incorporates context from the ParserContext.
+    //
+
+#if !PBTCOMPILER
+    internal static void ThrowException(ParserContext parserContext, int lineNumber, int linePosition, string message,
+        Exception innerException)
+    {
+        ThrowException(
+            message,
+            innerException,
+            lineNumber,
+            linePosition);
+    }
+#endif
+
+    //
+    // Convenience ThrowException wrapper that just takes the message, inner exception, and line number.
+    //
+
+    internal static void ThrowException(
+        string message,
+        Exception innerException,
+        int lineNumber,
+        int linePosition)
+    {
+        ThrowException(message, innerException, lineNumber, linePosition,
+            null, null, null, null);
+    }
+
+
+    internal const string BamlExt = ".baml";
+    internal const string XamlExt = ".xaml";
+
+
+    private int _lineNumber;
+    private int _linePosition;
+    private object _keyContext;
+    private string _uidContext;
+    private string _nameContext;
+    private Uri _baseUri;
+}

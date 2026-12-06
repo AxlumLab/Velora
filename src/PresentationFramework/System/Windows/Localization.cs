@@ -1,0 +1,116 @@
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+//
+//
+//
+// Description: Localization.Comments & Localization.Attributes attached properties
+//
+//
+
+using System.Runtime.CompilerServices;
+using MS.Internal.Globalization;
+// ConditionalWeakTable
+
+namespace System.Windows;
+
+//
+// Note: the class name and property name must be kept in sync'ed with
+// Framework\MS\Internal\Globalization\LocalizationComments.cs file.
+// Compiler checks for them by literal string comparisons.
+//
+public static class Localization
+{
+    public static readonly DependencyProperty CommentsProperty =
+        DependencyProperty.RegisterAttached(
+            "Comments",
+            typeof(string),
+            typeof(Localization)
+        );
+
+    public static readonly DependencyProperty AttributesProperty =
+        DependencyProperty.RegisterAttached(
+            "Attributes",
+            typeof(string),
+            typeof(Localization)
+        );
+
+
+    private static readonly ConditionalWeakTable<object, string> _commentsOnObjects = new();
+    private static readonly ConditionalWeakTable<object, string> _attributesOnObjects = new();
+
+    [AttachedPropertyBrowsableForType(typeof(object))]
+    public static string GetComments(object element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+
+        return GetValue(element, CommentsProperty);
+    }
+
+    public static void SetComments(object element, string comments)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+
+        LocComments.ParsePropertyComments(comments);
+        SetValue(element, CommentsProperty, comments);
+    }
+
+    [AttachedPropertyBrowsableForType(typeof(object))]
+    public static string GetAttributes(object element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+
+        return GetValue(element, AttributesProperty);
+    }
+
+    public static void SetAttributes(object element, string attributes)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+
+        LocComments.ParsePropertyLocalizabilityAttributes(attributes);
+        SetValue(element, AttributesProperty, attributes);
+    }
+
+    private static string GetValue(object element, DependencyProperty property)
+    {
+        if (element is DependencyObject dependencyObject)
+            // For DO, get the value from the property system
+            return (string)dependencyObject.GetValue(property);
+
+        // For objects, get the value from our own hashtable
+        string result;
+        if (property == CommentsProperty)
+        {
+            _commentsOnObjects.TryGetValue(element, out result);
+        }
+        else
+        {
+            Debug.Assert(property == AttributesProperty);
+            _attributesOnObjects.TryGetValue(element, out result);
+        }
+
+        return result;
+    }
+
+    private static void SetValue(object element, DependencyProperty property, string value)
+    {
+        if (element is DependencyObject dependencyObject)
+        {
+            // For DO, store the value in the property system
+            dependencyObject.SetValue(property, value);
+            return;
+        }
+
+        // For other objects, store the value in our own hashtable
+        if (property == CommentsProperty)
+        {
+            _commentsOnObjects.Remove(element);
+            _commentsOnObjects.Add(element, value);
+        }
+        else
+        {
+            _attributesOnObjects.Remove(element);
+            _attributesOnObjects.Add(element, value);
+        }
+    }
+}

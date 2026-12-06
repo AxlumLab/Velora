@@ -1,0 +1,30 @@
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+//
+// Description:
+//      NotifyDataErrorValidationRule is used when a ValidationError is the result of
+//      a data error in the source item itself as exposed by INotifyDataErrorInfo.
+//
+
+using System.Globalization;
+
+namespace System.Windows.Controls;
+
+public sealed class NotifyDataErrorValidationRule : ValidationRule
+{
+    internal static readonly NotifyDataErrorValidationRule Instance = new();
+
+    public NotifyDataErrorValidationRule() : base(ValidationStep.UpdatedValue, true)
+    {
+    }
+
+    public override ValidationResult Validate(object value, CultureInfo cultureInfo)
+    {
+        // this rule should never actually be called.  The errors from INotifyDataErrorInfo
+        // are obtained by listening to the ErrorsChanged event, not from running a rule.
+        // But we need to define this method (it's abstract in the base class), and we
+        // need to return something.  ValidResult does the least harm.
+        return ValidationResult.ValidResult;
+    }
+}

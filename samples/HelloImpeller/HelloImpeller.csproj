@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Wpf.Platform\Wpf.Platform.csproj"/>
+        <ProjectReference Include="..\..\src\Wpf.Backend.Impeller\Wpf.Backend.Impeller.csproj"/>
+    </ItemGroup>
+</Project>

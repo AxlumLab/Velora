@@ -1,0 +1,64 @@
+﻿<Page
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:netmusiconline.pages"
+      xmlns:ui="http://schemas.modernwpf.com/2019" x:Class="netmusiconline.pages.makerdetil"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="makerdetil">
+
+    <Grid>
+
+        <ui:PersonPicture x:Name="avstart" Margin="10,10,0,0" Height="100" Width="105" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+        <TabControl Style="{StaticResource TabControlPivotStyle}" Margin="119,10,10,10">
+            <TabItem Header="热门50曲">
+                <Grid>
+                    <ListView x:Name="hot50count" Margin="10,10,10,71">
+                        <ListView.Resources>
+                            <Style TargetType="{x:Type GridViewColumnHeader}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </Style>
+                        </ListView.Resources>
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Width="500"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                    <StackPanel
+                x:Name="Control1"
+                Orientation="Horizontal" Height="66" VerticalAlignment="Bottom">
+                        <ui:AppBarButton x:Name="playa" Click="Playa_Click" Label="播放" Icon="Play" />
+                        <ui:AppBarButton IsEnabled="False" x:Name="playadd" Label="添加到歌单" Click="Playadd_Click"  Icon="Add" />
+                        <!--<ui:AppBarButton Name="staff"  Click="Staff_Click" Label="STAFF" Icon="Contact2" />
+            <ui:AppBarSeparator />
+            <ui:AppBarButton Visibility="Hidden" Name="change" Click="Change_Click" Label="更换播放源" Icon="Refresh" />-->
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="专辑">
+                <Grid >
+                    <TextBlock HorizontalAlignment="Left" Margin="10,10,0,0" TextWrapping="Wrap" FontSize="18" FontFamily="SogoeUI" Text="未来会加入哦!" VerticalAlignment="Top"/>
+
+                </Grid>
+            </TabItem>
+            <TabItem Header="简介">
+                <Grid >
+                    <RichTextBox x:Name="intro" Margin="10" IsReadOnly="True">
+                        <FlowDocument>
+                            <Paragraph>
+                                <Run Text="简介"/>
+                            </Paragraph>
+                        </FlowDocument>
+                    </RichTextBox>
+                </Grid>
+            </TabItem>
+            
+
+
+        </TabControl>
+
+    </Grid>
+</Page>

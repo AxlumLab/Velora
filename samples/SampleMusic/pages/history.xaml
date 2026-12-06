@@ -1,0 +1,38 @@
+﻿<Page
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:netmusiconline.pages"
+      xmlns:ui="http://schemas.modernwpf.com/2019" x:Class="netmusiconline.pages.history"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="history">
+
+    <Grid>
+        <ListView x:Name="mainlist" Margin="10,10,10,73">
+            <ListView.Resources>
+                <Style TargetType="{x:Type GridViewColumnHeader}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Style>
+            </ListView.Resources>
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Width="500"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+
+        <StackPanel
+            x:Name="Control1"
+            Orientation="Horizontal" Height="66" VerticalAlignment="Bottom">
+            <ui:AppBarButton x:Name="playa" Click="Playa_Click" Label="播放" Icon="Play" />
+            <ui:AppBarSeparator />
+            <ui:AppBarButton x:Name="delete" Click="Delete_Click" Label="清空" Icon="Delete" />
+            <!--<ui:AppBarButton Name="staff"  Click="Staff_Click" Label="STAFF" Icon="Contact2" />
+            <ui:AppBarSeparator />
+            <ui:AppBarButton Visibility="Hidden" Name="change" Click="Change_Click" Label="更换播放源" Icon="Refresh" />-->
+        </StackPanel>
+
+    </Grid>
+</Page>

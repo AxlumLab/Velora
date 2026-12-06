@@ -1,0 +1,104 @@
+﻿<Window x:Class="netmusiconline.MainWindow"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+
+                      ui:WindowHelper.UseModernWindowStyle="True"
+        
+                      BorderThickness="4"
+                      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                      xmlns:ui="http://schemas.modernwpf.com/2019"
+                      Title="NeTMusic"
+                      Width="1060.75"
+                      Height="572"
+                      WindowStartupLocation="CenterScreen"
+                      mc:Ignorable="d" MinWidth="1060.75"
+                      MinHeight="572">
+    <!---->
+<Grid Name="bck">
+             <ui:NavigationView x:Name="menu"     
+                       IsBackEnabled="False"
+                                   IsBackButtonVisible="Collapsed"
+                                   SelectionChanged="Menu_SelectionChanged"
+                                   PaneTitle="NeTMusic"
+                                   IsTitleBarAutoPaddingEnabled="False"
+                                   PaneDisplayMode="Auto" ExpandedModeThresholdWidth="250"
+                                   IsTabStop="False" Margin="0,0,0,74">
+        <ui:NavigationView.MenuItems>
+            <ui:NavigationViewItem Content="主页" Tag="SamplePage1" x:Name="SamplePage1Item">
+                <ui:NavigationViewItem.Icon>
+                    <ui:SymbolIcon Symbol="Home" />
+                </ui:NavigationViewItem.Icon>
+            </ui:NavigationViewItem>
+            <ui:NavigationViewItem Content="搜索" Tag="SamplePage2" x:Name="SamplePage2Item"
+                                               SelectsOnInvoked="True">
+                <ui:NavigationViewItem.Icon>
+                    <ui:SymbolIcon Symbol="Find" />
+                </ui:NavigationViewItem.Icon>
+            </ui:NavigationViewItem>
+            <ui:NavigationViewItem Content="历史记录" Tag="SamplePage3" x:Name="smp3">
+                <ui:NavigationViewItem.Icon>
+                    <ui:SymbolIcon Symbol="Play" />
+                </ui:NavigationViewItem.Icon>
+            </ui:NavigationViewItem>
+        </ui:NavigationView.MenuItems>
+                 
+                 
+    <ui:Frame x:Name="shower" >
+        <ui:Frame.ContentTransitions>
+            <ui:TransitionCollection>
+                <ui:NavigationThemeTransition >
+                    <ui:DrillInNavigationTransitionInfo/>
+                </ui:NavigationThemeTransition>
+            </ui:TransitionCollection>
+        </ui:Frame.ContentTransitions>
+    </ui:Frame>
+
+
+    </ui:NavigationView>
+    <Grid Height="74" Name="musicfull" VerticalAlignment="Bottom" MouseEnter="Grid_MouseEnter" MouseLeave="Grid_MouseLeave" Margin="0,0,0,0.5" >
+                <TextBlock FontSize="18" HorizontalAlignment="Left" x:Name="l1" Text="" Width="232" Margin="70,10,0,10" Background="{x:Null}"  FontFamily="Segoe UI" MouseDown="L1_MouseDown_1"/>
+                <Slider x:Name="sliderPosition" 
+                ValueChanged="SliderPosition_ValueChanged" Margin="489,22,268,20"  BorderBrush="Black"/>
+                <Button x:Name="b2" Width="46"  Margin="372,14,0,14" Click="B2_Click" Height="46" Background="{x:Null}" Canvas.Left="60" Canvas.Top="-2" HorizontalAlignment="Left">
+                            <ui:FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE768;"/>
+                        </Button>    
+                <Button  x:Name="b3"  Margin="426,14,0,14"  Click="B3_Click" Height="46" Background="{x:Null}" BorderBrush="{x:Null}" Canvas.Left="256" Canvas.Top="-3" HorizontalAlignment="Left" Width="42">
+                    <ui:FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE893;" />
+                </Button>
+                <Button x:Name="lrcshow"    Click="Lrcshow_Click" Width="45" Height="46" Background="{x:Null}" BorderBrush="{x:Null}" Canvas.Left="723" Canvas.Top="4" Margin="0,4,5,4" HorizontalAlignment="Right">
+                    <ui:FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE712;"/>
+                </Button>
+                <Button  x:Name="playalllist" VerticalAlignment="Top"   Click="Playalllist_Click" Height="46" BorderBrush="{x:Null}" Background="{x:Null}" Canvas.Left="773" Canvas.Top="4" Margin="0,14,105,0" HorizontalAlignment="Right" Width="51">
+                    <ui:FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xEA37;"/>
+                </Button>
+                <Button x:Name="message"    Click="Message_Click" Width="45" Height="46" Background="{x:Null}" BorderBrush="{x:Null}" Canvas.Left="674" Canvas.Top="4" Margin="0,14,55,14" HorizontalAlignment="Right">
+                    <ui:FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE8BD;"/>
+                </Button>
+                <Button  x:Name="backk" Width="46" Height="46" Background="{x:Null}" BorderBrush="{x:Null}" Canvas.Left="164" Canvas.Top="2" Margin="318,14,0,0" Click="Backk_Click" VerticalAlignment="Top" HorizontalAlignment="Left">
+                    <ui:FontIcon x:Name="back" FontFamily="Segoe MDL2 Assets" Glyph="&#xE892;"/>
+                </Button>
+                <TextBlock TextAlignment="Center"  x:Name="time" Text="" Height="32" VerticalAlignment="Top" Margin="0,22,161,0" Background="{x:Null}"  FontSize="18" FontFamily="Segoe UI" HorizontalAlignment="Right" Width="90"/>
+                <Image x:Name="cw" Width="50" Height="50" HorizontalAlignment="Left" Margin="10,10,0,10" MouseDown="Cw_MouseDown" />
+            </Grid>
+            
+             <Grid Visibility="Hidden">
+                        <ListView x:Name="playalllist_list" Canvas.Left="10" Canvas.Top="59" Margin="65,10,10,45">
+                            <ListView.Resources>
+                                <Style TargetType="{x:Type GridViewColumnHeader}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </Style>
+                            </ListView.Resources>
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Width="200"/>
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                        <Button  x:Name="playlist_delete" Content="删除" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Foreground="#FF585559" Click="Playlist_delete_Click" Height="30" Canvas.Left="10" Canvas.Top="370" Margin="65,0,10,10"/>
+
+                    </Grid>
+        </Grid>
+   
+
+</Window>

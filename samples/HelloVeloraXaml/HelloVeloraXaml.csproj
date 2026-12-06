@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <AdditionalFiles Include="**\*.xaml"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Wpf.Platform\Wpf.Platform.csproj"/>
+        <ProjectReference Include="..\..\src\Wpf.Backend.Impeller\Wpf.Backend.Impeller.csproj"/>
+        <ProjectReference Include="..\..\src\WindowsBase\WindowsBase.csproj"/>
+        <ProjectReference Include="..\..\src\PresentationCore\PresentationCore.csproj"/>
+        <ProjectReference Include="..\..\src\PresentationFramework\PresentationFramework.csproj"/>
+        <ProjectReference Include="..\..\src\Velora.Xaml.Generator\Velora.Xaml.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false"/>
+    </ItemGroup>
+</Project>

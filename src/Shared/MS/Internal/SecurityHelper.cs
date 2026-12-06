@@ -1,0 +1,207 @@
+﻿// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses this file to you under the MIT license.
+
+/***************************************************************************\
+*
+* Purpose:  Helper functions that require elevation but are safe to use.
+*
+\***************************************************************************/
+
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Security;
+#if !PBTCOMPILER
+using MS.Win32;
+#endif
+
+#if PRESENTATION_CORE
+using MS.Internal.PresentationCore;
+#endif
+
+#if PRESENTATIONFRAMEWORK_ONLY
+using System.Diagnostics;
+using System.Windows;
+using MS.Internal.Utility; // BindUriHelper
+using MS.Internal.AppModel;
+#endif
+
+#if REACHFRAMEWORK
+using MS.Internal.Utility;
+#endif
+#if WINDOWS_BASE
+using Microsoft.Win32;
+// This existed originally to allow FontCache service to 
+// see the WindowsBase variant of this class. We no longer have
+// a FontCache service, but over time other parts of WPF might
+// have started to depend on this, so we leave it as-is for 
+// compat. 
+#endif
+
+// The SecurityHelper class differs between assemblies and could not actually be
+//  shared, so it is duplicated across namespaces to prevent name collision.
+// This duplication seems hardly necessary now. We should continue
+// trying to reduce it by pushing things from Framework to Core (whenever it makes sense).
+#if WINDOWS_BASE
+namespace MS.Internal.WindowsBase
+#elif PRESENTATION_CORE
+namespace MS.Internal // Promote the one from PresentationCore as the default to use.
+#elif PRESENTATIONFRAMEWORK
+namespace MS.Internal.PresentationFramework
+#elif PBTCOMPILER
+namespace MS.Internal.PresentationBuildTasks
+#elif REACHFRAMEWORK
+namespace MS.Internal.ReachFramework
+#elif DRT
+namespace MS.Internal.Drt
+#else
+#error Class is being used from an unknown assembly.
+#endif
+{
+
+
+internal static class SecurityHelper
+{
+#if PRESENTATION_CORE
+    internal static Uri GetBaseDirectory(AppDomain domain)
+    {
+        Uri appBase = null;
+        appBase = new Uri(domain.BaseDirectory);
+        return appBase;
+    }
+
+    internal static int MapUrlToZoneWrapper(Uri uri)
+    {
+        var targetZone = NativeMethods.URLZONE_LOCAL_MACHINE; // fail securely this is the most priveleged zone
+        var hr = NativeMethods.S_OK;
+        object curSecMgr = null;
+        hr = UnsafeNativeMethods.CoInternetCreateSecurityManager(
+            null,
+            out curSecMgr,
+            0);
+        if (NativeMethods.Failed(hr))
+            throw new Win32Exception(hr);
+
+        UnsafeNativeMethods.IInternetSecurityManager pSec = (UnsafeNativeMethods.IInternetSecurityManager)curSecMgr;
+
+        var uriString = BindUriHelper.UriToString(uri);
+        //
+        // special case the condition if file is on local machine or UNC to ensure that content with mark of the web
+        // does not yield with an internet zone result
+        //
+        if (uri.IsFile)
+            pSec.MapUrlToZone(uriString, out targetZone, NativeMethods.MUTZ_NOSAVEDFILECHECK);
+        else
+            pSec.MapUrlToZone(uriString, out targetZone, 0);
+        //
+        // This is the condition for Invalid zone
+        //
+        if (targetZone < 0) throw new SecurityException(SR.Invalid_URI);
+        pSec = null;
+        curSecMgr = null;
+        return targetZone;
+    }
+#endif
+
+#if DRT
+        internal static int SizeOf(Type t)
+        {
+            return Marshal.SizeOf(t);
+        }
+#endif
+
+#if DRT
+        internal static int SizeOf(Object o)
+        {
+            return Marshal.SizeOf(o);
+        }
+#endif
+
+#if WINDOWS_BASE || PRESENTATION_CORE || PRESENTATIONFRAMEWORK
+    internal static Exception GetExceptionForHR(int hr)
+    {
+        return Marshal.GetExceptionForHR(hr, new IntPtr(-1));
+    }
+#endif
+
+#if WINDOWS_BASE || PRESENTATION_CORE
+    internal static void ThrowExceptionForHR(int hr)
+    {
+        Marshal.ThrowExceptionForHR(hr, new IntPtr(-1));
+    }
+
+    internal static int GetHRForException(Exception exception)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+
+        // GetHRForException fills a per thread IErrorInfo object with data from the exception
+        // The exception may contain security sensitive data like full file paths that we do not
+        // want to leak into an IErrorInfo
+        var hr = Marshal.GetHRForException(exception);
+
+        // Call GetHRForException a second time with a security safe exception object
+        // to make sure the per thread IErrorInfo is cleared of security sensitive data
+        Marshal.GetHRForException(new Exception());
+
+        return hr;
+    }
+
+#endif
+
+#if PRESENTATIONFRAMEWORK
+    internal
+        static
+        void
+        ShowMessageBoxHelper(
+            Window parent,
+            string text,
+            string title,
+            MessageBoxButton buttons,
+            MessageBoxImage image
+        )
+    {
+        // if we have a known parent window set, let's use it when alerting the user.
+        if (parent != null)
+            MessageBox.Show(parent, text, title, buttons, image);
+        else
+            MessageBox.Show(text, title, buttons, image);
+    }
+
+    internal
+        static
+        void
+        ShowMessageBoxHelper(
+            IntPtr parentHwnd,
+            string text,
+            string title,
+            MessageBoxButton buttons,
+            MessageBoxImage image
+        )
+    {
+        // NOTE: the last param must always be MessageBoxOptions.None for this to be considered TreatAsSafe
+        MessageBox.ShowCore(parentHwnd, text, title, buttons, image, MessageBoxResult.None, MessageBoxOptions.None);
+    }
+#endif
+
+#if WINDOWS_BASE
+    internal static object ReadRegistryValue(RegistryKey baseRegistryKey, string keyName, string valueName)
+    {
+#if WPF_XPLAT
+        return null;
+#else
+            object value = null;
+
+            RegistryKey key = baseRegistryKey.OpenSubKey(keyName);
+            if (key != null)
+            {
+                using( key )
+                {
+                    value = key.GetValue(valueName);
+                }
+            }
+
+            return value;
+#endif
+    }
+#endif // WINDOWS_BASE
+}
+}
