@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <RootNamespace>System.Windows.Presentation</RootNamespace>
+        <AssemblyName>System.Windows.Presentation</AssemblyName>
+        <EnableDefaultItems>false</EnableDefaultItems>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>disable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Include="System\Windows\Threading\DispatcherExtensions.cs"/>
+        <Compile Include="System\Windows\Threading\TaskExtensions.cs"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\WindowsBase\WindowsBase.csproj"/>
+    </ItemGroup>
+</Project>

@@ -15,7 +15,8 @@ public sealed class ZeroWin32AuditTests
         "UIAutomationProvider.dll",
         "WindowsBase.dll",
         "PresentationCore.dll",
-        "PresentationFramework.dll"
+        "PresentationFramework.dll",
+        "System.Windows.Presentation.dll"
     ];
 
     [Theory]

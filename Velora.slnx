@@ -14,6 +14,7 @@
     <Folder Name="/src/">
         <Project Path="src/PresentationCore/PresentationCore.csproj"/>
         <Project Path="src/PresentationFramework/PresentationFramework.csproj"/>
+        <Project Path="src/System.Windows.Presentation/System.Windows.Presentation.csproj"/>
         <Project Path="src/System.Windows.Primitives/System.Windows.Primitives.csproj"/>
         <Project Path="src/System.Xaml/System.Xaml.csproj"/>
         <Project Path="src/Velora.Compat.Win32/Velora.Compat.Win32.csproj"/>
