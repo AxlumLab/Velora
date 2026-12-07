@@ -493,6 +493,20 @@ fn pick_gl_config(gl_display: &Display) -> Result<glutin::config::Config, WpfRes
             .with_alpha_size(8)
             .with_depth_size(0)
             .with_stencil_size(8)
+            .with_multisampling(4)
+            .with_api(ConfigApi::GLES3)
+            .build(),
+        ConfigTemplateBuilder::new()
+            .with_alpha_size(8)
+            .with_depth_size(0)
+            .with_stencil_size(8)
+            .with_multisampling(2)
+            .with_api(ConfigApi::GLES3)
+            .build(),
+        ConfigTemplateBuilder::new()
+            .with_alpha_size(8)
+            .with_depth_size(0)
+            .with_stencil_size(8)
             .with_api(ConfigApi::GLES3)
             .build(),
         ConfigTemplateBuilder::new()
@@ -505,7 +519,19 @@ fn pick_gl_config(gl_display: &Display) -> Result<glutin::config::Config, WpfRes
 
     for template in templates {
         if let Ok(configs) = unsafe { gl_display.find_configs(template) } {
-            if let Some(best) = configs.max_by_key(|c| (c.stencil_size(), c.alpha_size())) {
+            if let Some(best) = configs.max_by_key(|c| {
+                (
+                    c.num_samples().min(4),
+                    c.stencil_size(),
+                    c.alpha_size(),
+                )
+            }) {
+                tracing::info!(
+                    "Impeller GLES config selected: samples={}, stencil={}, alpha={}",
+                    best.num_samples(),
+                    best.stencil_size(),
+                    best.alpha_size()
+                );
                 return Ok(best);
             }
         }
