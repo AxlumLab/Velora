@@ -570,12 +570,18 @@ fn encode_display_list(
     resources: &RenderResources<'_>,
     cache: &mut ImpellerResourceCache,
 ) {
+    let mut scale_stack: Vec<(f32, f32)> = vec![(1.0, 1.0)];
+
     for cmd in &display_list.commands {
         match cmd {
             DisplayListCommand::Save => unsafe {
+                let top = *scale_stack.last().unwrap_or(&(1.0, 1.0));
+                scale_stack.push(top);
                 (api.dl_builder_save)(builder);
             },
             DisplayListCommand::SaveLayer { bounds, opacity } => unsafe {
+                let top = *scale_stack.last().unwrap_or(&(1.0, 1.0));
+                scale_stack.push(top);
                 let paint = (api.paint_new)();
                 if !paint.is_null() {
                     let color = ImpellerColor {
@@ -592,15 +598,28 @@ fn encode_display_list(
                 }
             },
             DisplayListCommand::Restore => unsafe {
+                if scale_stack.len() > 1 {
+                    scale_stack.pop();
+                }
                 (api.dl_builder_restore)(builder);
             },
             DisplayListCommand::Translate { dx, dy } => unsafe {
                 (api.dl_builder_translate)(builder, *dx, *dy);
             },
             DisplayListCommand::Scale { sx, sy } => unsafe {
+                if let Some(top) = scale_stack.last_mut() {
+                    top.0 *= sx.abs();
+                    top.1 *= sy.abs();
+                }
                 (api.dl_builder_scale)(builder, *sx, *sy);
             },
             DisplayListCommand::Transform(matrix) => unsafe {
+                if let Some(top) = scale_stack.last_mut() {
+                    let sx = (matrix.m11 * matrix.m11 + matrix.m12 * matrix.m12).sqrt();
+                    let sy = (matrix.m21 * matrix.m21 + matrix.m22 * matrix.m22).sqrt();
+                    top.0 *= sx;
+                    top.1 *= sy;
+                }
                 let m = to_impeller_matrix(*matrix);
                 (api.dl_builder_transform)(builder, &m);
             },
@@ -738,6 +757,8 @@ fn encode_display_list(
                 paint,
                 gradient: _,
             } => {
+                let &(sx, sy) = scale_stack.last().unwrap_or(&(1.0, 1.0));
+                let effective_scale = ((sx + sy) * 0.5).clamp(0.5, 4.0);
                 draw_glyph_run_impeller(
                     api,
                     imp_context,
@@ -746,6 +767,7 @@ fn encode_display_list(
                     resources.text,
                     *font_face_id,
                     *font_size,
+                    effective_scale,
                     *origin_x,
                     *origin_y,
                     glyphs,
@@ -988,6 +1010,18 @@ fn draw_image_impeller(
     }
 }
 
+fn glyph_gamma_lut() -> &'static [u8; 256] {
+    static LUT: std::sync::OnceLock<[u8; 256]> = std::sync::OnceLock::new();
+    LUT.get_or_init(|| {
+        let mut table = [0u8; 256];
+        for (i, slot) in table.iter_mut().enumerate() {
+            let v = (i as f32 / 255.0).powf(0.75) * 255.0;
+            *slot = v.round().clamp(0.0, 255.0) as u8;
+        }
+        table
+    })
+}
+
 #[allow(clippy::too_many_arguments)]
 fn draw_glyph_run_impeller(
     api: &ImpellerApi,
@@ -997,6 +1031,7 @@ fn draw_glyph_run_impeller(
     text: Option<&TextSubsystem>,
     font_face_id: u64,
     font_size: f32,
+    effective_scale: f32,
     origin_x: f32,
     origin_y: f32,
     glyphs: &[crate::ffi::types::NativePositionedGlyph],
@@ -1023,7 +1058,10 @@ fn draw_glyph_run_impeller(
         }
     }
 
-    let size_q = (font_size * 64.0).round().max(1.0) as u32;
+    let phys_font_size = font_size * effective_scale;
+    let size_q = (phys_font_size * 64.0).round().max(1.0) as u32;
+    let inv_scale = 1.0 / effective_scale;
+    let lut = glyph_gamma_lut();
     let mut pen_x = origin_x;
     let pen_y = origin_y;
 
@@ -1031,7 +1069,7 @@ fn draw_glyph_run_impeller(
         let key = (font_face_id, size_q, glyph.glyph_id as u16);
         if !cache.glyphs.contains_key(&key) {
             if let Some(raster) =
-                text.rasterize_glyph(font_face_id, font_size, glyph.glyph_id as u16)
+                text.rasterize_glyph(font_face_id, phys_font_size, glyph.glyph_id as u16)
             {
                 if raster.width > 0 && raster.height > 0 {
                     if cache.glyphs.len() >= MAX_CACHED_GLYPHS {
@@ -1039,7 +1077,8 @@ fn draw_glyph_run_impeller(
                     }
                     let mut rgba = Vec::with_capacity(raster.alpha.len() * 4);
                     for &cov in &raster.alpha {
-                        rgba.extend_from_slice(&[cov, cov, cov, cov]);
+                        let c = lut[cov as usize];
+                        rgba.extend_from_slice(&[c, c, c, c]);
                     }
                     let tex = upload_rgba_sync(
                         api,
@@ -1065,8 +1104,8 @@ fn draw_glyph_run_impeller(
         }
 
         if let Some(entry) = cache.glyphs.get(&key) {
-            let gx = pen_x + glyph.offset_x + entry.left as f32;
-            let gy = pen_y - glyph.offset_y - entry.top as f32;
+            let gx = ((pen_x + glyph.offset_x) * effective_scale + entry.left as f32).round() * inv_scale;
+            let gy = ((pen_y - glyph.offset_y) * effective_scale - entry.top as f32).round() * inv_scale;
             let src = ImpellerRect {
                 x: 0.0,
                 y: 0.0,
@@ -1076,8 +1115,8 @@ fn draw_glyph_run_impeller(
             let dst = ImpellerRect {
                 x: gx,
                 y: gy,
-                width: entry.width as f32,
-                height: entry.height as f32,
+                width: entry.width as f32 * inv_scale,
+                height: entry.height as f32 * inv_scale,
             };
             unsafe {
                 (api.dl_builder_draw_texture_rect)(
@@ -1085,7 +1124,7 @@ fn draw_glyph_run_impeller(
                     entry.texture,
                     &src,
                     &dst,
-                    ImpellerTextureSampling::Linear,
+                    ImpellerTextureSampling::NearestNeighbor,
                     imp_paint,
                 );
             }
