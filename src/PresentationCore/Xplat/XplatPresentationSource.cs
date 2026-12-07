@@ -92,6 +92,7 @@ public sealed class XplatPresentationSource : PresentationSource, IWindowEventSi
 
     public ColorF ClearColor { get; set; } = new(1f, 1f, 1f, 1f);
     public Size LogicalSize => _logicalSize;
+    public Point ScreenOrigin { get; set; }
     public bool IsFocused { get; private set; }
 
     public override bool IsDisposed => _isDisposed;
@@ -209,8 +210,11 @@ public sealed class XplatPresentationSource : PresentationSource, IWindowEventSi
                 break;
             case PointerEventKind.Exited:
                 _isMouseOverWindow = false;
-                _mouseProvider.ClearCaptureFlag();
-                actions |= RawMouseActions.Deactivate;
+                if (Mouse.Captured?.GetType().Name != "Thumb")
+                {
+                    _mouseProvider.ClearCaptureFlag();
+                    actions |= RawMouseActions.Deactivate;
+                }
                 break;
             case PointerEventKind.ButtonDown:
                 actions |= RawMouseActions.AbsoluteMove | MapButtonDownAction(e.Button);

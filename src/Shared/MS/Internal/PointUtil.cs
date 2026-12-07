@@ -129,6 +129,12 @@ internal static class PointUtil
 
     public static Point ClientToScreen(Point pointClient, PresentationSource presentationSource)
     {
+#if WPF_XPLAT
+        if (presentationSource is XplatPresentationSource xplatSource)
+            return new Point(
+                pointClient.X + xplatSource.ScreenOrigin.X,
+                pointClient.Y + xplatSource.ScreenOrigin.Y);
+#endif
         // For now we only know how to use HwndSource.
         if (presentationSource is not HwndSource inputSource) return pointClient;
         HandleRef handleRef = new(inputSource, inputSource.Handle);
@@ -143,6 +149,12 @@ internal static class PointUtil
 
     internal static Point ScreenToClient(Point pointScreen, PresentationSource presentationSource)
     {
+#if WPF_XPLAT
+        if (presentationSource is XplatPresentationSource xplatSource)
+            return new Point(
+                pointScreen.X - xplatSource.ScreenOrigin.X,
+                pointScreen.Y - xplatSource.ScreenOrigin.Y);
+#endif
         // For now we only know how to use HwndSource.
         if (presentationSource is not HwndSource inputSource) return pointScreen;
 
