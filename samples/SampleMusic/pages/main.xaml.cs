@@ -1,8 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.IO;
-using System.Net;
-using System.Text;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
@@ -14,7 +13,10 @@ namespace netmusiconline;
 
 public partial class main
 {
-    string ver, date,annou;
+    private static readonly HttpClient NotificationClient = new();
+    private string ver = string.Empty;
+    private string date = string.Empty;
+    private string annou = string.Empty;
     public main()
     {
         InitializeComponent();
@@ -22,20 +24,7 @@ public partial class main
         {
             tt1t.Text = "退出登录";
         }
-        try
-        {
-
-            WebClient w1 = new WebClient();
-            JObject root = JObject.Parse(Encoding.UTF8.GetString(w1.DownloadData("https://fbtstudio.gitee.io/webframwork/notification/netmusic.json")));
-            annou = (root["text"].ToString());
-            ver = root["version"].ToString();
-            date = root["date"].ToString();
-            playcommon.FulshMemor();
-        }
-        catch (Exception)
-        {
-
-        }
+        Loaded += LoadNotice;
         try
         {
             avstart.ProfilePicture = new BitmapImage(new Uri(playcommon.Profileavstart));
@@ -47,6 +36,27 @@ public partial class main
         catch (Exception)
         {
 
+        }
+    }
+
+    private async void LoadNotice(object sender, RoutedEventArgs e)
+    {
+        Loaded -= LoadNotice;
+        try
+        {
+            using var response = await NotificationClient.GetAsync(
+                "https://fbtstudio.gitee.io/webframwork/notification/netmusic.json");
+            if (!response.IsSuccessStatusCode)
+                return;
+
+            var notice = JObject.Parse(await response.Content.ReadAsStringAsync());
+            annou = (string?)notice["text"] ?? string.Empty;
+            ver = (string?)notice["version"] ?? string.Empty;
+            date = (string?)notice["date"] ?? string.Empty;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or Newtonsoft.Json.JsonException)
+        {
+            Debug.WriteLine(ex.Message);
         }
     }
 
@@ -80,7 +90,7 @@ public partial class main
     {
         if (tt1t.Text == "退出登录")
         {
-            File.Delete("res\\user\\userdata.userdata");
+            playcommon.DeleteUserFile("userdata.userdata");
             Showmessage s1 = new Showmessage("重启程序提示","退出登录需要重启程序哦!","明白了");
             await s1.ShowAsync();
             Environment.Exit(-1);

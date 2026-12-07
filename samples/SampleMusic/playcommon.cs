@@ -65,7 +65,38 @@ namespace netmusiconline
         //public static JArray idss { get; set; } = null;
         public static List<string> playlistid { get; set; } = new List<string>();
 
-        public static string[] config { get; set; } = File.ReadAllLines("res\\config.F");
+        private static readonly string ConfigPath = Path.Combine("res", "config.F");
+
+        public static string[] config { get; set; } = LoadConfig();
+
+        private static string[] LoadConfig()
+        {
+            var defaults = new string[27];
+            Array.Fill(defaults, string.Empty);
+            foreach (var index in new[] { 5, 8, 11, 14, 17, 20, 26 })
+                defaults[index] = "off";
+            defaults[23] = "#0078D4";
+            if (File.Exists(ConfigPath))
+            {
+                var saved = File.ReadAllLines(ConfigPath);
+                Array.Copy(saved, defaults, Math.Min(saved.Length, defaults.Length));
+            }
+
+            return defaults;
+        }
+
+        internal static void DeleteUserFile(string name)
+        {
+            var path = Path.Combine("res", "user", name);
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+
+        internal static void SaveConfig()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
+            File.WriteAllLines(ConfigPath, config);
+        }
 
         public static bool IsopenM { set; get; } = false;
         public static bool islogintime { set; get; } = false;

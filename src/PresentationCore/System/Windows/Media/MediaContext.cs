@@ -1827,7 +1827,60 @@ internal partial class MediaContext : DispatcherObject, IDisposable, IClock
     private void OnNeedTickSooner(object sender, EventArgs e)
     {
         PostRender();
+#if WPF_XPLAT
+        XplatAnimationInvalidated?.Invoke();
+#endif
     }
+
+#if WPF_XPLAT
+    internal static event Action? XplatAnimationInvalidated;
+
+    private bool _xplatTicking;
+
+    /// <summary>
+    /// Advances WPF TimeManager animations and VisualStateManager storyboards on WPF_XPLAT
+    /// (where MIL/UCE Channel is null so RenderMessageHandlerCore does not run).
+    /// Returns the delay in milliseconds until the next animation tick, or null if idle.
+    /// </summary>
+    internal int? XplatTickAnimations()
+    {
+        if (_isDisposed || _xplatTicking || TimeManager == null) return null;
+
+        _xplatTicking = true;
+        try
+        {
+            var tickLoopCount = 0;
+            do
+            {
+                tickLoopCount++;
+                if (tickLoopCount > 16) break;
+
+                TimeManager.Tick();
+                TimeManager.LockTickTime();
+                FireInvokeOnRenderCallbacks();
+
+                if (Rendering != null && tickLoopCount == 1)
+                {
+                    Rendering?.Invoke(Dispatcher, new RenderingEventArgs(TimeManager.LastTickTime));
+                    FireInvokeOnRenderCallbacks();
+                }
+            } while (TimeManager.IsDirty);
+
+            TimeManager.UnlockTickTime();
+
+            var nextTick = TimeManager.GetNextTickNeeded();
+            if (Rendering != null) return 16;
+            if (nextTick < TimeSpan.Zero) return null;
+
+            var ms = (int)Math.Ceiling(nextTick.TotalMilliseconds);
+            return Math.Clamp(ms, 16, 1000);
+        }
+        finally
+        {
+            _xplatTicking = false;
+        }
+    }
+#endif
 
     internal void VerifyWriteAccess()
     {

@@ -24,7 +24,7 @@ namespace netmusiconline.pages
             InitializeComponent();
             try
             {
-                string[] Data1 = File.ReadAllLines("res\\user\\history.F", Encoding.UTF8);
+                string[] Data1 = File.ReadAllLines(System.IO.Path.Combine("res", "user", "history.F"), Encoding.UTF8);
                 for (int i = 0; i <= Data1.Length - 1; i++)
                 {
                     if (Data1[i] == "<timeline>")
@@ -51,7 +51,7 @@ namespace netmusiconline.pages
 
         private void Delete_Click(object sender, RoutedEventArgs e)
         {
-            File.Delete("res\\user\\history.F");
+            playcommon.DeleteUserFile("history.F");
             mainlist.Items.Clear();
             list.Clear();
         }

@@ -472,6 +472,50 @@ public sealed partial class PathGeometry : Geometry
         return bounds.AsRect;
     }
 
+#if WPF_XPLAT
+    private sealed class XplatBoundsContext : CapacityStreamGeometryContext
+    {
+        private readonly Matrix _transform;
+        private double _minX = double.PositiveInfinity;
+        private double _minY = double.PositiveInfinity;
+        private double _maxX = double.NegativeInfinity;
+        private double _maxY = double.NegativeInfinity;
+        private bool _hasPoint;
+
+        public XplatBoundsContext(Matrix transform) => _transform = transform;
+
+        private void Include(Point pt)
+        {
+            var t = _transform.Transform(pt);
+            if (double.IsNaN(t.X) || double.IsNaN(t.Y)) return;
+            if (t.X < _minX) _minX = t.X;
+            if (t.Y < _minY) _minY = t.Y;
+            if (t.X > _maxX) _maxX = t.X;
+            if (t.Y > _maxY) _maxY = t.Y;
+            _hasPoint = true;
+        }
+
+        public MilRectD GetBounds(Pen pen)
+        {
+            if (!_hasPoint) return MilRectD.NaN;
+            var pad = pen != null && pen.Thickness > 0 ? pen.Thickness * 0.5 : 0.0;
+            return new MilRectD { left = _minX - pad, top = _minY - pad, right = _maxX + pad, bottom = _maxY + pad };
+        }
+
+        internal override void SetFigureCount(int figureCount) { }
+        internal override void SetSegmentCount(int segmentCount) { }
+        public override void BeginFigure(Point startPoint, bool isFilled, bool isClosed) => Include(startPoint);
+        public override void LineTo(Point point, bool isStroked, bool isSmoothJoin) => Include(point);
+        public override void QuadraticBezierTo(Point point1, Point point2, bool isStroked, bool isSmoothJoin) { Include(point1); Include(point2); }
+        public override void BezierTo(Point point1, Point point2, Point point3, bool isStroked, bool isSmoothJoin) { Include(point1); Include(point2); Include(point3); }
+        public override void PolyLineTo(IList<Point> points, bool isStroked, bool isSmoothJoin) { for (var i = 0; i < points.Count; i++) Include(points[i]); }
+        public override void PolyQuadraticBezierTo(IList<Point> points, bool isStroked, bool isSmoothJoin) { for (var i = 0; i < points.Count; i++) Include(points[i]); }
+        public override void PolyBezierTo(IList<Point> points, bool isStroked, bool isSmoothJoin) { for (var i = 0; i < points.Count; i++) Include(points[i]); }
+        public override void ArcTo(Point point, Size size, double rotationAngle, bool isLargeArc, SweepDirection sweepDirection, bool isStroked, bool isSmoothJoin) => Include(point);
+        internal override void SetClosedState(bool closed) { }
+    }
+#endif
+
     internal static MilRectD GetPathBoundsAsRB(
         PathGeometryData pathData,
         Pen pen,
@@ -484,6 +528,14 @@ public sealed partial class PathGeometry : Geometry
         // return Rect.Empty. Callers should do their own check.
         Debug.Assert(!pathData.IsEmpty());
 
+#if WPF_XPLAT
+        if (pathData.IsEmpty()) return MilRectD.NaN;
+        var pathMatrix = CompositionResourceManager.MilMatrix3x2DToMatrix(ref pathData.Matrix);
+        var combined = pathMatrix * worldMatrix;
+        var ctx = new XplatBoundsContext(combined);
+        ParsePathGeometryData(pathData, ctx);
+        return ctx.GetBounds(pen);
+#else
         unsafe
         {
             MIL_PEN_DATA penData;
@@ -527,6 +579,7 @@ public sealed partial class PathGeometry : Geometry
                 return bounds;
             }
         }
+#endif
     }
 
 

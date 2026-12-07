@@ -1,5 +1,5 @@
 //! Unified native shared library (`libvelora`) combining:
-//! - `wpf-impeller-backend`: cross-platform windowing, Impeller/Software rendering, text, image & clipboard PAL
+//! - `wpf-impeller-backend`: cross-platform windowing, Impeller rendering, text, image & clipboard PAL
 //! - `velora-win32-shim`: Win32 P/Invoke compatibility layer for third-party WPF libraries
 
 pub use velora_win32_shim as win32_shim;

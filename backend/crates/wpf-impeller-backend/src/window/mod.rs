@@ -491,6 +491,9 @@ impl WindowSubsystem {
                     on_resized(cb.user_data, window_id, initial_metrics);
                 }
             }
+            if spec.visible {
+                win.request_redraw();
+            }
         }
     }
 

@@ -7,8 +7,7 @@ obj/
 
 # Rust
 backend/target/
-backend/wpf-impeller-backend/target/
-backend/velora-win32-shim/target/
+backend/crates/*/target/
 **/*.rs.bk
 
 # Docs / Reference / Tooling
@@ -21,3 +20,6 @@ references/
 .DS_Store
 Thumbs.db
 .idea/
+
+# Local Impeller SDK artifacts
+backend/crates/wpf-impeller-backend/third_party/impeller/

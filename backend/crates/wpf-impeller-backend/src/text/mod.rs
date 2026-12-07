@@ -629,8 +629,8 @@ mod tests {
             assert!(!family.is_empty());
             eprintln!("resolved_cjk_fallback_family={family}");
 
-            // Render via SoftwareSurface to verify visible offscreen CJK pixels.
-            let mut surface = crate::render::software::SoftwareSurface::new(240, 64, None);
+            let mut surface = crate::render::egl::EglSurface::try_new_offscreen(240, 64)
+                .expect("Impeller GLES offscreen surface");
             let mut dl = crate::render::display_list::DisplayList::default();
             dl.commands
                 .push(crate::render::display_list::DisplayListCommand::Clear(

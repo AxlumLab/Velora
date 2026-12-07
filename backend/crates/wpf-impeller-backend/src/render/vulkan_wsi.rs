@@ -4,6 +4,7 @@
 //! lets Impeller create and own the `VkInstance` / `VkDevice`, wraps the platform `VkSurfaceKHR`
 //! via `raw-window-handle`, and presents frames through `ImpellerVulkanSwapchain`.
 
+use std::cell::Cell;
 use std::ffi::{CStr, c_char, c_ulong, c_void};
 use std::sync::Arc;
 
@@ -23,6 +24,7 @@ use crate::render::impeller_ffi::{
 use crate::render::{RenderResources, RenderSurfaceBackend};
 
 const VK_SUCCESS: i32 = 0;
+const VK_ERROR_INITIALIZATION_FAILED: i32 = -3;
 const VK_STRUCTURE_TYPE_XLIB_SURFACE_CREATE_INFO_KHR: i32 = 1000004000;
 const VK_STRUCTURE_TYPE_XCB_SURFACE_CREATE_INFO_KHR: i32 = 1000005000;
 const VK_STRUCTURE_TYPE_WAYLAND_SURFACE_CREATE_INFO_KHR: i32 = 1000006000;
@@ -30,8 +32,6 @@ const VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR: i32 = 1000009000;
 
 type VkGetInstanceProcAddrFn =
     unsafe extern "C" fn(instance: *mut c_void, p_name: *const c_char) -> *mut c_void;
-type VkDestroySurfaceKhrFn =
-    unsafe extern "C" fn(instance: *mut c_void, surface: *mut c_void, allocator: *const c_void);
 type VkCreateWaylandSurfaceKhrFn = unsafe extern "C" fn(
     instance: *mut c_void,
     create_info: *const VkWaylandSurfaceCreateInfoKHR,
@@ -56,6 +56,95 @@ type VkCreateWin32SurfaceKhrFn = unsafe extern "C" fn(
     allocator: *const c_void,
     surface: *mut *mut c_void,
 ) -> i32;
+
+type VkGetSurfaceCapabilitiesKhrFn = unsafe extern "C" fn(
+    physical_device: *mut c_void,
+    surface: *mut c_void,
+    capabilities: *mut VkSurfaceCapabilitiesKhr,
+) -> i32;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct VkExtent2D {
+    width: u32,
+    height: u32,
+}
+
+#[repr(C)]
+struct VkSurfaceCapabilitiesKhr {
+    min_image_count: u32,
+    max_image_count: u32,
+    current_extent: VkExtent2D,
+    min_image_extent: VkExtent2D,
+    max_image_extent: VkExtent2D,
+    max_image_array_layers: u32,
+    supported_transforms: u32,
+    current_transform: u32,
+    supported_composite_alpha: u32,
+    supported_usage_flags: u32,
+}
+
+struct VulkanProcResolver {
+    get_instance_proc_addr: VkGetInstanceProcAddrFn,
+    wayland: bool,
+}
+
+#[derive(Clone, Copy)]
+struct WaylandExtent {
+    get_surface_capabilities: VkGetSurfaceCapabilitiesKhrFn,
+    extent: VkExtent2D,
+}
+
+thread_local! {
+    static WAYLAND_EXTENT: Cell<Option<WaylandExtent>> = const { Cell::new(None) };
+}
+
+impl WaylandExtent {
+    fn with<R>(self, operation: impl FnOnce() -> R) -> R {
+        struct Restore(Option<WaylandExtent>);
+        impl Drop for Restore {
+            fn drop(&mut self) {
+                WAYLAND_EXTENT.set(self.0);
+            }
+        }
+
+        let _restore = Restore(WAYLAND_EXTENT.replace(Some(self)));
+        operation()
+    }
+}
+
+unsafe extern "C" fn get_wayland_surface_capabilities(
+    physical_device: *mut c_void,
+    surface: *mut c_void,
+    capabilities: *mut VkSurfaceCapabilitiesKhr,
+) -> i32 {
+    let Some(query) = WAYLAND_EXTENT.get() else {
+        return VK_ERROR_INITIALIZATION_FAILED;
+    };
+    let result =
+        unsafe { (query.get_surface_capabilities)(physical_device, surface, capabilities) };
+    if result == VK_SUCCESS {
+        let caps = unsafe { &mut *capabilities };
+        if caps.current_extent.width == u32::MAX || caps.current_extent.height == u32::MAX {
+            // Impeller's standalone swapchain starts at 1×1 and clamps that size to
+            // the reported range. Wayland delegates the extent to the application.
+            let extent = VkExtent2D {
+                width: query
+                    .extent
+                    .width
+                    .clamp(caps.min_image_extent.width, caps.max_image_extent.width),
+                height: query
+                    .extent
+                    .height
+                    .clamp(caps.min_image_extent.height, caps.max_image_extent.height),
+            };
+            caps.current_extent = extent;
+            caps.min_image_extent = extent;
+            caps.max_image_extent = extent;
+        }
+    }
+    result
+}
 
 #[repr(C)]
 struct VkWaylandSurfaceCreateInfoKHR {
@@ -101,8 +190,16 @@ unsafe extern "C" fn vulkan_proc_address_callback(
     if vulkan_proc_name.is_null() || user_data.is_null() {
         return std::ptr::null_mut();
     }
-    let resolver = unsafe { *(user_data as *const VkGetInstanceProcAddrFn) };
-    unsafe { resolver(vulkan_instance, vulkan_proc_name) }
+    let resolver = unsafe { &*user_data.cast::<VulkanProcResolver>() };
+    let address = unsafe { (resolver.get_instance_proc_addr)(vulkan_instance, vulkan_proc_name) };
+    if resolver.wayland
+        && !address.is_null()
+        && unsafe { CStr::from_ptr(vulkan_proc_name) }
+            == c"vkGetPhysicalDeviceSurfaceCapabilitiesKHR"
+    {
+        return get_wayland_surface_capabilities as *mut c_void;
+    }
+    address
 }
 
 fn load_vulkan_library() -> Result<(Library, VkGetInstanceProcAddrFn), String> {
@@ -119,8 +216,9 @@ fn load_vulkan_library() -> Result<(Library, VkGetInstanceProcAddrFn), String> {
     for name in candidates {
         match unsafe { Library::new(name) } {
             Ok(lib) => {
-                let get_proc = unsafe { lib.get::<VkGetInstanceProcAddrFn>(b"vkGetInstanceProcAddr\0") }
-                    .map_err(|e| format!("vkGetInstanceProcAddr missing in {name}: {e}"))?;
+                let get_proc =
+                    unsafe { lib.get::<VkGetInstanceProcAddrFn>(b"vkGetInstanceProcAddr\0") }
+                        .map_err(|e| format!("vkGetInstanceProcAddr missing in {name}: {e}"))?;
                 let fn_ptr = *get_proc;
                 return Ok((lib, fn_ptr));
             }
@@ -289,8 +387,11 @@ pub struct ImpellerVulkanSurface {
     swapchain: ImpellerVulkanSwapchain,
     cache: ImpellerResourceCache,
     // Keep resolver storage and Vulkan loader alive for the full lifetime of `imp_context`.
-    _proc_resolver: Box<VkGetInstanceProcAddrFn>,
+    proc_resolver: Box<VulkanProcResolver>,
     _vk_library: Library,
+    vk_instance: *mut c_void,
+    wayland_extent: Option<WaylandExtent>,
+    swapchain_size: (i32, i32),
 }
 
 // SAFETY: Opaque Impeller Vulkan context and swapchain handles are owned exclusively by this surface
@@ -305,8 +406,8 @@ impl ImpellerVulkanSurface {
         let (
             Some(create_vulkan_new),
             Some(get_vulkan_info),
-            Some(swapchain_create_new),
-            Some(swapchain_release),
+            Some(_swapchain_create_new),
+            Some(_swapchain_release),
             Some(_swapchain_acquire_next),
         ) = (
             api.context_create_vulkan_new,
@@ -319,19 +420,23 @@ impl ImpellerVulkanSurface {
             tracing::debug!("libimpeller does not export complete Vulkan WSI symbols");
             return Err(WpfResult::BackendError);
         };
-        let _ = swapchain_release;
-
         let (vk_library, get_instance_proc_addr) = load_vulkan_library().map_err(|err| {
             tracing::debug!("Vulkan loader unavailable: {}", err);
             WpfResult::BackendError
         })?;
-        let mut proc_resolver = Box::new(get_instance_proc_addr);
+        let wayland = window
+            .window_handle()
+            .is_ok_and(|handle| matches!(handle.as_raw(), RawWindowHandle::Wayland(_)));
+        let mut proc_resolver = Box::new(VulkanProcResolver {
+            get_instance_proc_addr,
+            wayland,
+        });
 
         let enable_validation = std::env::var("VELORA_VULKAN_VALIDATION")
             .map(|v| v == "1")
             .unwrap_or(false);
         let settings = ImpellerContextVulkanSettings {
-            user_data: (&mut *proc_resolver as *mut VkGetInstanceProcAddrFn) as *mut c_void,
+            user_data: std::ptr::from_mut(&mut *proc_resolver).cast(),
             proc_address_callback: vulkan_proc_address_callback,
             enable_vulkan_validation: enable_validation,
         };
@@ -343,39 +448,51 @@ impl ImpellerVulkanSurface {
         }
 
         let mut vk_info = ImpellerContextVulkanInfo::default();
-        if !unsafe { get_vulkan_info(imp_context, &mut vk_info) } || vk_info.vk_instance.is_null()
-        {
+        if !unsafe { get_vulkan_info(imp_context, &mut vk_info) } || vk_info.vk_instance.is_null() {
             unsafe { (api.context_release)(imp_context) };
             tracing::warn!("ImpellerContextGetVulkanInfo failed");
             return Err(WpfResult::BackendError);
         }
 
-        let vk_surface =
-            match create_vk_surface_for_window(get_instance_proc_addr, vk_info.vk_instance, &window)
-            {
-                Ok(surface) => surface,
-                Err(err) => {
-                    unsafe { (api.context_release)(imp_context) };
-                    return Err(err);
-                }
-            };
-
-        let swapchain = unsafe { swapchain_create_new(imp_context, vk_surface) };
-        if swapchain.is_null() {
-            if let Some(destroy_ptr) = unsafe {
+        let wayland_extent = if wayland {
+            let Some(proc) = (unsafe {
                 lookup_vk_instance_proc(
                     get_instance_proc_addr,
                     vk_info.vk_instance,
-                    c"vkDestroySurfaceKHR",
+                    c"vkGetPhysicalDeviceSurfaceCapabilitiesKHR",
                 )
-            } {
-                let destroy_fn: VkDestroySurfaceKhrFn = unsafe { std::mem::transmute(destroy_ptr) };
-                unsafe { destroy_fn(vk_info.vk_instance, vk_surface, std::ptr::null()) };
-            }
-            unsafe { (api.context_release)(imp_context) };
-            tracing::warn!("ImpellerVulkanSwapchainCreateNew returned NULL");
-            return Err(WpfResult::BackendError);
-        }
+            }) else {
+                unsafe { (api.context_release)(imp_context) };
+                return Err(WpfResult::BackendError);
+            };
+            Some(WaylandExtent {
+                get_surface_capabilities: unsafe {
+                    std::mem::transmute::<*mut c_void, VkGetSurfaceCapabilitiesKhrFn>(proc)
+                },
+                extent: VkExtent2D {
+                    width: width.max(1) as u32,
+                    height: height.max(1) as u32,
+                },
+            })
+        } else {
+            None
+        };
+
+        let mut result = Self {
+            api,
+            width: width.max(1),
+            height: height.max(1),
+            window,
+            imp_context,
+            swapchain: std::ptr::null_mut(),
+            cache: ImpellerResourceCache::default(),
+            proc_resolver,
+            _vk_library: vk_library,
+            vk_instance: vk_info.vk_instance,
+            wayland_extent,
+            swapchain_size: (0, 0),
+        };
+        result.create_swapchain()?;
 
         tracing::info!(
             loaded_from = %api.loaded_from,
@@ -384,29 +501,49 @@ impl ImpellerVulkanSurface {
             "Initialized Impeller (Vulkan) surface"
         );
 
-        Ok(Self {
-            api,
-            width: width.max(1),
-            height: height.max(1),
-            window,
-            imp_context,
-            swapchain,
-            cache: ImpellerResourceCache::default(),
-            _proc_resolver: proc_resolver,
-            _vk_library: vk_library,
-        })
+        Ok(result)
+    }
+
+    fn create_swapchain(&mut self) -> Result<(), WpfResult> {
+        let create = self
+            .api
+            .vulkan_swapchain_create_new
+            .ok_or(WpfResult::BackendError)?;
+        let vk_surface = create_vk_surface_for_window(
+            self.proc_resolver.get_instance_proc_addr,
+            self.vk_instance,
+            &self.window,
+        )?;
+        let create = || unsafe { create(self.imp_context, vk_surface) };
+        // After creation Impeller owns the Vulkan surface.
+        let swapchain = if let Some(query) = self.wayland_extent {
+            query.with(create)
+        } else {
+            create()
+        };
+        if swapchain.is_null() {
+            tracing::warn!("ImpellerVulkanSwapchainCreateNew returned NULL");
+            return Err(WpfResult::BackendError);
+        }
+        self.swapchain = swapchain;
+        self.swapchain_size = (self.width, self.height);
+        Ok(())
+    }
+
+    fn release_swapchain(&mut self) {
+        if let Some(release) = self.api.vulkan_swapchain_release {
+            if !self.swapchain.is_null() {
+                unsafe { release(self.swapchain) };
+                self.swapchain = std::ptr::null_mut();
+            }
+        }
     }
 }
 
 impl Drop for ImpellerVulkanSurface {
     fn drop(&mut self) {
         self.cache.release_all(self.api);
-        if let Some(swapchain_release) = self.api.vulkan_swapchain_release {
-            if !self.swapchain.is_null() {
-                unsafe { swapchain_release(self.swapchain) };
-                self.swapchain = std::ptr::null_mut();
-            }
-        }
+        self.release_swapchain();
         if !self.imp_context.is_null() {
             unsafe { (self.api.context_release)(self.imp_context) };
             self.imp_context = std::ptr::null_mut();
@@ -421,6 +558,12 @@ impl RenderSurfaceBackend for ImpellerVulkanSurface {
         }
         self.width = width;
         self.height = height;
+        if let Some(query) = &mut self.wayland_extent {
+            query.extent = VkExtent2D {
+                width: width as u32,
+                height: height as u32,
+            };
+        }
         Ok(())
     }
 
@@ -429,12 +572,21 @@ impl RenderSurfaceBackend for ImpellerVulkanSurface {
         display_list: &DisplayList,
         resources: &RenderResources<'_>,
     ) -> Result<(), WpfResult> {
-        let _ = &self.window;
+        if self.wayland_extent.is_some() && (self.width, self.height) != self.swapchain_size {
+            self.release_swapchain();
+            self.create_swapchain()?;
+        }
+
         let acquire = self
             .api
             .vulkan_swapchain_acquire_next_surface_new
             .ok_or(WpfResult::BackendError)?;
-        let surface = unsafe { acquire(self.swapchain) };
+        let acquire = || unsafe { acquire(self.swapchain) };
+        let surface = if let Some(query) = self.wayland_extent {
+            query.with(acquire)
+        } else {
+            acquire()
+        };
         if surface.is_null() {
             tracing::error!("ImpellerVulkanSwapchainAcquireNextSurfaceNew returned NULL");
             return Err(WpfResult::BackendError);
@@ -475,14 +627,6 @@ impl RenderSurfaceBackend for ImpellerVulkanSurface {
             return Err(WpfResult::BackendError);
         }
         Ok(())
-    }
-
-    fn width(&self) -> i32 {
-        self.width
-    }
-
-    fn height(&self) -> i32 {
-        self.height
     }
 
     fn backend_name(&self) -> String {
@@ -528,9 +672,12 @@ mod tests {
             return;
         };
 
-        let mut resolver = Box::new(get_instance_proc_addr);
+        let mut resolver = VulkanProcResolver {
+            get_instance_proc_addr,
+            wayland: false,
+        };
         let settings = ImpellerContextVulkanSettings {
-            user_data: (&mut *resolver as *mut VkGetInstanceProcAddrFn) as *mut c_void,
+            user_data: std::ptr::from_mut(&mut resolver).cast(),
             proc_address_callback: vulkan_proc_address_callback,
             enable_vulkan_validation: false,
         };

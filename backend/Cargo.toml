@@ -1,20 +1,7 @@
 [workspace]
-members = [".", "wpf-impeller-backend", "velora-win32-shim"]
+members = ["crates/velora", "crates/wpf-impeller-backend", "crates/velora-win32-shim"]
+default-members = ["crates/velora"]
 resolver = "3"
-
-[package]
-name = "velora"
-version = "0.1.0"
-edition = "2024"
-description = "Unified native library combining Velora Impeller renderer and Win32 compat shim"
-
-[lib]
-name = "velora"
-crate-type = ["cdylib", "rlib"]
-
-[dependencies]
-wpf-impeller-backend = { path = "wpf-impeller-backend" }
-velora-win32-shim = { path = "velora-win32-shim" }
 
 [profile.dev]
 incremental = false
@@ -22,3 +9,9 @@ opt-level = 2
 
 [profile.dev.package."*"]
 opt-level = 3
+
+[profile.release]
+opt-level = "z"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

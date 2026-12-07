@@ -10,8 +10,8 @@ It preserves standard WPF managed namespaces (`System.Windows.*`, `System.Xaml`)
 
 - **Zero Win32 Native Imports in 17 Core Managed Assemblies**:  
   All 17 core managed assemblies (`Wpf.Platform`, `System.Windows.Primitives`, `System.Xaml`, `UIAutomationTypes`, `UIAutomationProvider`, `WindowsBase`, `PresentationCore`, `PresentationFramework`, `System.Windows.Presentation`, `System.Windows.Controls.Ribbon`, and all 7 classic theme assemblies `Aero`/`Aero2`/`AeroLite`/`Classic`/`Fluent`/`Luna`/`Royale`) contain zero Win32 P/Invoke imports; `Wpf.Backend.Impeller` imports exclusively `velora` (enforced by `ZeroWin32AuditTests`). Third-party compatibility interception in `src/Velora.Compat.Win32` also resolves into the unified `velora` native library (`velora-win32-shim` crate).
-- **Dual-Backend Impeller GPU Rendering (GLES + Vulkan WSI) & Software Fallback**:  
-  Drives Flutter Impeller via `ImpellerSurface` (OpenGL ES 3.0 / `glutin`) or `ImpellerVulkanSurface` (Vulkan WSI / `ImpellerVulkanSwapchain` on Wayland, X11, XCB, and Win32), with automatic fallback to CPU `SoftwareSurface` when no GPU/library is present.
+- **Impeller GPU Rendering (Metal, Vulkan WSI and GLES)**
+  Uses native Metal on macOS and Vulkan WSI on Wayland, X11, XCB, and Win32. Impeller GLES provides fallback presentation and EGL offscreen rendering.
 - **Pure-Managed Cross-Platform Input, Focus & Cursor PAL**:  
   Pointer lifecycle, capture, hover/focus tracking, keyboard modifiers, and `CursorKind` mapping via `IWindowBackend` / `XplatPresentationSource`.
 - **Cross-Platform Text Layout, CJK Fallback & `TextBox`**:  
@@ -26,9 +26,10 @@ It preserves standard WPF managed namespaces (`System.Windows.*`, `System.Xaml`)
 - `Velora.slnx` — .NET 10 solution (`Any CPU`) with `WPF_XPLAT` enabled in `Directory.Build.props` / `Directory.Build.targets`
 - `src/Wpf.Platform/` — Pure C# PAL contracts (`IPlatformHost`, `IDispatcherBackend`, `IWindowBackend`, `IRenderBackend`, `IDisplayListBuilder`, `ITextBackend`, `IImageBackend`, `IClipboardBackend`)
 - `src/Wpf.Backend.Impeller/` — Managed `[LibraryImport("velora")]` bridge
-- `backend/` — Unified Rust workspace producing `libvelora.so` / `libvelora.dylib` / `velora.dll`, composed of two member crates:
-  - `backend/wpf-impeller-backend/` — Renderer, windowing, text, image & clipboard (`winit`, `softbuffer`, `glutin`, dynamic `libimpeller` GLES + Vulkan WSI, `fontdb`, `swash`, `image`, `arboard`)
-  - `backend/velora-win32-shim/` — Cross-platform Win32 compatibility shim (`ResolvingUnmanagedDll` target for third-party WPF libraries)
+- `backend/` — Cargo workspace producing `libvelora.so` / `libvelora.dylib` / `velora.dll`.
+  - `backend/crates/velora/` — Unified shared-library entry point and native exports.
+  - `backend/crates/wpf-impeller-backend/` — Renderer, windowing, text, image & clipboard (`winit`, `glutin`, Impeller Metal / Vulkan WSI / GLES, `fontdb`, `swash`, `image`, `arboard`)
+  - `backend/crates/velora-win32-shim/` — Cross-platform Win32 compatibility shim (`ResolvingUnmanagedDll` target for third-party WPF libraries)
 - `src/Velora.Compat.Win32/` — Managed `NativeLibrary.SetDllImportResolver` interceptor targeting `velora`
 - `src/Velora.Xaml.Generator/` — Experimental XAML Roslyn Source Generator
 - `src/` — Core managed WPF assemblies (`System.Windows.Primitives`, `System.Xaml`, `WindowsBase`, `PresentationCore`, `PresentationFramework`, `System.Windows.Presentation`, `System.Windows.Controls.Ribbon`, `Themes/*`, `UIAutomation/*`)
@@ -49,19 +50,23 @@ cd ..
 
 #### Impeller GPU Backend (`IMPELLER_LIB_DIR` & `VELORA_RENDER_BACKEND`)
 
-Velora dynamically loads Flutter's standalone `libimpeller` C API (`libimpeller.so` / `libimpeller.dylib` / `impeller.dll`) at runtime via `libloading`. When `libimpeller` is unavailable on headless/CI hosts, Velora automatically falls back to the built-in CPU `SoftwareSurface`.
+Velora links Flutter's standalone Impeller C API into `libvelora` when a target-compatible archive is available. Set `IMPELLER_STATIC_LIB_DIR` to the SDK root or archive directory, or place the archive under `backend/crates/wpf-impeller-backend/third_party/impeller/<target-os>-<target-arch>/`. Use `libimpeller.a` on Linux and macOS or a static `impeller.lib` on Windows. The SDK archive must include the Impeller C API for the backends you plan to use.
 
-Library discovery priority:
-1. `IMPELLER_LIB_DIR` environment variable (directory containing `libimpeller.so` / `libimpeller.dylib` / `impeller.dll`, or SDK root containing `lib/`).
-2. Repository-relative `backend/wpf-impeller-backend/third_party/impeller/<target-os>-<target-arch>/`.
-3. System default library search paths (`/usr/lib`, `/usr/local/lib`, `LD_LIBRARY_PATH` / `PATH`).
+```bash
+IMPELLER_STATIC_LIB_DIR=/path/to/impeller_sdk cargo build --manifest-path backend/Cargo.toml --release --locked
+```
+
+Release builds use size optimization, thin LTO, and symbol stripping. Graphics drivers and platform loaders such as EGL and Vulkan are provided by the system. macOS GLES uses ANGLE.
+
+When no archive is configured or installed in the local SDK directory, development builds discover the shared Impeller library through `IMPELLER_LIB_DIR`, the local SDK directory, or the system loader. An explicit `IMPELLER_STATIC_LIB_DIR` requires an archive and fails the build if it is missing.
 
 Render backend selection via `VELORA_RENDER_BACKEND`:
-- `auto` (or unset, default): tries `Impeller (GLES)`, then `Impeller (Vulkan)`, falling back to `SoftwareSurface` with a warning.
-- `impeller`: forces Impeller GPU initialization (tries GLES, then Vulkan) and returns `BackendError` if unavailable.
-- `gles` / `impeller-gles`: forces Impeller OpenGL ES 3.0 (`ImpellerSurface`).
-- `vulkan` / `impeller-vulkan`: forces Impeller Vulkan WSI (`ImpellerVulkanSurface`, set `VELORA_VULKAN_VALIDATION=1` to enable validation layers).
-- `software`: forces `SoftwareSurface`.
+- `auto` (default) or `impeller` tries Metal → GLES on macOS and Vulkan → GLES on Linux and Windows.
+- `metal` / `impeller-metal` selects native Metal on macOS. Use an Impeller SDK that provides `ImpellerContextCreateMetalNew` and `ImpellerSurfaceCreateWrappedMetalDrawableNew`.
+- `vulkan` / `impeller-vulkan` selects Vulkan WSI on Linux and Windows. Set `VELORA_VULKAN_VALIDATION=1` to enable validation layers.
+- `gles` / `impeller-gles` selects OpenGL ES 3.0. On macOS this requires ANGLE's `libEGL.dylib` and `libGLESv2.dylib` on the loader path.
+
+Offscreen pixel checks use Impeller GLES with an EGL pbuffer. They require Impeller and an EGL implementation with GLES 3.0 pbuffer support. On Linux, Velora first tries EGL's surfaceless platform. If that selects NVIDIA EGL, offscreen readback uses the Mesa headless device when available to avoid a driver crash during context destruction. Window rendering continues through the selected Impeller backend. Display-list recording alone can run without a graphics surface.
 
 ### 2. Build the .NET 10 solution
 
@@ -75,7 +80,9 @@ dotnet build Velora.slnx
 dotnet test Velora.slnx --no-build --verbosity normal
 ```
 
-### 4. Run headless smoke checks (no display server required)
+### 4. Run headless smoke checks
+
+Pixel-rendering smoke checks require the offscreen EGL setup above.
 
 ```bash
 dotnet run --project samples/HelloImpeller/HelloImpeller.csproj --no-build -- --headless-smoke

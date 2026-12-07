@@ -1,10 +1,12 @@
-//! Rendering & compositing subsystem (recording DisplayList + Software / Impeller surface backends).
+//! Rendering & compositing subsystem (recording DisplayList + Impeller surfaces).
 
 pub mod display_list;
+pub(crate) mod egl;
 pub mod glyph_atlas;
 pub mod impeller;
 pub mod impeller_ffi;
-pub mod software;
+#[cfg(target_os = "macos")]
+mod metal;
 pub mod vulkan_wsi;
 
 use std::sync::{Arc, Mutex};
@@ -21,7 +23,6 @@ use display_list::{
     DisplayList, DisplayListBuilderState, DisplayListCommand, PathData, PathOp,
     decode_batch_commands,
 };
-use software::SoftwareSurface;
 
 #[derive(Default)]
 pub struct RenderResources<'a> {
@@ -36,152 +37,121 @@ pub trait RenderSurfaceBackend: Send {
         display_list: &DisplayList,
         resources: &RenderResources<'_>,
     ) -> Result<(), WpfResult>;
-    fn width(&self) -> i32;
-    fn height(&self) -> i32;
     fn read_rgba8(&self) -> Option<&[u8]> {
         None
     }
-    fn backend_name(&self) -> String {
-        "Software".to_string()
-    }
+    fn backend_name(&self) -> String;
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum RenderBackendPreference {
     Auto,
-    Software,
-    Impeller,
-    ImpellerGles,
-    ImpellerVulkan,
+    Gles,
+    Vulkan,
+    Metal,
 }
 
-fn parse_render_backend_preference(value: Option<&str>) -> RenderBackendPreference {
-    match value.map(str::trim) {
-        None | Some("") => RenderBackendPreference::Auto,
-        Some(v) if v.eq_ignore_ascii_case("auto") => RenderBackendPreference::Auto,
-        Some(v) if v.eq_ignore_ascii_case("software") => RenderBackendPreference::Software,
-        Some(v) if v.eq_ignore_ascii_case("impeller") => RenderBackendPreference::Impeller,
-        Some(v)
-            if v.eq_ignore_ascii_case("impeller-gles")
-                || v.eq_ignore_ascii_case("gles") =>
-        {
-            RenderBackendPreference::ImpellerGles
-        }
-        Some(v)
-            if v.eq_ignore_ascii_case("impeller-vulkan")
-                || v.eq_ignore_ascii_case("vulkan") =>
-        {
-            RenderBackendPreference::ImpellerVulkan
-        }
-        Some(other) => {
-            tracing::warn!(
-                "Unknown VELORA_RENDER_BACKEND='{}', defaulting to auto",
-                other
-            );
-            RenderBackendPreference::Auto
+fn parse_render_backend_preference(
+    value: Option<&str>,
+) -> Result<RenderBackendPreference, WpfResult> {
+    match value
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase()
+        .as_str()
+    {
+        "" | "auto" | "impeller" => Ok(RenderBackendPreference::Auto),
+        "gles" | "impeller-gles" => Ok(RenderBackendPreference::Gles),
+        "vulkan" | "impeller-vulkan" => Ok(RenderBackendPreference::Vulkan),
+        "metal" | "impeller-metal" => Ok(RenderBackendPreference::Metal),
+        other => {
+            tracing::error!(backend = other, "Unsupported VELORA_RENDER_BACKEND");
+            Err(WpfResult::InvalidArgument)
         }
     }
 }
 
-fn try_create_any_impeller_surface(
+fn create_gles_surface(
     width: i32,
     height: i32,
     window: Arc<winit::window::Window>,
 ) -> Result<Box<dyn RenderSurfaceBackend>, WpfResult> {
-    if let Ok(gles) = impeller::ImpellerSurface::try_new(width, height, Arc::clone(&window)) {
-        return Ok(Box::new(gles));
-    }
-    let vulkan = vulkan_wsi::ImpellerVulkanSurface::try_new(width, height, window)?;
-    Ok(Box::new(vulkan))
+    #[cfg(target_os = "macos")]
+    let surface = egl::EglSurface::try_new_window(width, height, window)?;
+    #[cfg(not(target_os = "macos"))]
+    let surface = impeller::ImpellerSurface::try_new(width, height, window)?;
+    Ok(Box::new(surface))
 }
 
-fn create_window_backend_with_pref(
+fn create_preferred_surface(
     width: i32,
     height: i32,
     window: Arc<winit::window::Window>,
     preference: RenderBackendPreference,
 ) -> Result<Box<dyn RenderSurfaceBackend>, WpfResult> {
-    let backend: Box<dyn RenderSurfaceBackend> = match preference {
-        RenderBackendPreference::Software => {
-            Box::new(SoftwareSurface::new(width, height, Some(window)))
-        }
-        RenderBackendPreference::ImpellerGles => {
-            match impeller::ImpellerSurface::try_new(width, height, window) {
-                Ok(surface) => Box::new(surface),
-                Err(err) => {
-                    tracing::error!(
-                        "Impeller (GLES) initialization failed under VELORA_RENDER_BACKEND=gles: {:?}",
-                        err
-                    );
-                    return Err(WpfResult::BackendError);
-                }
-            }
-        }
-        RenderBackendPreference::ImpellerVulkan => {
-            match vulkan_wsi::ImpellerVulkanSurface::try_new(width, height, window) {
-                Ok(surface) => Box::new(surface),
-                Err(err) => {
-                    tracing::error!(
-                        "Impeller (Vulkan) initialization failed under VELORA_RENDER_BACKEND=vulkan: {:?}",
-                        err
-                    );
-                    return Err(WpfResult::BackendError);
-                }
-            }
-        }
-        RenderBackendPreference::Impeller => {
-            match try_create_any_impeller_surface(width, height, window) {
-                Ok(surface) => surface,
-                Err(err) => {
-                    tracing::error!(
-                        "Impeller initialization failed under VELORA_RENDER_BACKEND=impeller: {:?}",
-                        err
-                    );
-                    return Err(WpfResult::BackendError);
-                }
-            }
-        }
+    match preference {
         RenderBackendPreference::Auto => {
-            match try_create_any_impeller_surface(width, height, Arc::clone(&window)) {
-                Ok(surface) => surface,
-                Err(err) => {
+            #[cfg(target_os = "macos")]
+            let preferred = RenderBackendPreference::Metal;
+            #[cfg(not(target_os = "macos"))]
+            let preferred = RenderBackendPreference::Vulkan;
+            match create_preferred_surface(width, height, Arc::clone(&window), preferred) {
+                Ok(surface) => Ok(surface),
+                Err(error) => {
                     tracing::warn!(
-                        "Impeller init failed ({:?}), falling back to SoftwareSurface",
-                        err
+                        ?preferred,
+                        ?error,
+                        "Impeller initialization failed, trying GLES"
                     );
-                    Box::new(SoftwareSurface::new(width, height, Some(window)))
+                    create_gles_surface(width, height, window)
                 }
             }
         }
-    };
-
-    if std::env::var("VELORA_PERF_LOG")
-        .map(|v| v == "1")
-        .unwrap_or(false)
-    {
-        eprintln!("[velora:perf] render backend: {}", backend.backend_name());
+        RenderBackendPreference::Gles => create_gles_surface(width, height, window),
+        RenderBackendPreference::Vulkan => Ok(Box::new(
+            vulkan_wsi::ImpellerVulkanSurface::try_new(width, height, window)?,
+        )),
+        RenderBackendPreference::Metal => {
+            #[cfg(target_os = "macos")]
+            {
+                Ok(Box::new(metal::MetalSurface::try_new(
+                    width, height, window,
+                )?))
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                Err(WpfResult::NotImplemented)
+            }
+        }
     }
-    Ok(backend)
 }
 
-/// Creates the surface backend for a realized window according to `VELORA_RENDER_BACKEND`:
-/// - `software`: directly instantiates `SoftwareSurface`
-/// - `impeller`: forces `ImpellerSurface` and returns `Err(WpfResult::BackendError)` on failure
-/// - `auto` / unset: tries `ImpellerSurface::try_new(...)` and falls back to `SoftwareSurface`
 fn create_window_backend(
     width: i32,
     height: i32,
     window: Arc<winit::window::Window>,
 ) -> Result<Box<dyn RenderSurfaceBackend>, WpfResult> {
-    let env_val = std::env::var("VELORA_RENDER_BACKEND").ok();
-    let pref = parse_render_backend_preference(env_val.as_deref());
-    create_window_backend_with_pref(width, height, window, pref)
+    let setting = std::env::var("VELORA_RENDER_BACKEND").ok();
+    let preference = parse_render_backend_preference(setting.as_deref())?;
+    let backend =
+        create_preferred_surface(width, height, window, preference).inspect_err(|error| {
+            tracing::error!(
+                ?preference,
+                ?error,
+                "Could not initialize Impeller window surface"
+            );
+        })?;
+    if std::env::var("VELORA_PERF_LOG").as_deref() == Ok("1") {
+        eprintln!("[velora:perf] render backend: {}", backend.backend_name());
+    }
+    Ok(backend)
 }
 
 struct SurfaceSlot {
     window_id: u64,
-    backend: Box<dyn RenderSurfaceBackend>,
-    window_bound: bool,
+    width: i32,
+    height: i32,
+    backend: Option<Box<dyn RenderSurfaceBackend>>,
 }
 
 pub struct RenderSubsystem {
@@ -224,23 +194,20 @@ impl RenderSubsystem {
             )
         };
 
-        let window_bound = winit_win.is_some();
-        let backend: Box<dyn RenderSurfaceBackend> = match winit_win {
-            Some(win) => create_window_backend(width, height, win)?,
-            None => Box::new(SoftwareSurface::new(width, height, None)),
+        let backend = match winit_win {
+            Some(win) => Some(create_window_backend(width, height, win)?),
+            None if window_id == 0 => {
+                Some(Box::new(egl::EglSurface::try_new_offscreen(width, height)?)
+                    as Box<dyn RenderSurfaceBackend>)
+            }
+            // WPF can create its presentation source before winit realizes the window.
+            None => None,
         };
-        tracing::info!(
-            backend = %backend.backend_name(),
+        let slot = SurfaceSlot {
             window_id,
             width,
             height,
-            window_bound,
-            "Created render surface"
-        );
-        let slot = SurfaceSlot {
-            window_id,
             backend,
-            window_bound,
         };
 
         let mut surfaces = self.surfaces.lock().unwrap_or_else(|e| e.into_inner());
@@ -255,10 +222,14 @@ impl RenderSubsystem {
         let Some(slot) = surfaces.get_mut(surface_id) else {
             return WpfResult::InvalidHandle;
         };
-        match slot.backend.resize(width, height) {
-            Ok(()) => WpfResult::Ok,
-            Err(err) => err,
+        if let Some(backend) = &mut slot.backend {
+            if let Err(error) = backend.resize(width, height) {
+                return error;
+            }
         }
+        slot.width = width;
+        slot.height = height;
+        WpfResult::Ok
     }
 
     pub fn destroy_surface(&self, surface_id: u64) -> WpfResult {
@@ -388,65 +359,47 @@ impl RenderSubsystem {
             Arc::clone(dl)
         };
 
-        // Lazily bind winit window outside the `surfaces` lock if it was realized after CreateSurface.
-        let maybe_window_id = {
+        let pending_window = {
             let surfaces = self.surfaces.lock().unwrap_or_else(|e| e.into_inner());
             let Some(slot) = surfaces.get(surface_id) else {
                 return WpfResult::InvalidHandle;
             };
-            if !slot.window_bound && slot.window_id != 0 {
-                Some(slot.window_id)
-            } else {
-                None
-            }
+            slot.backend.is_none().then_some(slot.window_id)
         };
-
-        let newly_resolved_win = maybe_window_id.and_then(|wid| window.get_winit_window(wid));
+        let native_window = pending_window.and_then(|id| window.get_winit_window(id));
 
         let mut surfaces = self.surfaces.lock().unwrap_or_else(|e| e.into_inner());
         let Some(slot) = surfaces.get_mut(surface_id) else {
             return WpfResult::InvalidHandle;
         };
-
-        if !slot.window_bound {
-            if let Some(win) = newly_resolved_win {
-                let sw = slot.backend.width();
-                let sh = slot.backend.height();
-                match create_window_backend(sw, sh, win) {
-                    Ok(backend) => {
-                        tracing::info!(
-                            backend = %backend.backend_name(),
-                            window_id = slot.window_id,
-                            width = sw,
-                            height = sh,
-                            "Bound render surface to window"
-                        );
-                        slot.backend = backend;
-                        slot.window_bound = true;
-                    }
-                    Err(err) => return err,
-                }
+        if slot.backend.is_none() {
+            let Some(native_window) = native_window else {
+                // winit requests a redraw when it realizes the window.
+                return WpfResult::Ok;
+            };
+            match create_window_backend(slot.width, slot.height, native_window) {
+                Ok(backend) => slot.backend = Some(backend),
+                Err(error) => return error,
             }
         }
-
-        match slot.backend.present(&dl, resources) {
+        match slot.backend.as_mut().unwrap().present(&dl, resources) {
             Ok(()) => WpfResult::Ok,
-            Err(err) => err,
+            Err(error) => error,
         }
     }
 
-    /// Reads an RGBA8 pixel from a software surface for testing/diagnostics.
+    /// Reads an RGBA8 pixel from an offscreen Impeller surface for testing/diagnostics.
     pub fn read_surface_pixel(&self, surface_id: u64, x: i32, y: i32) -> Option<[u8; 4]> {
         let surfaces = self.surfaces.lock().unwrap_or_else(|e| e.into_inner());
         let slot = surfaces.get(surface_id)?;
-        let rgba = slot.backend.read_rgba8()?;
-        let w = slot.backend.width();
-        let h = slot.backend.height();
+        let rgba = slot.backend.as_ref()?.read_rgba8()?;
+        let w = slot.width;
+        let h = slot.height;
         if x < 0 || y < 0 || x >= w || y >= h {
             return None;
         }
         let idx = ((y as usize) * (w as usize) + (x as usize)) * 4;
-        Some([rgba[idx], rgba[idx + 1], rgba[idx + 2], rgba[idx + 3]])
+        rgba.get(idx..idx + 4)?.try_into().ok()
     }
 }
 
@@ -466,7 +419,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn offscreen_software_surface_renders_clear_translate_clip_and_rect() {
+    fn offscreen_impeller_surface_renders_clear_translate_clip_and_rect() {
         let windows = WindowSubsystem::new();
         let render = RenderSubsystem::new();
 
@@ -648,7 +601,7 @@ mod tests {
     }
 
     #[test]
-    fn draw_glyph_run_renders_visible_pixels_to_software_surface() {
+    fn draw_glyph_run_renders_visible_pixels_to_impeller_surface() {
         let windows = WindowSubsystem::new();
         let text = TextSubsystem::new();
         let Ok(face_id) = text.resolve_font("sans-serif", 400, 0) else {
@@ -733,7 +686,7 @@ mod tests {
     }
 
     #[test]
-    fn draw_image_renders_rgba8_quadrants_to_software_surface() {
+    fn draw_image_renders_rgba8_quadrants_to_impeller_surface() {
         let windows = WindowSubsystem::new();
         let images = ImageSubsystem::new();
         let rgba = [
@@ -807,57 +760,19 @@ mod tests {
     }
 
     #[test]
-    fn backend_preference_parsing_and_surface_names() {
-        assert_eq!(
-            parse_render_backend_preference(None),
-            RenderBackendPreference::Auto
-        );
-        assert_eq!(
-            parse_render_backend_preference(Some("")),
-            RenderBackendPreference::Auto
-        );
-        assert_eq!(
-            parse_render_backend_preference(Some("auto")),
-            RenderBackendPreference::Auto
-        );
-        assert_eq!(
-            parse_render_backend_preference(Some("software")),
-            RenderBackendPreference::Software
-        );
-        assert_eq!(
-            parse_render_backend_preference(Some("SOFTWARE")),
-            RenderBackendPreference::Software
-        );
-        assert_eq!(
-            parse_render_backend_preference(Some("impeller")),
-            RenderBackendPreference::Impeller
-        );
-        assert_eq!(
-            parse_render_backend_preference(Some("Impeller")),
-            RenderBackendPreference::Impeller
-        );
-        assert_eq!(
-            parse_render_backend_preference(Some("vulkan")),
-            RenderBackendPreference::ImpellerVulkan
-        );
+    fn backend_preference_parsing() {
+        use RenderBackendPreference::*;
+        assert_eq!(parse_render_backend_preference(None), Ok(Auto));
+        assert_eq!(parse_render_backend_preference(Some("impeller")), Ok(Auto));
+        assert_eq!(parse_render_backend_preference(Some(" GLES ")), Ok(Gles));
         assert_eq!(
             parse_render_backend_preference(Some("impeller-vulkan")),
-            RenderBackendPreference::ImpellerVulkan
+            Ok(Vulkan)
         );
+        assert_eq!(parse_render_backend_preference(Some("metal")), Ok(Metal));
         assert_eq!(
-            parse_render_backend_preference(Some("gles")),
-            RenderBackendPreference::ImpellerGles
+            parse_render_backend_preference(Some("software")),
+            Err(WpfResult::InvalidArgument)
         );
-        assert_eq!(
-            parse_render_backend_preference(Some("impeller-gles")),
-            RenderBackendPreference::ImpellerGles
-        );
-        assert_eq!(
-            parse_render_backend_preference(Some("unexpected")),
-            RenderBackendPreference::Auto
-        );
-
-        let sw = SoftwareSurface::new(64, 64, None);
-        assert_eq!(sw.backend_name(), "Software");
     }
 }

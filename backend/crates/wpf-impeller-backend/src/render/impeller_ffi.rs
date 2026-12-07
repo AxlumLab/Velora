@@ -1,7 +1,7 @@
-//! Dynamic FFI bindings for Flutter's standalone Impeller C API (`impeller.h`).
+//! FFI bindings for Flutter's standalone Impeller C API (`impeller.h`).
 //!
-//! Uses `libloading` at runtime so that builds and headless CI (`SoftwareSurface`)
-//! succeed even when `libimpeller` is not pre-installed on the host machine.
+//! Links the Impeller SDK archive when available at build time. Development
+//! builds without the archive can discover the shared library at runtime.
 
 #![allow(dead_code, non_camel_case_types)]
 
@@ -9,6 +9,7 @@ use std::ffi::{c_char, c_void};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+#[cfg(not(velora_static_impeller))]
 use libloading::Library;
 
 pub const IMPELLER_VERSION_VARIANT: u32 = 1;
@@ -300,143 +301,228 @@ pub struct ImpellerContextVulkanInfo {
     pub graphics_queue_index: u32,
 }
 
-pub struct ImpellerApi {
-    _library: Library,
-    pub loaded_from: String,
+pub type ImpellerCreateGlesContext =
+    unsafe extern "C" fn(u32, ImpellerProcAddressCallback, *mut c_void) -> ImpellerContext;
+pub type ImpellerWrapFbo = unsafe extern "C" fn(
+    ImpellerContext,
+    u64,
+    ImpellerPixelFormat,
+    *const ImpellerISize,
+) -> ImpellerSurface;
 
-    // Version
-    pub get_version: unsafe extern "C" fn() -> u32,
+// Keep the names and ABI signatures in one table for both link modes.
+macro_rules! impeller_api {
+    ($($(#[$attr:meta])* $kind:ident $field:ident => $symbol:ident(
+        $($arg:ident : $ty:ty),* $(,)?
+    ) $(-> $ret:ty)?;)*) => {
+        pub struct ImpellerApi {
+            #[cfg(not(velora_static_impeller))]
+            _library: Library,
+            pub loaded_from: String,
+            $($(#[$attr])* pub $field: impeller_api!(@type $kind
+                unsafe extern "C" fn($($ty),*) $(-> $ret)?),)*
+        }
 
-    // Context / Surface
-    pub context_create_opengles_new: unsafe extern "C" fn(
+        #[cfg(velora_static_impeller)]
+        #[allow(non_snake_case)]
+        unsafe extern "C" {
+            $($(#[$attr])* fn $symbol($($arg: $ty),*) $(-> $ret)?;)*
+        }
+
+        impl ImpellerApi {
+            #[cfg(velora_static_impeller)]
+            fn linked() -> Self {
+                Self {
+                    loaded_from: "statically linked Impeller".into(),
+                    $($(#[$attr])* $field: impeller_api!(@linked $kind $symbol),)*
+                }
+            }
+
+            #[cfg(not(velora_static_impeller))]
+            pub fn load_from_path(path: &Path) -> Result<Self, String> {
+                let library = unsafe { Library::new(path) }
+                    .map_err(|error| format!("dlopen failed: {error}"))?;
+                Ok(Self {
+                    loaded_from: path.display().to_string(),
+                    $($(#[$attr])* $field: unsafe {
+                        impeller_api!(@load $kind library $symbol)
+                    },)*
+                    _library: library,
+                })
+            }
+        }
+    };
+    (@type required $ty:ty) => { $ty };
+    (@type optional $ty:ty) => { Option<$ty> };
+    (@linked required $symbol:ident) => { $symbol };
+    (@linked optional $symbol:ident) => { Some($symbol) };
+    (@load required $lib:ident $symbol:ident) => {
+        load_sym(&$lib, concat!(stringify!($symbol), "\0").as_bytes())?
+    };
+    (@load optional $lib:ident $symbol:ident) => {
+        load_sym(&$lib, concat!(stringify!($symbol), "\0").as_bytes()).ok()
+    };
+}
+
+impeller_api! {
+    required get_version => ImpellerGetVersion() -> u32;
+    optional context_create_opengles_new => ImpellerContextCreateOpenGLESNew(
         version: u32,
-        gl_proc_address_callback: ImpellerProcAddressCallback,
-        gl_proc_address_callback_user_data: *mut c_void,
-    ) -> ImpellerContext,
-    pub context_create_vulkan_new: Option<
-        unsafe extern "C" fn(
-            version: u32,
-            settings: *const ImpellerContextVulkanSettings,
-        ) -> ImpellerContext,
-    >,
-    pub context_get_vulkan_info: Option<
-        unsafe extern "C" fn(
-            context: ImpellerContext,
-            out_vulkan_info: *mut ImpellerContextVulkanInfo,
-        ) -> bool,
-    >,
-    pub context_release: unsafe extern "C" fn(context: ImpellerContext),
-    pub vulkan_swapchain_create_new: Option<
-        unsafe extern "C" fn(
-            context: ImpellerContext,
-            vulkan_surface_khr: *mut c_void,
-        ) -> ImpellerVulkanSwapchain,
-    >,
-    pub vulkan_swapchain_release:
-        Option<unsafe extern "C" fn(swapchain: ImpellerVulkanSwapchain)>,
-    pub vulkan_swapchain_acquire_next_surface_new:
-        Option<unsafe extern "C" fn(swapchain: ImpellerVulkanSwapchain) -> ImpellerSurface>,
-    pub surface_create_wrapped_fbo_new: unsafe extern "C" fn(
+        callback: ImpellerProcAddressCallback,
+        user_data: *mut c_void,
+    ) -> ImpellerContext;
+    #[cfg(target_os = "macos")]
+    optional context_create_metal_new => ImpellerContextCreateMetalNew(version: u32) -> ImpellerContext;
+    #[cfg(target_os = "macos")]
+    optional surface_create_wrapped_metal_drawable_new => ImpellerSurfaceCreateWrappedMetalDrawableNew(
+        context: ImpellerContext,
+        drawable: *mut c_void,
+    ) -> ImpellerSurface;
+    optional context_create_vulkan_new => ImpellerContextCreateVulkanNew(
+        version: u32,
+        settings: *const ImpellerContextVulkanSettings,
+    ) -> ImpellerContext;
+    optional context_get_vulkan_info => ImpellerContextGetVulkanInfo(
+        context: ImpellerContext,
+        out_vulkan_info: *mut ImpellerContextVulkanInfo,
+    ) -> bool;
+    required context_release => ImpellerContextRelease(context: ImpellerContext);
+    optional vulkan_swapchain_create_new => ImpellerVulkanSwapchainCreateNew(
+        context: ImpellerContext,
+        vulkan_surface_khr: *mut c_void,
+    ) -> ImpellerVulkanSwapchain;
+    optional vulkan_swapchain_release => ImpellerVulkanSwapchainRelease(
+        swapchain: ImpellerVulkanSwapchain,
+    );
+    optional vulkan_swapchain_acquire_next_surface_new => ImpellerVulkanSwapchainAcquireNextSurfaceNew(
+        swapchain: ImpellerVulkanSwapchain,
+    ) -> ImpellerSurface;
+    optional surface_create_wrapped_fbo_new => ImpellerSurfaceCreateWrappedFBONew(
         context: ImpellerContext,
         fbo: u64,
         format: ImpellerPixelFormat,
         size: *const ImpellerISize,
-    ) -> ImpellerSurface,
-    pub surface_draw_display_list:
-        unsafe extern "C" fn(surface: ImpellerSurface, display_list: ImpellerDisplayList) -> bool,
-    pub surface_present: unsafe extern "C" fn(surface: ImpellerSurface) -> bool,
-    pub surface_release: unsafe extern "C" fn(surface: ImpellerSurface),
-
-    // DisplayListBuilder / DisplayList
-    pub dl_builder_new:
-        unsafe extern "C" fn(cull_rect: *const ImpellerRect) -> ImpellerDisplayListBuilder,
-    pub dl_builder_create_display_list_new:
-        unsafe extern "C" fn(builder: ImpellerDisplayListBuilder) -> ImpellerDisplayList,
-    pub dl_builder_release: unsafe extern "C" fn(builder: ImpellerDisplayListBuilder),
-    pub dl_release: unsafe extern "C" fn(display_list: ImpellerDisplayList),
-    pub dl_builder_save: unsafe extern "C" fn(builder: ImpellerDisplayListBuilder),
-    pub dl_builder_save_layer: unsafe extern "C" fn(
+    ) -> ImpellerSurface;
+    required surface_draw_display_list => ImpellerSurfaceDrawDisplayList(
+        surface: ImpellerSurface,
+        display_list: ImpellerDisplayList,
+    ) -> bool;
+    required surface_present => ImpellerSurfacePresent(surface: ImpellerSurface) -> bool;
+    required surface_release => ImpellerSurfaceRelease(surface: ImpellerSurface);
+    required dl_builder_new => ImpellerDisplayListBuilderNew(
+        cull_rect: *const ImpellerRect,
+    ) -> ImpellerDisplayListBuilder;
+    required dl_builder_create_display_list_new => ImpellerDisplayListBuilderCreateDisplayListNew(
+        builder: ImpellerDisplayListBuilder,
+    ) -> ImpellerDisplayList;
+    required dl_builder_release => ImpellerDisplayListBuilderRelease(
+        builder: ImpellerDisplayListBuilder,
+    );
+    required dl_release => ImpellerDisplayListRelease(display_list: ImpellerDisplayList);
+    required dl_builder_save => ImpellerDisplayListBuilderSave(builder: ImpellerDisplayListBuilder);
+    required dl_builder_save_layer => ImpellerDisplayListBuilderSaveLayer(
         builder: ImpellerDisplayListBuilder,
         bounds: *const ImpellerRect,
         paint: ImpellerPaint,
         backdrop: ImpellerImageFilter,
-    ),
-    pub dl_builder_restore: unsafe extern "C" fn(builder: ImpellerDisplayListBuilder),
-    pub dl_builder_translate:
-        unsafe extern "C" fn(builder: ImpellerDisplayListBuilder, x_translation: f32, y_translation: f32),
-    pub dl_builder_scale:
-        unsafe extern "C" fn(builder: ImpellerDisplayListBuilder, x_scale: f32, y_scale: f32),
-    pub dl_builder_transform:
-        unsafe extern "C" fn(builder: ImpellerDisplayListBuilder, transform: *const ImpellerMatrix),
-    pub dl_builder_clip_rect: unsafe extern "C" fn(
+    );
+    required dl_builder_restore => ImpellerDisplayListBuilderRestore(
+        builder: ImpellerDisplayListBuilder,
+    );
+    required dl_builder_translate => ImpellerDisplayListBuilderTranslate(
+        builder: ImpellerDisplayListBuilder,
+        x_translation: f32,
+        y_translation: f32,
+    );
+    required dl_builder_scale => ImpellerDisplayListBuilderScale(
+        builder: ImpellerDisplayListBuilder,
+        x_scale: f32,
+        y_scale: f32,
+    );
+    required dl_builder_transform => ImpellerDisplayListBuilderTransform(
+        builder: ImpellerDisplayListBuilder,
+        transform: *const ImpellerMatrix,
+    );
+    required dl_builder_clip_rect => ImpellerDisplayListBuilderClipRect(
         builder: ImpellerDisplayListBuilder,
         rect: *const ImpellerRect,
         op: ImpellerClipOperation,
-    ),
-    pub dl_builder_clip_rounded_rect: unsafe extern "C" fn(
+    );
+    required dl_builder_clip_rounded_rect => ImpellerDisplayListBuilderClipRoundedRect(
         builder: ImpellerDisplayListBuilder,
         rect: *const ImpellerRect,
         radii: *const ImpellerRoundingRadii,
         op: ImpellerClipOperation,
-    ),
-    pub dl_builder_clip_path: unsafe extern "C" fn(
+    );
+    required dl_builder_clip_path => ImpellerDisplayListBuilderClipPath(
         builder: ImpellerDisplayListBuilder,
         path: ImpellerPath,
         op: ImpellerClipOperation,
-    ),
-    pub dl_builder_draw_paint:
-        unsafe extern "C" fn(builder: ImpellerDisplayListBuilder, paint: ImpellerPaint),
-    pub dl_builder_draw_rect: unsafe extern "C" fn(
+    );
+    required dl_builder_draw_paint => ImpellerDisplayListBuilderDrawPaint(
+        builder: ImpellerDisplayListBuilder,
+        paint: ImpellerPaint,
+    );
+    required dl_builder_draw_rect => ImpellerDisplayListBuilderDrawRect(
         builder: ImpellerDisplayListBuilder,
         rect: *const ImpellerRect,
         paint: ImpellerPaint,
-    ),
-    pub dl_builder_draw_rounded_rect: unsafe extern "C" fn(
+    );
+    required dl_builder_draw_rounded_rect => ImpellerDisplayListBuilderDrawRoundedRect(
         builder: ImpellerDisplayListBuilder,
         rect: *const ImpellerRect,
         radii: *const ImpellerRoundingRadii,
         paint: ImpellerPaint,
-    ),
-    pub dl_builder_draw_line: unsafe extern "C" fn(
+    );
+    required dl_builder_draw_line => ImpellerDisplayListBuilderDrawLine(
         builder: ImpellerDisplayListBuilder,
         from: *const ImpellerPoint,
         to: *const ImpellerPoint,
         paint: ImpellerPaint,
-    ),
-    pub dl_builder_draw_path: unsafe extern "C" fn(
+    );
+    required dl_builder_draw_path => ImpellerDisplayListBuilderDrawPath(
         builder: ImpellerDisplayListBuilder,
         path: ImpellerPath,
         paint: ImpellerPaint,
-    ),
-    pub dl_builder_draw_texture_rect: unsafe extern "C" fn(
+    );
+    required dl_builder_draw_texture_rect => ImpellerDisplayListBuilderDrawTextureRect(
         builder: ImpellerDisplayListBuilder,
         texture: ImpellerTexture,
         src_rect: *const ImpellerRect,
         dst_rect: *const ImpellerRect,
         sampling: ImpellerTextureSampling,
         paint: ImpellerPaint,
-    ),
-
-    // Paint / Path / Texture
-    pub paint_new: unsafe extern "C" fn() -> ImpellerPaint,
-    pub paint_release: unsafe extern "C" fn(paint: ImpellerPaint),
-    pub paint_set_color:
-        unsafe extern "C" fn(paint: ImpellerPaint, color: *const ImpellerColor),
-    pub paint_set_draw_style:
-        unsafe extern "C" fn(paint: ImpellerPaint, style: ImpellerDrawStyle),
-    pub paint_set_stroke_width: unsafe extern "C" fn(paint: ImpellerPaint, width: f32),
-    pub paint_set_blend_mode:
-        unsafe extern "C" fn(paint: ImpellerPaint, mode: ImpellerBlendMode),
-    pub paint_set_stroke_cap:
-        unsafe extern "C" fn(paint: ImpellerPaint, cap: ImpellerStrokeCap),
-    pub paint_set_stroke_join:
-        unsafe extern "C" fn(paint: ImpellerPaint, join: ImpellerStrokeJoin),
-    pub paint_set_stroke_miter: unsafe extern "C" fn(paint: ImpellerPaint, miter: f32),
-    pub paint_set_color_filter:
-        unsafe extern "C" fn(paint: ImpellerPaint, color_filter: ImpellerColorFilter),
-    pub paint_set_color_source:
-        unsafe extern "C" fn(paint: ImpellerPaint, color_source: ImpellerColorSource),
-    pub color_source_create_linear_gradient_new: unsafe extern "C" fn(
+    );
+    required paint_new => ImpellerPaintNew() -> ImpellerPaint;
+    required paint_release => ImpellerPaintRelease(paint: ImpellerPaint);
+    required paint_set_color => ImpellerPaintSetColor(paint: ImpellerPaint, color: *const ImpellerColor);
+    required paint_set_draw_style => ImpellerPaintSetDrawStyle(
+        paint: ImpellerPaint,
+        style: ImpellerDrawStyle,
+    );
+    required paint_set_stroke_width => ImpellerPaintSetStrokeWidth(paint: ImpellerPaint, width: f32);
+    required paint_set_blend_mode => ImpellerPaintSetBlendMode(
+        paint: ImpellerPaint,
+        mode: ImpellerBlendMode,
+    );
+    required paint_set_stroke_cap => ImpellerPaintSetStrokeCap(
+        paint: ImpellerPaint,
+        cap: ImpellerStrokeCap,
+    );
+    required paint_set_stroke_join => ImpellerPaintSetStrokeJoin(
+        paint: ImpellerPaint,
+        join: ImpellerStrokeJoin,
+    );
+    required paint_set_stroke_miter => ImpellerPaintSetStrokeMiter(paint: ImpellerPaint, miter: f32);
+    required paint_set_color_filter => ImpellerPaintSetColorFilter(
+        paint: ImpellerPaint,
+        color_filter: ImpellerColorFilter,
+    );
+    required paint_set_color_source => ImpellerPaintSetColorSource(
+        paint: ImpellerPaint,
+        color_source: ImpellerColorSource,
+    );
+    required color_source_create_linear_gradient_new => ImpellerColorSourceCreateLinearGradientNew(
         start_point: *const ImpellerPoint,
         end_point: *const ImpellerPoint,
         stop_count: u32,
@@ -444,8 +530,8 @@ pub struct ImpellerApi {
         stops: *const f32,
         tile_mode: ImpellerTileMode,
         transformation: *const ImpellerMatrix,
-    ) -> ImpellerColorSource,
-    pub color_source_create_radial_gradient_new: unsafe extern "C" fn(
+    ) -> ImpellerColorSource;
+    required color_source_create_radial_gradient_new => ImpellerColorSourceCreateRadialGradientNew(
         center: *const ImpellerPoint,
         radius: f32,
         stop_count: u32,
@@ -453,48 +539,48 @@ pub struct ImpellerApi {
         stops: *const f32,
         tile_mode: ImpellerTileMode,
         transformation: *const ImpellerMatrix,
-    ) -> ImpellerColorSource,
-    pub color_source_release: unsafe extern "C" fn(color_source: ImpellerColorSource),
-    pub color_filter_create_blend_new: unsafe extern "C" fn(
+    ) -> ImpellerColorSource;
+    required color_source_release => ImpellerColorSourceRelease(color_source: ImpellerColorSource);
+    required color_filter_create_blend_new => ImpellerColorFilterCreateBlendNew(
         color: *const ImpellerColor,
         blend_mode: ImpellerBlendMode,
-    ) -> ImpellerColorFilter,
-    pub color_filter_release: unsafe extern "C" fn(color_filter: ImpellerColorFilter),
-    pub path_builder_new: unsafe extern "C" fn() -> ImpellerPathBuilder,
-    pub path_builder_release: unsafe extern "C" fn(builder: ImpellerPathBuilder),
-    pub path_builder_move_to:
-        unsafe extern "C" fn(builder: ImpellerPathBuilder, location: *const ImpellerPoint),
-    pub path_builder_line_to:
-        unsafe extern "C" fn(builder: ImpellerPathBuilder, location: *const ImpellerPoint),
-    pub path_builder_quadratic_curve_to: unsafe extern "C" fn(
+    ) -> ImpellerColorFilter;
+    required color_filter_release => ImpellerColorFilterRelease(color_filter: ImpellerColorFilter);
+    required path_builder_new => ImpellerPathBuilderNew() -> ImpellerPathBuilder;
+    required path_builder_release => ImpellerPathBuilderRelease(builder: ImpellerPathBuilder);
+    required path_builder_move_to => ImpellerPathBuilderMoveTo(
+        builder: ImpellerPathBuilder,
+        location: *const ImpellerPoint,
+    );
+    required path_builder_line_to => ImpellerPathBuilderLineTo(
+        builder: ImpellerPathBuilder,
+        location: *const ImpellerPoint,
+    );
+    required path_builder_quadratic_curve_to => ImpellerPathBuilderQuadraticCurveTo(
         builder: ImpellerPathBuilder,
         control_point: *const ImpellerPoint,
         end_point: *const ImpellerPoint,
-    ),
-    pub path_builder_cubic_curve_to: unsafe extern "C" fn(
+    );
+    required path_builder_cubic_curve_to => ImpellerPathBuilderCubicCurveTo(
         builder: ImpellerPathBuilder,
         control_point_1: *const ImpellerPoint,
         control_point_2: *const ImpellerPoint,
         end_point: *const ImpellerPoint,
-    ),
-    pub path_builder_close: unsafe extern "C" fn(builder: ImpellerPathBuilder),
-    pub path_builder_copy_path_new: unsafe extern "C" fn(
+    );
+    required path_builder_close => ImpellerPathBuilderClose(builder: ImpellerPathBuilder);
+    required path_builder_copy_path_new => ImpellerPathBuilderCopyPathNew(
         builder: ImpellerPathBuilder,
         fill: ImpellerFillType,
-    ) -> ImpellerPath,
-    pub path_release: unsafe extern "C" fn(path: ImpellerPath),
-    pub texture_create_with_contents_new: unsafe extern "C" fn(
+    ) -> ImpellerPath;
+    required path_release => ImpellerPathRelease(path: ImpellerPath);
+    required texture_create_with_contents_new => ImpellerTextureCreateWithContentsNew(
         context: ImpellerContext,
         descriptor: *const ImpellerTextureDescriptor,
         contents: *const ImpellerMapping,
         contents_on_release_user_data: *mut c_void,
-    ) -> ImpellerTexture,
-    pub texture_release: unsafe extern "C" fn(texture: ImpellerTexture),
+    ) -> ImpellerTexture;
+    required texture_release => ImpellerTextureRelease(texture: ImpellerTexture);
 }
-
-// SAFETY: Resolved function pointers are process-wide symbols backed by the owned `Library` handle.
-unsafe impl Send for ImpellerApi {}
-unsafe impl Sync for ImpellerApi {}
 
 static IMPELLER_API: OnceLock<Result<ImpellerApi, String>> = OnceLock::new();
 
@@ -542,7 +628,7 @@ pub fn discover_library_candidates() -> Vec<PathBuf> {
     }
 
     let os_arch_dirs = target_os_arch_dirs();
-    let mut roots = Vec::new();
+    let mut roots = vec![PathBuf::from(env!("CARGO_MANIFEST_DIR"))];
     if let Ok(exe) = std::env::current_exe() {
         if let Some(exe_dir) = exe.parent() {
             candidates.push(exe_dir.join(lib_name));
@@ -575,6 +661,7 @@ pub fn discover_library_candidates() -> Vec<PathBuf> {
             );
             candidates.push(
                 root.join("backend")
+                    .join("crates")
                     .join("wpf-impeller-backend")
                     .join("third_party")
                     .join("impeller")
@@ -593,6 +680,7 @@ pub fn discover_library_candidates() -> Vec<PathBuf> {
     candidates
 }
 
+#[cfg(not(velora_static_impeller))]
 unsafe fn load_sym<T: Copy>(lib: &Library, name: &[u8]) -> Result<T, String> {
     let sym = unsafe { lib.get::<T>(name) }
         .map_err(|e| format!("missing symbol {}: {e}", String::from_utf8_lossy(name)))?;
@@ -601,12 +689,18 @@ unsafe fn load_sym<T: Copy>(lib: &Library, name: &[u8]) -> Result<T, String> {
 
 impl ImpellerApi {
     pub fn global() -> Result<&'static Self, String> {
+        #[cfg(velora_static_impeller)]
+        let load = || Ok(Self::linked());
+        #[cfg(not(velora_static_impeller))]
+        let load = Self::load_discovered;
+
         IMPELLER_API
-            .get_or_init(Self::load_discovered)
+            .get_or_init(load)
             .as_ref()
             .map_err(Clone::clone)
     }
 
+    #[cfg(not(velora_static_impeller))]
     pub fn load_discovered() -> Result<Self, String> {
         let mut errors = Vec::new();
         for candidate in discover_library_candidates() {
@@ -633,167 +727,6 @@ impl ImpellerApi {
                 platform_lib_name(),
                 errors.join("; ")
             ))
-        }
-    }
-
-    pub fn load_from_path(path: &Path) -> Result<Self, String> {
-        let library = unsafe { Library::new(path) }
-            .map_err(|e| format!("dlopen failed: {e}"))?;
-
-        unsafe {
-            let get_version = load_sym(&library, b"ImpellerGetVersion\0")?;
-            let context_create_opengles_new =
-                load_sym(&library, b"ImpellerContextCreateOpenGLESNew\0")?;
-            let context_create_vulkan_new =
-                load_sym(&library, b"ImpellerContextCreateVulkanNew\0").ok();
-            let context_get_vulkan_info =
-                load_sym(&library, b"ImpellerContextGetVulkanInfo\0").ok();
-            let context_release = load_sym(&library, b"ImpellerContextRelease\0")?;
-            let vulkan_swapchain_create_new =
-                load_sym(&library, b"ImpellerVulkanSwapchainCreateNew\0").ok();
-            let vulkan_swapchain_release =
-                load_sym(&library, b"ImpellerVulkanSwapchainRelease\0").ok();
-            let vulkan_swapchain_acquire_next_surface_new =
-                load_sym(&library, b"ImpellerVulkanSwapchainAcquireNextSurfaceNew\0").ok();
-            let surface_create_wrapped_fbo_new =
-                load_sym(&library, b"ImpellerSurfaceCreateWrappedFBONew\0")?;
-            let surface_draw_display_list =
-                load_sym(&library, b"ImpellerSurfaceDrawDisplayList\0")?;
-            let surface_present = load_sym(&library, b"ImpellerSurfacePresent\0")?;
-            let surface_release = load_sym(&library, b"ImpellerSurfaceRelease\0")?;
-
-            let dl_builder_new = load_sym(&library, b"ImpellerDisplayListBuilderNew\0")?;
-            let dl_builder_create_display_list_new =
-                load_sym(&library, b"ImpellerDisplayListBuilderCreateDisplayListNew\0")?;
-            let dl_builder_release =
-                load_sym(&library, b"ImpellerDisplayListBuilderRelease\0")?;
-            let dl_release = load_sym(&library, b"ImpellerDisplayListRelease\0")?;
-            let dl_builder_save = load_sym(&library, b"ImpellerDisplayListBuilderSave\0")?;
-            let dl_builder_save_layer =
-                load_sym(&library, b"ImpellerDisplayListBuilderSaveLayer\0")?;
-            let dl_builder_restore =
-                load_sym(&library, b"ImpellerDisplayListBuilderRestore\0")?;
-            let dl_builder_translate =
-                load_sym(&library, b"ImpellerDisplayListBuilderTranslate\0")?;
-            let dl_builder_scale = load_sym(&library, b"ImpellerDisplayListBuilderScale\0")?;
-            let dl_builder_transform =
-                load_sym(&library, b"ImpellerDisplayListBuilderTransform\0")?;
-            let dl_builder_clip_rect =
-                load_sym(&library, b"ImpellerDisplayListBuilderClipRect\0")?;
-            let dl_builder_clip_rounded_rect =
-                load_sym(&library, b"ImpellerDisplayListBuilderClipRoundedRect\0")?;
-            let dl_builder_clip_path =
-                load_sym(&library, b"ImpellerDisplayListBuilderClipPath\0")?;
-            let dl_builder_draw_paint =
-                load_sym(&library, b"ImpellerDisplayListBuilderDrawPaint\0")?;
-            let dl_builder_draw_rect =
-                load_sym(&library, b"ImpellerDisplayListBuilderDrawRect\0")?;
-            let dl_builder_draw_rounded_rect =
-                load_sym(&library, b"ImpellerDisplayListBuilderDrawRoundedRect\0")?;
-            let dl_builder_draw_line =
-                load_sym(&library, b"ImpellerDisplayListBuilderDrawLine\0")?;
-            let dl_builder_draw_path =
-                load_sym(&library, b"ImpellerDisplayListBuilderDrawPath\0")?;
-            let dl_builder_draw_texture_rect =
-                load_sym(&library, b"ImpellerDisplayListBuilderDrawTextureRect\0")?;
-
-            let paint_new = load_sym(&library, b"ImpellerPaintNew\0")?;
-            let paint_release = load_sym(&library, b"ImpellerPaintRelease\0")?;
-            let paint_set_color = load_sym(&library, b"ImpellerPaintSetColor\0")?;
-            let paint_set_draw_style = load_sym(&library, b"ImpellerPaintSetDrawStyle\0")?;
-            let paint_set_stroke_width = load_sym(&library, b"ImpellerPaintSetStrokeWidth\0")?;
-            let paint_set_blend_mode = load_sym(&library, b"ImpellerPaintSetBlendMode\0")?;
-            let paint_set_stroke_cap = load_sym(&library, b"ImpellerPaintSetStrokeCap\0")?;
-            let paint_set_stroke_join = load_sym(&library, b"ImpellerPaintSetStrokeJoin\0")?;
-            let paint_set_stroke_miter = load_sym(&library, b"ImpellerPaintSetStrokeMiter\0")?;
-            let paint_set_color_filter = load_sym(&library, b"ImpellerPaintSetColorFilter\0")?;
-            let paint_set_color_source = load_sym(&library, b"ImpellerPaintSetColorSource\0")?;
-            let color_source_create_linear_gradient_new =
-                load_sym(&library, b"ImpellerColorSourceCreateLinearGradientNew\0")?;
-            let color_source_create_radial_gradient_new =
-                load_sym(&library, b"ImpellerColorSourceCreateRadialGradientNew\0")?;
-            let color_source_release = load_sym(&library, b"ImpellerColorSourceRelease\0")?;
-            let color_filter_create_blend_new =
-                load_sym(&library, b"ImpellerColorFilterCreateBlendNew\0")?;
-            let color_filter_release = load_sym(&library, b"ImpellerColorFilterRelease\0")?;
-            let path_builder_new = load_sym(&library, b"ImpellerPathBuilderNew\0")?;
-            let path_builder_release = load_sym(&library, b"ImpellerPathBuilderRelease\0")?;
-            let path_builder_move_to = load_sym(&library, b"ImpellerPathBuilderMoveTo\0")?;
-            let path_builder_line_to = load_sym(&library, b"ImpellerPathBuilderLineTo\0")?;
-            let path_builder_quadratic_curve_to =
-                load_sym(&library, b"ImpellerPathBuilderQuadraticCurveTo\0")?;
-            let path_builder_cubic_curve_to =
-                load_sym(&library, b"ImpellerPathBuilderCubicCurveTo\0")?;
-            let path_builder_close = load_sym(&library, b"ImpellerPathBuilderClose\0")?;
-            let path_builder_copy_path_new =
-                load_sym(&library, b"ImpellerPathBuilderCopyPathNew\0")?;
-            let path_release = load_sym(&library, b"ImpellerPathRelease\0")?;
-            let texture_create_with_contents_new =
-                load_sym(&library, b"ImpellerTextureCreateWithContentsNew\0")?;
-            let texture_release = load_sym(&library, b"ImpellerTextureRelease\0")?;
-
-            Ok(Self {
-                _library: library,
-                loaded_from: path.display().to_string(),
-                get_version,
-                context_create_opengles_new,
-                context_create_vulkan_new,
-                context_get_vulkan_info,
-                context_release,
-                vulkan_swapchain_create_new,
-                vulkan_swapchain_release,
-                vulkan_swapchain_acquire_next_surface_new,
-                surface_create_wrapped_fbo_new,
-                surface_draw_display_list,
-                surface_present,
-                surface_release,
-                dl_builder_new,
-                dl_builder_create_display_list_new,
-                dl_builder_release,
-                dl_release,
-                dl_builder_save,
-                dl_builder_save_layer,
-                dl_builder_restore,
-                dl_builder_translate,
-                dl_builder_scale,
-                dl_builder_transform,
-                dl_builder_clip_rect,
-                dl_builder_clip_rounded_rect,
-                dl_builder_clip_path,
-                dl_builder_draw_paint,
-                dl_builder_draw_rect,
-                dl_builder_draw_rounded_rect,
-                dl_builder_draw_line,
-                dl_builder_draw_path,
-                dl_builder_draw_texture_rect,
-                paint_new,
-                paint_release,
-                paint_set_color,
-                paint_set_draw_style,
-                paint_set_stroke_width,
-                paint_set_blend_mode,
-                paint_set_stroke_cap,
-                paint_set_stroke_join,
-                paint_set_stroke_miter,
-                paint_set_color_filter,
-                paint_set_color_source,
-                color_source_create_linear_gradient_new,
-                color_source_create_radial_gradient_new,
-                color_source_release,
-                color_filter_create_blend_new,
-                color_filter_release,
-                path_builder_new,
-                path_builder_release,
-                path_builder_move_to,
-                path_builder_line_to,
-                path_builder_quadratic_curve_to,
-                path_builder_cubic_curve_to,
-                path_builder_close,
-                path_builder_copy_path_new,
-                path_release,
-                texture_create_with_contents_new,
-                texture_release,
-            })
         }
     }
 
@@ -840,6 +773,15 @@ mod tests {
         );
     }
 
+    #[cfg(velora_static_impeller)]
+    #[test]
+    fn linked_impeller_reports_compatible_version() {
+        let api = ImpellerApi::global().unwrap();
+        assert_eq!(api.loaded_from, "statically linked Impeller");
+        super::super::impeller::negotiate_impeller_version(api).unwrap();
+    }
+
+    #[cfg(not(velora_static_impeller))]
     #[test]
     fn loads_real_libimpeller_when_present_in_env() {
         if let Ok(dir) = std::env::var("IMPELLER_LIB_DIR") {

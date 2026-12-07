@@ -202,8 +202,27 @@ public sealed class PresentationFrameworkTests
             finally
             {
                 WpfPlatform.Reset();
+                RestorePreloadedResourcePackage();
             }
         });
+    }
+
+    private static void RestorePreloadedResourcePackage()
+    {
+        var presentationCore = typeof(UIElement).Assembly;
+        var presentationFramework = typeof(Application).Assembly;
+        var baseUriHelper = presentationCore.GetType("System.Windows.Navigation.BaseUriHelper", throwOnError: true)!;
+        var preloadedPackages = presentationCore.GetType("MS.Internal.IO.Packaging.PreloadedPackages", throwOnError: true)!;
+        var resourceContainerType = presentationFramework.GetType("MS.Internal.AppModel.ResourceContainer", throwOnError: true)!;
+        var packAppBaseUri = (Uri)baseUriHelper.GetProperty("PackAppBaseUri", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetValue(null)!;
+        var packageUri = System.IO.Packaging.PackUriHelper.GetPackageUri(packAppBaseUri);
+        var getPackage = preloadedPackages.GetMethod("GetPackage", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic, [typeof(Uri)])!;
+        if (getPackage.Invoke(null, [packageUri]) is null)
+        {
+            var addPackage = preloadedPackages.GetMethod("AddPackage", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic, [typeof(Uri), typeof(System.IO.Packaging.Package), typeof(bool)])!;
+            var container = Activator.CreateInstance(resourceContainerType, nonPublic: true)!;
+            addPackage.Invoke(null, [packageUri, container, true]);
+        }
     }
 
     [Fact]

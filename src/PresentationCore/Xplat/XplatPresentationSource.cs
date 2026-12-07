@@ -55,6 +55,7 @@ public sealed class XplatPresentationSource : PresentationSource, IWindowEventSi
     private bool _pendingSurfaceResize;
     private int _perfFrameCount;
     private bool _redrawRequested;
+    private ulong _animationTimerId;
 
     private Visual? _rootVisual;
 
@@ -83,6 +84,7 @@ public sealed class XplatPresentationSource : PresentationSource, IWindowEventSi
         _mouseProvider = new XplatMouseInputProvider(this);
         _keyboardProvider = new XplatKeyboardInputProvider(this);
 
+        MediaContext.XplatAnimationInvalidated += OnAnimationInvalidated;
         AddSource();
     }
 
@@ -124,6 +126,8 @@ public sealed class XplatPresentationSource : PresentationSource, IWindowEventSi
         if (_isDisposed) return;
 
         _isDisposed = true;
+        MediaContext.XplatAnimationInvalidated -= OnAnimationInvalidated;
+        CancelAnimationTimer();
         RootChanged(_rootVisual, null);
         _rootVisual = null;
         RemoveSource();
@@ -349,10 +353,57 @@ public sealed class XplatPresentationSource : PresentationSource, IWindowEventSi
 
     private void UpdateRootLayoutIfNeeded()
     {
-        if (_layoutDirty || IsRootLayoutInvalid())
+        if (_isDisposed || _rootVisual is not UIElement rootElement) return;
+
+        if (_layoutDirty)
         {
             UpdateRootLayout();
             _layoutDirty = false;
+        }
+        else if (IsRootLayoutInvalid())
+        {
+            rootElement.UpdateLayout();
+        }
+    }
+
+    private void OnAnimationInvalidated()
+    {
+        if (!_isDisposed) RequestRedraw();
+    }
+
+    private void CancelAnimationTimer()
+    {
+        if (_animationTimerId != 0)
+        {
+            var id = _animationTimerId;
+            _animationTimerId = 0;
+            try
+            {
+                if (WpfPlatform.IsInitialized) WpfPlatform.Current.Dispatcher.CancelTimer(id);
+            }
+            catch
+            {
+                // Ignore if backend already disposed.
+            }
+        }
+    }
+
+    private void ScheduleAnimationTick(int delayMs)
+    {
+        if (_isDisposed || _animationTimerId != 0) return;
+        var dispatcherBackend = WpfPlatform.IsInitialized ? WpfPlatform.Current.Dispatcher : null;
+        if (dispatcherBackend == null) return;
+        try
+        {
+            _animationTimerId = dispatcherBackend.ScheduleTimer((ulong)Math.Max(1, delayMs), () =>
+            {
+                _animationTimerId = 0;
+                if (!_isDisposed) RequestRedraw();
+            });
+        }
+        catch
+        {
+            _animationTimerId = 0;
         }
     }
 
@@ -382,6 +433,7 @@ public sealed class XplatPresentationSource : PresentationSource, IWindowEventSi
             _renderBackend.ResizeSurface(SurfaceId, _pendingPhysicalWidth, _pendingPhysicalHeight);
         }
 
+        var nextAnimMs = MediaContext.From(Dispatcher)?.XplatTickAnimations();
         UpdateRootLayoutIfNeeded();
         var t1 = s_perfLog ? Stopwatch.GetTimestamp() : 0;
 
@@ -413,6 +465,9 @@ public sealed class XplatPresentationSource : PresentationSource, IWindowEventSi
         {
             XplatVisualRenderer.RenderRoot(_rootVisual, _renderBackend, SurfaceId, ClearColor, _dpiScaleX, _dpiScaleY, viewport);
         }
+
+        if (nextAnimMs.HasValue)
+            ScheduleAnimationTick(nextAnimMs.Value);
     }
 
     private static RawMouseActions MapButtonDownAction(PointerButton button)

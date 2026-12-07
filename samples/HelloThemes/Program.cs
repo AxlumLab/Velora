@@ -62,11 +62,6 @@ public static class Program
     public static int Main(string[] args)
     {
         var headlessSmoke = args.Contains("--headless-smoke", StringComparer.OrdinalIgnoreCase);
-        if (headlessSmoke && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("VELORA_RENDER_BACKEND")))
-        {
-            Environment.SetEnvironmentVariable("VELORA_RENDER_BACKEND", "software");
-        }
-
         using var host = new ImpellerPlatformHost();
         host.Initialize();
         WpfPlatform.Register(host);
@@ -303,7 +298,6 @@ public static class Program
                     $"交互状态: Clicks={sampleClicks}, Slider={(int)slider.Value}, 输入=\"{textBox.Text}\"";
                 if (PresentationSource.FromVisual(window) is XplatPresentationSource src)
                 {
-                    src.UpdateRootLayout();
                     src.RequestRedraw();
                 }
             }

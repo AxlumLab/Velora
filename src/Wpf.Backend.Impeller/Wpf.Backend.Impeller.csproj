@@ -19,8 +19,8 @@
         <None Include="$(_NativeImpellerLibPath)"
               Condition="'$(_NativeImpellerLibName)' != '' and Exists('$(_NativeImpellerLibPath)')"
               Link="%(Filename)%(Extension)"
-              CopyToOutputDirectory="PreserveNewest"
-              CopyToPublishDirectory="PreserveNewest"/>
+              CopyToOutputDirectory="IfDifferent"
+              CopyToPublishDirectory="IfDifferent"/>
     </ItemGroup>
 
     <Target Name="EnsureNativeImpellerLibrary" BeforeTargets="Build">

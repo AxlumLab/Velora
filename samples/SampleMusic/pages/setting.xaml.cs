@@ -61,7 +61,7 @@ namespace netmusiconline
                 {
                     playcommon.config[5] = "off";
                 }
-                File.WriteAllLines("res\\config.F", playcommon.config);
+                playcommon.SaveConfig();
             }
         }
 
@@ -86,7 +86,7 @@ namespace netmusiconline
                     ModernWpf.ThemeManager.Current.ApplicationTheme = ModernWpf.ApplicationTheme.Light;
                     playcommon.config[8] = "off";
                 }
-                File.WriteAllLines("res\\config.F", playcommon.config);
+                playcommon.SaveConfig();
             }
         }
 
@@ -104,7 +104,7 @@ namespace netmusiconline
                     playcommon.config[11] = "off";
                 }
             }
-            File.WriteAllLines("res\\config.F", playcommon.config);
+            playcommon.SaveConfig();
         }
 
         private void T4_Toggled(object sender, RoutedEventArgs e)
@@ -120,7 +120,7 @@ namespace netmusiconline
                     playcommon.config[14] = "off";
 
                 }
-                File.WriteAllLines("res\\config.F", playcommon.config);
+                playcommon.SaveConfig();
             }
         }
 
@@ -160,7 +160,7 @@ namespace netmusiconline
                     playcommon.config[17] = "off";
 
                 }
-                File.WriteAllLines("res\\config.F", playcommon.config);
+                playcommon.SaveConfig();
                 Showmessage sh1 = new Showmessage("提示", "重启程序后，历史记录才能关闭或开启哦!", "azzz");
                 await sh1.ShowAsync();
                 Environment.Exit(-1);
@@ -180,7 +180,7 @@ namespace netmusiconline
                     playcommon.config[20] = "off";
 
                 }
-                File.WriteAllLines("res\\config.F", playcommon.config);
+                playcommon.SaveConfig();
             }
         }
 
@@ -188,7 +188,7 @@ namespace netmusiconline
         {
             ModernWpf.ThemeManager.Current.AccentColor = (Color)ColorConverter.ConvertFromString(playcommon.coo[color.SelectedIndex]);
             playcommon.config[23] = playcommon.coo[color.SelectedIndex];
-            File.WriteAllLines("res\\config.F", playcommon.config);
+            playcommon.SaveConfig();
             Colorchanges(playcommon.config[23]);
         }
 
@@ -205,7 +205,7 @@ namespace netmusiconline
                     playcommon.config[26] = "off";
 
                 }
-                File.WriteAllLines("res\\config.F", playcommon.config);
+                playcommon.SaveConfig();
                 Showmessage sh1 = new Showmessage("提示", "重启程序后，才能生效哦!", "azzz");
                 await sh1.ShowAsync();
                 Environment.Exit(-1);

@@ -52,7 +52,7 @@ public partial class MainWindow
         {
             shower.RemoveBackEntry();
         }
-        shower.Source = new Uri("/pages/main.xaml", UriKind.Relative);
+        shower.Navigate(new main());
         _isshowdetil = false;
         playcommon.FulshMemor();
             
@@ -96,7 +96,7 @@ public partial class MainWindow
         if (playcommon.config[17] == "off")
         {
             smp3.IsEnabled = false;
-            File.Delete("res\\user\\history.F");
+            playcommon.DeleteUserFile("history.F");
         }
         if (playcommon.config[26] == "on")
         {
@@ -317,7 +317,8 @@ public partial class MainWindow
                     Encrypt(playcommon.password),
                     "</password>"
                 };
-                File.WriteAllLines("res\\user\\userdata.userdata", data);
+                Directory.CreateDirectory(Path.Combine("res", "user"));
+                File.WriteAllLines(Path.Combine("res", "user", "userdata.userdata"), data);
                 _prepare.RunWorkerAsync();
             }
             else
@@ -365,7 +366,8 @@ public partial class MainWindow
             }
             if (playcommon.config[17] == "on")
             {
-                using var sw = File.AppendText("res\\user\\history.F");
+                Directory.CreateDirectory(Path.Combine("res", "user"));
+                using var sw = File.AppendText(Path.Combine("res", "user", "history.F"));
                 sw.WriteLine("<timeline>");
                 sw.WriteLine(id);
                 sw.WriteLine(songname);
@@ -573,9 +575,9 @@ public partial class MainWindow
     {
         try
         {
-            if (File.Exists("res\\user\\userdata.userdata"))
+            if (File.Exists(Path.Combine("res", "user", "userdata.userdata")))
             {
-                var userdata = File.ReadAllLines("res\\user\\userdata.userdata", Encoding.UTF8);
+                var userdata = File.ReadAllLines(Path.Combine("res", "user", "userdata.userdata"), Encoding.UTF8);
                 var user = Decrypt(userdata[1]);
                 var pwd = Decrypt(userdata[4]);
                     
@@ -655,7 +657,7 @@ public partial class MainWindow
                 sw2.Close();
                 sw2.Dispose();
                 playcommon.FulshMemor();
-                string[] col = File.ReadAllLines("res\\color\\color.resc");
+                string[] col = File.ReadAllLines(Path.Combine("res", "color", "color.resc"));
                 for (int j = 0; j <= col.Length - 1; j++)
                 {
                     if (col[j].Contains("#"))
@@ -666,18 +668,7 @@ public partial class MainWindow
                 }
                 playcommon.FulshMemor();
             }
-            Dispatcher.Invoke(delegate
-            {
-                JObject root = JObject.Parse(Encoding.UTF8.GetString(playcommon.wc.DownloadData("https://fbtstudio.gitee.io/webframwork/notification/annouce.json")));
-                if (root["on"].ToString() == "true")
-                {
-                    Showmessage s1w = new Showmessage(root["title"].ToString(), root["text"].ToString(), root["button"].ToString());
-                    s1w.ShowAsync();
-                }
-                                    
-                playcommon.FulshMemor();
-            });
-                
+
             playcommon.FulshMemor();
         }
         catch (Exception ex)
@@ -692,21 +683,44 @@ public partial class MainWindow
             }
             else
             {
-                //if (menu.MenuItems.Contains(new ModernWpf.Controls.NavigationViewItemHeader() { Name = "az", Content = "您还没有登陆哦!" }))
-                //{
-
-                //}
-                //else
-                //{
-                //    menu.MenuItems.Add(new ModernWpf.Controls.NavigationViewItemHeader() { Name = "az", Content = "您还没有登陆哦!" });
-                //}
-                MessageBox.Show(ex.Message);
+                System.Diagnostics.Trace.TraceInformation("SampleMusic automatic sign-in failed: {0}", ex.Message);
             }
         }
+        CheckAnnouncement();
         playcommon.FulshMemor();
             
     }
 
+
+    private void CheckAnnouncement()
+    {
+        try
+        {
+            using var client = new WebClient();
+            var json = Encoding.UTF8.GetString(client.DownloadData(
+                "https://fbtstudio.gitee.io/webframwork/notification/annouce.json"));
+            var notice = JObject.Parse(json);
+            if ((string?)notice["on"] != "true")
+                return;
+
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                var dialog = new Showmessage(
+                    (string?)notice["title"] ?? string.Empty,
+                    (string?)notice["text"] ?? string.Empty,
+                    (string?)notice["button"] ?? string.Empty);
+                dialog.ShowAsync();
+            }));
+        }
+        catch (WebException ex) when (ex.Response is HttpWebResponse { StatusCode: HttpStatusCode.NotFound })
+        {
+            ex.Response.Dispose();
+        }
+        catch (Exception ex) when (ex is WebException or Newtonsoft.Json.JsonException)
+        {
+            System.Diagnostics.Debug.WriteLine(ex.Message);
+        }
+    }
 
     private void B2_Click(object sender, RoutedEventArgs e)
     {
@@ -854,7 +868,7 @@ public partial class MainWindow
             {
                 shower.RemoveBackEntry();
             }
-            shower.Source = new Uri("/pages/lgic.xaml", UriKind.Relative);
+            shower.Navigate(new lgic());
             _isshowdetil = false;
         }
         else
@@ -877,7 +891,7 @@ public partial class MainWindow
             {
                 shower.RemoveBackEntry();
             }
-            shower.Source = new Uri("/pages/CommentPage.xaml", UriKind.Relative);
+            shower.Navigate(new CommentPage());
             _isshowdetil = false;
         }
         else
@@ -914,7 +928,7 @@ public partial class MainWindow
                 {
                     shower.RemoveBackEntry();
                 }
-                shower.Source = new Uri("/pages/main.xaml", UriKind.Relative);
+                shower.Navigate(new main());
                 _isshowdetil = false;
                 playcommon.FulshMemor();
             }
@@ -926,7 +940,7 @@ public partial class MainWindow
                 {
                     shower.RemoveBackEntry();
                 }
-                shower.Source = new Uri("/pages/search.xaml", UriKind.Relative);
+                shower.Navigate(new Search());
                 _isshowdetil = false;
                 playcommon.FulshMemor();
             }
@@ -938,7 +952,7 @@ public partial class MainWindow
                 {
                     shower.RemoveBackEntry();
                 }
-                shower.Source = new Uri("/pages/setting.xaml", UriKind.Relative);
+                shower.Navigate(new Setting());
                 _isshowdetil = false;
             }
             else if (dataa == "历史记录")
@@ -949,7 +963,7 @@ public partial class MainWindow
                 {
                     shower.RemoveBackEntry();
                 }
-                shower.Source = new Uri("/pages/history.xaml", UriKind.Relative);
+                shower.Navigate(new history());
                 _isshowdetil = false;
             }
             else
@@ -971,12 +985,12 @@ public partial class MainWindow
                         {
                             shower.RemoveBackEntry();
                         }
-                        shower.Source = new Uri("/pages/songsdetil.xaml", UriKind.Relative);
+                        shower.Navigate(new Songsdetil());
                         _isshowdetil = true;
                     }
                     else
                     {
-                        shower.Refresh();
+                        shower.Navigate(new Songsdetil());
                     }
                 }
                 catch (Exception)
@@ -1054,7 +1068,7 @@ public partial class MainWindow
                 JObject rootof = JObject.Parse(Encoding.UTF8.GetString(playcommon.wc.DownloadData("http://163api.qijieya.cn/artist/detail?id=" + playcommon.Artid[0])));
                 menu.Header = "歌手:" + rootof["data"]["artist"]["name"];
                 _isshowdetil = false;
-                shower.Refresh();
+                shower.Navigate(new makerdetil());
             }
             else
             {
@@ -1065,7 +1079,7 @@ public partial class MainWindow
                 {
                     shower.RemoveBackEntry();
                 }
-                shower.Source = new Uri("/pages/makerdetil.xaml", UriKind.Relative);
+                shower.Navigate(new makerdetil());
                 _isshowdetil = false;
             }
         }

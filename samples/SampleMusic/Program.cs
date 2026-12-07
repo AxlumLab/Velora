@@ -23,42 +23,33 @@ public static class Program
         Win32DllImportInterceptor.Install();
 
         var headlessSmoke = args.Contains("--headless-smoke", StringComparer.OrdinalIgnoreCase);
-        if (headlessSmoke && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("VELORA_RENDER_BACKEND")))
-        {
-            Environment.SetEnvironmentVariable("VELORA_RENDER_BACKEND", "software");
-        }
-
         using var host = new ImpellerPlatformHost();
         host.Initialize();
         WpfPlatform.Register(host);
 
+        var app = new App();
+        app.InitializeComponent();
+        var window = new MainWindow();
+
         if (headlessSmoke)
         {
-            var app = new App();
-            app.InitializeComponent();
+            var content = (FrameworkElement)window.Content;
+            content.Measure(new Size(1280, 720));
+            content.Arrange(new Rect(0, 0, 1280, 720));
+            content.UpdateLayout();
 
-            var window = new MainWindow();
-            window.Measure(new Size(1280, 720));
-            window.Arrange(new Rect(0, 0, 1280, 720));
-            window.UpdateLayout();
-
-            var visualNodes = CountVisualNodes(window);
+            var visualNodes = CountVisualNodes(content);
             var countingBackend = new CountingRenderBackend(host.Rendering);
-            var dl = XplatVisualRenderer.RenderToDisplayList(window, countingBackend, new ColorF(1f, 1f, 1f, 1f));
+            var dl = XplatVisualRenderer.RenderToDisplayList(content, countingBackend, new ColorF(1f, 1f, 1f, 1f));
             host.Rendering.DestroyDisplayList(dl);
 
             Console.WriteLine(
                 $"[SampleMusic][headless-smoke] visual_nodes={visualNodes} dl_commands={countingBackend.TotalCommands} draw_rect={countingBackend.DrawRectCount} draw_glyph_run={countingBackend.DrawGlyphRunCount} draw_image={countingBackend.DrawImageCount}");
 
-            return countingBackend.TotalCommands > 0 ? 0 : 1;
+            return visualNodes > 1 && countingBackend.TotalCommands > 1 ? 0 : 1;
         }
-        else
-        {
-            var app = new App();
-            app.InitializeComponent();
-            var window = new MainWindow();
-            return app.Run(window);
-        }
+
+        return app.Run(window);
     }
 
     private static int CountVisualNodes(Visual? root)

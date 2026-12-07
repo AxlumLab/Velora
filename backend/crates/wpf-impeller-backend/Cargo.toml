@@ -17,9 +17,8 @@ impeller-sdk = []
 # Windowing & native handles (Wayland / X11 / Win32 / macOS)
 winit = "0.30"
 raw-window-handle = "0.6"
-softbuffer = "0.4"
-glutin = "0.32"
-glutin-winit = "0.5"
+glow = "0.17"
+khronos-egl = { version = "6", features = ["dynamic"] }
 
 # Text shaping, font discovery & glyph rasterization (replaces DirectWriteForwarder)
 swash = "0.2"
@@ -34,3 +33,11 @@ arboard = "3"
 # Diagnostics
 tracing = "0.1"
 libloading = "0.8"
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+glutin = "0.32"
+glutin-winit = "0.5"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["objc2"] }

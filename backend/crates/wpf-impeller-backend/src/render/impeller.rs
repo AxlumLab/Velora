@@ -6,18 +6,28 @@
 
 use std::collections::HashMap;
 use std::ffi::{CStr, c_char, c_void};
+#[cfg(not(target_os = "macos"))]
 use std::num::NonZeroU32;
+#[cfg(not(target_os = "macos"))]
 use std::sync::Arc;
 
+#[cfg(not(target_os = "macos"))]
 use glutin::config::{Api as ConfigApi, ConfigTemplateBuilder};
+#[cfg(not(target_os = "macos"))]
 use glutin::context::{
     ContextApi, ContextAttributesBuilder, PossiblyCurrentContext, Version,
 };
+#[cfg(not(target_os = "macos"))]
 use glutin::display::{Display, DisplayApiPreference};
+#[cfg(not(target_os = "macos"))]
 use glutin::prelude::*;
+#[cfg(not(target_os = "macos"))]
 use glutin::surface::{Surface, WindowSurface};
+#[cfg(not(target_os = "macos"))]
 use glutin_winit::GlWindow;
+#[cfg(not(target_os = "macos"))]
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
+#[cfg(not(target_os = "macos"))]
 use winit::window::Window;
 
 use crate::ffi::types::{
@@ -56,7 +66,7 @@ pub(crate) struct ImpellerResourceCache {
     paths: HashMap<u64, ImpellerPath>,
     images: HashMap<u64, CachedImageTexture>,
     glyph_atlas: GlyphAtlas,
-    glyph_atlas_texture: ImpellerTexture,
+    glyph_atlas_textures: Vec<ImpellerTexture>,
     solid_paint: ImpellerPaint,
     glyph_paint: ImpellerPaint,
 }
@@ -67,7 +77,7 @@ impl Default for ImpellerResourceCache {
             paths: HashMap::new(),
             images: HashMap::new(),
             glyph_atlas: GlyphAtlas::default(),
-            glyph_atlas_texture: std::ptr::null_mut(),
+            glyph_atlas_textures: Vec::new(),
             solid_paint: std::ptr::null_mut(),
             glyph_paint: std::ptr::null_mut(),
         }
@@ -84,9 +94,10 @@ impl ImpellerResourceCache {
     }
 
     fn clear_glyphs(&mut self, api: &ImpellerApi) {
-        if !self.glyph_atlas_texture.is_null() {
-            unsafe { (api.texture_release)(self.glyph_atlas_texture) };
-            self.glyph_atlas_texture = std::ptr::null_mut();
+        for tex in self.glyph_atlas_textures.drain(..) {
+            if !tex.is_null() {
+                unsafe { (api.texture_release)(tex) };
+            }
         }
         self.glyph_atlas.clear();
     }
@@ -128,6 +139,7 @@ impl ImpellerResourceCache {
     }
 }
 
+#[cfg(not(target_os = "macos"))]
 pub struct ImpellerSurface {
     api: &'static ImpellerApi,
     width: i32,
@@ -139,13 +151,16 @@ pub struct ImpellerSurface {
     gl_context: Option<PossiblyCurrentContext>,
     imp_context: ImpellerContext,
     imp_surface: RawImpellerSurface,
+    wrap_fbo: crate::render::impeller_ffi::ImpellerWrapFbo,
     cache: ImpellerResourceCache,
 }
 
 // SAFETY: `gl_context` is kept as `NotCurrentContext` between operations and made current only
 // during `resize`, `present`, and `Drop`; Impeller opaque handles belong exclusively to this surface.
+#[cfg(not(target_os = "macos"))]
 unsafe impl Send for ImpellerSurface {}
 
+#[cfg(not(target_os = "macos"))]
 unsafe extern "C" fn gl_proc_address_callback(
     proc_name: *const c_char,
     user_data: *mut c_void,
@@ -214,6 +229,7 @@ pub(crate) fn build_impeller_display_list(
     Ok(imp_dl)
 }
 
+#[cfg(not(target_os = "macos"))]
 impl ImpellerSurface {
     pub fn try_new(width: i32, height: i32, window: Arc<Window>) -> Result<Self, WpfResult> {
         let api = ImpellerApi::global().map_err(|err| {
@@ -222,6 +238,8 @@ impl ImpellerSurface {
         })?;
 
         let context_version = negotiate_impeller_version(api)?;
+        let create_context = api.context_create_opengles_new.ok_or(WpfResult::BackendError)?;
+        let wrap_fbo = api.surface_create_wrapped_fbo_new.ok_or(WpfResult::BackendError)?;
 
         let width = width.max(1);
         let height = height.max(1);
@@ -254,19 +272,7 @@ impl ImpellerSurface {
         let attrs_es3 = ContextAttributesBuilder::new()
             .with_context_api(ContextApi::Gles(Some(Version::new(3, 0))))
             .build(Some(raw_window));
-        let attrs_es_any = ContextAttributesBuilder::new()
-            .with_context_api(ContextApi::Gles(None))
-            .build(Some(raw_window));
-        let attrs_gl33 = ContextAttributesBuilder::new()
-            .with_context_api(ContextApi::OpenGl(Some(Version::new(3, 3))))
-            .build(Some(raw_window));
-
-        let not_current = unsafe {
-            gl_display
-                .create_context(&gl_config, &attrs_es3)
-                .or_else(|_| gl_display.create_context(&gl_config, &attrs_es_any))
-                .or_else(|_| gl_display.create_context(&gl_config, &attrs_gl33))
-        }
+        let not_current = unsafe { gl_display.create_context(&gl_config, &attrs_es3) }
         .map_err(|e| {
             tracing::warn!("glutin create_context failed: {}", e);
             WpfResult::BackendError
@@ -295,7 +301,7 @@ impl ImpellerSurface {
 
         let display_ptr = (&*gl_display as *const Display) as *mut c_void;
         let imp_context = unsafe {
-            (api.context_create_opengles_new)(context_version, gl_proc_address_callback, display_ptr)
+            create_context(context_version, gl_proc_address_callback, display_ptr)
         };
         if imp_context.is_null() {
             tracing::warn!("ImpellerContextCreateOpenGLESNew returned NULL");
@@ -307,7 +313,7 @@ impl ImpellerSurface {
             height: height as i64,
         };
         let imp_surface = unsafe {
-            (api.surface_create_wrapped_fbo_new)(
+            wrap_fbo(
                 imp_context,
                 0,
                 ImpellerPixelFormat::RGBA8888,
@@ -338,6 +344,7 @@ impl ImpellerSurface {
             gl_context: Some(current_ctx),
             imp_context,
             imp_surface,
+            wrap_fbo,
             cache: ImpellerResourceCache::default(),
         })
     }
@@ -363,6 +370,7 @@ impl ImpellerSurface {
     }
 }
 
+#[cfg(not(target_os = "macos"))]
 impl Drop for ImpellerSurface {
     fn drop(&mut self) {
         if let Some(current) = self.gl_context.take() {
@@ -391,6 +399,7 @@ impl Drop for ImpellerSurface {
     }
 }
 
+#[cfg(not(target_os = "macos"))]
 impl RenderSurfaceBackend for ImpellerSurface {
     fn resize(&mut self, width: i32, height: i32) -> Result<(), WpfResult> {
         if width <= 0 || height <= 0 {
@@ -410,7 +419,7 @@ impl RenderSurfaceBackend for ImpellerSurface {
                 height: height as i64,
             };
             let new_surface = unsafe {
-                (this.api.surface_create_wrapped_fbo_new)(
+                (this.wrap_fbo)(
                     this.imp_context,
                     0,
                     ImpellerPixelFormat::RGBA8888,
@@ -472,34 +481,17 @@ impl RenderSurfaceBackend for ImpellerSurface {
         })
     }
 
-    fn width(&self) -> i32 {
-        self.width
-    }
-
-    fn height(&self) -> i32 {
-        self.height
-    }
-
     fn backend_name(&self) -> String {
         self.backend_label.clone()
     }
 }
 
+#[cfg(not(target_os = "macos"))]
 fn display_api_preference() -> DisplayApiPreference {
-    #[cfg(target_os = "macos")]
-    {
-        DisplayApiPreference::Cgl
-    }
-    #[cfg(target_os = "windows")]
-    {
-        DisplayApiPreference::Egl
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    {
-        DisplayApiPreference::Egl
-    }
+    DisplayApiPreference::Egl
 }
 
+#[cfg(not(target_os = "macos"))]
 fn pick_gl_config(gl_display: &Display) -> Result<glutin::config::Config, WpfResult> {
     let templates = [
         ConfigTemplateBuilder::new()
@@ -524,10 +516,8 @@ fn pick_gl_config(gl_display: &Display) -> Result<glutin::config::Config, WpfRes
             .build(),
         ConfigTemplateBuilder::new()
             .with_alpha_size(8)
-            .with_stencil_size(8)
-            .with_api(ConfigApi::GLES2)
+            .with_api(ConfigApi::GLES3)
             .build(),
-        ConfigTemplateBuilder::new().with_alpha_size(8).build(),
     ];
 
     for template in templates {
@@ -1124,21 +1114,37 @@ fn prepare_glyph_atlas(
         }
     }
 
-    if has_any_glyph && (cache.glyph_atlas.is_dirty() || cache.glyph_atlas_texture.is_null()) {
-        if !cache.glyph_atlas_texture.is_null() {
-            unsafe { (api.texture_release)(cache.glyph_atlas_texture) };
-            cache.glyph_atlas_texture = std::ptr::null_mut();
+    if has_any_glyph {
+        let page_count = cache.glyph_atlas.page_count();
+        if cache.glyph_atlas_textures.len() > page_count {
+            for tex in cache.glyph_atlas_textures.drain(page_count..) {
+                if !tex.is_null() {
+                    unsafe { (api.texture_release)(tex) };
+                }
+            }
         }
-        let tex = upload_rgba_sync(
-            api,
-            imp_context,
-            cache.glyph_atlas.width(),
-            cache.glyph_atlas.height(),
-            cache.glyph_atlas.pixels().to_vec(),
-        );
-        if !tex.is_null() {
-            cache.glyph_atlas_texture = tex;
-            cache.glyph_atlas.clear_dirty();
+        while cache.glyph_atlas_textures.len() < page_count {
+            cache.glyph_atlas_textures.push(std::ptr::null_mut());
+        }
+
+        for (idx, page) in cache.glyph_atlas.pages_mut().iter_mut().enumerate() {
+            if page.is_dirty() || cache.glyph_atlas_textures[idx].is_null() {
+                if !cache.glyph_atlas_textures[idx].is_null() {
+                    unsafe { (api.texture_release)(cache.glyph_atlas_textures[idx]) };
+                    cache.glyph_atlas_textures[idx] = std::ptr::null_mut();
+                }
+                let tex = upload_rgba_sync(
+                    api,
+                    imp_context,
+                    page.width(),
+                    page.height(),
+                    page.pixels().to_vec(),
+                );
+                if !tex.is_null() {
+                    cache.glyph_atlas_textures[idx] = tex;
+                    page.clear_dirty();
+                }
+            }
         }
     }
 }
@@ -1161,8 +1167,7 @@ fn draw_glyph_run_impeller(
     if glyphs.is_empty() || imp_context.is_null() {
         return;
     }
-    let atlas_tex = cache.glyph_atlas_texture;
-    if atlas_tex.is_null() {
+    if cache.glyph_atlas_textures.is_empty() {
         return;
     }
 
@@ -1189,6 +1194,15 @@ fn draw_glyph_run_impeller(
     for glyph in glyphs {
         let key = (font_face_id, size_q, glyph.glyph_id as u16);
         if let Some(slot) = cache.glyph_atlas.get(&key) {
+            let atlas_tex = cache
+                .glyph_atlas_textures
+                .get(slot.page)
+                .copied()
+                .unwrap_or(std::ptr::null_mut());
+            if atlas_tex.is_null() {
+                pen_x += glyph.advance_x;
+                continue;
+            }
             let gx = ((pen_x + glyph.offset_x) * effective_scale + slot.left as f32).round()
                 * inv_scale;
             let gy = ((pen_y - glyph.offset_y) * effective_scale - slot.top as f32).round()
@@ -1486,7 +1500,6 @@ mod tests {
     #[test]
     fn encodes_all_15_display_list_commands_with_real_libimpeller_when_available() {
         let Ok(api) = ImpellerApi::global() else {
-            // Headless CI without libimpeller.so installed: software tests cover runtime fallback.
             return;
         };
 
@@ -1681,317 +1694,57 @@ mod tests {
         cache.release_all(api);
     }
 
-    #[cfg(target_os = "linux")]
     #[test]
     fn gpu_gles_offscreen_fbo_renders_and_reads_back_expected_pixels() {
-        let Ok(api) = ImpellerApi::global() else {
-            return;
-        };
-        let Ok(egl_lib) = (unsafe {
-            libloading::Library::new("libEGL.so.1").or_else(|_| libloading::Library::new("libEGL.so"))
-        }) else {
-            return;
-        };
-
-        type EglGetDisplayFn = unsafe extern "C" fn(*mut c_void) -> *mut c_void;
-        type EglInitializeFn = unsafe extern "C" fn(*mut c_void, *mut i32, *mut i32) -> u32;
-        type EglBindApiFn = unsafe extern "C" fn(u32) -> u32;
-        type EglChooseConfigFn =
-            unsafe extern "C" fn(*mut c_void, *const i32, *mut *mut c_void, i32, *mut i32) -> u32;
-        type EglCreatePbufferSurfaceFn =
-            unsafe extern "C" fn(*mut c_void, *mut c_void, *const i32) -> *mut c_void;
-        type EglCreateContextFn =
-            unsafe extern "C" fn(*mut c_void, *mut c_void, *mut c_void, *const i32) -> *mut c_void;
-        type EglMakeCurrentFn =
-            unsafe extern "C" fn(*mut c_void, *mut c_void, *mut c_void, *mut c_void) -> u32;
-        type EglDestroySurfaceFn = unsafe extern "C" fn(*mut c_void, *mut c_void) -> u32;
-        type EglDestroyContextFn = unsafe extern "C" fn(*mut c_void, *mut c_void) -> u32;
-        type EglTerminateFn = unsafe extern "C" fn(*mut c_void) -> u32;
-        type EglGetProcAddressFn = unsafe extern "C" fn(*const c_char) -> *mut c_void;
-        type GlGenFramebuffersFn = unsafe extern "C" fn(i32, *mut u32);
-        type GlDeleteFramebuffersFn = unsafe extern "C" fn(i32, *const u32);
-        type GlBindFramebufferFn = unsafe extern "C" fn(u32, u32);
-        type GlGenRenderbuffersFn = unsafe extern "C" fn(i32, *mut u32);
-        type GlDeleteRenderbuffersFn = unsafe extern "C" fn(i32, *const u32);
-        type GlBindRenderbufferFn = unsafe extern "C" fn(u32, u32);
-        type GlRenderbufferStorageFn = unsafe extern "C" fn(u32, u32, i32, i32);
-        type GlFramebufferRenderbufferFn = unsafe extern "C" fn(u32, u32, u32, u32);
-        type GlCheckFramebufferStatusFn = unsafe extern "C" fn(u32) -> u32;
-        type GlFinishFn = unsafe extern "C" fn();
-        type GlReadPixelsFn =
-            unsafe extern "C" fn(i32, i32, i32, i32, u32, u32, *mut c_void);
-
-        unsafe extern "C" fn egl_proc_cb(proc_name: *const c_char, user_data: *mut c_void) -> *mut c_void {
-            if proc_name.is_null() || user_data.is_null() {
-                return std::ptr::null_mut();
-            }
-            unsafe {
-                let resolver: EglGetProcAddressFn = std::mem::transmute(user_data);
-                resolver(proc_name)
-            }
-        }
-
-        const EGL_PBUFFER_BIT: i32 = 0x0001;
-        const EGL_OPENGL_ES3_BIT: i32 = 0x0040;
-        const EGL_OPENGL_ES_API: u32 = 0x30A0;
-        const EGL_NONE: i32 = 0x3038;
-        const EGL_RED_SIZE: i32 = 0x3024;
-        const EGL_GREEN_SIZE: i32 = 0x3023;
-        const EGL_BLUE_SIZE: i32 = 0x3022;
-        const EGL_ALPHA_SIZE: i32 = 0x3021;
-        const EGL_STENCIL_SIZE: i32 = 0x3026;
-        const EGL_SURFACE_TYPE: i32 = 0x3033;
-        const EGL_RENDERABLE_TYPE: i32 = 0x3040;
-        const EGL_CONTEXT_MAJOR_VERSION: i32 = 0x3098;
-        const EGL_WIDTH: i32 = 0x3057;
-        const EGL_HEIGHT: i32 = 0x3056;
-        const GL_FRAMEBUFFER: u32 = 0x8D40;
-        const GL_RENDERBUFFER: u32 = 0x8D41;
-        const GL_COLOR_ATTACHMENT0: u32 = 0x8CE0;
-        const GL_DEPTH_STENCIL_ATTACHMENT: u32 = 0x821A;
-        const GL_RGBA8: u32 = 0x8058;
-        const GL_DEPTH24_STENCIL8: u32 = 0x88F0;
-        const GL_FRAMEBUFFER_COMPLETE: u32 = 0x8CD5;
-        const GL_RGBA: u32 = 0x1908;
-        const GL_UNSIGNED_BYTE: u32 = 0x1401;
-
-        unsafe {
-            let Ok(egl_get_display) = egl_lib.get::<EglGetDisplayFn>(b"eglGetDisplay\0") else {
-                return;
-            };
-            let Ok(egl_initialize) = egl_lib.get::<EglInitializeFn>(b"eglInitialize\0") else {
-                return;
-            };
-            let Ok(egl_bind_api) = egl_lib.get::<EglBindApiFn>(b"eglBindAPI\0") else {
-                return;
-            };
-            let Ok(egl_choose_config) = egl_lib.get::<EglChooseConfigFn>(b"eglChooseConfig\0") else {
-                return;
-            };
-            let Ok(egl_create_pbuffer_surface) =
-                egl_lib.get::<EglCreatePbufferSurfaceFn>(b"eglCreatePbufferSurface\0")
-            else {
-                return;
-            };
-            let Ok(egl_create_context) = egl_lib.get::<EglCreateContextFn>(b"eglCreateContext\0") else {
-                return;
-            };
-            let Ok(egl_make_current) = egl_lib.get::<EglMakeCurrentFn>(b"eglMakeCurrent\0") else {
-                return;
-            };
-            let Ok(egl_destroy_surface) =
-                egl_lib.get::<EglDestroySurfaceFn>(b"eglDestroySurface\0")
-            else {
-                return;
-            };
-            let Ok(egl_destroy_context) =
-                egl_lib.get::<EglDestroyContextFn>(b"eglDestroyContext\0")
-            else {
-                return;
-            };
-            let Ok(egl_terminate) = egl_lib.get::<EglTerminateFn>(b"eglTerminate\0") else {
-                return;
-            };
-            let Ok(egl_get_proc_address) =
-                egl_lib.get::<EglGetProcAddressFn>(b"eglGetProcAddress\0")
-            else {
-                return;
-            };
-
-            let display = egl_get_display(std::ptr::null_mut());
-            if display.is_null() || egl_initialize(display, std::ptr::null_mut(), std::ptr::null_mut()) == 0 {
-                return;
-            }
-            if egl_bind_api(EGL_OPENGL_ES_API) == 0 {
-                egl_terminate(display);
-                return;
-            }
-
-            let config_attribs = [
-                EGL_SURFACE_TYPE,
-                EGL_PBUFFER_BIT,
-                EGL_RENDERABLE_TYPE,
-                EGL_OPENGL_ES3_BIT,
-                EGL_RED_SIZE,
-                8,
-                EGL_GREEN_SIZE,
-                8,
-                EGL_BLUE_SIZE,
-                8,
-                EGL_ALPHA_SIZE,
-                8,
-                EGL_STENCIL_SIZE,
-                8,
-                EGL_NONE,
-            ];
-            let mut config = std::ptr::null_mut();
-            let mut num_configs = 0;
-            if egl_choose_config(display, config_attribs.as_ptr(), &mut config, 1, &mut num_configs) == 0
-                || num_configs == 0
-            {
-                egl_terminate(display);
-                return;
-            }
-
-            let pbuffer_attribs = [EGL_WIDTH, 64, EGL_HEIGHT, 64, EGL_NONE];
-            let surface = egl_create_pbuffer_surface(display, config, pbuffer_attribs.as_ptr());
-            let ctx_attribs = [EGL_CONTEXT_MAJOR_VERSION, 3, EGL_NONE];
-            let ctx = egl_create_context(display, config, std::ptr::null_mut(), ctx_attribs.as_ptr());
-            if surface.is_null() || ctx.is_null() {
-                if !surface.is_null() {
-                    egl_destroy_surface(display, surface);
-                }
-                if !ctx.is_null() {
-                    egl_destroy_context(display, ctx);
-                }
-                egl_terminate(display);
-                return;
-            }
-            assert_ne!(egl_make_current(display, surface, surface, ctx), 0);
-
-            let resolver_ptr: EglGetProcAddressFn = *egl_get_proc_address;
-            let gl_gen_framebuffers: GlGenFramebuffersFn =
-                std::mem::transmute(resolver_ptr(c"glGenFramebuffers".as_ptr()));
-            let gl_delete_framebuffers: GlDeleteFramebuffersFn =
-                std::mem::transmute(resolver_ptr(c"glDeleteFramebuffers".as_ptr()));
-            let gl_bind_framebuffer: GlBindFramebufferFn =
-                std::mem::transmute(resolver_ptr(c"glBindFramebuffer".as_ptr()));
-            let gl_gen_renderbuffers: GlGenRenderbuffersFn =
-                std::mem::transmute(resolver_ptr(c"glGenRenderbuffers".as_ptr()));
-            let gl_delete_renderbuffers: GlDeleteRenderbuffersFn =
-                std::mem::transmute(resolver_ptr(c"glDeleteRenderbuffers".as_ptr()));
-            let gl_bind_renderbuffer: GlBindRenderbufferFn =
-                std::mem::transmute(resolver_ptr(c"glBindRenderbuffer".as_ptr()));
-            let gl_renderbuffer_storage: GlRenderbufferStorageFn =
-                std::mem::transmute(resolver_ptr(c"glRenderbufferStorage".as_ptr()));
-            let gl_framebuffer_renderbuffer: GlFramebufferRenderbufferFn =
-                std::mem::transmute(resolver_ptr(c"glFramebufferRenderbuffer".as_ptr()));
-            let gl_check_framebuffer_status: GlCheckFramebufferStatusFn =
-                std::mem::transmute(resolver_ptr(c"glCheckFramebufferStatus".as_ptr()));
-            let gl_finish: GlFinishFn = std::mem::transmute(resolver_ptr(c"glFinish".as_ptr()));
-            let gl_read_pixels: GlReadPixelsFn =
-                std::mem::transmute(resolver_ptr(c"glReadPixels".as_ptr()));
-
-            let mut fbo = 0u32;
-            let mut color_rb = 0u32;
-            let mut ds_rb = 0u32;
-            gl_gen_framebuffers(1, &mut fbo);
-            gl_gen_renderbuffers(1, &mut color_rb);
-            gl_gen_renderbuffers(1, &mut ds_rb);
-
-            gl_bind_renderbuffer(GL_RENDERBUFFER, color_rb);
-            gl_renderbuffer_storage(GL_RENDERBUFFER, GL_RGBA8, 64, 64);
-            gl_bind_renderbuffer(GL_RENDERBUFFER, ds_rb);
-            gl_renderbuffer_storage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, 64, 64);
-
-            gl_bind_framebuffer(GL_FRAMEBUFFER, fbo);
-            gl_framebuffer_renderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, color_rb);
-            gl_framebuffer_renderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, ds_rb);
-            assert_eq!(gl_check_framebuffer_status(GL_FRAMEBUFFER), GL_FRAMEBUFFER_COMPLETE);
-
-            let version = negotiate_impeller_version(api).unwrap();
-            let imp_ctx = (api.context_create_opengles_new)(
-                version,
-                egl_proc_cb,
-                resolver_ptr as *mut c_void,
-            );
-            assert!(!imp_ctx.is_null(), "ImpellerContextCreateOpenGLESNew returned null");
-
-            let fbo_size = ImpellerISize { width: 64, height: 64 };
-            let imp_surface = (api.surface_create_wrapped_fbo_new)(
-                imp_ctx,
-                fbo as u64,
-                ImpellerPixelFormat::RGBA8888,
-                &fbo_size,
-            );
-            assert!(!imp_surface.is_null(), "ImpellerSurfaceCreateWrappedFBONew returned null");
-
-            let dl = DisplayList {
-                commands: vec![
-                    DisplayListCommand::Clear(NativeColorF {
-                        r: 0.0,
-                        g: 0.0,
-                        b: 1.0,
-                        a: 1.0,
-                    }),
-                    DisplayListCommand::DrawRect {
-                        rect: NativeRectF {
-                            x: 16.0,
-                            y: 16.0,
-                            width: 32.0,
-                            height: 32.0,
-                        },
-                        paint: NativePaintDesc {
-                            color: NativeColorF {
-                                r: 1.0,
-                                g: 0.0,
-                                b: 0.0,
-                                a: 1.0,
-                            },
-                            style: 0,
-                            stroke_width: 0.0,
-                            blend_mode: 0,
-                            anti_alias: 0,
-                            _pad0: 0,
-                            _pad1: 0,
-                            _pad2: 0,
-                            ..Default::default()
-                        },
-                        gradient: None,
+        let mut surface = crate::render::egl::EglSurface::try_new_offscreen(64, 64)
+            .expect("Impeller GLES offscreen surface");
+        let dl = DisplayList {
+            commands: vec![
+                DisplayListCommand::Clear(NativeColorF {
+                    r: 0.0,
+                    g: 0.0,
+                    b: 1.0,
+                    a: 1.0,
+                }),
+                DisplayListCommand::DrawRect {
+                    rect: NativeRectF {
+                        x: 16.0,
+                        y: 16.0,
+                        width: 32.0,
+                        height: 32.0,
                     },
-                ],
-            };
-            let mut cache = ImpellerResourceCache::default();
-            let imp_dl = build_impeller_display_list(
-                api,
-                imp_ctx,
-                64,
-                64,
-                &dl,
-                &RenderResources::default(),
-                &mut cache,
-            )
-            .expect("build_impeller_display_list failed");
-
-            assert!(
-                (api.surface_draw_display_list)(imp_surface, imp_dl),
-                "ImpellerSurfaceDrawDisplayList returned false"
-            );
-            assert!(
-                (api.surface_present)(imp_surface),
-                "ImpellerSurfacePresent returned false"
-            );
-            gl_finish();
-
-            gl_bind_framebuffer(GL_FRAMEBUFFER, fbo);
-            let mut pixels = vec![0u8; 64 * 64 * 4];
-            gl_read_pixels(0, 0, 64, 64, GL_RGBA, GL_UNSIGNED_BYTE, pixels.as_mut_ptr() as *mut c_void);
-
-            let sample_px = |x: usize, y_top_down: usize| -> [u8; 4] {
-                // GL FBO 0 / renderbuffer origin is bottom-left.
-                let gl_y = 63 - y_top_down;
-                let idx = (gl_y * 64 + x) * 4;
-                [pixels[idx], pixels[idx + 1], pixels[idx + 2], pixels[idx + 3]]
-            };
-
-            let bg = sample_px(4, 4);
-            let center = sample_px(32, 32);
-            assert!(bg[2] >= 245 && bg[0] <= 10 && bg[1] <= 10 && bg[3] >= 245, "unexpected background pixel: {:?}", bg);
-            assert!(center[0] >= 245 && center[1] <= 10 && center[2] <= 10 && center[3] >= 245, "unexpected center pixel: {:?}", center);
-
-            (api.dl_release)(imp_dl);
-            cache.release_all(api);
-            (api.surface_release)(imp_surface);
-            (api.context_release)(imp_ctx);
-
-            gl_bind_framebuffer(GL_FRAMEBUFFER, 0);
-            gl_delete_framebuffers(1, &fbo);
-            gl_delete_renderbuffers(1, &color_rb);
-            gl_delete_renderbuffers(1, &ds_rb);
-            egl_make_current(display, std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut());
-            egl_destroy_surface(display, surface);
-            egl_destroy_context(display, ctx);
-            egl_terminate(display);
-        }
+                    paint: NativePaintDesc {
+                        color: NativeColorF {
+                            r: 1.0,
+                            g: 0.0,
+                            b: 0.0,
+                            a: 1.0,
+                        },
+                        style: 0,
+                        stroke_width: 0.0,
+                        blend_mode: 0,
+                        anti_alias: 0,
+                        _pad0: 0,
+                        _pad1: 0,
+                        _pad2: 0,
+                        ..Default::default()
+                    },
+                    gradient: None,
+                },
+            ],
+        };
+        surface.present(&dl, &RenderResources::default()).unwrap();
+        let pixels = surface.read_rgba8().unwrap();
+        let pixel = |x: usize, y: usize| &pixels[(y * 64 + x) * 4..(y * 64 + x) * 4 + 4];
+        let background = pixel(4, 4);
+        let center = pixel(32, 32);
+        assert!(
+            background[2] >= 245 && background[0] <= 10 && background[1] <= 10 && background[3] >= 245,
+            "unexpected background pixel {background:?}"
+        );
+        assert!(
+            center[0] >= 245 && center[1] <= 10 && center[2] <= 10 && center[3] >= 245,
+            "unexpected center pixel {center:?}"
+        );
     }
 }
