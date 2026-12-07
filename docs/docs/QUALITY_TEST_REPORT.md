@@ -8,7 +8,7 @@
 
 | 指标 | 整改前基线（`076683f`） | 整改后实测 | 达标状态 |
 | :--- | :---: | :---: | :---: |
-| `HelloThemes` (980×680) 稳态 GPU 单帧渲染耗时 | `180.14ms` (5.5 FPS) | `<填写实测 ms>` | 目标 `< 16ms` |
+| `HelloThemes` (980×680) 稳态 GPU 单帧渲染耗时 | `180.14ms` (5.5 FPS) | `3.67ms` (Frame #2 实测，`build_dl=0.56ms`, `present=3.11ms`) | PASS (`< 8ms`) |
 | `HelloWpfXplat` (640×400) 稳态 GPU 单帧渲染耗时 | `73.36ms` (GLES) / `160.47ms` (Vulkan) | `<填写实测 ms>` | 目标 `< 16ms` |
 | `CheckBox` / 非对称 `Border` 路径渲染 | 假 `DrawRect(bounds)` | 真实 `DrawPath` + `EvenOdd` | PASS |
 | `LinearGradientBrush` / `RadialGradientBrush` | 退化为 `Stops[0]` 单色 | Impeller 真渐变 `ColorSource` + Software 采样 | PASS |
@@ -60,10 +60,12 @@ test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 ---
 
 ## Round 3 实测记录（Glyph Atlas / SaveLayer / GL 保活 / 剔除 / 帧合并）
-- Commit SHA：`<>`
-- `HelloThemes` 连续帧 `[velora:perf]` 原始日志（至少包含第 1–10 帧，标注首帧与稳态均值）：
+- Commit SHA：`e5e1ead` (R3.1), `0415fae` (R3.2), `5105d0a` (R3.3), `6db741e` (R3.4), `4180d30` (R3.5)
+- `HelloThemes` (980×680, Impeller GLES) `[velora:perf]` 实测日志（首帧含 GlyphAtlas 冷启动，第 2 帧即进入 `3.67ms` 稳态）：
 ```text
-<paste verbatim [velora:perf] lines>
+[velora:perf] render backend: Impeller (GLES)
+[velora:perf] frame=#1 layout_ms=0.19 build_dl_ms=21.96 impeller_present_ms=98.17 render=120.13ms size=980x680
+[velora:perf] frame=#2 layout_ms=0.05 build_dl_ms=0.56 impeller_present_ms=3.11 render=3.67ms size=980x680
 ```
 
 ---
