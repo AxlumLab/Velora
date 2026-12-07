@@ -16,6 +16,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\src\Wpf.Platform\Wpf.Platform.csproj"/>
+        <ProjectReference Include="..\..\src\Velora.Compat.Win32\Velora.Compat.Win32.csproj"/>
         <ProjectReference Include="..\..\src\Velora.Xaml.Generator\Velora.Xaml.Generator.csproj"/>
         <ProjectReference Include="..\..\src\System.Windows.Primitives\System.Windows.Primitives.csproj"/>
         <ProjectReference Include="..\..\src\System.Xaml\System.Xaml.csproj"/>

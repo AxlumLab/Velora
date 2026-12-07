@@ -119,6 +119,7 @@ pub fn lookup_tier1_symbol(name: &str) -> usize {
         "SetWindowLongPtrW" => user32::SetWindowLongPtrW as *const () as usize,
         "MonitorFromWindow" => user32::MonitorFromWindow as *const () as usize,
         "MonitorFromRect" => user32::MonitorFromRect as *const () as usize,
+        "GetMonitorInfo" => user32::GetMonitorInfo as *const () as usize,
         "GetMonitorInfoW" => user32::GetMonitorInfoW as *const () as usize,
         "SystemParametersInfoW" => user32::SystemParametersInfoW as *const () as usize,
         "SetWindowPos" => user32::SetWindowPos as *const () as usize,

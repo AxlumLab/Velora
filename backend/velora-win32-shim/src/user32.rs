@@ -156,6 +156,11 @@ pub unsafe extern "C" fn GetMonitorInfoW(hmon: usize, info: *mut MONITORINFO) ->
 }
 
 #[unsafe(no_mangle)]
+pub unsafe extern "C" fn GetMonitorInfo(hmon: usize, info: *mut MONITORINFO) -> i32 {
+    unsafe { GetMonitorInfoW(hmon, info) }
+}
+
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn SystemParametersInfoW(
     ui_action: u32,
     ui_param: u32,
