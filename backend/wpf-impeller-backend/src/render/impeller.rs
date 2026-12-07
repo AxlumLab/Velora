@@ -1294,22 +1294,24 @@ pub(crate) fn to_impeller_rect(r: NativeRectF) -> ImpellerRect {
 
 #[inline]
 pub(crate) fn to_impeller_radii(rr: &NativeRoundedRectF) -> ImpellerRoundingRadii {
+    let max_rx = (rr.rect.width * 0.5).max(0.0);
+    let max_ry = (rr.rect.height * 0.5).max(0.0);
     ImpellerRoundingRadii {
         top_left: ImpellerPoint {
-            x: rr.top_left_x,
-            y: rr.top_left_y,
+            x: rr.top_left_x.clamp(0.0, max_rx),
+            y: rr.top_left_y.clamp(0.0, max_ry),
         },
         bottom_left: ImpellerPoint {
-            x: rr.bottom_left_x,
-            y: rr.bottom_left_y,
+            x: rr.bottom_left_x.clamp(0.0, max_rx),
+            y: rr.bottom_left_y.clamp(0.0, max_ry),
         },
         top_right: ImpellerPoint {
-            x: rr.top_right_x,
-            y: rr.top_right_y,
+            x: rr.top_right_x.clamp(0.0, max_rx),
+            y: rr.top_right_y.clamp(0.0, max_ry),
         },
         bottom_right: ImpellerPoint {
-            x: rr.bottom_right_x,
-            y: rr.bottom_right_y,
+            x: rr.bottom_right_x.clamp(0.0, max_rx),
+            y: rr.bottom_right_y.clamp(0.0, max_ry),
         },
     }
 }

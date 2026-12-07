@@ -206,7 +206,10 @@ internal sealed class XplatDrawingContext : DrawingContextWalker
         if (rectangle.IsEmpty) return;
 
         var rectF = ToRectF(rectangle);
-        if (TryCreateFillPaint(brush, rectangle, out var fillPaint)) _builder.DrawRect(rectF, fillPaint);
+        if (brush is ImageBrush ib)
+            DrawImageBrush(ib, rectangle, 0.0, 0.0);
+        else if (TryCreateFillPaint(brush, rectangle, out var fillPaint))
+            _builder.DrawRect(rectF, fillPaint);
 
         if (TryCreateStrokePaint(pen, rectangle, out var strokePaint)) _builder.DrawRect(rectF, strokePaint);
     }
@@ -221,9 +224,77 @@ internal sealed class XplatDrawingContext : DrawingContextWalker
         if (rectangle.IsEmpty) return;
 
         var rrect = ToRoundedRectF(rectangle, radiusX, radiusY);
-        if (TryCreateFillPaint(brush, rectangle, out var fillPaint)) _builder.DrawRoundedRect(rrect, fillPaint);
+        if (brush is ImageBrush ib)
+            DrawImageBrush(ib, rectangle, radiusX, radiusY);
+        else if (TryCreateFillPaint(brush, rectangle, out var fillPaint))
+            _builder.DrawRoundedRect(rrect, fillPaint);
 
         if (TryCreateStrokePaint(pen, rectangle, out var strokePaint)) _builder.DrawRoundedRect(rrect, strokePaint);
+    }
+
+    private void DrawImageBrush(ImageBrush ib, Rect rectangle, double radiusX, double radiusY)
+    {
+        if (ib.ImageSource is not BitmapSource bs || bs.XplatImageId.Value == 0) return;
+
+        var imgW = (double)bs.PixelWidth;
+        var imgH = (double)bs.PixelHeight;
+        if (imgW <= 0 || imgH <= 0 || rectangle.Width <= 0 || rectangle.Height <= 0) return;
+
+        var srcRect = new RectF(0f, 0f, (float)imgW, (float)imgH);
+        Rect dst;
+        switch (ib.Stretch)
+        {
+            case Stretch.None:
+                dst = new Rect(
+                    rectangle.X + (rectangle.Width - imgW) * 0.5,
+                    rectangle.Y + (rectangle.Height - imgH) * 0.5,
+                    imgW,
+                    imgH);
+                break;
+            case Stretch.Uniform:
+            {
+                var scale = Math.Min(rectangle.Width / imgW, rectangle.Height / imgH);
+                var w = imgW * scale;
+                var h = imgH * scale;
+                dst = new Rect(
+                    rectangle.X + (rectangle.Width - w) * 0.5,
+                    rectangle.Y + (rectangle.Height - h) * 0.5,
+                    w,
+                    h);
+                break;
+            }
+            case Stretch.UniformToFill:
+            {
+                var scale = Math.Max(rectangle.Width / imgW, rectangle.Height / imgH);
+                var w = imgW * scale;
+                var h = imgH * scale;
+                dst = new Rect(
+                    rectangle.X + (rectangle.Width - w) * 0.5,
+                    rectangle.Y + (rectangle.Height - h) * 0.5,
+                    w,
+                    h);
+                break;
+            }
+            default: // Stretch.Fill
+                dst = rectangle;
+                break;
+        }
+
+        _builder.Save();
+        try
+        {
+            if (radiusX > 0 || radiusY > 0)
+                _builder.ClipRoundedRect(ToRoundedRectF(rectangle, radiusX, radiusY));
+            else
+                _builder.ClipRect(ToRectF(rectangle));
+
+            var opacity = (float)Math.Clamp(ib.Opacity * _currentOpacity, 0.0, 1.0);
+            _builder.DrawImage(bs.XplatImageId, srcRect, ToRectF(dst), opacity);
+        }
+        finally
+        {
+            _builder.Restore();
+        }
     }
 
     public override void DrawRoundedRectangle(Brush? brush, Pen? pen, Rect rectangle,
@@ -640,7 +711,7 @@ internal sealed class XplatDrawingContext : DrawingContextWalker
         _opacityStack.Push(_currentOpacity);
         var clamped = (float)Math.Clamp(opacity, 0.0, 1.0);
         _currentOpacity *= clamped;
-        _builder.SaveLayer(new RectF(0f, 0f, 16384f, 16384f), clamped);
+        _builder.Save();
     }
 
     public override void PushOpacity(double opacity, AnimationClock? opacityAnimations)
