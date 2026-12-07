@@ -75,37 +75,45 @@ internal class ResourceManagerWrapper
                 {
                     var ciNeutral = GetNeutralResourcesLanguage();
 
-                    // ResourceSet for neutral language contains all the available resources 
-                    // in this ResourceManager.
-                    //
-                    // Set true to the second parameter, createIfNotExists, in GetResourceSet( )
-                    //
-                    // This is to guarantee that API GetResourceSet( ) can always return ResourceSet 
-                    // instance for the neutral language.
-                    //
-                    // If RM.GetObject or GetStream is called first, ResourceManager can create 
-                    // ResourceSet instance for each cutlure and cache them in memory, so later 
-                    // GetResourceSet( ) can return right instance no matter what value in second parm.
-                    // 
-                    // But if GetObject/GetStream is not called first in user's code, and the second parm
-                    // is set to false, the resourceSet instance for the language is not available when 
-                    // this API is called. Even though this API can get the Resource streams internally, 
-                    // but it would NOT create instance of ResourceSet and return the object because 
-                    // createIfNotExists is false.
-                    //
-                    var rsLoc = ResourceManager.GetResourceSet(ciNeutral, true, false);
-
-                    if (rsLoc != null)
+                    try
                     {
-                        AddResourceNameToList(rsLoc, ref _resourceList);
+                        var rsLoc = ResourceManager.GetResourceSet(ciNeutral, true, false);
 
-                        rsLoc.Close();
+                        if (rsLoc != null)
+                        {
+                            AddResourceNameToList(rsLoc, ref _resourceList);
+
+                            rsLoc.Close();
+                        }
+                    }
+                    catch (SystemException e) when (e is MissingManifestResourceException or MissingSatelliteAssemblyException)
+                    {
                     }
                 }
 
-                if (ResourceSet != null)
-                    // This contains non-localizable resources in Main assembly.
-                    AddResourceNameToList(ResourceSet, ref _resourceList);
+                try
+                {
+                    if (ResourceSet != null)
+                        // This contains non-localizable resources in Main assembly.
+                        AddResourceNameToList(ResourceSet, ref _resourceList);
+                }
+                catch (SystemException e) when (e is MissingManifestResourceException or MissingSatelliteAssemblyException)
+                {
+                }
+
+#if WPF_XPLAT
+                if (_assembly != null)
+                {
+                    foreach (var manifestName in _assembly.GetManifestResourceNames())
+                    {
+                        if (!manifestName.EndsWith(".resources", System.StringComparison.OrdinalIgnoreCase) &&
+                            !_resourceList.Contains(manifestName))
+                        {
+                            _resourceList.Add(manifestName);
+                        }
+                    }
+                }
+#endif
             }
 
             return _resourceList;
@@ -183,23 +191,64 @@ internal class ResourceManagerWrapper
 
         if (stream == null)
             // Try to search the unlocalizable resource from Main assembly only.
-            if (ResourceSet != null)
-                try
-                {
+            try
+            {
+                if (ResourceSet != null)
                     stream = ResourceSet.GetObject(name) as Stream;
-                }
-                catch (SystemException e)
-                {
-                    if (e is not MissingManifestResourceException) throw;
-                    // Don't throw exception here.
-                    // If it doesn't return a valid stream, later code GetStreamCore in 
-                    // ResourcePart will throw exception and let user know what happened 
-                    // with more helpful information.
-                    //
-                }
+            }
+            catch (SystemException e)
+            {
+                if (e is not MissingManifestResourceException) throw;
+                // Don't throw exception here.
+                // If it doesn't return a valid stream, later code GetStreamCore in 
+                // ResourcePart will throw exception and let user know what happened 
+                // with more helpful information.
+                //
+            }
+
+#if WPF_XPLAT
+        if (stream == null && _assembly != null && !string.IsNullOrEmpty(name))
+        {
+            stream = GetEmbeddedManifestResourceStream(_assembly, name);
+        }
+#endif
 
         return stream;
     }
+
+#if WPF_XPLAT
+    internal static Stream GetEmbeddedManifestResourceStream(Assembly assembly, string name)
+    {
+        if (assembly == null || string.IsNullOrEmpty(name))
+            return null;
+
+        string unescaped = Uri.UnescapeDataString(name).Replace('\\', '/').TrimStart('/');
+        Stream direct = assembly.GetManifestResourceStream(unescaped);
+        if (direct != null)
+            return direct;
+
+        string dotted = unescaped.Replace('/', '.');
+        direct = assembly.GetManifestResourceStream(dotted);
+        if (direct != null)
+            return direct;
+
+        string suffixSlash = "/" + unescaped;
+        string suffixDot = "." + dotted;
+        foreach (string candidate in assembly.GetManifestResourceNames())
+        {
+            string normalizedCandidate = candidate.Replace('\\', '/');
+            if (normalizedCandidate.Equals(unescaped, StringComparison.OrdinalIgnoreCase) ||
+                normalizedCandidate.EndsWith(suffixSlash, StringComparison.OrdinalIgnoreCase) ||
+                candidate.Equals(dotted, StringComparison.OrdinalIgnoreCase) ||
+                candidate.EndsWith(suffixDot, StringComparison.OrdinalIgnoreCase))
+            {
+                return assembly.GetManifestResourceStream(candidate);
+            }
+        }
+
+        return null;
+    }
+#endif
 
 
     //

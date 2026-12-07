@@ -572,6 +572,13 @@ internal static class Helper
                     // Collection<BindingBase> used in MultiBinding is a special
                     // case of a Collection that can contain a Binding.
 
+#if WPF_XPLAT
+                    if (typeof(DynamicResourceExtension).IsAssignableFrom(markupExtension.GetType()) &&
+                        typeof(ResourceDictionary).IsAssignableFrom(targetProperty.GetType()))
+                    {
+                        return;
+                    }
+#endif
                     if (!typeof(BindingBase).IsAssignableFrom(markupExtension.GetType()) ||
                         !typeof(Collection<BindingBase>).IsAssignableFrom(targetProperty.GetType()))
                         throw new XamlParseException(SR.Format(SR.MarkupExtensionDynamicOrBindingInCollection,
@@ -594,6 +601,13 @@ internal static class Helper
             // Collection<BindingBase> used in MultiBinding is a special
             // case of a Collection that can contain a Binding.
 
+#if WPF_XPLAT
+            if (typeof(DynamicResourceExtension).IsAssignableFrom(markupExtension.GetType()) &&
+                typeof(ResourceDictionary).IsAssignableFrom(targetType))
+            {
+                return;
+            }
+#endif
             if (!typeof(BindingBase).IsAssignableFrom(markupExtension.GetType()) ||
                 !typeof(Collection<BindingBase>).IsAssignableFrom(targetType))
                 throw new XamlParseException(SR.Format(SR.MarkupExtensionDynamicOrBindingInCollection,

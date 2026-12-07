@@ -152,6 +152,15 @@ public class StaticResourceExtension : MarkupExtension
                     : prefetchedValue.GetValue(BaseValueSourceInternal.Unknown);
         }
 
+#if WPF_XPLAT
+        if (!allowDeferredReference && value is ResourceReferenceExpression rre)
+        {
+            value = rre.ResourceKey is SystemResourceKey srk
+                ? srk.Resource
+                : SystemResources.FindResourceInternal(rre.ResourceKey, false, false) ?? DependencyProperty.UnsetValue;
+        }
+#endif
+
         return value;
     }
 

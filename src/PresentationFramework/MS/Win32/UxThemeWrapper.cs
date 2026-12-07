@@ -112,7 +112,11 @@ namespace MS.Win32;
 
 internal static class UxThemeWrapper
 {
+#if WPF_XPLAT
+    private static ThemeState _themeState;
+#else
     private static readonly ThemeState _themeState;
+#endif
 
 
     // There are apps that override the system theme with one of their own
@@ -144,7 +148,7 @@ internal static class UxThemeWrapper
     static UxThemeWrapper()
     {
 #if WPF_XPLAT
-        _themeState = new ThemeState(false, "Classic", string.Empty);
+        _themeState = ResolveXplatThemeState();
 #else
         // When in high contrast we want to force the WPF theme to be Classic
         // because that is the only WPF theme that has full fidelity support for the
@@ -230,7 +234,9 @@ internal static class UxThemeWrapper
     private static ThemeState EnsureThemeState(bool themeChanged)
     {
 #if WPF_XPLAT
-        return _themeState;
+        ThemeState state = ResolveXplatThemeState();
+        _themeState = state;
+        return state;
 #else
         ThemeState themeState = _themeState;    // capture latest state
         bool needName = !themeChanged;
@@ -377,6 +383,46 @@ internal static class UxThemeWrapper
         _themeName = null;
         _themeColor = null;
     }
+
+#if WPF_XPLAT
+    private static ThemeState ResolveXplatThemeState()
+    {
+        var configured = Environment.GetEnvironmentVariable("VELORA_DEFAULT_THEME")?.Trim();
+        if (string.IsNullOrEmpty(configured))
+            return new ThemeState(true, "Aero2", "NormalColor");
+
+        if (string.Equals(configured, "Classic", StringComparison.OrdinalIgnoreCase))
+            return new ThemeState(false, "Classic", string.Empty);
+
+        if (string.Equals(configured, "Aero", StringComparison.OrdinalIgnoreCase))
+            return new ThemeState(true, "Aero", "NormalColor");
+
+        if (string.Equals(configured, "Aero2", StringComparison.OrdinalIgnoreCase))
+            return new ThemeState(true, "Aero2", "NormalColor");
+
+        if (string.Equals(configured, "AeroLite", StringComparison.OrdinalIgnoreCase))
+            return new ThemeState(true, "AeroLite", "NormalColor");
+
+        if (string.Equals(configured, "Royale", StringComparison.OrdinalIgnoreCase))
+            return new ThemeState(true, "Royale", "NormalColor");
+
+        if (string.Equals(configured, "Luna", StringComparison.OrdinalIgnoreCase))
+            return new ThemeState(true, "Luna", "NormalColor");
+        if (string.Equals(configured, "Luna.Homestead", StringComparison.OrdinalIgnoreCase))
+            return new ThemeState(true, "Luna", "Homestead");
+        if (string.Equals(configured, "Luna.Metallic", StringComparison.OrdinalIgnoreCase))
+            return new ThemeState(true, "Luna", "Metallic");
+
+        if (string.Equals(configured, "Fluent", StringComparison.OrdinalIgnoreCase))
+            return new ThemeState(true, "Fluent", "Light");
+        if (string.Equals(configured, "Fluent.Dark", StringComparison.OrdinalIgnoreCase))
+            return new ThemeState(true, "Fluent", "Dark");
+        if (string.Equals(configured, "Fluent.HC", StringComparison.OrdinalIgnoreCase))
+            return new ThemeState(true, "Fluent", "HC");
+
+        return new ThemeState(true, "Aero2", "NormalColor");
+    }
+#endif
 
     private class ThemeState
     {

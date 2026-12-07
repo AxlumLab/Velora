@@ -1,33 +1,19 @@
-﻿<!-- PresentationFramework.Aero2 -->
-<Project Sdk="Microsoft.NET.Sdk">
-
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
-    <Platforms>x86;x64;arm64</Platforms>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
-
-    <!-- THEME_AERO2 #DEFINE is used in KnownTypeHelper.cs -->
     <DefineConstants>$(DefineConstants);THEME_AERO2</DefineConstants>
-
-    <!-- Explicitly include source files to compile -->
     <EnableDefaultItems>false</EnableDefaultItems>
-
-    <!-- Enable Markup compilation using our own internally build PresentationBuildTasks.dll -->
-    <InternalMarkupCompilation>true</InternalMarkupCompilation>
-    <NoInternalTypeHelper>true</NoInternalTypeHelper>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);CS0108;CS0162;CS0168;CS0169;CS0219;CS0414;CS0649</NoWarn>
   </PropertyGroup>
 
-  <!-- Compile Targets -->
   <ItemGroup>
-    <Page Include="Themes\Aero2.NormalColor.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
+    <EmbeddedResource Include="Themes\Aero2.NormalColor.xaml" LogicalName="themes/aero2.normalcolor.xaml" />
     <Compile Include="$(WpfSharedDir)\RefAssemblyAttrs.cs" />
-    <Compile Include="$(WpfSourceDir)\Themes\Shared\Microsoft\Windows\Themes\DataGridHeaderBorder.cs" />
-    <Compile Include="$(WpfSourceDir)\Themes\Shared\Microsoft\Windows\Themes\PlatformCulture.cs" />
-    <Compile Include="$(WpfSourceDir)\Themes\Shared\Microsoft\Windows\Themes\SystemDropShadowChrome.cs" />
-    <Compile Include="$(WpfSourceDir)\Themes\Shared\Microsoft\Windows\Themes\KnownTypeHelper.cs" />
+    <Compile Include="$(WpfSourceDir)Themes\Shared\Microsoft\Windows\Themes\DataGridHeaderBorder.cs" />
+    <Compile Include="$(WpfSourceDir)Themes\Shared\Microsoft\Windows\Themes\PlatformCulture.cs" />
+    <Compile Include="$(WpfSourceDir)Themes\Shared\Microsoft\Windows\Themes\SystemDropShadowChrome.cs" />
+    <Compile Include="$(WpfSourceDir)Themes\Shared\Microsoft\Windows\Themes\KnownTypeHelper.cs" />
     <Compile Include="Microsoft\Windows\Themes\ScrollChrome.cs" />
     <Compile Include="Microsoft\Windows\Themes\ScrollGlyph.cs" />
     <Compile Include="Microsoft\Windows\Themes\ButtonChrome.cs" />
@@ -37,16 +23,10 @@
     <Compile Include="Microsoft\Windows\Themes\DataGridHeaderBorder.cs" />
   </ItemGroup>
 
-  <!-- Project References -->
   <ItemGroup>
-    <ProjectReference Include="$(WpfSourceDir)PresentationUI\PresentationUI.csproj" />
     <ProjectReference Include="$(WpfSourceDir)System.Xaml\System.Xaml.csproj" />
     <ProjectReference Include="$(WpfSourceDir)WindowsBase\WindowsBase.csproj" />
     <ProjectReference Include="$(WpfSourceDir)PresentationCore\PresentationCore.csproj" />
     <ProjectReference Include="$(WpfSourceDir)PresentationFramework\PresentationFramework.csproj" />
-
-    <ProjectReference Include="$(WpfSourceDir)Themes\PresentationFramework.Aero2\ref\PresentationFramework.Aero2-ref.csproj">
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
   </ItemGroup>
 </Project>

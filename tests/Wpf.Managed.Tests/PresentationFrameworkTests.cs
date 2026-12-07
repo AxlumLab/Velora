@@ -62,6 +62,7 @@ public sealed class PresentationFrameworkTests
                 var border = new Border
                 {
                     Padding = new Thickness(16),
+                    CornerRadius = new CornerRadius(6),
                     Background = new SolidColorBrush(Color.FromRgb(245, 247, 250)),
                     Child = panel
                 };

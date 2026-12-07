@@ -221,7 +221,12 @@ internal class WpfXamlLoader
                     // ObjectWriter should NOT process PresentationOptions:Freeze directive since it is Unknown
                     // The space directive node stream should not be written because it induces object instantiation,
                     // and the Baml2006Reader can produce space directives prematurely.
-                    if (!(xamlReader.Member.IsDirective && xamlReader.Member == XamlReaderHelper.Freeze) &&
+                    if (!(xamlReader.Member.IsDirective &&
+                          (xamlReader.Member == XamlReaderHelper.Freeze
+#if WPF_XPLAT
+                           || xamlReader.Member == XamlLanguage.Shared
+#endif
+                          )) &&
                         xamlReader.Member != XmlSpace.Value &&
                         xamlReader.Member != XamlLanguage.Space)
                         xamlWriter.WriteNode(xamlReader);
@@ -294,7 +299,12 @@ internal class WpfXamlLoader
                     // ObjectWriter should not process PresentationOptions:Freeze directive nodes since it is unknown
                     // The space directive node stream should not be written because it induces object instantiation,
                     // and the Baml2006Reader can produce space directives prematurely.
-                    if (!(currentProperty.IsDirective && currentProperty == XamlReaderHelper.Freeze) &&
+                    if (!(currentProperty.IsDirective &&
+                          (currentProperty == XamlReaderHelper.Freeze
+#if WPF_XPLAT
+                           || currentProperty == XamlLanguage.Shared
+#endif
+                          )) &&
                         currentProperty != XmlSpace.Value &&
                         currentProperty != XamlLanguage.Space)
                         xamlWriter.WriteNode(xamlReader);
@@ -317,10 +327,19 @@ internal class WpfXamlLoader
         XamlContextStack<WpfXamlFrame> stack, IStyleConnector styleConnector)
     {
         if (stack.CurrentFrame.Property.IsDirective && stack.CurrentFrame.Property == XamlLanguage.Shared)
+        {
             if (bool.TryParse(xamlReader.Value as string, out var isShared))
                 if (!isShared)
                     if (xamlReader is not Baml2006Reader)
+#if WPF_XPLAT
+                        return;
+#else
                         throw new XamlParseException(SR.SharedAttributeInLooseXaml);
+#endif
+#if WPF_XPLAT
+            return;
+#endif
+        }
 
         // ObjectWriter should not process PresentationOptions:Freeze directive nodes since it is unknown
         if (stack.CurrentFrame.Property.IsDirective && stack.CurrentFrame.Property == XamlReaderHelper.Freeze)

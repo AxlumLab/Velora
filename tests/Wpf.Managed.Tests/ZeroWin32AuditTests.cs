@@ -16,7 +16,14 @@ public sealed class ZeroWin32AuditTests
         "WindowsBase.dll",
         "PresentationCore.dll",
         "PresentationFramework.dll",
-        "System.Windows.Presentation.dll"
+        "System.Windows.Presentation.dll",
+        "PresentationFramework.Aero.dll",
+        "PresentationFramework.Aero2.dll",
+        "PresentationFramework.AeroLite.dll",
+        "PresentationFramework.Classic.dll",
+        "PresentationFramework.Fluent.dll",
+        "PresentationFramework.Luna.dll",
+        "PresentationFramework.Royale.dll"
     ];
 
     [Theory]

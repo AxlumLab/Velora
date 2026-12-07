@@ -1199,12 +1199,12 @@ internal static class SystemResources
             // Create the resource manager that will load the byte array
             ResourceManager rm = new($"{assemblyName}.g", assembly);
 
-            resourceName = $"{resourceName}.baml";
+            var bamlResourceName = $"{resourceName}.baml";
             // Load the resource stream
             Stream stream = null;
             try
             {
-                stream = rm.GetStream(resourceName, CultureInfo.CurrentUICulture);
+                stream = rm.GetStream(bamlResourceName, CultureInfo.CurrentUICulture);
             }
             // There is no ResourceManager.HasManifest in order to detect this case before an exception is thrown.
             // Likewise, there is no way to know if loading a resource will fail prior to loading it.
@@ -1245,7 +1245,7 @@ internal static class SystemResources
 
                     AssemblyName asemblyName = new(assembly.FullName);
                     var packUri =
-                        $"pack://application:,,,/{asemblyName.Name};v{asemblyName.Version.ToString()};component/{resourceName}";
+                        $"pack://application:,,,/{asemblyName.Name};v{asemblyName.Version.ToString()};component/{bamlResourceName}";
                     if (Uri.TryCreate(packUri, UriKind.Absolute, out var streamUri))
                     {
                         if (XamlSourceInfoHelper.IsXamlSourceInfoEnabled) owSettings.SourceBamlUri = streamUri;
@@ -1265,6 +1265,41 @@ internal static class SystemResources
                         EventTrace.Keyword.KeywordXamlBaml, EventTrace.Level.Verbose,
                         assemblyName);
             }
+#if WPF_XPLAT
+            else if (assembly != null)
+            {
+                var xamlResourceName = $"{resourceName}.xaml";
+                Stream xamlStream = null;
+                try
+                {
+                    xamlStream = rm.GetStream(xamlResourceName, CultureInfo.CurrentUICulture);
+                }
+                catch (SystemException e) when (e is MissingManifestResourceException or MissingSatelliteAssemblyException or InvalidOperationException)
+                {
+                }
+
+                xamlStream ??= MS.Internal.Resources.ResourceManagerWrapper.GetEmbeddedManifestResourceStream(assembly, xamlResourceName);
+                if (xamlStream != null)
+                {
+                    using (xamlStream)
+                    {
+                        AssemblyName an = new(assembly.FullName);
+                        var packUri =
+                            $"pack://application:,,,/{an.Name};v{an.Version};component/{xamlResourceName}";
+                        Uri.TryCreate(packUri, UriKind.Absolute, out var streamUri);
+                        dictionarySourceUri = streamUri;
+
+                        System.Windows.Markup.ParserContext pc = new()
+                        {
+                            BaseUri = streamUri,
+                            LocalAssembly = assembly
+                        };
+
+                        dictionary = XamlReader.Load(xamlStream, pc) as ResourceDictionary;
+                    }
+                }
+            }
+#endif
 
             return dictionary;
         }

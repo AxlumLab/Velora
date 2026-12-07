@@ -175,7 +175,8 @@ public class XamlReader
         {
             IgnoreUidsOnPropertyElements = true,
             BaseUri = parserContext.BaseUri,
-            ProvideLineInfo = true
+            ProvideLineInfo = true,
+            LocalAssembly = parserContext.LocalAssembly ?? ResolveLocalAssembly(parserContext.BaseUri)
         };
         var schemaContext = parserContext.XamlTypeMapper != null
             ? parserContext.XamlTypeMapper.SchemaContext
@@ -549,6 +550,30 @@ public class XamlReader
         return xscSettings;
     }
 
+    private static System.Reflection.Assembly ResolveLocalAssembly(Uri baseUri)
+    {
+        if (baseUri == null || !BaseUriHelper.IsPackApplicationUri(baseUri))
+            return null;
+
+        try
+        {
+            var partUri = System.IO.Packaging.PackUriHelper.GetPartUri(baseUri);
+            if (partUri == null)
+                return null;
+
+            BaseUriHelper.GetAssemblyNameAndPart(partUri, out _, out var assemblyName, out var assemblyVersion,
+                out var assemblyKey);
+            if (string.IsNullOrEmpty(assemblyName))
+                return null;
+
+            return BaseUriHelper.GetLoadedAssembly(assemblyName, assemblyVersion, assemblyKey);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     internal static WpfSharedBamlSchemaContext BamlSharedSchemaContext => _bamlSharedContext.Value;
     internal static WpfSharedBamlSchemaContext XamlV3SharedSchemaContext => _xamlV3SharedContext.Value;
 
@@ -628,7 +653,8 @@ public class XamlReader
             {
                 IgnoreUidsOnPropertyElements = true,
                 BaseUri = parserContext.BaseUri,
-                ProvideLineInfo = true
+                ProvideLineInfo = true,
+                LocalAssembly = parserContext.LocalAssembly ?? ResolveLocalAssembly(parserContext.BaseUri)
             };
 
             var schemaContext = parserContext.XamlTypeMapper != null
