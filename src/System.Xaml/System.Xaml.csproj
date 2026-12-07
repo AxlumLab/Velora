@@ -13,6 +13,7 @@
 
         <!-- Project reference workaround https://github.com/dotnet/sdk/issues/44042 -->
         <PackageVersion>$(AssemblyVersion)</PackageVersion>
+        <AssemblyOriginatorKeyFile>$(WpfSharedDir)Keys/EcmaPublic.snk</AssemblyOriginatorKeyFile>
     </PropertyGroup>
 
     <ItemGroup>

@@ -8,6 +8,11 @@ namespace netmusiconline
 {
     public partial class App : Application
     {
+        static App()
+        {
+            Velora.Compat.Win32.Win32DllImportInterceptor.Install();
+        }
+
         [DllImport("kernel32.dll")]
         public static extern bool SetProcessWorkingSetSize(IntPtr proc, int min, int max);
 

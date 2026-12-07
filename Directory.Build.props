@@ -30,4 +30,10 @@
         <SystemIOPackagingVersion>10.0.0</SystemIOPackagingVersion>
         <SystemFormatsNrbfVersion>10.0.0</SystemFormatsNrbfVersion>
     </PropertyGroup>
+
+    <ItemGroup>
+        <CompilerVisibleProperty Include="VeloraRuntimeXaml" />
+        <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
+        <CompilerVisibleProperty Include="AssemblyName" />
+    </ItemGroup>
 </Project>

@@ -703,7 +703,8 @@ public class XamlReader
         EventTrace.EasyTraceEvent(EventTrace.Keyword.KeywordXamlBaml | EventTrace.Keyword.KeywordPerf,
             EventTrace.Event.WClientParseXamlBegin, parserContext.BaseUri);
 
-        var root = WpfXamlLoader.Load(xamlReader, parserContext.SkipJournaledProperties, parserContext.BaseUri);
+        var root = WpfXamlLoader.Load(xamlReader, parserContext.SkipJournaledProperties, parserContext.BaseUri,
+            parserContext.RootObjectInstance);
 
         if (root is DependencyObject dObject)
             if (parserContext.BaseUri != null && !string.IsNullOrEmpty(parserContext.BaseUri.ToString()))

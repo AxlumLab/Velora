@@ -42,30 +42,30 @@ internal static class BuildInfo
 
     // Constants to prevent hardcoding in InternalsVisibleTo attribute
 #if WPF_XPLAT
-    internal const string DirectWriteForwarder = "DirectWriteForwarder";
-    internal const string PresentationCore = "PresentationCore";
-    internal const string PresentationCFFRasterizer = "PresentationCFFRasterizer";
-    internal const string PresentationFramework = "PresentationFramework";
-    internal const string PresentationUI = "PresentationUI";
-    internal const string PresentationFrameworkLuna = "PresentationFramework.Luna";
-    internal const string PresentationFrameworkRoyale = "PresentationFramework.Royale";
-    internal const string PresentationFrameworkAero = "PresentationFramework.Aero";
-    internal const string PresentationFrameworkAero2 = "PresentationFramework.Aero2";
-    internal const string PresentationFrameworkAeroLite = "PresentationFramework.AeroLite";
-    internal const string PresentationFrameworkClassic = "PresentationFramework.Classic";
-    internal const string PresentationFrameworkFluent = "PresentationFramework.Fluent";
-    internal const string PresentationFrameworkSystemCore = "PresentationFramework-SystemCore";
-    internal const string PresentationFrameworkSystemData = "PresentationFramework-SystemData";
-    internal const string PresentationFrameworkSystemDrawing = "PresentationFramework-SystemDrawing";
-    internal const string PresentationFrameworkSystemXml = "PresentationFramework-SystemXml";
-    internal const string PresentationFrameworkSystemXmlLinq = "PresentationFramework-SystemXmlLinq";
-    internal const string ReachFramework = "ReachFramework";
-    internal const string SystemPrinting = "System.Printing";
-    internal const string SystemXaml = "System.Xaml";
-    internal const string WindowsFormsIntegration = "WindowsFormsIntegration";
+    internal const string DirectWriteForwarder = $"DirectWriteForwarder, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string PresentationCore = $"PresentationCore, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string PresentationCFFRasterizer = $"PresentationCFFRasterizer, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string PresentationFramework = $"PresentationFramework, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string PresentationUI = $"PresentationUI, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string PresentationFrameworkLuna = $"PresentationFramework.Luna, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string PresentationFrameworkRoyale = $"PresentationFramework.Royale, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string PresentationFrameworkAero = $"PresentationFramework.Aero, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string PresentationFrameworkAero2 = $"PresentationFramework.Aero2, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string PresentationFrameworkAeroLite = $"PresentationFramework.AeroLite, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string PresentationFrameworkClassic = $"PresentationFramework.Classic, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string PresentationFrameworkFluent = $"PresentationFramework.Fluent, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string PresentationFrameworkSystemCore = $"PresentationFramework-SystemCore, PublicKey={DEVDIV_PUBLIC_KEY_STRING}";
+    internal const string PresentationFrameworkSystemData = $"PresentationFramework-SystemData, PublicKey={DEVDIV_PUBLIC_KEY_STRING}";
+    internal const string PresentationFrameworkSystemDrawing = $"PresentationFramework-SystemDrawing, PublicKey={DEVDIV_PUBLIC_KEY_STRING}";
+    internal const string PresentationFrameworkSystemXml = $"PresentationFramework-SystemXml, PublicKey={DEVDIV_PUBLIC_KEY_STRING}";
+    internal const string PresentationFrameworkSystemXmlLinq = $"PresentationFramework-SystemXmlLinq, PublicKey={DEVDIV_PUBLIC_KEY_STRING}";
+    internal const string ReachFramework = $"ReachFramework, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string SystemPrinting = $"System.Printing, PublicKey={WCP_PUBLIC_KEY_STRING}";
+    internal const string SystemXaml = $"System.Xaml, PublicKey={DEVDIV_PUBLIC_KEY_STRING}";
+    internal const string WindowsFormsIntegration = $"WindowsFormsIntegration, PublicKey={WCP_PUBLIC_KEY_STRING}";
 
-    internal const string SystemWindowsPresentation = "System.Windows.Presentation";
-    internal const string SystemWindowsControlsRibbon = "System.Windows.Controls.Ribbon";
+    internal const string SystemWindowsPresentation = $"System.Windows.Presentation, PublicKey={DEVDIV_PUBLIC_KEY_STRING}";
+    internal const string SystemWindowsControlsRibbon = $"System.Windows.Controls.Ribbon, PublicKey={DEVDIV_PUBLIC_KEY_STRING}";
 #else
         internal const string DirectWriteForwarder = $"DirectWriteForwarder, PublicKey={WCP_PUBLIC_KEY_STRING}";
         internal const string PresentationCore = $"PresentationCore, PublicKey={WCP_PUBLIC_KEY_STRING}";

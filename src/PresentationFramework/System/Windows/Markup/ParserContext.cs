@@ -62,6 +62,7 @@ public class ParserContext : IUriContext
 
     private XamlTypeMapper _xamlTypeMapper;
     internal Assembly LocalAssembly { get; set; }
+    internal object RootObjectInstance { get; set; }
     private string _xmlLang = string.Empty;
     private string _xmlSpace = string.Empty;
 

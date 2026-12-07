@@ -1,0 +1,9 @@
+<Project>
+    <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+    <PropertyGroup Condition="'$(MSBuildProjectName)' != 'Velora.Xaml.Generator'">
+        <SignAssembly>true</SignAssembly>
+        <PublicSign>true</PublicSign>
+        <AssemblyOriginatorKeyFile>$(WpfSharedDir)Keys/MicrosoftSharedPublic.snk</AssemblyOriginatorKeyFile>
+    </PropertyGroup>
+</Project>

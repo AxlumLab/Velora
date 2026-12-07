@@ -279,9 +279,29 @@ public partial class Application : DispatcherObject, IHaveResources, IQueryAmbie
             bCloseStream = true;
 
             //
-            // The stream must be a BAML stream.
+            // The stream must be a BAML stream (or XAML stream under WPF_XPLAT).
             // check the content type.
             //
+#if WPF_XPLAT
+            if (MimeTypeMapper.XamlMime.AreTypeAndSubTypeEqual(contentType))
+            {
+                if (component is DependencyObject depObj && NameScope.GetNameScope(depObj) == null)
+                {
+                    NameScope.SetNameScope(depObj, new NameScope());
+                }
+                pc.LocalAssembly = component.GetType().Assembly;
+                pc.RootObjectInstance = component;
+                try
+                {
+                    XamlReader.Load(stream, pc);
+                }
+                finally
+                {
+                    if (bCloseStream) stream.Close();
+                }
+                return;
+            }
+#endif
             if (!MimeTypeMapper.BamlMime.AreTypeAndSubTypeEqual(contentType))
                 throw new Exception(SR.Format(SR.ContentTypeNotSupported, contentType));
         }
@@ -342,10 +362,62 @@ public partial class Application : DispatcherObject, IHaveResources, IQueryAmbie
         //
         if (MimeTypeMapper.BamlMime.AreTypeAndSubTypeEqual(contentType)) return LoadBamlStreamWithSyncInfo(stream, pc);
 
-        if (MimeTypeMapper.XamlMime.AreTypeAndSubTypeEqual(contentType)) return XamlReader.Load(stream, pc);
+        if (MimeTypeMapper.XamlMime.AreTypeAndSubTypeEqual(contentType))
+        {
+#if WPF_XPLAT
+            if (TryInstantiateXClassFromXamlStream(stream, packUri) is object instance)
+            {
+                stream.Close();
+                return instance;
+            }
+#endif
+            return XamlReader.Load(stream, pc);
+        }
 
         throw new Exception(SR.Format(SR.ContentTypeNotSupported, contentType.ToString()));
     }
+
+#if WPF_XPLAT
+    private static object TryInstantiateXClassFromXamlStream(Stream stream, Uri packUri)
+    {
+        if (!stream.CanSeek) return null;
+
+        long origin = stream.Position;
+        try
+        {
+            string xClass = null;
+            using (var xmlReader = System.Xml.XmlReader.Create(stream, new System.Xml.XmlReaderSettings { CloseInput = false }))
+            {
+                while (xmlReader.Read())
+                {
+                    if (xmlReader.NodeType == System.Xml.XmlNodeType.Element)
+                    {
+                        xClass = xmlReader.GetAttribute("Class", "http://schemas.microsoft.com/winfx/2006/xaml");
+                        break;
+                    }
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(xClass))
+                return null;
+
+            var partUri = System.IO.Packaging.PackUriHelper.GetPartUri(packUri);
+            BaseUriHelper.GetAssemblyNameAndPart(partUri, out _, out var asmName, out var asmVer, out var asmKey);
+            var asm = !string.IsNullOrEmpty(asmName)
+                ? BaseUriHelper.GetLoadedAssembly(asmName, asmVer, asmKey)
+                : ResourceAssembly;
+            var rootType = asm?.GetType(xClass.Trim()) ?? Type.GetType(xClass.Trim());
+            if (rootType == null)
+                return null;
+
+            return Activator.CreateInstance(rootType);
+        }
+        finally
+        {
+            stream.Position = origin;
+        }
+    }
+#endif
 
 
     //

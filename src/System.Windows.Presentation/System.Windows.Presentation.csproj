@@ -5,6 +5,7 @@
         <EnableDefaultItems>false</EnableDefaultItems>
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>disable</Nullable>
+        <AssemblyOriginatorKeyFile>$(WpfSharedDir)Keys/EcmaPublic.snk</AssemblyOriginatorKeyFile>
     </PropertyGroup>
 
     <ItemGroup>

@@ -1,5 +1,4 @@
-﻿using ControlzEx.Theming;
-using ModernWpf.Controls;
+﻿using ModernWpf.Controls;
 using ModernWpf.Demo.Views;
 using System;
 using System.Collections.Generic;

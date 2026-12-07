@@ -20,10 +20,12 @@ internal class WpfXamlLoader
     private static readonly Lazy<XamlMember> XmlSpace = new(() =>
         new WpfXamlMember(XmlAttributeProperties.XmlSpaceProperty, true));
 
-    public static object Load(Xaml.XamlReader xamlReader, bool skipJournaledProperties, Uri baseUri)
+    public static object Load(Xaml.XamlReader xamlReader, bool skipJournaledProperties, Uri baseUri,
+        object rootObject = null)
     {
         var settings = XamlReader.CreateObjectWriterSettings();
-        var result = Load(xamlReader, null, skipJournaledProperties, null, settings, baseUri);
+        if (rootObject != null) settings.RootObjectInstance = rootObject;
+        var result = Load(xamlReader, null, skipJournaledProperties, rootObject, settings, baseUri);
         EnsureXmlNamespaceMaps(result, xamlReader.SchemaContext);
         return result;
     }

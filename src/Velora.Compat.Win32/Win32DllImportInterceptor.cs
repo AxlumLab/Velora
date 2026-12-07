@@ -27,7 +27,8 @@ public static class Win32DllImportInterceptor
         "winmm",
         "propsys",
         "version",
-        "oleaut32"
+        "oleaut32",
+        "mono-2.0-bdwgc"
     ], StringComparer.OrdinalIgnoreCase);
 
     private static int _installed;
@@ -54,7 +55,13 @@ public static class Win32DllImportInterceptor
     public static bool IsWhitelistedDll(string libraryName)
     {
         var normalized = NormalizeLibraryName(libraryName);
-        return !string.IsNullOrEmpty(normalized) && Win32DllWhitelist.Contains(normalized);
+        if (string.IsNullOrEmpty(normalized))
+        {
+            return false;
+        }
+
+        return Win32DllWhitelist.Contains(normalized) ||
+               normalized.StartsWith("api-ms-win-core-", StringComparison.OrdinalIgnoreCase);
     }
 
     public static string NormalizeLibraryName(string libraryName)
