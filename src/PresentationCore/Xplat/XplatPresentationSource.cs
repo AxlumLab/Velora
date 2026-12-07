@@ -227,9 +227,11 @@ public sealed class XplatPresentationSource : PresentationSource, IWindowEventSi
         if (actions != RawMouseActions.None)
         {
             _mouseProvider.Report(actions, px, py, wheel, timestamp);
-            UpdateRootLayoutIfNeeded();
 
             var moveOnly = e.Kind is PointerEventKind.Moved or PointerEventKind.Entered;
+            if (!moveOnly)
+                UpdateRootLayoutIfNeeded();
+
             var over = Mouse.DirectlyOver;
             IInputElement? last = null;
             _lastMouseOverElement?.TryGetTarget(out last);
@@ -380,17 +382,32 @@ public sealed class XplatPresentationSource : PresentationSource, IWindowEventSi
         var t1 = s_perfLog ? Stopwatch.GetTimestamp() : 0;
 
         var viewport = _logicalSize.Width > 0 && _logicalSize.Height > 0 ? new Rect(_logicalSize) : (Rect?)null;
-        XplatVisualRenderer.RenderRoot(_rootVisual, _renderBackend, SurfaceId, ClearColor, _dpiScaleX, _dpiScaleY, viewport);
-
         if (s_perfLog)
         {
+            var dl = XplatVisualRenderer.RenderToDisplayList(
+                _rootVisual, _renderBackend, ClearColor, _dpiScaleX, _dpiScaleY, viewport);
             var t2 = Stopwatch.GetTimestamp();
+            try
+            {
+                _renderBackend.Present(SurfaceId, dl);
+            }
+            finally
+            {
+                _renderBackend.DestroyDisplayList(dl);
+            }
+            var t3 = Stopwatch.GetTimestamp();
             var freq = Stopwatch.Frequency / 1000.0;
             var layoutMs = (t1 - t0) / freq;
-            var renderMs = (t2 - t1) / freq;
-            if (++_perfFrameCount % 60 == 0 || layoutMs + renderMs > 16.0)
+            var buildDlMs = (t2 - t1) / freq;
+            var presentMs = (t3 - t2) / freq;
+            var renderMs = buildDlMs + presentMs;
+            if (++_perfFrameCount <= 15 || _perfFrameCount % 60 == 0 || layoutMs + renderMs > 16.0)
                 Console.Error.WriteLine(
-                    $"[velora:perf] frame layout={layoutMs:F2}ms render={renderMs:F2}ms size={_logicalSize.Width:F0}x{_logicalSize.Height:F0}");
+                    $"[velora:perf] frame=#{_perfFrameCount} layout_ms={layoutMs:F2} build_dl_ms={buildDlMs:F2} impeller_present_ms={presentMs:F2} render={renderMs:F2}ms size={_logicalSize.Width:F0}x{_logicalSize.Height:F0}");
+        }
+        else
+        {
+            XplatVisualRenderer.RenderRoot(_rootVisual, _renderBackend, SurfaceId, ClearColor, _dpiScaleX, _dpiScaleY, viewport);
         }
     }
 
