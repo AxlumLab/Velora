@@ -1,0 +1,51 @@
+name: Linux build and tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  headless:
+    runs-on: ubuntu-24.04
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      GALLIUM_DRIVER: llvmpipe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install Mesa and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri fonts-dejavu-core fonts-noto-cjk
+      - name: Install Impeller SDK
+        env:
+          FLUTTER_REVISION: d216f248af8a6628f364a36c831fb93e56ee0c94
+          SDK_SHA256: c4419abb085271eb01a238ed27d537902dba5a82dc7026b7cf83a217eaed4615
+        run: |
+          sdk="$RUNNER_TEMP/impeller-sdk"
+          mkdir -p "$sdk"
+          curl --fail --location --retry 3 \
+            "https://storage.googleapis.com/flutter_infra_release/flutter/$FLUTTER_REVISION/linux-x64/impeller_sdk.zip" \
+            --output "$sdk/impeller_sdk.zip"
+          echo "$SDK_SHA256  $sdk/impeller_sdk.zip" | sha256sum --check
+          unzip -q "$sdk/impeller_sdk.zip" -d "$sdk"
+          echo "IMPELLER_LIB_DIR=$sdk/lib" >> "$GITHUB_ENV"
+      - name: Build and test Rust
+        run: |
+          cargo build --manifest-path backend/Cargo.toml --locked
+          cargo test --manifest-path backend/Cargo.toml --workspace --locked
+      - name: Build and test .NET
+        run: |
+          dotnet build Velora.slnx
+          dotnet test Velora.slnx --no-build
+      - name: Run existing headless smoke checks
+        run: |
+          for sample in HelloImpeller HelloWpfXplat HelloMvvmXaml HelloThemes HelloVeloraXaml HelloVeloraAot; do
+            dotnet run --project "samples/$sample/$sample.csproj" --no-build -- --headless-smoke
+          done
