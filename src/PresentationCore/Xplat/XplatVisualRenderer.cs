@@ -135,6 +135,13 @@ public static class XplatVisualRenderer
             if (localClip.HasValue && (localClip.Value.IsEmpty || localClip.Value.Width <= 0 || localClip.Value.Height <= 0))
                 return;
 
+            if (localClip.HasValue && visual is UIElement cullElement)
+            {
+                var rSize = cullElement.RenderSize;
+                if (rSize.Width > 0 && rSize.Height > 0 && !new Rect(rSize).IntersectsWith(localClip.Value))
+                    return;
+            }
+
             var pushedOpacityLayer = opacity < 1.0;
             if (pushedOpacityLayer)
             {
