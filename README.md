@@ -13,9 +13,9 @@ It preserves standard WPF managed namespaces (`System.Windows.*`, `System.Xaml`)
 - **Impeller GPU Rendering (Metal, Vulkan WSI and GLES)**
   Uses native Metal on macOS and Vulkan WSI on Wayland, X11, XCB, and Win32. Impeller GLES provides fallback presentation and EGL offscreen rendering.
 - **Pure-Managed Cross-Platform Input, Focus & Cursor PAL**:  
-  Pointer lifecycle, capture, hover/focus tracking, keyboard modifiers, and `CursorKind` mapping via `IWindowBackend` / `XplatPresentationSource`.
+  Pointer lifecycle, capture, hover/focus tracking, keyboard modifiers, and `CursorKind` mapping via `IWindowBackend` / `VeloraPresentationSource`.
 - **Cross-Platform Text Layout, CJK Fallback & `TextBox`**:  
-  Multi-line wrapping, alignment, hit-testing, caret positioning, editable `TextBox`, and CJK/Unicode font fallback powered by `fontdb` + `swash` in Rust (`XplatTextLayout`).
+  Multi-line wrapping, alignment, hit-testing, caret positioning, editable `TextBox`, and CJK/Unicode font fallback powered by `fontdb` + `swash` in Rust (`VeloraTextLayout`).
 - **Batched `DisplayList` FFI**:  
   Managed frame recording via `ImpellerDisplayListBuilder` submitted to Rust in a single batched FFI call (`wpf_dl_build_batch`).
 - **Compile-Time XAML Source Generator (`Velora.Xaml.Generator`) & NativeAOT PoC (`HelloVeloraAot`)**:  
@@ -33,7 +33,7 @@ It preserves standard WPF managed namespaces (`System.Windows.*`, `System.Xaml`)
 - `src/Velora.Compat.Win32/` — Managed `NativeLibrary.SetDllImportResolver` interceptor targeting `velora`
 - `src/Velora.Xaml.Generator/` — Experimental XAML Roslyn Source Generator
 - `src/` — Core managed WPF assemblies (`System.Windows.Primitives`, `System.Xaml`, `WindowsBase`, `PresentationCore`, `PresentationFramework`, `System.Windows.Presentation`, `System.Windows.Controls.Ribbon`, `Themes/*`, `UIAutomation/*`)
-- `samples/` — Experimental samples (`HelloImpeller`, `HelloWpfXplat`, `HelloMvvmXaml`, `HelloThemes`, `HelloVeloraXaml`, `HelloVeloraAot`)
+- `samples/` — Interactive gallery and experimental samples (`VeloraGallery`, `HelloImpeller`, `HelloWpfXplat`, `HelloMvvmXaml`, `HelloThemes`, `HelloVeloraXaml`, `HelloVeloraAot`)
 - `tests/` — `Wpf.Backend.Tests` and `Wpf.Managed.Tests`
 
 ## Build & Test
@@ -84,6 +84,13 @@ dotnet test Velora.slnx --no-build --verbosity normal
 
 Pixel-rendering smoke checks require the offscreen EGL setup above.
 
+On Ubuntu without a GPU, install `libegl1 libegl-mesa0 libgl1-mesa-dri` and set
+`LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe` in the test environment.
+Mesa then provides the CPU OpenGL ES driver for Impeller. Use a statically
+linked build or set `IMPELLER_LIB_DIR` to the standalone SDK's `lib` directory.
+The [Linux workflow](.github/workflows/linux.yml) pins and verifies a compatible
+upstream SDK and runs the existing tests and smoke checks on Mesa.
+
 ```bash
 dotnet run --project samples/HelloImpeller/HelloImpeller.csproj --no-build -- --headless-smoke
 dotnet run --project samples/HelloWpfXplat/HelloWpfXplat.csproj --no-build -- --headless-smoke
@@ -102,7 +109,15 @@ dotnet publish samples/HelloVeloraAot/HelloVeloraAot.csproj -c Release -r linux-
 
 ### 6. Launch interactive demos (requires desktop session)
 
+`VeloraGallery` brings the stock WPF controls, layouts, text editing, XAML
+binding and templates, 2D rendering, animation, and Ribbon examples into one
+window with live switching across the 11 built-in theme variants. Its searchable
+control catalog lists public API types and tracks compatibility gaps.
+[Microsoft's WPF-Samples](https://github.com/microsoft/WPF-Samples) provides
+additional examples for desktop WPF.
+
 ```bash
+dotnet run --project samples/VeloraGallery
 VELORA_RENDER_BACKEND=vulkan dotnet run --project samples/HelloThemes/HelloThemes.csproj --no-build
 VELORA_RENDER_BACKEND=vulkan dotnet run --project samples/HelloWpfXplat/HelloWpfXplat.csproj --no-build
 dotnet run --project samples/HelloVeloraXaml/HelloVeloraXaml.csproj --no-build

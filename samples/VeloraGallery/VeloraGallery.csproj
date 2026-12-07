@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+    <ItemGroup>
+        <EmbeddedResource Include="Swatches.png" LogicalName="VeloraGallery.Swatches.png"/>
+        <Compile Include="../Shared/BuiltInThemes.cs" Link="BuiltInThemes.cs"/>
+        <ProjectReference Include="../../src/Wpf.Backend.Impeller/Wpf.Backend.Impeller.csproj"/>
+        <ProjectReference Include="../../src/PresentationFramework/PresentationFramework.csproj"/>
+        <ProjectReference Include="../../src/System.Windows.Controls.Ribbon/System.Windows.Controls.Ribbon.csproj"/>
+        <ProjectReference Include="../../src/Themes/PresentationFramework.Aero/PresentationFramework.Aero.csproj"/>
+        <ProjectReference Include="../../src/Themes/PresentationFramework.Aero2/PresentationFramework.Aero2.csproj"/>
+        <ProjectReference Include="../../src/Themes/PresentationFramework.AeroLite/PresentationFramework.AeroLite.csproj"/>
+        <ProjectReference Include="../../src/Themes/PresentationFramework.Classic/PresentationFramework.Classic.csproj"/>
+        <ProjectReference Include="../../src/Themes/PresentationFramework.Fluent/PresentationFramework.Fluent.csproj"/>
+        <ProjectReference Include="../../src/Themes/PresentationFramework.Luna/PresentationFramework.Luna.csproj"/>
+        <ProjectReference Include="../../src/Themes/PresentationFramework.Royale/PresentationFramework.Royale.csproj"/>
+    </ItemGroup>
+</Project>
