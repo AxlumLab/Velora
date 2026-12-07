@@ -25,6 +25,7 @@ use crate::ffi::types::{
 };
 use crate::image::ImageSubsystem;
 use crate::render::display_list::{DisplayList, DisplayListCommand, GradientDesc, PathOp};
+use crate::render::glyph_atlas::GlyphAtlas;
 use crate::render::impeller_ffi::{
     IMPELLER_VERSION, IMPELLER_VERSION_MAJOR, IMPELLER_VERSION_VARIANT, ImpellerApi,
     ImpellerBlendMode, ImpellerClipOperation, ImpellerColor, ImpellerColorSource,
@@ -45,26 +46,28 @@ const BLEND_SCREEN: u32 = 4;
 const CLIP_OP_DIFFERENCE: u32 = 1;
 
 const MAX_CACHED_PATHS: usize = 1024;
-const MAX_CACHED_GLYPHS: usize = 2048;
 
 struct CachedImageTexture {
     texture: ImpellerTexture,
     ptr_tag: usize,
 }
 
-struct CachedGlyphTexture {
-    texture: ImpellerTexture,
-    left: i32,
-    top: i32,
-    width: u32,
-    height: u32,
-}
-
-#[derive(Default)]
 pub(crate) struct ImpellerResourceCache {
     paths: HashMap<u64, ImpellerPath>,
     images: HashMap<u64, CachedImageTexture>,
-    glyphs: HashMap<(u64, u32, u16), CachedGlyphTexture>,
+    glyph_atlas: GlyphAtlas,
+    glyph_atlas_texture: ImpellerTexture,
+}
+
+impl Default for ImpellerResourceCache {
+    fn default() -> Self {
+        Self {
+            paths: HashMap::new(),
+            images: HashMap::new(),
+            glyph_atlas: GlyphAtlas::default(),
+            glyph_atlas_texture: std::ptr::null_mut(),
+        }
+    }
 }
 
 impl ImpellerResourceCache {
@@ -77,11 +80,11 @@ impl ImpellerResourceCache {
     }
 
     fn clear_glyphs(&mut self, api: &ImpellerApi) {
-        for (_, g) in self.glyphs.drain() {
-            if !g.texture.is_null() {
-                unsafe { (api.texture_release)(g.texture) };
-            }
+        if !self.glyph_atlas_texture.is_null() {
+            unsafe { (api.texture_release)(self.glyph_atlas_texture) };
+            self.glyph_atlas_texture = std::ptr::null_mut();
         }
+        self.glyph_atlas.clear();
     }
 
     fn clear_images(&mut self, api: &ImpellerApi) {
@@ -570,6 +573,8 @@ fn encode_display_list(
     resources: &RenderResources<'_>,
     cache: &mut ImpellerResourceCache,
 ) {
+    prepare_glyph_atlas(api, imp_context, display_list, resources.text, cache);
+
     let mut scale_stack: Vec<(f32, f32)> = vec![(1.0, 1.0)];
 
     for cmd in &display_list.commands {
@@ -1022,13 +1027,116 @@ fn glyph_gamma_lut() -> &'static [u8; 256] {
     })
 }
 
+fn prepare_glyph_atlas(
+    api: &ImpellerApi,
+    imp_context: ImpellerContext,
+    display_list: &DisplayList,
+    text: Option<&TextSubsystem>,
+    cache: &mut ImpellerResourceCache,
+) {
+    let Some(text) = text else {
+        return;
+    };
+    if imp_context.is_null() {
+        return;
+    }
+
+    let lut = glyph_gamma_lut();
+    let mut scale_stack: Vec<(f32, f32)> = vec![(1.0, 1.0)];
+    let mut has_any_glyph = false;
+
+    for cmd in &display_list.commands {
+        match cmd {
+            DisplayListCommand::Save | DisplayListCommand::SaveLayer { .. } => {
+                let top = *scale_stack.last().unwrap_or(&(1.0, 1.0));
+                scale_stack.push(top);
+            }
+            DisplayListCommand::Restore => {
+                if scale_stack.len() > 1 {
+                    scale_stack.pop();
+                }
+            }
+            DisplayListCommand::Scale { sx, sy } => {
+                if let Some(top) = scale_stack.last_mut() {
+                    top.0 *= sx.abs();
+                    top.1 *= sy.abs();
+                }
+            }
+            DisplayListCommand::Transform(matrix) => {
+                if let Some(top) = scale_stack.last_mut() {
+                    let sx = (matrix.m11 * matrix.m11 + matrix.m12 * matrix.m12).sqrt();
+                    let sy = (matrix.m21 * matrix.m21 + matrix.m22 * matrix.m22).sqrt();
+                    top.0 *= sx;
+                    top.1 *= sy;
+                }
+            }
+            DisplayListCommand::DrawGlyphRun {
+                font_face_id,
+                font_size,
+                glyphs,
+                ..
+            } => {
+                if glyphs.is_empty() {
+                    continue;
+                }
+                has_any_glyph = true;
+                let &(sx, sy) = scale_stack.last().unwrap_or(&(1.0, 1.0));
+                let effective_scale = ((sx + sy) * 0.5).clamp(0.5, 4.0);
+                let phys_font_size = *font_size * effective_scale;
+                let size_q = (phys_font_size * 64.0).round().max(1.0) as u32;
+                for glyph in glyphs {
+                    let key = (*font_face_id, size_q, glyph.glyph_id as u16);
+                    if cache.glyph_atlas.get(&key).is_none() {
+                        if let Some(raster) = text.rasterize_glyph(
+                            *font_face_id,
+                            phys_font_size,
+                            glyph.glyph_id as u16,
+                        ) {
+                            if raster.width > 0 && raster.height > 0 {
+                                cache.glyph_atlas.insert_alpha(
+                                    key,
+                                    raster.width,
+                                    raster.height,
+                                    raster.left,
+                                    raster.top,
+                                    &raster.alpha,
+                                    lut,
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    if has_any_glyph && (cache.glyph_atlas.is_dirty() || cache.glyph_atlas_texture.is_null()) {
+        if !cache.glyph_atlas_texture.is_null() {
+            unsafe { (api.texture_release)(cache.glyph_atlas_texture) };
+            cache.glyph_atlas_texture = std::ptr::null_mut();
+        }
+        let tex = upload_rgba_sync(
+            api,
+            imp_context,
+            cache.glyph_atlas.width(),
+            cache.glyph_atlas.height(),
+            cache.glyph_atlas.pixels().to_vec(),
+        );
+        if !tex.is_null() {
+            cache.glyph_atlas_texture = tex;
+            cache.glyph_atlas.clear_dirty();
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn draw_glyph_run_impeller(
     api: &ImpellerApi,
     imp_context: ImpellerContext,
     builder: ImpellerDisplayListBuilder,
     cache: &mut ImpellerResourceCache,
-    text: Option<&TextSubsystem>,
+    _text: Option<&TextSubsystem>,
     font_face_id: u64,
     font_size: f32,
     effective_scale: f32,
@@ -1040,9 +1148,10 @@ fn draw_glyph_run_impeller(
     if glyphs.is_empty() || imp_context.is_null() {
         return;
     }
-    let Some(text) = text else {
+    let atlas_tex = cache.glyph_atlas_texture;
+    if atlas_tex.is_null() {
         return;
-    };
+    }
 
     let imp_paint = unsafe { (api.paint_new)() };
     if imp_paint.is_null() {
@@ -1061,67 +1170,32 @@ fn draw_glyph_run_impeller(
     let phys_font_size = font_size * effective_scale;
     let size_q = (phys_font_size * 64.0).round().max(1.0) as u32;
     let inv_scale = 1.0 / effective_scale;
-    let lut = glyph_gamma_lut();
     let mut pen_x = origin_x;
     let pen_y = origin_y;
 
     for glyph in glyphs {
         let key = (font_face_id, size_q, glyph.glyph_id as u16);
-        if !cache.glyphs.contains_key(&key) {
-            if let Some(raster) =
-                text.rasterize_glyph(font_face_id, phys_font_size, glyph.glyph_id as u16)
-            {
-                if raster.width > 0 && raster.height > 0 {
-                    if cache.glyphs.len() >= MAX_CACHED_GLYPHS {
-                        cache.clear_glyphs(api);
-                    }
-                    let mut rgba = Vec::with_capacity(raster.alpha.len() * 4);
-                    for &cov in &raster.alpha {
-                        let c = lut[cov as usize];
-                        rgba.extend_from_slice(&[c, c, c, c]);
-                    }
-                    let tex = upload_rgba_sync(
-                        api,
-                        imp_context,
-                        raster.width,
-                        raster.height,
-                        rgba,
-                    );
-                    if !tex.is_null() {
-                        cache.glyphs.insert(
-                            key,
-                            CachedGlyphTexture {
-                                texture: tex,
-                                left: raster.left,
-                                top: raster.top,
-                                width: raster.width,
-                                height: raster.height,
-                            },
-                        );
-                    }
-                }
-            }
-        }
-
-        if let Some(entry) = cache.glyphs.get(&key) {
-            let gx = ((pen_x + glyph.offset_x) * effective_scale + entry.left as f32).round() * inv_scale;
-            let gy = ((pen_y - glyph.offset_y) * effective_scale - entry.top as f32).round() * inv_scale;
+        if let Some(slot) = cache.glyph_atlas.get(&key) {
+            let gx = ((pen_x + glyph.offset_x) * effective_scale + slot.left as f32).round()
+                * inv_scale;
+            let gy = ((pen_y - glyph.offset_y) * effective_scale - slot.top as f32).round()
+                * inv_scale;
             let src = ImpellerRect {
-                x: 0.0,
-                y: 0.0,
-                width: entry.width as f32,
-                height: entry.height as f32,
+                x: slot.x as f32,
+                y: slot.y as f32,
+                width: slot.width as f32,
+                height: slot.height as f32,
             };
             let dst = ImpellerRect {
                 x: gx,
                 y: gy,
-                width: entry.width as f32 * inv_scale,
-                height: entry.height as f32 * inv_scale,
+                width: slot.width as f32 * inv_scale,
+                height: slot.height as f32 * inv_scale,
             };
             unsafe {
                 (api.dl_builder_draw_texture_rect)(
                     builder,
-                    entry.texture,
+                    atlas_tex,
                     &src,
                     &dst,
                     ImpellerTextureSampling::NearestNeighbor,

@@ -1,6 +1,7 @@
 //! Rendering & compositing subsystem (recording DisplayList + Software / Impeller surface backends).
 
 pub mod display_list;
+pub mod glyph_atlas;
 pub mod impeller;
 pub mod impeller_ffi;
 pub mod software;
