@@ -479,6 +479,10 @@ impl RenderSurfaceBackend for SoftwareSurface {
     fn read_rgba8(&self) -> Option<&[u8]> {
         Some(&self.pixels)
     }
+
+    fn backend_name(&self) -> String {
+        "Software".to_string()
+    }
 }
 
 fn active_target_mut<'a>(

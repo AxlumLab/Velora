@@ -1,11 +1,8 @@
 //! Rendering & compositing subsystem (recording DisplayList + Software / Impeller surface backends).
 
 pub mod display_list;
-#[cfg(feature = "impeller-sdk")]
 pub mod impeller;
 pub mod software;
-#[cfg(feature = "gpu-wgpu")]
-pub mod wgpu_backend;
 
 use std::sync::{Arc, Mutex};
 
@@ -42,35 +39,90 @@ pub trait RenderSurfaceBackend: Send {
         None
     }
     fn backend_name(&self) -> String {
-        "software".to_string()
+        "Software".to_string()
     }
 }
 
-/// Creates the surface backend for a realized window: `wgpu` GPU when available (and not
-/// disabled via `VELORA_RENDER_BACKEND=software`), otherwise the CPU `SoftwareSurface`.
-fn create_window_backend(
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum RenderBackendPreference {
+    Auto,
+    Software,
+    Impeller,
+}
+
+fn parse_render_backend_preference(value: Option<&str>) -> RenderBackendPreference {
+    match value.map(str::trim) {
+        None | Some("") => RenderBackendPreference::Auto,
+        Some(v) if v.eq_ignore_ascii_case("auto") => RenderBackendPreference::Auto,
+        Some(v) if v.eq_ignore_ascii_case("software") => RenderBackendPreference::Software,
+        Some(v) if v.eq_ignore_ascii_case("impeller") => RenderBackendPreference::Impeller,
+        Some(other) => {
+            tracing::warn!(
+                "Unknown VELORA_RENDER_BACKEND='{}', defaulting to auto",
+                other
+            );
+            RenderBackendPreference::Auto
+        }
+    }
+}
+
+fn create_window_backend_with_pref(
     width: i32,
     height: i32,
     window: Arc<winit::window::Window>,
-) -> Box<dyn RenderSurfaceBackend> {
-    let force_software = std::env::var("VELORA_RENDER_BACKEND")
-        .map(|v| v.eq_ignore_ascii_case("software"))
-        .unwrap_or(false);
-    #[cfg(feature = "gpu-wgpu")]
-    if !force_software {
-        if let Some(gpu) = wgpu_backend::WgpuSurface::try_new(Arc::clone(&window), width, height) {
-            return Box::new(gpu);
+    preference: RenderBackendPreference,
+) -> Result<Box<dyn RenderSurfaceBackend>, WpfResult> {
+    let backend: Box<dyn RenderSurfaceBackend> = match preference {
+        RenderBackendPreference::Software => {
+            Box::new(SoftwareSurface::new(width, height, Some(window)))
         }
-    }
-    #[cfg(not(feature = "gpu-wgpu"))]
-    let _ = force_software;
+        RenderBackendPreference::Impeller => {
+            match impeller::ImpellerSurface::try_new(width, height, window) {
+                Ok(surface) => Box::new(surface),
+                Err(err) => {
+                    tracing::error!(
+                        "Impeller initialization failed under VELORA_RENDER_BACKEND=impeller: {:?}",
+                        err
+                    );
+                    return Err(WpfResult::BackendError);
+                }
+            }
+        }
+        RenderBackendPreference::Auto => {
+            match impeller::ImpellerSurface::try_new(width, height, Arc::clone(&window)) {
+                Ok(surface) => Box::new(surface),
+                Err(err) => {
+                    tracing::warn!(
+                        "Impeller init failed ({:?}), falling back to SoftwareSurface",
+                        err
+                    );
+                    Box::new(SoftwareSurface::new(width, height, Some(window)))
+                }
+            }
+        }
+    };
+
     if std::env::var("VELORA_PERF_LOG")
         .map(|v| v == "1")
         .unwrap_or(false)
     {
-        eprintln!("[velora:perf] render backend: software");
+        eprintln!("[velora:perf] render backend: {}", backend.backend_name());
     }
-    Box::new(SoftwareSurface::new(width, height, Some(window)))
+    Ok(backend)
+}
+
+/// Creates the surface backend for a realized window according to `VELORA_RENDER_BACKEND`:
+/// - `software`: directly instantiates `SoftwareSurface`
+/// - `impeller`: forces `ImpellerSurface` and returns `Err(WpfResult::BackendError)` on failure
+/// - `auto` / unset: tries `ImpellerSurface::try_new(...)` and falls back to `SoftwareSurface`
+fn create_window_backend(
+    width: i32,
+    height: i32,
+    window: Arc<winit::window::Window>,
+) -> Result<Box<dyn RenderSurfaceBackend>, WpfResult> {
+    let env_val = std::env::var("VELORA_RENDER_BACKEND").ok();
+    let pref = parse_render_backend_preference(env_val.as_deref());
+    create_window_backend_with_pref(width, height, window, pref)
 }
 
 struct SurfaceSlot {
@@ -121,9 +173,17 @@ impl RenderSubsystem {
 
         let window_bound = winit_win.is_some();
         let backend: Box<dyn RenderSurfaceBackend> = match winit_win {
-            Some(win) => create_window_backend(width, height, win),
+            Some(win) => create_window_backend(width, height, win)?,
             None => Box::new(SoftwareSurface::new(width, height, None)),
         };
+        tracing::info!(
+            backend = %backend.backend_name(),
+            window_id,
+            width,
+            height,
+            window_bound,
+            "Created render surface"
+        );
         let slot = SurfaceSlot {
             window_id,
             backend,
@@ -297,8 +357,20 @@ impl RenderSubsystem {
             if let Some(win) = newly_resolved_win {
                 let sw = slot.backend.width();
                 let sh = slot.backend.height();
-                slot.backend = create_window_backend(sw, sh, win);
-                slot.window_bound = true;
+                match create_window_backend(sw, sh, win) {
+                    Ok(backend) => {
+                        tracing::info!(
+                            backend = %backend.backend_name(),
+                            window_id = slot.window_id,
+                            width = sw,
+                            height = sh,
+                            "Bound render surface to window"
+                        );
+                        slot.backend = backend;
+                        slot.window_bound = true;
+                    }
+                    Err(err) => return err,
+                }
             }
         }
 
@@ -672,5 +744,44 @@ mod tests {
             render.read_surface_pixel(surface_id, 5, 5),
             Some([0, 0, 0, 0])
         );
+    }
+
+    #[test]
+    fn backend_preference_parsing_and_surface_names() {
+        assert_eq!(
+            parse_render_backend_preference(None),
+            RenderBackendPreference::Auto
+        );
+        assert_eq!(
+            parse_render_backend_preference(Some("")),
+            RenderBackendPreference::Auto
+        );
+        assert_eq!(
+            parse_render_backend_preference(Some("auto")),
+            RenderBackendPreference::Auto
+        );
+        assert_eq!(
+            parse_render_backend_preference(Some("software")),
+            RenderBackendPreference::Software
+        );
+        assert_eq!(
+            parse_render_backend_preference(Some("SOFTWARE")),
+            RenderBackendPreference::Software
+        );
+        assert_eq!(
+            parse_render_backend_preference(Some("impeller")),
+            RenderBackendPreference::Impeller
+        );
+        assert_eq!(
+            parse_render_backend_preference(Some("Impeller")),
+            RenderBackendPreference::Impeller
+        );
+        assert_eq!(
+            parse_render_backend_preference(Some("unexpected")),
+            RenderBackendPreference::Auto
+        );
+
+        let sw = SoftwareSurface::new(64, 64, None);
+        assert_eq!(sw.backend_name(), "Software");
     }
 }
