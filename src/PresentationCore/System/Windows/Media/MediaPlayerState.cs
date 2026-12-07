@@ -37,6 +37,9 @@ internal class MediaPlayerState
 
     private SafeMediaHandle _nativeMedia;
     private bool _paused;
+#if WPF_XPLAT
+    private TimeSpan _position;
+#endif
 
     private bool _scrubbingEnabled;
 
@@ -76,9 +79,13 @@ internal class MediaPlayerState
         get
         {
             VerifyAPI();
+#if WPF_XPLAT
+            return false;
+#else
             var isBuffering = false;
             HRESULT.Check(MILMedia.IsBuffering(_nativeMedia, ref isBuffering));
             return isBuffering;
+#endif
         }
     }
 
@@ -87,9 +94,13 @@ internal class MediaPlayerState
         get
         {
             VerifyAPI();
+#if WPF_XPLAT
+            return false;
+#else
             var canPause = false;
             HRESULT.Check(MILMedia.CanPause(_nativeMedia, ref canPause));
             return canPause;
+#endif
         }
     }
 
@@ -98,9 +109,13 @@ internal class MediaPlayerState
         get
         {
             VerifyAPI();
+#if WPF_XPLAT
+            return 0;
+#else
             double downloadProgress = 0;
             HRESULT.Check(MILMedia.GetDownloadProgress(_nativeMedia, ref downloadProgress));
             return downloadProgress;
+#endif
         }
     }
 
@@ -109,9 +124,13 @@ internal class MediaPlayerState
         get
         {
             VerifyAPI();
+#if WPF_XPLAT
+            return 0;
+#else
             double bufferingProgress = 0;
             HRESULT.Check(MILMedia.GetBufferingProgress(_nativeMedia, ref bufferingProgress));
             return bufferingProgress;
+#endif
         }
     }
 
@@ -120,11 +139,14 @@ internal class MediaPlayerState
         get
         {
             VerifyAPI();
-
+#if WPF_XPLAT
+            return 0;
+#else
             uint height = 0;
 
             HRESULT.Check(MILMedia.GetNaturalHeight(_nativeMedia, ref height));
             return (int)height;
+#endif
         }
     }
 
@@ -133,11 +155,14 @@ internal class MediaPlayerState
         get
         {
             VerifyAPI();
-
+#if WPF_XPLAT
+            return 0;
+#else
             uint width = 0;
 
             HRESULT.Check(MILMedia.GetNaturalWidth(_nativeMedia, ref width));
             return (int)width;
+#endif
         }
     }
 
@@ -146,11 +171,14 @@ internal class MediaPlayerState
         get
         {
             VerifyAPI();
-
+#if WPF_XPLAT
+            return false;
+#else
             var hasAudio = true;
 
             HRESULT.Check(MILMedia.HasAudio(_nativeMedia, ref hasAudio));
             return hasAudio;
+#endif
         }
     }
 
@@ -159,11 +187,14 @@ internal class MediaPlayerState
         get
         {
             VerifyAPI();
-
+#if WPF_XPLAT
+            return false;
+#else
             var hasVideo = false;
 
             HRESULT.Check(MILMedia.HasVideo(_nativeMedia, ref hasVideo));
             return hasVideo;
+#endif
         }
     }
 
@@ -201,10 +232,11 @@ internal class MediaPlayerState
             {
                 if (!_muted)
                 {
+#if !WPF_XPLAT
                     var hr = MILMedia.SetVolume(_nativeMedia, value);
 
                     HRESULT.Check(hr);
-
+#endif
                     // value is changing
                     _volume = value;
                 }
@@ -239,10 +271,11 @@ internal class MediaPlayerState
             // is not the same. No need to do extra work.
             if (!DoubleUtil.AreClose(_balance, value))
             {
+#if !WPF_XPLAT
                 var hr = MILMedia.SetBalance(_nativeMedia, value);
 
                 HRESULT.Check(hr);
-
+#endif
                 // value is changing
                 _balance = value;
             }
@@ -261,7 +294,9 @@ internal class MediaPlayerState
             VerifyAPI();
             if (value != _scrubbingEnabled)
             {
+#if !WPF_XPLAT
                 HRESULT.Check(MILMedia.SetIsScrubbingEnabled(_nativeMedia, value));
+#endif
                 _scrubbingEnabled = value;
             }
         }
@@ -313,12 +348,15 @@ internal class MediaPlayerState
         get
         {
             VerifyAPI();
-
+#if WPF_XPLAT
+            return Duration.Automatic;
+#else
             long mediaLength = 0;
             HRESULT.Check(MILMedia.GetMediaLength(_nativeMedia, ref mediaLength));
             if (mediaLength == 0) return Duration.Automatic;
 
             return new Duration(TimeSpan.FromTicks(mediaLength));
+#endif
         }
     }
 
@@ -378,8 +416,9 @@ internal class MediaPlayerState
             VerifyAPI();
 
             ArgumentOutOfRangeException.ThrowIfEqual(value, double.NaN);
-
+#if !WPF_XPLAT
             HRESULT.Check(MILMedia.SetRate(_nativeMedia, value));
+#endif
         }
     }
 
@@ -396,6 +435,9 @@ internal class MediaPlayerState
         _muted = false;
         _sourceUri = null;
         _scrubbingEnabled = false;
+#if WPF_XPLAT
+        _position = TimeSpan.Zero;
+#endif
     }
 
     ~MediaPlayerState()
@@ -593,7 +635,9 @@ internal class MediaPlayerState
 
         VerifyNotControlledByClock();
 
+#if !WPF_XPLAT
         HRESULT.Check(MILMedia.Close(_nativeMedia));
+#endif
 
         //
         // Once we successfully close, we don't have a clock anymore.
@@ -633,14 +677,16 @@ internal class MediaPlayerState
         NeedUIFrameUpdate()
     {
         VerifyAPI();
-
+#if !WPF_XPLAT
         HRESULT.Check(MILMedia.NeedUIFrameUpdate(_nativeMedia));
+#endif
     }
 
 
     private void CreateMedia(MediaPlayer mediaPlayer)
     {
         MediaEventsHelper.CreateMediaEventsHelper(mediaPlayer, out _mediaEventsHelper, out var unmanagedProxy);
+#if !WPF_XPLAT
         try
         {
             using FactoryMaker myFactory = new();
@@ -660,6 +706,7 @@ internal class MediaPlayerState
 
         _helper = new Helper(_nativeMedia);
         AppDomain.CurrentDomain.ProcessExit += _helper.ProcessExitHandler;
+#endif
     }
 
     private void OpenMedia(Uri source)
@@ -713,7 +760,9 @@ internal class MediaPlayerState
 
         // We pass in exact same URI for which we demanded permissions so that we can be sure
         // there is no discrepancy between the two.
+#if !WPF_XPLAT
         HRESULT.Check(MILMedia.Open(_nativeMedia, toOpen));
+#endif
     }
 
     private Uri ResolveUri(Uri uri, Uri appBase)
@@ -742,17 +791,23 @@ internal class MediaPlayerState
     internal void SetPosition(TimeSpan value)
     {
         VerifyAPI();
-
+#if WPF_XPLAT
+        _position = value;
+#else
         HRESULT.Check(MILMedia.SetPosition(_nativeMedia, value.Ticks));
+#endif
     }
 
     private TimeSpan GetPosition()
     {
         VerifyAPI();
-
+#if WPF_XPLAT
+        return _position;
+#else
         long position = 0;
         HRESULT.Check(MILMedia.GetPosition(_nativeMedia, ref position));
         return TimeSpan.FromTicks(position);
+#endif
     }
 
     //
@@ -789,6 +844,9 @@ internal class MediaPlayerState
 
     private void VerifyAPI()
     {
+#if WPF_XPLAT
+        Dispatcher.VerifyAccess();
+#else
         //
         // We create _nativeMedia in the constructor, so it should always
         // be initialized.
@@ -801,6 +859,7 @@ internal class MediaPlayerState
         Dispatcher.VerifyAccess();
 
         if (_nativeMedia == null || _nativeMedia.IsInvalid) throw new NotSupportedException(SR.Image_BadVersion);
+#endif
     }
 
     private
@@ -818,6 +877,7 @@ internal class MediaPlayerState
             bool notifyUceDirectly
         )
     {
+#if !WPF_XPLAT
         // This is an interrop call, but, it does not set a last error being a COM call. 
 
         //
@@ -838,6 +898,7 @@ internal class MediaPlayerState
             _nativeMedia,
             notifyUceDirectly
         );
+#endif
     }
 
 

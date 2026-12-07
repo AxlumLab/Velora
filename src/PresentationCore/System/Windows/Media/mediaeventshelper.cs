@@ -174,10 +174,14 @@ internal class MediaEventsHelper : IInvokable
     {
         eventsHelper = new MediaEventsHelper(mediaPlayer);
 
+#if WPF_XPLAT
+        unmanagedProxy = null;
+#else
         // Created with ref count = 1. Since this object does not hold on
         // to the unmanaged proxy, the lifetime is now controlled by whoever
         // called CreateMediaEventsHelper.
         unmanagedProxy = EventProxyWrapper.CreateEventProxyWrapper(eventsHelper);
+#endif
     }
 
 

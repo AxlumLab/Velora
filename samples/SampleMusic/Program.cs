@@ -35,7 +35,6 @@ public static class Program
         if (headlessSmoke)
         {
             var app = new App();
-            Application.ResourceAssembly = typeof(App).Assembly;
             app.InitializeComponent();
 
             var window = new MainWindow();
@@ -56,7 +55,6 @@ public static class Program
         else
         {
             var app = new App();
-            Application.ResourceAssembly = typeof(App).Assembly;
             app.InitializeComponent();
             var window = new MainWindow();
             return app.Run(window);

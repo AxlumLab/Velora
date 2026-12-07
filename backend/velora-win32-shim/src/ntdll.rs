@@ -11,12 +11,24 @@ pub unsafe extern "C" fn RtlGetVersion(info: *mut OSVERSIONINFOW) -> i32 {
     if info.is_null() {
         return STATUS_INVALID_PARAMETER;
     }
-    let r = unsafe { &mut *info };
-    r.dw_major_version = 10;
-    r.dw_minor_version = 0;
-    r.dw_build_number = 22621;
-    r.dw_platform_id = 2; // VER_PLATFORM_WIN32_NT
-    r.sz_csd_version = [0; 128];
+    let raw = info as *mut u32;
+    unsafe {
+        let reported_size = *raw;
+        *raw.add(1) = 10; // dwMajorVersion
+        *raw.add(2) = 0; // dwMinorVersion
+        *raw.add(3) = 22621; // dwBuildNumber
+        *raw.add(4) = 2; // dwPlatformId = VER_PLATFORM_WIN32_NT
+        // Respect caller's dwOSVersionInfoSize: on Linux CharSet.Auto uses 1-byte chars (148/156 bytes),
+        // whereas CharSet.Unicode uses 2-byte chars (276/284 bytes). Never write past reported_size.
+        let bytes = info as *mut u8;
+        if reported_size >= 276 {
+            std::ptr::write_bytes(bytes.add(20), 0, 256);
+        } else if reported_size >= 148 {
+            std::ptr::write_bytes(bytes.add(20), 0, 128);
+        } else if reported_size > 20 {
+            std::ptr::write_bytes(bytes.add(20), 0, (reported_size - 20) as usize);
+        }
+    }
     shim_debug!("ntdll!RtlGetVersion -> 10.0.22621");
     STATUS_SUCCESS
 }

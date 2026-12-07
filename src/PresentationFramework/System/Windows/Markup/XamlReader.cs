@@ -550,6 +550,32 @@ public class XamlReader
         return xscSettings;
     }
 
+    private static readonly System.Collections.Generic.HashSet<System.Reflection.Assembly> s_preloadedAssemblies = new();
+    private static readonly object s_preloadLock = new();
+
+    private static void EnsureReferencedAssembliesLoaded(System.Reflection.Assembly localAssembly)
+    {
+        if (localAssembly == null)
+            return;
+
+        lock (s_preloadLock)
+        {
+            if (!s_preloadedAssemblies.Add(localAssembly))
+                return;
+        }
+
+        foreach (var refName in localAssembly.GetReferencedAssemblies())
+        {
+            try
+            {
+                System.Reflection.Assembly.Load(refName);
+            }
+            catch
+            {
+            }
+        }
+    }
+
     private static System.Reflection.Assembly ResolveLocalAssembly(Uri baseUri)
     {
         if (baseUri == null || !BaseUriHelper.IsPackApplicationUri(baseUri))
@@ -649,12 +675,14 @@ public class XamlReader
                     parserContext.BaseUri = new Uri(reader.BaseURI);
             }
 
+            var localAssembly = parserContext.LocalAssembly ?? ResolveLocalAssembly(parserContext.BaseUri);
+            EnsureReferencedAssembliesLoaded(localAssembly);
             XamlXmlReaderSettings settings = new()
             {
                 IgnoreUidsOnPropertyElements = true,
                 BaseUri = parserContext.BaseUri,
                 ProvideLineInfo = true,
-                LocalAssembly = parserContext.LocalAssembly ?? ResolveLocalAssembly(parserContext.BaseUri)
+                LocalAssembly = localAssembly
             };
 
             var schemaContext = parserContext.XamlTypeMapper != null
