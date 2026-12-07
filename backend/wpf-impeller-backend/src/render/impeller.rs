@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use glutin::config::{Api as ConfigApi, ConfigTemplateBuilder};
 use glutin::context::{
-    ContextApi, ContextAttributesBuilder, NotCurrentContext, PossiblyCurrentContext, Version,
+    ContextApi, ContextAttributesBuilder, PossiblyCurrentContext, Version,
 };
 use glutin::display::{Display, DisplayApiPreference};
 use glutin::prelude::*;
@@ -30,7 +30,7 @@ use crate::render::impeller_ffi::{
     IMPELLER_VERSION, IMPELLER_VERSION_MAJOR, IMPELLER_VERSION_VARIANT, ImpellerApi,
     ImpellerBlendMode, ImpellerClipOperation, ImpellerColor, ImpellerColorSource,
     ImpellerColorSpace, ImpellerContext, ImpellerDisplayListBuilder, ImpellerDrawStyle,
-    ImpellerFillType, ImpellerISize, ImpellerMapping, ImpellerMatrix, ImpellerPath,
+    ImpellerFillType, ImpellerISize, ImpellerMapping, ImpellerMatrix, ImpellerPaint, ImpellerPath,
     ImpellerPixelFormat, ImpellerPoint, ImpellerRect, ImpellerRoundingRadii, ImpellerStrokeCap,
     ImpellerStrokeJoin, ImpellerSurface as RawImpellerSurface, ImpellerTexture,
     ImpellerTextureDescriptor, ImpellerTextureSampling, ImpellerTileMode,
@@ -57,6 +57,8 @@ pub(crate) struct ImpellerResourceCache {
     images: HashMap<u64, CachedImageTexture>,
     glyph_atlas: GlyphAtlas,
     glyph_atlas_texture: ImpellerTexture,
+    solid_paint: ImpellerPaint,
+    glyph_paint: ImpellerPaint,
 }
 
 impl Default for ImpellerResourceCache {
@@ -66,6 +68,8 @@ impl Default for ImpellerResourceCache {
             images: HashMap::new(),
             glyph_atlas: GlyphAtlas::default(),
             glyph_atlas_texture: std::ptr::null_mut(),
+            solid_paint: std::ptr::null_mut(),
+            glyph_paint: std::ptr::null_mut(),
         }
     }
 }
@@ -99,6 +103,28 @@ impl ImpellerResourceCache {
         self.clear_paths(api);
         self.clear_images(api);
         self.clear_glyphs(api);
+        if !self.solid_paint.is_null() {
+            unsafe { (api.paint_release)(self.solid_paint) };
+            self.solid_paint = std::ptr::null_mut();
+        }
+        if !self.glyph_paint.is_null() {
+            unsafe { (api.paint_release)(self.glyph_paint) };
+            self.glyph_paint = std::ptr::null_mut();
+        }
+    }
+
+    fn acquire_solid_paint(&mut self, api: &ImpellerApi) -> ImpellerPaint {
+        if self.solid_paint.is_null() {
+            self.solid_paint = unsafe { (api.paint_new)() };
+        }
+        self.solid_paint
+    }
+
+    fn acquire_glyph_paint(&mut self, api: &ImpellerApi) -> ImpellerPaint {
+        if self.glyph_paint.is_null() {
+            self.glyph_paint = unsafe { (api.paint_new)() };
+        }
+        self.glyph_paint
     }
 }
 
@@ -110,7 +136,7 @@ pub struct ImpellerSurface {
     window: Arc<Window>,
     gl_display: Box<Display>,
     gl_surface: Surface<WindowSurface>,
-    gl_context: Option<NotCurrentContext>,
+    gl_context: Option<PossiblyCurrentContext>,
     imp_context: ImpellerContext,
     imp_surface: RawImpellerSurface,
     cache: ImpellerResourceCache,
@@ -294,15 +320,6 @@ impl ImpellerSurface {
             return Err(WpfResult::BackendError);
         }
 
-        let not_current = current_ctx.make_not_current().map_err(|e| {
-            unsafe {
-                (api.surface_release)(imp_surface);
-                (api.context_release)(imp_context);
-            }
-            tracing::warn!("make_not_current failed: {}", e);
-            WpfResult::BackendError
-        })?;
-
         tracing::info!(
             loaded_from = %api.loaded_from,
             width,
@@ -318,7 +335,7 @@ impl ImpellerSurface {
             window,
             gl_display,
             gl_surface,
-            gl_context: Some(not_current),
+            gl_context: Some(current_ctx),
             imp_context,
             imp_surface,
             cache: ImpellerResourceCache::default(),
@@ -333,44 +350,37 @@ impl ImpellerSurface {
     where
         F: FnOnce(&mut Self, &PossiblyCurrentContext) -> Result<R, WpfResult>,
     {
-        let not_current = self.gl_context.take().ok_or(WpfResult::BackendError)?;
-        let current = match not_current.make_current(&self.gl_surface) {
-            Ok(c) => c,
-            Err(err) => {
+        let current = self.gl_context.take().ok_or(WpfResult::BackendError)?;
+        if !current.is_current() {
+            if let Err(err) = current.make_current(&self.gl_surface) {
                 tracing::error!("glutin make_current failed: {}", err);
                 return Err(WpfResult::BackendError);
             }
-        };
-        let result = f(self, &current);
-        match current.make_not_current() {
-            Ok(nc) => self.gl_context = Some(nc),
-            Err(err) => {
-                tracing::error!("glutin make_not_current failed: {}", err);
-                return Err(WpfResult::BackendError);
-            }
         }
+        let result = f(self, &current);
+        self.gl_context = Some(current);
         result
     }
 }
 
 impl Drop for ImpellerSurface {
     fn drop(&mut self) {
-        if let Some(not_current) = self.gl_context.take() {
-            if let Ok(current) = not_current.make_current(&self.gl_surface) {
-                self.cache.release_all(self.api);
-                if !self.imp_surface.is_null() {
-                    unsafe { (self.api.surface_release)(self.imp_surface) };
-                    self.imp_surface = std::ptr::null_mut();
-                }
-                if !self.imp_context.is_null() {
-                    unsafe { (self.api.context_release)(self.imp_context) };
-                    self.imp_context = std::ptr::null_mut();
-                }
-                let _ = current.make_not_current();
-                return;
+        if let Some(current) = self.gl_context.take() {
+            if !current.is_current() {
+                let _ = current.make_current(&self.gl_surface);
             }
+            self.cache.release_all(self.api);
+            if !self.imp_surface.is_null() {
+                unsafe { (self.api.surface_release)(self.imp_surface) };
+                self.imp_surface = std::ptr::null_mut();
+            }
+            if !self.imp_context.is_null() {
+                unsafe { (self.api.context_release)(self.imp_context) };
+                self.imp_context = std::ptr::null_mut();
+            }
+            let _ = current.make_not_current();
+            return;
         }
-        // Fallback release if context could not be made current on drop thread.
         self.cache.release_all(self.api);
         if !self.imp_surface.is_null() {
             unsafe { (self.api.surface_release)(self.imp_surface) };
@@ -653,14 +663,13 @@ fn encode_display_list(
                 }
             }
             DisplayListCommand::Clear(color) => unsafe {
-                let paint = (api.paint_new)();
+                let paint = cache.acquire_solid_paint(api);
                 if !paint.is_null() {
                     let c = to_impeller_color(*color);
                     (api.paint_set_color)(paint, &c);
                     (api.paint_set_blend_mode)(paint, ImpellerBlendMode::Source);
                     (api.paint_set_draw_style)(paint, ImpellerDrawStyle::Fill);
                     (api.dl_builder_draw_paint)(builder, paint);
-                    (api.paint_release)(paint);
                 }
             },
             DisplayListCommand::DrawRect {
@@ -668,8 +677,9 @@ fn encode_display_list(
                 paint,
                 gradient,
             } => unsafe {
-                let (imp_paint, cs) = create_impeller_paint_with_gradient(
+                let (imp_paint, cs, owned) = acquire_impeller_paint_with_gradient(
                     api,
+                    cache,
                     *paint,
                     gradient.as_ref(),
                     false,
@@ -677,7 +687,7 @@ fn encode_display_list(
                 if !imp_paint.is_null() {
                     let r = to_impeller_rect(*rect);
                     (api.dl_builder_draw_rect)(builder, &r, imp_paint);
-                    release_impeller_paint(api, imp_paint, cs);
+                    release_impeller_paint(api, imp_paint, cs, owned);
                 }
             },
             DisplayListCommand::DrawRoundedRect {
@@ -685,8 +695,9 @@ fn encode_display_list(
                 paint,
                 gradient,
             } => unsafe {
-                let (imp_paint, cs) = create_impeller_paint_with_gradient(
+                let (imp_paint, cs, owned) = acquire_impeller_paint_with_gradient(
                     api,
+                    cache,
                     *paint,
                     gradient.as_ref(),
                     false,
@@ -695,7 +706,7 @@ fn encode_display_list(
                     let r = to_impeller_rect(rrect.rect);
                     let radii = to_impeller_radii(rrect);
                     (api.dl_builder_draw_rounded_rect)(builder, &r, &radii, imp_paint);
-                    release_impeller_paint(api, imp_paint, cs);
+                    release_impeller_paint(api, imp_paint, cs, owned);
                 }
             },
             DisplayListCommand::DrawLine {
@@ -704,8 +715,9 @@ fn encode_display_list(
                 paint,
                 gradient,
             } => unsafe {
-                let (imp_paint, cs) = create_impeller_paint_with_gradient(
+                let (imp_paint, cs, owned) = acquire_impeller_paint_with_gradient(
                     api,
+                    cache,
                     *paint,
                     gradient.as_ref(),
                     true,
@@ -714,7 +726,7 @@ fn encode_display_list(
                     let from = ImpellerPoint { x: p0.x, y: p0.y };
                     let to = ImpellerPoint { x: p1.x, y: p1.y };
                     (api.dl_builder_draw_line)(builder, &from, &to, imp_paint);
-                    release_impeller_paint(api, imp_paint, cs);
+                    release_impeller_paint(api, imp_paint, cs, owned);
                 }
             },
             DisplayListCommand::DrawPath {
@@ -845,7 +857,8 @@ fn draw_path_impeller(
     if ops.is_empty() {
         return;
     }
-    let (imp_paint, cs) = create_impeller_paint_with_gradient(api, paint, gradient, false);
+    let (imp_paint, cs, owned) =
+        acquire_impeller_paint_with_gradient(api, cache, paint, gradient, false);
     if imp_paint.is_null() {
         return;
     }
@@ -873,7 +886,7 @@ fn draw_path_impeller(
         }
     }
 
-    release_impeller_paint(api, imp_paint, cs);
+    release_impeller_paint(api, imp_paint, cs, owned);
 }
 
 unsafe extern "C" fn release_boxed_vec(user_data: *mut std::ffi::c_void) {
@@ -986,8 +999,9 @@ fn draw_image_impeller(
     let Some(entry) = cache.images.get(&image_id) else {
         return;
     };
+    let tex = entry.texture;
 
-    let imp_paint = unsafe { (api.paint_new)() };
+    let imp_paint = cache.acquire_solid_paint(api);
     if imp_paint.is_null() {
         return;
     }
@@ -1005,13 +1019,12 @@ fn draw_image_impeller(
         (api.paint_set_blend_mode)(imp_paint, ImpellerBlendMode::SourceOver);
         (api.dl_builder_draw_texture_rect)(
             builder,
-            entry.texture,
+            tex,
             &src,
             &dst,
             ImpellerTextureSampling::Linear,
             imp_paint,
         );
-        (api.paint_release)(imp_paint);
     }
 }
 
@@ -1153,7 +1166,7 @@ fn draw_glyph_run_impeller(
         return;
     }
 
-    let imp_paint = unsafe { (api.paint_new)() };
+    let imp_paint = cache.acquire_glyph_paint(api);
     if imp_paint.is_null() {
         return;
     }
@@ -1211,19 +1224,15 @@ fn draw_glyph_run_impeller(
         if !color_filter.is_null() {
             (api.color_filter_release)(color_filter);
         }
-        (api.paint_release)(imp_paint);
     }
 }
 
-fn create_impeller_paint(
+fn configure_impeller_paint(
     api: &ImpellerApi,
+    paint: ImpellerPaint,
     desc: NativePaintDesc,
     force_stroke: bool,
-) -> crate::render::impeller_ffi::ImpellerPaint {
-    let paint = unsafe { (api.paint_new)() };
-    if paint.is_null() {
-        return paint;
-    }
+) {
     let color = to_impeller_color(desc.color);
     let style = if force_stroke || desc.style == PAINT_STYLE_STROKE {
         ImpellerDrawStyle::Stroke
@@ -1248,39 +1257,47 @@ fn create_impeller_paint(
         }
         (api.paint_set_blend_mode)(paint, to_impeller_blend_mode(desc.blend_mode));
     }
-    paint
 }
 
-fn create_impeller_paint_with_gradient(
+fn acquire_impeller_paint_with_gradient(
     api: &ImpellerApi,
+    cache: &mut ImpellerResourceCache,
     desc: NativePaintDesc,
     gradient: Option<&GradientDesc>,
     force_stroke: bool,
-) -> (crate::render::impeller_ffi::ImpellerPaint, ImpellerColorSource) {
-    let paint = create_impeller_paint(api, desc, force_stroke);
-    if paint.is_null() {
-        return (paint, std::ptr::null_mut());
+) -> (ImpellerPaint, ImpellerColorSource, bool) {
+    if let Some(g) = gradient {
+        let paint = unsafe { (api.paint_new)() };
+        if paint.is_null() {
+            return (paint, std::ptr::null_mut(), false);
+        }
+        configure_impeller_paint(api, paint, desc, force_stroke);
+        let cs = create_gradient_color_source(api, g);
+        if !cs.is_null() {
+            unsafe { (api.paint_set_color_source)(paint, cs) };
+        }
+        (paint, cs, true)
+    } else {
+        let paint = cache.acquire_solid_paint(api);
+        if !paint.is_null() {
+            configure_impeller_paint(api, paint, desc, force_stroke);
+        }
+        (paint, std::ptr::null_mut(), false)
     }
-    let cs = gradient
-        .map(|g| create_gradient_color_source(api, g))
-        .unwrap_or(std::ptr::null_mut());
-    if !cs.is_null() {
-        unsafe { (api.paint_set_color_source)(paint, cs) };
-    }
-    (paint, cs)
 }
 
 #[inline]
 fn release_impeller_paint(
     api: &ImpellerApi,
-    paint: crate::render::impeller_ffi::ImpellerPaint,
+    paint: ImpellerPaint,
     cs: ImpellerColorSource,
+    owned_paint: bool,
 ) {
     unsafe {
         if !cs.is_null() {
             (api.color_source_release)(cs);
         }
-        if !paint.is_null() {
+        if owned_paint && !paint.is_null() {
             (api.paint_release)(paint);
         }
     }
