@@ -103,34 +103,52 @@ HelloWpfXplat_exit=124
 
 ## Phase 3：`System.Windows.Presentation`、7 套主题与 `Ribbon`
 
-- **完成时间**：`<YYYY-MM-DD HH:MM>`
-- **Git Commit SHA**：`<commit-sha>`
+- **完成时间**：`2026-12-07 12:24`
+- **Git Commit SHA**：`b4dec09`（前置提交：`828cbb5`, `0c38b37`）
 
 ### 3.1 构建与全量测试
-- `dotnet build Velora.slnx`：exit `<>` | `<> Warning(s), <> Error(s)`
-- `dotnet test Velora.slnx --no-build`：exit `<>` | `Total: <>, Passed: <>, Failed: <>, Skipped: <>`
+- `dotnet build Velora.slnx -nologo`：exit `0` | `254 Warning(s), 0 Error(s)`
+- `dotnet test Velora.slnx --no-build --verbosity normal`：exit `0` | `Total: 72, Passed: 72, Failed: 0, Skipped: 0`（`Wpf.Backend.Tests`: `11/11`，`Wpf.Managed.Tests`: `61/61`）
 
 ### 3.2 `ZeroWin32AuditTests` 17 程序集审计表
 
 | 程序集 | P/Invoke 导入数 | 结论 |
 | :--- | :---: | :---: |
-| `Wpf.Platform.dll` | 0 | PASS/FAIL |
-| `System.Windows.Primitives.dll` | 0 | PASS/FAIL |
-| `System.Xaml.dll` | 0 | PASS/FAIL |
-| `UIAutomationTypes.dll` | 0 | PASS/FAIL |
-| `UIAutomationProvider.dll` | 0 | PASS/FAIL |
-| `WindowsBase.dll` | 0 | PASS/FAIL |
-| `PresentationCore.dll` | 0 | PASS/FAIL |
-| `PresentationFramework.dll` | 0 | PASS/FAIL |
-| `System.Windows.Presentation.dll` | 0 | PASS/FAIL |
-| `System.Windows.Controls.Ribbon.dll` | 0 | PASS/FAIL |
-| `PresentationFramework.Aero.dll` | 0 | PASS/FAIL |
-| `PresentationFramework.Aero2.dll` | 0 | PASS/FAIL |
-| `PresentationFramework.Fluent.dll` | 0 | PASS/FAIL |
-| `PresentationFramework.AeroLite.dll` | 0 | PASS/FAIL |
-| `PresentationFramework.Classic.dll` | 0 | PASS/FAIL |
-| `PresentationFramework.Luna.dll` | 0 | PASS/FAIL |
-| `PresentationFramework.Royale.dll` | 0 | PASS/FAIL |
+| `Wpf.Platform.dll` | 0 | PASS |
+| `System.Windows.Primitives.dll` | 0 | PASS |
+| `System.Xaml.dll` | 0 | PASS |
+| `UIAutomationTypes.dll` | 0 | PASS |
+| `UIAutomationProvider.dll` | 0 | PASS |
+| `WindowsBase.dll` | 0 | PASS |
+| `PresentationCore.dll` | 0 | PASS |
+| `PresentationFramework.dll` | 0 | PASS |
+| `System.Windows.Presentation.dll` | 0 | PASS |
+| `System.Windows.Controls.Ribbon.dll` | 0 | PASS |
+| `PresentationFramework.Aero.dll` | 0 | PASS |
+| `PresentationFramework.Aero2.dll` | 0 | PASS |
+| `PresentationFramework.Fluent.dll` | 0 | PASS |
+| `PresentationFramework.AeroLite.dll` | 0 | PASS |
+| `PresentationFramework.Classic.dll` | 0 | PASS |
+| `PresentationFramework.Luna.dll` | 0 | PASS |
+| `PresentationFramework.Royale.dll` | 0 | PASS |
+
+### 3.3 主题与 `Ribbon` 关键测试日志摘录
+
+```text
+  已通过 Wpf.Managed.Tests.ZeroWin32AuditTests.ManagedWpfAssemblies_MustContainZeroNativeImports(assemblyFileName: "System.Windows.Presentation.dll") [< 1 ms]
+  已通过 Wpf.Managed.Tests.ZeroWin32AuditTests.ManagedWpfAssemblies_MustContainZeroNativeImports(assemblyFileName: "System.Windows.Controls.Ribbon.dll") [1 ms]
+  已通过 Wpf.Managed.Tests.ZeroWin32AuditTests.WpfBackendImpeller_MustOnlyImportWpfImpellerBackend [1 ms]
+  已通过 Wpf.Managed.Tests.ThemeLoadingTests.AllSevenThemes_LoadFromPackUri_AndContainButtonStyle(themeName: "Luna", packUri: "pack://application:,,,/PresentationFramework.Luna;"···) [222 ms]
+  已通过 Wpf.Managed.Tests.ThemeLoadingTests.AllSevenThemes_LoadFromPackUri_AndContainButtonStyle(themeName: "Royale", packUri: "pack://application:,,,/PresentationFramework.Royal"···) [172 ms]
+  已通过 Wpf.Managed.Tests.ThemeLoadingTests.AllSevenThemes_LoadFromPackUri_AndContainButtonStyle(themeName: "Aero2", packUri: "pack://application:,,,/PresentationFramework.Aero2"···) [175 ms]
+  已通过 Wpf.Managed.Tests.ThemeLoadingTests.AllSevenThemes_LoadFromPackUri_AndContainButtonStyle(themeName: "AeroLite", packUri: "pack://application:,,,/PresentationFramework.AeroL"···) [168 ms]
+  已通过 Wpf.Managed.Tests.ThemeLoadingTests.AllSevenThemes_LoadFromPackUri_AndContainButtonStyle(themeName: "Fluent", packUri: "pack://application:,,,/PresentationFramework.Fluen"···) [205 ms]
+  已通过 Wpf.Managed.Tests.ThemeLoadingTests.AllSevenThemes_LoadFromPackUri_AndContainButtonStyle(themeName: "Classic", packUri: "pack://application:,,,/PresentationFramework.Class"···) [169 ms]
+  已通过 Wpf.Managed.Tests.ThemeLoadingTests.AllSevenThemes_LoadFromPackUri_AndContainButtonStyle(themeName: "Aero", packUri: "pack://application:,,,/PresentationFramework.Aero;"···) [163 ms]
+  已通过 Wpf.Managed.Tests.ThemeLoadingTests.DefaultTheme_Aero2_ResolvesFromSystemResources_WithFallbackIntact [165 ms]
+  已通过 Wpf.Managed.Tests.ThemeLoadingTests.AeroChromeControls_LayoutAndRenderToDisplayList [182 ms]
+  已通过 Wpf.Managed.Tests.RibbonTests.Ribbon_Tab_Group_Button_LayoutAndRenderToDisplayList [465 ms]
+```
 
 ---
 
