@@ -800,6 +800,10 @@ public static partial class SystemParameters
                     if (UnsafeNativeMethods.SystemParametersInfo(NativeMethods.SPI_GETWHEELSCROLLLINES, 0,
                             ref _wheelScrollLines, 0))
                     {
+#if WPF_XPLAT
+                        if (_wheelScrollLines <= 0)
+                            _wheelScrollLines = 3;
+#endif
                     }
                     else
                     {

@@ -61,4 +61,15 @@ internal sealed class ImpellerRenderBackend : IRenderBackend
         NativeMethods.RenderPresent(_host.HostHandle, surface.Value, displayList.Value)
             .ThrowIfFailed(nameof(Present));
     }
+
+    public (byte R, byte G, byte B, byte A) ReadSurfacePixel(SurfaceId surface, int x, int y)
+    {
+        NativeMethods.SurfaceReadPixel(_host.HostHandle, surface.Value, x, y, out var rgba)
+            .ThrowIfFailed(nameof(ReadSurfacePixel));
+        return (
+            (byte)(rgba & 0xFF),
+            (byte)((rgba >> 8) & 0xFF),
+            (byte)((rgba >> 16) & 0xFF),
+            (byte)((rgba >> 24) & 0xFF));
+    }
 }

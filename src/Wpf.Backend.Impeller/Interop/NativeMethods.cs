@@ -157,6 +157,9 @@ public static partial class NativeMethods
     public static partial WpfResult DisplayListBuilderDrawPath(nint hostHandle, ulong builderId, ulong pathId,
         in NativePaintDesc paint);
 
+    [LibraryImport(LibraryName, EntryPoint = "wpf_surface_read_pixel")]
+    public static partial WpfResult SurfaceReadPixel(nint hostHandle, ulong surfaceId, int x, int y, out uint rgba);
+
     [LibraryImport(LibraryName, EntryPoint = "wpf_dl_builder_draw_image")]
     public static partial WpfResult DisplayListBuilderDrawImage(
         nint hostHandle,

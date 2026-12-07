@@ -52,6 +52,11 @@ public sealed class ImpellerPlatformHost : IPlatformHost
         NativeMethods.Init(out _hostHandle).ThrowIfFailed(nameof(Initialize));
     }
 
+    public (byte R, byte G, byte B, byte A) ReadSurfacePixel(SurfaceId surface, int x, int y)
+    {
+        return _rendering.ReadSurfacePixel(surface, x, y);
+    }
+
     public void Shutdown()
     {
         _windows.Dispose();

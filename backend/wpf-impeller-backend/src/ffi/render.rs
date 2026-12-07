@@ -497,3 +497,25 @@ pub extern "C" fn wpf_render_present(
             .present(&host.window, &resources, surface_id, display_list_id)
     })
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn wpf_surface_read_pixel(
+    host: *mut BackendHost,
+    surface_id: u64,
+    x: i32,
+    y: i32,
+    out_rgba: *mut u32,
+) -> WpfResult {
+    crate::ffi_guard!(host, |host| {
+        if out_rgba.is_null() {
+            return WpfResult::InvalidArgument;
+        }
+        let Some(px) = host.render.read_surface_pixel(surface_id, x, y) else {
+            return WpfResult::InvalidHandle;
+        };
+        unsafe {
+            *out_rgba = u32::from_le_bytes(px);
+        }
+        WpfResult::Ok
+    })
+}
