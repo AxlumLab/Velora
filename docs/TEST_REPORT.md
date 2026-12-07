@@ -152,25 +152,82 @@ HelloWpfXplat_exit=124
 
 ---
 
-## Phase 4：`SampleMusic`（ModernWPFUI）靶机验证
+## 补充实测：Impeller Vulkan WSI、GPU 像素回读与 NativeAOT / 全示例验证
 
-- **完成时间**：`<YYYY-MM-DD HH:MM>`
-- **Git Commit SHA**：`<commit-sha>`
+- **完成时间**：`2026-12-07 12:50`
+- **关联 Commit SHA**：`b0cece6`（Vulkan WSI 与 GPU FBO 回读）、`d65320a`（Release 编译修复与媒体 Field 清理）、`0ad3728`（通用跨平台 `RtlGetVersion`/`MediaPlayerState`/`XamlReader` 修复）
 
-### 4.1 构建与全量回归
-- `dotnet build Velora.slnx`：exit `<>`
-- `dotnet test Velora.slnx --no-build`：exit `<>` | `Total: <>, Passed: <>, Failed: <>`
-
-### 4.2 `SampleMusic --headless-smoke` 原始输出
-- 退出码：`<>`
+### 1. Rust 原生后端（含 Impeller Vulkan WSI + 离屏 EGL/GLES 像素回读）
+- `backend/velora-win32-shim` (`cargo test`)：exit `0` | `2 passed; 0 failed; 0 ignored`
+- `backend/wpf-impeller-backend`（无 `IMPELLER_LIB_DIR` `cargo test`）：exit `0` | `34 passed; 0 failed; 0 ignored`
+- `backend/wpf-impeller-backend`（真机 `IMPELLER_LIB_DIR=<...>/impeller_sdk/lib cargo test`）：exit `0` | `34 passed; 0 failed; 0 ignored`
 ```text
-<paste verbatim stdout/stderr including visual_nodes/dl_commands & win32-shim warnings>
+test render::impeller::tests::gpu_gles_offscreen_fbo_renders_and_reads_back_expected_pixels ... ok
+test render::vulkan_wsi::tests::vulkan_context_creates_and_reports_info_when_loader_and_impeller_exist ... ok
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
 ```
 
-### 4.3 Impeller GPU 桌面实机运行记录与剩余缺口
-- 运行状态与观察结果：`<description>`
-- 触发的 Tier 2 Win32 Shim 符号清单（按频次排序）：
+### 2. 全量构建、单测与全部 `Hello*` 无头冒烟测试
+- `dotnet build Velora.slnx -c Release --no-restore -nologo`：exit `0` | `330 Warning(s), 0 Error(s)`
+- `dotnet test Velora.slnx --no-build`（Debug）：exit `0` | `Wpf.Backend.Tests: 11/11` + `Wpf.Managed.Tests: 61/61`（总计 `72 passed; 0 failed; 0 skipped`）
+- 5 个 `Hello*` 示例 `--headless-smoke`：
 ```text
-<paste list>
+=== HELLO SMOKE ===
+--- HelloImpeller ---
+--- HelloWpfXplat ---
+HelloWpfXplat headless-smoke OK (lines=6, text="Velora!")
+--- HelloMvvmXaml ---
+HelloMvvmXaml headless-smoke OK (title="Welcome, Bob!", status="Submitted #1 for Bob", items=3)
+--- HelloVeloraXaml ---
+HelloVeloraXaml headless-smoke OK (title="Velora 编译期 XAML + 零反射绑定：Alice", status="已提交 #1: Alice")
+--- HelloVeloraAot ---
+HelloVeloraAot headless-smoke OK (title="Velora NativeAOT 独立原生应用：Bob", status="AOT 已提交 #1: Bob")
 ```
-- 后续待办：`<items>`
+
+### 3. `Impeller (Vulkan)` Wayland 实机桌面渲染
+```text
+=== Vulkan HelloImpeller ===
+[velora:perf] render backend: Impeller (Vulkan)
+HelloImpeller_vk_exit=124
+=== Vulkan HelloWpfXplat ===
+[velora:perf] render backend: Impeller (Vulkan)
+[velora:perf] frame layout=0.20ms render=160.47ms size=640x400
+HelloWpfXplat_vk_exit=124
+=== HelloMvvmXaml Vulkan ===
+[velora:perf] render backend: Impeller (Vulkan)
+[velora:perf] frame layout=0.19ms render=135.94ms size=800x560
+mvvm_vk_exit=137
+=== HelloVeloraXaml Vulkan ===
+[velora:perf] render backend: Impeller (Vulkan)
+[velora:perf] frame layout=0.19ms render=125.96ms size=520x320
+veloraxaml_vk_exit=124
+```
+
+### 4. `HelloVeloraAot` NativeAOT 单文件原生发布与冷启动实测
+- 发布命令：`dotnet publish samples/HelloVeloraAot/HelloVeloraAot.csproj -c Release -r linux-x64 -o <...>/aot_publish` -> exit `0`
+- 产物体积：`HelloVeloraAot` **`28M`** + `libwpf_impeller_backend.so` **`8.9M`**（含调试符号 `HelloVeloraAot.dbg` `54M`）
+- 无头冷启动耗时：
+```text
+HelloVeloraAot headless-smoke OK (title="Velora NativeAOT 独立原生应用：Bob", status="AOT 已提交 #1: Bob")
+
+real	0m0.009s
+user	0m0.003s
+sys	0m0.006s
+```
+- NativeAOT 原生可执行文件实机 GPU 渲染：
+```text
+=== NativeAOT + Impeller (GLES) ===
+[velora:perf] render backend: Impeller (GLES)
+[velora:perf] frame layout=0.01ms render=66.86ms size=520x320
+aot_gles_exit=124
+=== NativeAOT + Impeller (Vulkan) ===
+[velora:perf] render backend: Impeller (Vulkan)
+[velora:perf] frame layout=0.00ms render=134.62ms size=520x320
+aot_vulkan_exit=124
+```
+
+---
+
+## Phase 4：`SampleMusic`（ModernWPFUI）靶机验证（已按用户指示暂缓）
+
+- **状态**：Task 4.1 已合入提交 `fbd1940`；Task 4.2/4.3 按用户指示暂停在 `SampleMusic` 运行期 BAML/XAML 属性路径解析阶段（已提交前置通用修复 `0ad3728`：修复 `RtlGetVersion` Linux `CharSet.Auto` 结构体尺寸写越界、为 `MediaPlayerState` 添加 `WPF_XPLAT` 托管 Stub、并在 `XamlReader` 预加载局部引用程序集）。
