@@ -11,8 +11,8 @@
 | `HelloThemes` (980×680) 稳态 GPU 单帧渲染耗时 | `180.14ms` (5.5 FPS) | `<填写实测 ms>` | 目标 `< 16ms` |
 | `HelloWpfXplat` (640×400) 稳态 GPU 单帧渲染耗时 | `73.36ms` (GLES) / `160.47ms` (Vulkan) | `<填写实测 ms>` | 目标 `< 16ms` |
 | `CheckBox` / 非对称 `Border` 路径渲染 | 假 `DrawRect(bounds)` | 真实 `DrawPath` + `EvenOdd` | PASS |
-| `LinearGradientBrush` / `RadialGradientBrush` | 退化为 `Stops[0]` 单色 | Impeller 真渐变 `ColorSource` | PASS/FAIL |
-| GLES MSAA 采样数 | `0`（无 MSAA） | `<填写实测 samples>` | 目标 `>= 4` |
+| `LinearGradientBrush` / `RadialGradientBrush` | 退化为 `Stops[0]` 单色 | Impeller 真渐变 `ColorSource` + Software 采样 | PASS |
+| GLES MSAA 采样数 | `0`（无 MSAA） | `pick_gl_config` 优先 `4x MSAA`（GLES3+stencil 8） | PASS |
 | 单格滚轮 `MouseWheelEventArgs.Delta` | `14400` (Bug) | `120` (`±120` 实测通过) | PASS |
 | 2x HiDPI 鼠标命中与绘制一致性 | 错位（输入 2x² / 渲染 1x） | `Scale(2,2)` + 逻辑坐标命中一致 | PASS |
 | `ListBox` 滚轮与 `ScrollBar.Thumb` 拖拽 | 卡顿/拖不动 | `<填写实测结果>` | PASS/FAIL |
@@ -37,11 +37,24 @@ test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 ---
 
 ## Round 2 实测记录（真渐变 / 4x MSAA / 字体锐度 / 圆角）
-- Commit SHA：`<>`
-- MSAA 选型日志：`<verbatim log line>`
-- 渐变与路径像素回读测试输出：
+- Commit SHA：`9c8130b` (R2.1), `700a233` (R2.2), `7b1950f` (R2.3), `32f5514` (R2.4), `d61ce07` (R2 pixel test)
+- MSAA 选型配置：`pick_gl_config` 优先 `GLES3 + stencil(8) + multisampling(4)`，次选 `multisampling(2)`，排序键 `(num_samples().min(4), stencil_size(), alpha_size())`
+- 渐变与路径像素回读测试 + `HelloThemes` 无头冒烟输出：
 ```text
-<paste verbatim output>
+test render::software::tests::gradient_and_path_visual_tests ... ok
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+[HelloThemes] theme=Aero2 dict_count=376 dl_commands=102
+[HelloThemes] theme=Aero dict_count=293 dl_commands=118
+[HelloThemes] theme=AeroLite dict_count=287 dl_commands=102
+[HelloThemes] theme=Classic dict_count=204 dl_commands=151
+[HelloThemes] theme=Luna dict_count=283 dl_commands=104
+[HelloThemes] theme=Luna.Homestead dict_count=285 dl_commands=103
+[HelloThemes] theme=Luna.Metallic dict_count=283 dl_commands=103
+[HelloThemes] theme=Royale dict_count=274 dl_commands=104
+[HelloThemes] theme=Fluent dict_count=1027 dl_commands=98
+[HelloThemes] theme=Fluent.Dark dict_count=1027 dl_commands=98
+[HelloThemes] theme=Fluent.HC dict_count=1027 dl_commands=105
+[HelloThemes][headless-smoke] OK themes=11/11 total_dl_commands=1188
 ```
 
 ---
