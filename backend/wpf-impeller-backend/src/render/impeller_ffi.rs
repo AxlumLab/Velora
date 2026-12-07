@@ -68,6 +68,10 @@ pub struct ImpellerSurface_ {
 pub struct ImpellerTexture_ {
     _unused: [u8; 0],
 }
+#[repr(C)]
+pub struct ImpellerVulkanSwapchain_ {
+    _unused: [u8; 0],
+}
 
 pub type ImpellerContext = *mut ImpellerContext_;
 pub type ImpellerDisplayList = *mut ImpellerDisplayList_;
@@ -79,6 +83,7 @@ pub type ImpellerPath = *mut ImpellerPath_;
 pub type ImpellerPathBuilder = *mut ImpellerPathBuilder_;
 pub type ImpellerSurface = *mut ImpellerSurface_;
 pub type ImpellerTexture = *mut ImpellerTexture_;
+pub type ImpellerVulkanSwapchain = *mut ImpellerVulkanSwapchain_;
 
 pub type ImpellerCallback = Option<unsafe extern "C" fn(user_data: *mut c_void)>;
 pub type ImpellerProcAddressCallback =
@@ -270,6 +275,16 @@ pub struct ImpellerContextVulkanSettings {
     pub enable_vulkan_validation: bool,
 }
 
+#[repr(C)]
+#[derive(Debug, Copy, Clone, Default)]
+pub struct ImpellerContextVulkanInfo {
+    pub vk_instance: *mut c_void,
+    pub vk_physical_device: *mut c_void,
+    pub vk_logical_device: *mut c_void,
+    pub graphics_queue_family_index: u32,
+    pub graphics_queue_index: u32,
+}
+
 pub struct ImpellerApi {
     _library: Library,
     pub loaded_from: String,
@@ -289,7 +304,23 @@ pub struct ImpellerApi {
             settings: *const ImpellerContextVulkanSettings,
         ) -> ImpellerContext,
     >,
+    pub context_get_vulkan_info: Option<
+        unsafe extern "C" fn(
+            context: ImpellerContext,
+            out_vulkan_info: *mut ImpellerContextVulkanInfo,
+        ) -> bool,
+    >,
     pub context_release: unsafe extern "C" fn(context: ImpellerContext),
+    pub vulkan_swapchain_create_new: Option<
+        unsafe extern "C" fn(
+            context: ImpellerContext,
+            vulkan_surface_khr: *mut c_void,
+        ) -> ImpellerVulkanSwapchain,
+    >,
+    pub vulkan_swapchain_release:
+        Option<unsafe extern "C" fn(swapchain: ImpellerVulkanSwapchain)>,
+    pub vulkan_swapchain_acquire_next_surface_new:
+        Option<unsafe extern "C" fn(swapchain: ImpellerVulkanSwapchain) -> ImpellerSurface>,
     pub surface_create_wrapped_fbo_new: unsafe extern "C" fn(
         context: ImpellerContext,
         fbo: u64,
@@ -573,7 +604,15 @@ impl ImpellerApi {
                 load_sym(&library, b"ImpellerContextCreateOpenGLESNew\0")?;
             let context_create_vulkan_new =
                 load_sym(&library, b"ImpellerContextCreateVulkanNew\0").ok();
+            let context_get_vulkan_info =
+                load_sym(&library, b"ImpellerContextGetVulkanInfo\0").ok();
             let context_release = load_sym(&library, b"ImpellerContextRelease\0")?;
+            let vulkan_swapchain_create_new =
+                load_sym(&library, b"ImpellerVulkanSwapchainCreateNew\0").ok();
+            let vulkan_swapchain_release =
+                load_sym(&library, b"ImpellerVulkanSwapchainRelease\0").ok();
+            let vulkan_swapchain_acquire_next_surface_new =
+                load_sym(&library, b"ImpellerVulkanSwapchainAcquireNextSurfaceNew\0").ok();
             let surface_create_wrapped_fbo_new =
                 load_sym(&library, b"ImpellerSurfaceCreateWrappedFBONew\0")?;
             let surface_draw_display_list =
@@ -648,7 +687,11 @@ impl ImpellerApi {
                 get_version,
                 context_create_opengles_new,
                 context_create_vulkan_new,
+                context_get_vulkan_info,
                 context_release,
+                vulkan_swapchain_create_new,
+                vulkan_swapchain_release,
+                vulkan_swapchain_acquire_next_surface_new,
                 surface_create_wrapped_fbo_new,
                 surface_draw_display_list,
                 surface_present,
@@ -723,6 +766,10 @@ mod tests {
             24
         );
         assert_eq!(size_of::<ImpellerMapping>(), 24);
+        assert_eq!(
+            size_of::<ImpellerContextVulkanInfo>(),
+            3 * size_of::<*mut c_void>() + 8
+        );
         assert_eq!(IMPELLER_VERSION, 0x20404000);
     }
 

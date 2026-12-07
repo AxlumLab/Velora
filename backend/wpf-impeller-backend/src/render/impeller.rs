@@ -60,7 +60,7 @@ struct CachedGlyphTexture {
 }
 
 #[derive(Default)]
-struct ImpellerResourceCache {
+pub(crate) struct ImpellerResourceCache {
     paths: HashMap<u64, ImpellerPath>,
     images: HashMap<u64, CachedImageTexture>,
     glyphs: HashMap<(u64, u32, u16), CachedGlyphTexture>,
@@ -91,7 +91,7 @@ impl ImpellerResourceCache {
         }
     }
 
-    fn release_all(&mut self, api: &ImpellerApi) {
+    pub(crate) fn release_all(&mut self, api: &ImpellerApi) {
         self.clear_paths(api);
         self.clear_images(api);
         self.clear_glyphs(api);
@@ -128,6 +128,62 @@ unsafe extern "C" fn gl_proc_address_callback(
     display.get_proc_address(cstr) as *mut c_void
 }
 
+pub(crate) fn negotiate_impeller_version(api: &ImpellerApi) -> Result<u32, WpfResult> {
+    let lib_version = api.version();
+    let variant = lib_version >> 29;
+    let major = (lib_version >> 22) & 0x7f;
+    if variant != IMPELLER_VERSION_VARIANT || major != IMPELLER_VERSION_MAJOR {
+        tracing::error!(
+            "Incompatible libimpeller API version: 0x{:08x} (expected variant {}, major {})",
+            lib_version,
+            IMPELLER_VERSION_VARIANT,
+            IMPELLER_VERSION_MAJOR
+        );
+        return Err(WpfResult::BackendError);
+    }
+    if lib_version == IMPELLER_VERSION {
+        Ok(IMPELLER_VERSION)
+    } else {
+        tracing::warn!(
+            "libimpeller version 0x{:08x} differs in minor/patch from header 0x{:08x}; using library version",
+            lib_version,
+            IMPELLER_VERSION
+        );
+        Ok(lib_version)
+    }
+}
+
+pub(crate) fn build_impeller_display_list(
+    api: &ImpellerApi,
+    imp_context: ImpellerContext,
+    width: i32,
+    height: i32,
+    display_list: &DisplayList,
+    resources: &RenderResources<'_>,
+    cache: &mut ImpellerResourceCache,
+) -> Result<crate::render::impeller_ffi::ImpellerDisplayList, WpfResult> {
+    let cull = ImpellerRect {
+        x: 0.0,
+        y: 0.0,
+        width: width as f32,
+        height: height as f32,
+    };
+    let builder = unsafe { (api.dl_builder_new)(&cull) };
+    if builder.is_null() {
+        return Err(WpfResult::BackendError);
+    }
+
+    prune_stale_images(api, cache, resources.image);
+    encode_display_list(api, imp_context, builder, display_list, resources, cache);
+
+    let imp_dl = unsafe { (api.dl_builder_create_display_list_new)(builder) };
+    unsafe { (api.dl_builder_release)(builder) };
+    if imp_dl.is_null() {
+        return Err(WpfResult::BackendError);
+    }
+    Ok(imp_dl)
+}
+
 impl ImpellerSurface {
     pub fn try_new(width: i32, height: i32, window: Arc<Window>) -> Result<Self, WpfResult> {
         let api = ImpellerApi::global().map_err(|err| {
@@ -135,28 +191,7 @@ impl ImpellerSurface {
             WpfResult::BackendError
         })?;
 
-        let lib_version = api.version();
-        let variant = lib_version >> 29;
-        let major = (lib_version >> 22) & 0x7f;
-        if variant != IMPELLER_VERSION_VARIANT || major != IMPELLER_VERSION_MAJOR {
-            tracing::error!(
-                "Incompatible libimpeller API version: 0x{:08x} (expected variant {}, major {})",
-                lib_version,
-                IMPELLER_VERSION_VARIANT,
-                IMPELLER_VERSION_MAJOR
-            );
-            return Err(WpfResult::BackendError);
-        }
-        let context_version = if lib_version == IMPELLER_VERSION {
-            IMPELLER_VERSION
-        } else {
-            tracing::warn!(
-                "libimpeller version 0x{:08x} differs in minor/patch from header 0x{:08x}; using library version",
-                lib_version,
-                IMPELLER_VERSION
-            );
-            lib_version
-        };
+        let context_version = negotiate_impeller_version(api)?;
 
         let width = width.max(1);
         let height = height.max(1);
@@ -392,33 +427,15 @@ impl RenderSurfaceBackend for ImpellerSurface {
 
         self.with_current_context(|this, current| {
             let api = this.api;
-            let cull = ImpellerRect {
-                x: 0.0,
-                y: 0.0,
-                width: this.width as f32,
-                height: this.height as f32,
-            };
-            let builder = unsafe { (api.dl_builder_new)(&cull) };
-            if builder.is_null() {
-                return Err(WpfResult::BackendError);
-            }
-
-            prune_stale_images(api, &mut this.cache, resources.image);
-
-            encode_display_list(
+            let imp_dl = build_impeller_display_list(
                 api,
                 this.imp_context,
-                builder,
+                this.width,
+                this.height,
                 display_list,
                 resources,
                 &mut this.cache,
-            );
-
-            let imp_dl = unsafe { (api.dl_builder_create_display_list_new)(builder) };
-            unsafe { (api.dl_builder_release)(builder) };
-            if imp_dl.is_null() {
-                return Err(WpfResult::BackendError);
-            }
+            )?;
 
             let drawn = unsafe { (api.surface_draw_display_list)(this.imp_surface, imp_dl) };
             let presented = if drawn {
@@ -1306,5 +1323,317 @@ mod tests {
             (api.dl_release)(imp_dl);
         }
         cache.release_all(api);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn gpu_gles_offscreen_fbo_renders_and_reads_back_expected_pixels() {
+        let Ok(api) = ImpellerApi::global() else {
+            return;
+        };
+        let Ok(egl_lib) = (unsafe {
+            libloading::Library::new("libEGL.so.1").or_else(|_| libloading::Library::new("libEGL.so"))
+        }) else {
+            return;
+        };
+
+        type EglGetDisplayFn = unsafe extern "C" fn(*mut c_void) -> *mut c_void;
+        type EglInitializeFn = unsafe extern "C" fn(*mut c_void, *mut i32, *mut i32) -> u32;
+        type EglBindApiFn = unsafe extern "C" fn(u32) -> u32;
+        type EglChooseConfigFn =
+            unsafe extern "C" fn(*mut c_void, *const i32, *mut *mut c_void, i32, *mut i32) -> u32;
+        type EglCreatePbufferSurfaceFn =
+            unsafe extern "C" fn(*mut c_void, *mut c_void, *const i32) -> *mut c_void;
+        type EglCreateContextFn =
+            unsafe extern "C" fn(*mut c_void, *mut c_void, *mut c_void, *const i32) -> *mut c_void;
+        type EglMakeCurrentFn =
+            unsafe extern "C" fn(*mut c_void, *mut c_void, *mut c_void, *mut c_void) -> u32;
+        type EglDestroySurfaceFn = unsafe extern "C" fn(*mut c_void, *mut c_void) -> u32;
+        type EglDestroyContextFn = unsafe extern "C" fn(*mut c_void, *mut c_void) -> u32;
+        type EglTerminateFn = unsafe extern "C" fn(*mut c_void) -> u32;
+        type EglGetProcAddressFn = unsafe extern "C" fn(*const c_char) -> *mut c_void;
+        type GlGenFramebuffersFn = unsafe extern "C" fn(i32, *mut u32);
+        type GlDeleteFramebuffersFn = unsafe extern "C" fn(i32, *const u32);
+        type GlBindFramebufferFn = unsafe extern "C" fn(u32, u32);
+        type GlGenRenderbuffersFn = unsafe extern "C" fn(i32, *mut u32);
+        type GlDeleteRenderbuffersFn = unsafe extern "C" fn(i32, *const u32);
+        type GlBindRenderbufferFn = unsafe extern "C" fn(u32, u32);
+        type GlRenderbufferStorageFn = unsafe extern "C" fn(u32, u32, i32, i32);
+        type GlFramebufferRenderbufferFn = unsafe extern "C" fn(u32, u32, u32, u32);
+        type GlCheckFramebufferStatusFn = unsafe extern "C" fn(u32) -> u32;
+        type GlFinishFn = unsafe extern "C" fn();
+        type GlReadPixelsFn =
+            unsafe extern "C" fn(i32, i32, i32, i32, u32, u32, *mut c_void);
+
+        unsafe extern "C" fn egl_proc_cb(proc_name: *const c_char, user_data: *mut c_void) -> *mut c_void {
+            if proc_name.is_null() || user_data.is_null() {
+                return std::ptr::null_mut();
+            }
+            unsafe {
+                let resolver: EglGetProcAddressFn = std::mem::transmute(user_data);
+                resolver(proc_name)
+            }
+        }
+
+        const EGL_PBUFFER_BIT: i32 = 0x0001;
+        const EGL_OPENGL_ES3_BIT: i32 = 0x0040;
+        const EGL_OPENGL_ES_API: u32 = 0x30A0;
+        const EGL_NONE: i32 = 0x3038;
+        const EGL_RED_SIZE: i32 = 0x3024;
+        const EGL_GREEN_SIZE: i32 = 0x3023;
+        const EGL_BLUE_SIZE: i32 = 0x3022;
+        const EGL_ALPHA_SIZE: i32 = 0x3021;
+        const EGL_STENCIL_SIZE: i32 = 0x3026;
+        const EGL_SURFACE_TYPE: i32 = 0x3033;
+        const EGL_RENDERABLE_TYPE: i32 = 0x3040;
+        const EGL_CONTEXT_MAJOR_VERSION: i32 = 0x3098;
+        const EGL_WIDTH: i32 = 0x3057;
+        const EGL_HEIGHT: i32 = 0x3056;
+        const GL_FRAMEBUFFER: u32 = 0x8D40;
+        const GL_RENDERBUFFER: u32 = 0x8D41;
+        const GL_COLOR_ATTACHMENT0: u32 = 0x8CE0;
+        const GL_DEPTH_STENCIL_ATTACHMENT: u32 = 0x821A;
+        const GL_RGBA8: u32 = 0x8058;
+        const GL_DEPTH24_STENCIL8: u32 = 0x88F0;
+        const GL_FRAMEBUFFER_COMPLETE: u32 = 0x8CD5;
+        const GL_RGBA: u32 = 0x1908;
+        const GL_UNSIGNED_BYTE: u32 = 0x1401;
+
+        unsafe {
+            let Ok(egl_get_display) = egl_lib.get::<EglGetDisplayFn>(b"eglGetDisplay\0") else {
+                return;
+            };
+            let Ok(egl_initialize) = egl_lib.get::<EglInitializeFn>(b"eglInitialize\0") else {
+                return;
+            };
+            let Ok(egl_bind_api) = egl_lib.get::<EglBindApiFn>(b"eglBindAPI\0") else {
+                return;
+            };
+            let Ok(egl_choose_config) = egl_lib.get::<EglChooseConfigFn>(b"eglChooseConfig\0") else {
+                return;
+            };
+            let Ok(egl_create_pbuffer_surface) =
+                egl_lib.get::<EglCreatePbufferSurfaceFn>(b"eglCreatePbufferSurface\0")
+            else {
+                return;
+            };
+            let Ok(egl_create_context) = egl_lib.get::<EglCreateContextFn>(b"eglCreateContext\0") else {
+                return;
+            };
+            let Ok(egl_make_current) = egl_lib.get::<EglMakeCurrentFn>(b"eglMakeCurrent\0") else {
+                return;
+            };
+            let Ok(egl_destroy_surface) =
+                egl_lib.get::<EglDestroySurfaceFn>(b"eglDestroySurface\0")
+            else {
+                return;
+            };
+            let Ok(egl_destroy_context) =
+                egl_lib.get::<EglDestroyContextFn>(b"eglDestroyContext\0")
+            else {
+                return;
+            };
+            let Ok(egl_terminate) = egl_lib.get::<EglTerminateFn>(b"eglTerminate\0") else {
+                return;
+            };
+            let Ok(egl_get_proc_address) =
+                egl_lib.get::<EglGetProcAddressFn>(b"eglGetProcAddress\0")
+            else {
+                return;
+            };
+
+            let display = egl_get_display(std::ptr::null_mut());
+            if display.is_null() || egl_initialize(display, std::ptr::null_mut(), std::ptr::null_mut()) == 0 {
+                return;
+            }
+            if egl_bind_api(EGL_OPENGL_ES_API) == 0 {
+                egl_terminate(display);
+                return;
+            }
+
+            let config_attribs = [
+                EGL_SURFACE_TYPE,
+                EGL_PBUFFER_BIT,
+                EGL_RENDERABLE_TYPE,
+                EGL_OPENGL_ES3_BIT,
+                EGL_RED_SIZE,
+                8,
+                EGL_GREEN_SIZE,
+                8,
+                EGL_BLUE_SIZE,
+                8,
+                EGL_ALPHA_SIZE,
+                8,
+                EGL_STENCIL_SIZE,
+                8,
+                EGL_NONE,
+            ];
+            let mut config = std::ptr::null_mut();
+            let mut num_configs = 0;
+            if egl_choose_config(display, config_attribs.as_ptr(), &mut config, 1, &mut num_configs) == 0
+                || num_configs == 0
+            {
+                egl_terminate(display);
+                return;
+            }
+
+            let pbuffer_attribs = [EGL_WIDTH, 64, EGL_HEIGHT, 64, EGL_NONE];
+            let surface = egl_create_pbuffer_surface(display, config, pbuffer_attribs.as_ptr());
+            let ctx_attribs = [EGL_CONTEXT_MAJOR_VERSION, 3, EGL_NONE];
+            let ctx = egl_create_context(display, config, std::ptr::null_mut(), ctx_attribs.as_ptr());
+            if surface.is_null() || ctx.is_null() {
+                if !surface.is_null() {
+                    egl_destroy_surface(display, surface);
+                }
+                if !ctx.is_null() {
+                    egl_destroy_context(display, ctx);
+                }
+                egl_terminate(display);
+                return;
+            }
+            assert_ne!(egl_make_current(display, surface, surface, ctx), 0);
+
+            let resolver_ptr: EglGetProcAddressFn = *egl_get_proc_address;
+            let gl_gen_framebuffers: GlGenFramebuffersFn =
+                std::mem::transmute(resolver_ptr(c"glGenFramebuffers".as_ptr()));
+            let gl_delete_framebuffers: GlDeleteFramebuffersFn =
+                std::mem::transmute(resolver_ptr(c"glDeleteFramebuffers".as_ptr()));
+            let gl_bind_framebuffer: GlBindFramebufferFn =
+                std::mem::transmute(resolver_ptr(c"glBindFramebuffer".as_ptr()));
+            let gl_gen_renderbuffers: GlGenRenderbuffersFn =
+                std::mem::transmute(resolver_ptr(c"glGenRenderbuffers".as_ptr()));
+            let gl_delete_renderbuffers: GlDeleteRenderbuffersFn =
+                std::mem::transmute(resolver_ptr(c"glDeleteRenderbuffers".as_ptr()));
+            let gl_bind_renderbuffer: GlBindRenderbufferFn =
+                std::mem::transmute(resolver_ptr(c"glBindRenderbuffer".as_ptr()));
+            let gl_renderbuffer_storage: GlRenderbufferStorageFn =
+                std::mem::transmute(resolver_ptr(c"glRenderbufferStorage".as_ptr()));
+            let gl_framebuffer_renderbuffer: GlFramebufferRenderbufferFn =
+                std::mem::transmute(resolver_ptr(c"glFramebufferRenderbuffer".as_ptr()));
+            let gl_check_framebuffer_status: GlCheckFramebufferStatusFn =
+                std::mem::transmute(resolver_ptr(c"glCheckFramebufferStatus".as_ptr()));
+            let gl_finish: GlFinishFn = std::mem::transmute(resolver_ptr(c"glFinish".as_ptr()));
+            let gl_read_pixels: GlReadPixelsFn =
+                std::mem::transmute(resolver_ptr(c"glReadPixels".as_ptr()));
+
+            let mut fbo = 0u32;
+            let mut color_rb = 0u32;
+            let mut ds_rb = 0u32;
+            gl_gen_framebuffers(1, &mut fbo);
+            gl_gen_renderbuffers(1, &mut color_rb);
+            gl_gen_renderbuffers(1, &mut ds_rb);
+
+            gl_bind_renderbuffer(GL_RENDERBUFFER, color_rb);
+            gl_renderbuffer_storage(GL_RENDERBUFFER, GL_RGBA8, 64, 64);
+            gl_bind_renderbuffer(GL_RENDERBUFFER, ds_rb);
+            gl_renderbuffer_storage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, 64, 64);
+
+            gl_bind_framebuffer(GL_FRAMEBUFFER, fbo);
+            gl_framebuffer_renderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, color_rb);
+            gl_framebuffer_renderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, ds_rb);
+            assert_eq!(gl_check_framebuffer_status(GL_FRAMEBUFFER), GL_FRAMEBUFFER_COMPLETE);
+
+            let version = negotiate_impeller_version(api).unwrap();
+            let imp_ctx = (api.context_create_opengles_new)(
+                version,
+                egl_proc_cb,
+                resolver_ptr as *mut c_void,
+            );
+            assert!(!imp_ctx.is_null(), "ImpellerContextCreateOpenGLESNew returned null");
+
+            let fbo_size = ImpellerISize { width: 64, height: 64 };
+            let imp_surface = (api.surface_create_wrapped_fbo_new)(
+                imp_ctx,
+                fbo as u64,
+                ImpellerPixelFormat::RGBA8888,
+                &fbo_size,
+            );
+            assert!(!imp_surface.is_null(), "ImpellerSurfaceCreateWrappedFBONew returned null");
+
+            let dl = DisplayList {
+                commands: vec![
+                    DisplayListCommand::Clear(NativeColorF {
+                        r: 0.0,
+                        g: 0.0,
+                        b: 1.0,
+                        a: 1.0,
+                    }),
+                    DisplayListCommand::DrawRect {
+                        rect: NativeRectF {
+                            x: 16.0,
+                            y: 16.0,
+                            width: 32.0,
+                            height: 32.0,
+                        },
+                        paint: NativePaintDesc {
+                            color: NativeColorF {
+                                r: 1.0,
+                                g: 0.0,
+                                b: 0.0,
+                                a: 1.0,
+                            },
+                            style: 0,
+                            stroke_width: 0.0,
+                            blend_mode: 0,
+                            anti_alias: 0,
+                            _pad0: 0,
+                            _pad1: 0,
+                            _pad2: 0,
+                        },
+                    },
+                ],
+            };
+            let mut cache = ImpellerResourceCache::default();
+            let imp_dl = build_impeller_display_list(
+                api,
+                imp_ctx,
+                64,
+                64,
+                &dl,
+                &RenderResources::default(),
+                &mut cache,
+            )
+            .expect("build_impeller_display_list failed");
+
+            assert!(
+                (api.surface_draw_display_list)(imp_surface, imp_dl),
+                "ImpellerSurfaceDrawDisplayList returned false"
+            );
+            assert!(
+                (api.surface_present)(imp_surface),
+                "ImpellerSurfacePresent returned false"
+            );
+            gl_finish();
+
+            gl_bind_framebuffer(GL_FRAMEBUFFER, fbo);
+            let mut pixels = vec![0u8; 64 * 64 * 4];
+            gl_read_pixels(0, 0, 64, 64, GL_RGBA, GL_UNSIGNED_BYTE, pixels.as_mut_ptr() as *mut c_void);
+
+            let sample_px = |x: usize, y_top_down: usize| -> [u8; 4] {
+                // GL FBO 0 / renderbuffer origin is bottom-left.
+                let gl_y = 63 - y_top_down;
+                let idx = (gl_y * 64 + x) * 4;
+                [pixels[idx], pixels[idx + 1], pixels[idx + 2], pixels[idx + 3]]
+            };
+
+            let bg = sample_px(4, 4);
+            let center = sample_px(32, 32);
+            assert!(bg[2] >= 245 && bg[0] <= 10 && bg[1] <= 10 && bg[3] >= 245, "unexpected background pixel: {:?}", bg);
+            assert!(center[0] >= 245 && center[1] <= 10 && center[2] <= 10 && center[3] >= 245, "unexpected center pixel: {:?}", center);
+
+            (api.dl_release)(imp_dl);
+            cache.release_all(api);
+            (api.surface_release)(imp_surface);
+            (api.context_release)(imp_ctx);
+
+            gl_bind_framebuffer(GL_FRAMEBUFFER, 0);
+            gl_delete_framebuffers(1, &fbo);
+            gl_delete_renderbuffers(1, &color_rb);
+            gl_delete_renderbuffers(1, &ds_rb);
+            egl_make_current(display, std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut());
+            egl_destroy_surface(display, surface);
+            egl_destroy_context(display, ctx);
+            egl_terminate(display);
+        }
     }
 }

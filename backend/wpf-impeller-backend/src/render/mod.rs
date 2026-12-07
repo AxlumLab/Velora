@@ -4,6 +4,7 @@ pub mod display_list;
 pub mod impeller;
 pub mod impeller_ffi;
 pub mod software;
+pub mod vulkan_wsi;
 
 use std::sync::{Arc, Mutex};
 
@@ -49,6 +50,8 @@ enum RenderBackendPreference {
     Auto,
     Software,
     Impeller,
+    ImpellerGles,
+    ImpellerVulkan,
 }
 
 fn parse_render_backend_preference(value: Option<&str>) -> RenderBackendPreference {
@@ -57,6 +60,18 @@ fn parse_render_backend_preference(value: Option<&str>) -> RenderBackendPreferen
         Some(v) if v.eq_ignore_ascii_case("auto") => RenderBackendPreference::Auto,
         Some(v) if v.eq_ignore_ascii_case("software") => RenderBackendPreference::Software,
         Some(v) if v.eq_ignore_ascii_case("impeller") => RenderBackendPreference::Impeller,
+        Some(v)
+            if v.eq_ignore_ascii_case("impeller-gles")
+                || v.eq_ignore_ascii_case("gles") =>
+        {
+            RenderBackendPreference::ImpellerGles
+        }
+        Some(v)
+            if v.eq_ignore_ascii_case("impeller-vulkan")
+                || v.eq_ignore_ascii_case("vulkan") =>
+        {
+            RenderBackendPreference::ImpellerVulkan
+        }
         Some(other) => {
             tracing::warn!(
                 "Unknown VELORA_RENDER_BACKEND='{}', defaulting to auto",
@@ -65,6 +80,18 @@ fn parse_render_backend_preference(value: Option<&str>) -> RenderBackendPreferen
             RenderBackendPreference::Auto
         }
     }
+}
+
+fn try_create_any_impeller_surface(
+    width: i32,
+    height: i32,
+    window: Arc<winit::window::Window>,
+) -> Result<Box<dyn RenderSurfaceBackend>, WpfResult> {
+    if let Ok(gles) = impeller::ImpellerSurface::try_new(width, height, Arc::clone(&window)) {
+        return Ok(Box::new(gles));
+    }
+    let vulkan = vulkan_wsi::ImpellerVulkanSurface::try_new(width, height, window)?;
+    Ok(Box::new(vulkan))
 }
 
 fn create_window_backend_with_pref(
@@ -77,9 +104,33 @@ fn create_window_backend_with_pref(
         RenderBackendPreference::Software => {
             Box::new(SoftwareSurface::new(width, height, Some(window)))
         }
-        RenderBackendPreference::Impeller => {
+        RenderBackendPreference::ImpellerGles => {
             match impeller::ImpellerSurface::try_new(width, height, window) {
                 Ok(surface) => Box::new(surface),
+                Err(err) => {
+                    tracing::error!(
+                        "Impeller (GLES) initialization failed under VELORA_RENDER_BACKEND=gles: {:?}",
+                        err
+                    );
+                    return Err(WpfResult::BackendError);
+                }
+            }
+        }
+        RenderBackendPreference::ImpellerVulkan => {
+            match vulkan_wsi::ImpellerVulkanSurface::try_new(width, height, window) {
+                Ok(surface) => Box::new(surface),
+                Err(err) => {
+                    tracing::error!(
+                        "Impeller (Vulkan) initialization failed under VELORA_RENDER_BACKEND=vulkan: {:?}",
+                        err
+                    );
+                    return Err(WpfResult::BackendError);
+                }
+            }
+        }
+        RenderBackendPreference::Impeller => {
+            match try_create_any_impeller_surface(width, height, window) {
+                Ok(surface) => surface,
                 Err(err) => {
                     tracing::error!(
                         "Impeller initialization failed under VELORA_RENDER_BACKEND=impeller: {:?}",
@@ -90,8 +141,8 @@ fn create_window_backend_with_pref(
             }
         }
         RenderBackendPreference::Auto => {
-            match impeller::ImpellerSurface::try_new(width, height, Arc::clone(&window)) {
-                Ok(surface) => Box::new(surface),
+            match try_create_any_impeller_surface(width, height, Arc::clone(&window)) {
+                Ok(surface) => surface,
                 Err(err) => {
                     tracing::warn!(
                         "Impeller init failed ({:?}), falling back to SoftwareSurface",
@@ -776,6 +827,22 @@ mod tests {
         assert_eq!(
             parse_render_backend_preference(Some("Impeller")),
             RenderBackendPreference::Impeller
+        );
+        assert_eq!(
+            parse_render_backend_preference(Some("vulkan")),
+            RenderBackendPreference::ImpellerVulkan
+        );
+        assert_eq!(
+            parse_render_backend_preference(Some("impeller-vulkan")),
+            RenderBackendPreference::ImpellerVulkan
+        );
+        assert_eq!(
+            parse_render_backend_preference(Some("gles")),
+            RenderBackendPreference::ImpellerGles
+        );
+        assert_eq!(
+            parse_render_backend_preference(Some("impeller-gles")),
+            RenderBackendPreference::ImpellerGles
         );
         assert_eq!(
             parse_render_backend_preference(Some("unexpected")),
