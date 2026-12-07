@@ -228,6 +228,41 @@ aot_vulkan_exit=124
 
 ---
 
-## Phase 4：`SampleMusic`（ModernWPFUI）靶机验证（已按用户指示暂缓）
+## Phase 4：`SampleMusic`（ModernWPFUI）靶机验证（已从 `Velora.slnx` 移出暂缓）
 
-- **状态**：Task 4.1 已合入提交 `fbd1940`；Task 4.2/4.3 按用户指示暂停在 `SampleMusic` 运行期 BAML/XAML 属性路径解析阶段（已提交前置通用修复 `0ad3728`：修复 `RtlGetVersion` Linux `CharSet.Auto` 结构体尺寸写越界、为 `MediaPlayerState` 添加 `WPF_XPLAT` 托管 Stub、并在 `XamlReader` 预加载局部引用程序集）。
+- **状态**：Task 4.1 曾合入 `fbd1940`；后按用户指示从 `Velora.slnx` 移除 `SampleMusic` 接入（前置通用修复 `0ad3728` 保留在仓库中）。
+
+---
+
+## 架构整合与内置主题示例验证：`libvelora` 双 Crate 合并 + `HelloThemes`
+
+- **完成时间**：`2026-12-07 12:59`
+- **Rust Workspace（`cd backend && cargo test --workspace` 与带 `IMPELLER_LIB_DIR`）**：exit `0`
+  - `velora`（统一产物 `libvelora.so`）：`1 passed; 0 failed`（`unified_velora_exports_renderer_and_win32_shim`，且 `nm -D target/debug/libvelora.so` 导出 60 个 `wpf_*` 符号及全部 Win32 Shim 符号）
+  - `velora_win32_shim`：`2 passed; 0 failed`
+  - `wpf_impeller_backend`：`34 passed; 0 failed`
+- **`.NET` 整库构建与全量回归测试**：
+  - `dotnet build Velora.slnx -c Release --no-restore -nologo`：exit `0` | `0 Error(s)`
+  - `dotnet build Velora.slnx --no-restore -nologo`：exit `0` | `0 Warning(s), 0 Error(s)`
+  - `dotnet test Velora.slnx --no-build`：exit `0` | `Wpf.Backend.Tests: 11/11` + `Wpf.Managed.Tests: 61/61`（总计 `72 passed; 0 failed; 0 skipped`，含 `ZeroWin32AuditTests` 校验 `Wpf.Backend.Impeller` 仅导入 `velora!` 以及 `Win32ShimAuditTests` 加载 `libvelora.so`）
+- **`HelloThemes` 全 7 套主题（11 个变体）无头切换渲染验证**（exit `0`）：
+```text
+[HelloThemes] theme=Aero2 dict_count=376 dl_commands=102
+[HelloThemes] theme=Aero dict_count=293 dl_commands=127
+[HelloThemes] theme=AeroLite dict_count=287 dl_commands=102
+[HelloThemes] theme=Classic dict_count=204 dl_commands=151
+[HelloThemes] theme=Luna dict_count=283 dl_commands=104
+[HelloThemes] theme=Luna.Homestead dict_count=285 dl_commands=103
+[HelloThemes] theme=Luna.Metallic dict_count=283 dl_commands=103
+[HelloThemes] theme=Royale dict_count=274 dl_commands=104
+[HelloThemes] theme=Fluent dict_count=1027 dl_commands=98
+[HelloThemes] theme=Fluent.Dark dict_count=1027 dl_commands=98
+[HelloThemes] theme=Fluent.HC dict_count=1027 dl_commands=105
+[HelloThemes][headless-smoke] OK themes=11/11 total_dl_commands=1197
+```
+- **Wayland 桌面 `Impeller (Vulkan)` 实机启动（`HelloThemes.dll`）**：
+```text
+[velora:perf] render backend: Impeller (Vulkan)
+[velora:perf] frame layout=0.25ms render=180.14ms size=980x680
+themes_dll_exit=124
+```
