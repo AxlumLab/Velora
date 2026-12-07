@@ -379,6 +379,45 @@ impl RenderSurfaceBackend for SoftwareSurface {
                         }
                     }
                 }
+                DisplayListCommand::ClipPath { ops, clip_op, .. } => {
+                    if let Some(top) = stack.last_mut() {
+                        let mut min_x = f32::INFINITY;
+                        let mut min_y = f32::INFINITY;
+                        let mut max_x = f32::NEG_INFINITY;
+                        let mut max_y = f32::NEG_INFINITY;
+                        for op in ops {
+                            let pts: &[(f32, f32)] = match *op {
+                                PathOp::MoveTo { x, y } | PathOp::LineTo { x, y } => &[(x, y)],
+                                PathOp::QuadTo { cp_x, cp_y, x, y } => &[(cp_x, cp_y), (x, y)],
+                                PathOp::CubicTo {
+                                    cp1_x,
+                                    cp1_y,
+                                    cp2_x,
+                                    cp2_y,
+                                    x,
+                                    y,
+                                } => &[(cp1_x, cp1_y), (cp2_x, cp2_y), (x, y)],
+                                PathOp::Close => &[],
+                            };
+                            for &(px, py) in pts {
+                                let tp = transform_point(top.matrix, px, py);
+                                min_x = min_x.min(tp.0);
+                                min_y = min_y.min(tp.1);
+                                max_x = max_x.max(tp.0);
+                                max_y = max_y.max(tp.1);
+                            }
+                        }
+                        if min_x.is_finite() && *clip_op != CLIP_OP_DIFFERENCE {
+                            let b = ClipRectBounds {
+                                x0: min_x,
+                                y0: min_y,
+                                x1: max_x,
+                                y1: max_y,
+                            };
+                            top.clip.bounds = top.clip.bounds.intersect(b);
+                        }
+                    }
+                }
                 DisplayListCommand::Clear(color) => {
                     let rgba = color_to_rgba8(*color);
                     let (dst, dw, dh, ox, oy, clip) =
@@ -1311,6 +1350,22 @@ fn draw_path_cmd(
                 cur_pt = tp;
                 current.push(tp);
             }
+            PathOp::QuadTo { cp_x, cp_y, x, y } => {
+                let cp = transform_point(m, cp_x, cp_y);
+                let end = transform_point(m, x, y);
+                if current.is_empty() {
+                    current.push(cur_pt);
+                }
+                const STEPS: usize = 16;
+                for i in 1..=STEPS {
+                    let t = i as f32 / STEPS as f32;
+                    let mt = 1.0 - t;
+                    let px = mt * mt * cur_pt.0 + 2.0 * mt * t * cp.0 + t * t * end.0;
+                    let py = mt * mt * cur_pt.1 + 2.0 * mt * t * cp.1 + t * t * end.1;
+                    current.push((px, py));
+                }
+                cur_pt = end;
+            }
             PathOp::CubicTo {
                 cp1_x,
                 cp1_y,
@@ -1463,6 +1518,7 @@ mod tests {
             _pad0: 0,
             _pad1: 0,
             _pad2: 0,
+            ..Default::default()
         }
     }
 

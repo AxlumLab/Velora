@@ -64,7 +64,7 @@ pub struct NativeMatrix3x2F {
 }
 
 #[repr(C)]
-#[derive(Debug, Copy, Clone, Default)]
+#[derive(Debug, Copy, Clone)]
 pub struct NativePaintDesc {
     pub color: NativeColorF,
     pub style: u32,
@@ -74,6 +74,27 @@ pub struct NativePaintDesc {
     pub _pad0: u8,
     pub _pad1: u8,
     pub _pad2: u8,
+    pub stroke_cap: u32,
+    pub stroke_join: u32,
+    pub miter_limit: f32,
+}
+
+impl Default for NativePaintDesc {
+    fn default() -> Self {
+        Self {
+            color: NativeColorF::default(),
+            style: 0,
+            stroke_width: 1.0,
+            blend_mode: 0,
+            anti_alias: 1,
+            _pad0: 0,
+            _pad1: 0,
+            _pad2: 0,
+            stroke_cap: 0,
+            stroke_join: 0,
+            miter_limit: 10.0,
+        }
+    }
 }
 
 #[repr(C)]
@@ -218,11 +239,14 @@ mod tests {
         assert_eq!(size_of::<NativeMatrix3x2F>(), 24);
         assert_eq!(align_of::<NativeMatrix3x2F>(), 4);
 
-        assert_eq!(size_of::<NativePaintDesc>(), 32);
+        assert_eq!(size_of::<NativePaintDesc>(), 44);
         assert_eq!(align_of::<NativePaintDesc>(), 4);
         assert_eq!(offset_of!(NativePaintDesc, color), 0);
         assert_eq!(offset_of!(NativePaintDesc, style), 16);
         assert_eq!(offset_of!(NativePaintDesc, anti_alias), 28);
+        assert_eq!(offset_of!(NativePaintDesc, stroke_cap), 32);
+        assert_eq!(offset_of!(NativePaintDesc, stroke_join), 36);
+        assert_eq!(offset_of!(NativePaintDesc, miter_limit), 40);
 
         assert_eq!(size_of::<NativeWindowMetrics>(), 16);
         assert_eq!(align_of::<NativeWindowMetrics>(), 4);

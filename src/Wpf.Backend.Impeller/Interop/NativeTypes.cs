@@ -73,6 +73,9 @@ public struct NativePaintDesc
     private byte _pad0;
     private byte _pad1;
     private byte _pad2;
+    public uint StrokeCap;
+    public uint StrokeJoin;
+    public float MiterLimit;
 }
 
 [StructLayout(LayoutKind.Sequential)]

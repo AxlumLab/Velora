@@ -364,6 +364,11 @@ pub struct ImpellerApi {
         radii: *const ImpellerRoundingRadii,
         op: ImpellerClipOperation,
     ),
+    pub dl_builder_clip_path: unsafe extern "C" fn(
+        builder: ImpellerDisplayListBuilder,
+        path: ImpellerPath,
+        op: ImpellerClipOperation,
+    ),
     pub dl_builder_draw_paint:
         unsafe extern "C" fn(builder: ImpellerDisplayListBuilder, paint: ImpellerPaint),
     pub dl_builder_draw_rect: unsafe extern "C" fn(
@@ -411,6 +416,7 @@ pub struct ImpellerApi {
         unsafe extern "C" fn(paint: ImpellerPaint, cap: ImpellerStrokeCap),
     pub paint_set_stroke_join:
         unsafe extern "C" fn(paint: ImpellerPaint, join: ImpellerStrokeJoin),
+    pub paint_set_stroke_miter: unsafe extern "C" fn(paint: ImpellerPaint, miter: f32),
     pub paint_set_color_filter:
         unsafe extern "C" fn(paint: ImpellerPaint, color_filter: ImpellerColorFilter),
     pub color_filter_create_blend_new: unsafe extern "C" fn(
@@ -640,6 +646,8 @@ impl ImpellerApi {
                 load_sym(&library, b"ImpellerDisplayListBuilderClipRect\0")?;
             let dl_builder_clip_rounded_rect =
                 load_sym(&library, b"ImpellerDisplayListBuilderClipRoundedRect\0")?;
+            let dl_builder_clip_path =
+                load_sym(&library, b"ImpellerDisplayListBuilderClipPath\0")?;
             let dl_builder_draw_paint =
                 load_sym(&library, b"ImpellerDisplayListBuilderDrawPaint\0")?;
             let dl_builder_draw_rect =
@@ -661,6 +669,7 @@ impl ImpellerApi {
             let paint_set_blend_mode = load_sym(&library, b"ImpellerPaintSetBlendMode\0")?;
             let paint_set_stroke_cap = load_sym(&library, b"ImpellerPaintSetStrokeCap\0")?;
             let paint_set_stroke_join = load_sym(&library, b"ImpellerPaintSetStrokeJoin\0")?;
+            let paint_set_stroke_miter = load_sym(&library, b"ImpellerPaintSetStrokeMiter\0")?;
             let paint_set_color_filter = load_sym(&library, b"ImpellerPaintSetColorFilter\0")?;
             let color_filter_create_blend_new =
                 load_sym(&library, b"ImpellerColorFilterCreateBlendNew\0")?;
@@ -708,6 +717,7 @@ impl ImpellerApi {
                 dl_builder_transform,
                 dl_builder_clip_rect,
                 dl_builder_clip_rounded_rect,
+                dl_builder_clip_path,
                 dl_builder_draw_paint,
                 dl_builder_draw_rect,
                 dl_builder_draw_rounded_rect,
@@ -722,6 +732,7 @@ impl ImpellerApi {
                 paint_set_blend_mode,
                 paint_set_stroke_cap,
                 paint_set_stroke_join,
+                paint_set_stroke_miter,
                 paint_set_color_filter,
                 color_filter_create_blend_new,
                 color_filter_release,

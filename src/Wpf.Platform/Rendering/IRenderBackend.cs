@@ -50,12 +50,61 @@ public enum BlendMode : uint
     Screen = 4
 }
 
+public enum FillRuleKind : uint
+{
+    NonZero = 0,
+    EvenOdd = 1
+}
+
+public enum StrokeCapKind : uint
+{
+    Butt = 0,
+    Round = 1,
+    Square = 2
+}
+
+public enum StrokeJoinKind : uint
+{
+    Miter = 0,
+    Round = 1,
+    Bevel = 2
+}
+
+public enum PathVerbKind : byte
+{
+    MoveTo = 0,
+    LineTo = 1,
+    QuadTo = 2,
+    CubicTo = 3,
+    Close = 4
+}
+
+public readonly record struct PathVerb(
+    PathVerbKind Kind,
+    float X0 = 0f,
+    float Y0 = 0f,
+    float X1 = 0f,
+    float Y1 = 0f,
+    float X2 = 0f,
+    float Y2 = 0f)
+{
+    public static PathVerb MoveTo(float x, float y) => new(PathVerbKind.MoveTo, x, y);
+    public static PathVerb LineTo(float x, float y) => new(PathVerbKind.LineTo, x, y);
+    public static PathVerb QuadTo(float cx, float cy, float x, float y) => new(PathVerbKind.QuadTo, cx, cy, x, y);
+    public static PathVerb CubicTo(float c1x, float c1y, float c2x, float c2y, float x, float y) =>
+        new(PathVerbKind.CubicTo, c1x, c1y, c2x, c2y, x, y);
+    public static PathVerb Close() => new(PathVerbKind.Close);
+}
+
 public readonly record struct PaintDesc(
     ColorF Color,
     PaintStyle Style = PaintStyle.Fill,
     float StrokeWidth = 1.0f,
     BlendMode BlendMode = BlendMode.SourceOver,
-    bool AntiAlias = true);
+    bool AntiAlias = true,
+    StrokeCapKind StrokeCap = StrokeCapKind.Butt,
+    StrokeJoinKind StrokeJoin = StrokeJoinKind.Miter,
+    float MiterLimit = 10.0f);
 
 public enum ClipOp : uint
 {
@@ -73,12 +122,14 @@ public interface IDisplayListBuilder : IDisposable
     void Transform(in Matrix3x2F matrix);
     void ClipRect(in RectF rect, ClipOp op = ClipOp.Intersect);
     void ClipRoundedRect(in RoundedRectF rrect, ClipOp op = ClipOp.Intersect);
+    void ClipPath(ReadOnlySpan<PathVerb> verbs, FillRuleKind fillRule, ClipOp op = ClipOp.Intersect) { }
 
     void Clear(in ColorF color);
     void DrawRect(in RectF rect, in PaintDesc paint);
     void DrawRoundedRect(in RoundedRectF rrect, in PaintDesc paint);
     void DrawLine(in PointF p0, in PointF p1, in PaintDesc paint);
     void DrawPath(PathId path, in PaintDesc paint);
+    void DrawPath(ReadOnlySpan<PathVerb> verbs, FillRuleKind fillRule, in PaintDesc paint) { }
     void DrawImage(ImageId image, in RectF srcRect, in RectF dstRect, float opacity);
     void DrawGlyphRun(in GlyphRunDesc glyphRun, in PaintDesc paint);
 

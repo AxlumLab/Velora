@@ -310,6 +310,7 @@ impl RenderSubsystem {
             DisplayListCommand::DrawPath {
                 path_id,
                 ops,
+                fill_rule: 0,
                 paint,
             },
         )
@@ -493,6 +494,7 @@ mod tests {
             _pad0: 0,
             _pad1: 0,
             _pad2: 0,
+            ..Default::default()
         };
 
         assert_eq!(
@@ -618,6 +620,7 @@ mod tests {
             _pad0: 0,
             _pad1: 0,
             _pad2: 0,
+            ..Default::default()
         };
         assert_eq!(
             render.push_draw_path(builder_id, path_id, green),
@@ -678,6 +681,7 @@ mod tests {
             _pad0: 0,
             _pad1: 0,
             _pad2: 0,
+            ..Default::default()
         };
         assert_eq!(
             render.push_command(builder_id, DisplayListCommand::Clear(black)),

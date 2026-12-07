@@ -22,6 +22,14 @@ pub const OP_DRAW_LINE: u8 = 12;
 pub const OP_DRAW_PATH: u8 = 13;
 pub const OP_DRAW_IMAGE: u8 = 14;
 pub const OP_DRAW_GLYPH_RUN: u8 = 15;
+pub const OP_DRAW_INLINE_PATH: u8 = 16;
+pub const OP_CLIP_PATH: u8 = 17;
+
+pub const PATH_VERB_MOVE_TO: u8 = 0;
+pub const PATH_VERB_LINE_TO: u8 = 1;
+pub const PATH_VERB_QUAD_TO: u8 = 2;
+pub const PATH_VERB_CUBIC_TO: u8 = 3;
+pub const PATH_VERB_CLOSE: u8 = 4;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum PathOp {
@@ -30,6 +38,12 @@ pub enum PathOp {
         y: f32,
     },
     LineTo {
+        x: f32,
+        y: f32,
+    },
+    QuadTo {
+        cp_x: f32,
+        cp_y: f32,
         x: f32,
         y: f32,
     },
@@ -91,7 +105,13 @@ pub enum DisplayListCommand {
     DrawPath {
         path_id: u64,
         ops: Vec<PathOp>,
+        fill_rule: u32,
         paint: NativePaintDesc,
+    },
+    ClipPath {
+        ops: Vec<PathOp>,
+        fill_rule: u32,
+        clip_op: u32,
     },
     DrawImage {
         image_id: u64,
@@ -251,7 +271,45 @@ impl<'a> BatchCursor<'a> {
             _pad0: self.read_u8()?,
             _pad1: self.read_u8()?,
             _pad2: self.read_u8()?,
+            stroke_cap: self.read_u32()?,
+            stroke_join: self.read_u32()?,
+            miter_limit: self.read_f32()?,
         })
+    }
+
+    fn read_path_ops(&mut self, count: usize) -> Result<Vec<PathOp>, WpfResult> {
+        let mut ops = Vec::with_capacity(count.min(1024));
+        for _ in 0..count {
+            let kind = self.read_u8()?;
+            let op = match kind {
+                PATH_VERB_MOVE_TO => PathOp::MoveTo {
+                    x: self.read_f32()?,
+                    y: self.read_f32()?,
+                },
+                PATH_VERB_LINE_TO => PathOp::LineTo {
+                    x: self.read_f32()?,
+                    y: self.read_f32()?,
+                },
+                PATH_VERB_QUAD_TO => PathOp::QuadTo {
+                    cp_x: self.read_f32()?,
+                    cp_y: self.read_f32()?,
+                    x: self.read_f32()?,
+                    y: self.read_f32()?,
+                },
+                PATH_VERB_CUBIC_TO => PathOp::CubicTo {
+                    cp1_x: self.read_f32()?,
+                    cp1_y: self.read_f32()?,
+                    cp2_x: self.read_f32()?,
+                    cp2_y: self.read_f32()?,
+                    x: self.read_f32()?,
+                    y: self.read_f32()?,
+                },
+                PATH_VERB_CLOSE => PathOp::Close,
+                _ => return Err(WpfResult::InvalidArgument),
+            };
+            ops.push(op);
+        }
+        Ok(ops)
     }
 
     fn read_glyph(&mut self) -> Result<NativePositionedGlyph, WpfResult> {
@@ -348,7 +406,31 @@ where
                 commands.push(DisplayListCommand::DrawPath {
                     path_id,
                     ops,
+                    fill_rule: 0,
                     paint,
+                });
+            }
+            OP_DRAW_INLINE_PATH => {
+                let fill_rule = cursor.read_u32()?;
+                let paint = cursor.read_paint()?;
+                let verb_count = cursor.read_u32()? as usize;
+                let ops = cursor.read_path_ops(verb_count)?;
+                commands.push(DisplayListCommand::DrawPath {
+                    path_id: 0,
+                    ops,
+                    fill_rule,
+                    paint,
+                });
+            }
+            OP_CLIP_PATH => {
+                let fill_rule = cursor.read_u32()?;
+                let clip_op = cursor.read_u32()?;
+                let verb_count = cursor.read_u32()? as usize;
+                let ops = cursor.read_path_ops(verb_count)?;
+                commands.push(DisplayListCommand::ClipPath {
+                    ops,
+                    fill_rule,
+                    clip_op,
                 });
             }
             OP_DRAW_IMAGE => {
@@ -421,6 +503,9 @@ mod tests {
         push_f32(buf, 1.5);
         push_u32(buf, 0);
         buf.extend_from_slice(&[1, 0, 0, 0]);
+        push_u32(buf, 0);
+        push_u32(buf, 0);
+        push_f32(buf, 10.0);
     }
 
     #[test]

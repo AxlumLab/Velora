@@ -30,7 +30,8 @@ use crate::render::impeller_ffi::{
     ImpellerBlendMode, ImpellerClipOperation, ImpellerColor, ImpellerColorSpace, ImpellerContext,
     ImpellerDisplayListBuilder, ImpellerDrawStyle, ImpellerFillType, ImpellerISize,
     ImpellerMapping, ImpellerMatrix, ImpellerPath, ImpellerPixelFormat, ImpellerPoint,
-    ImpellerRect, ImpellerRoundingRadii, ImpellerSurface as RawImpellerSurface, ImpellerTexture,
+    ImpellerRect, ImpellerRoundingRadii, ImpellerStrokeCap, ImpellerStrokeJoin,
+    ImpellerSurface as RawImpellerSurface, ImpellerTexture,
     ImpellerTextureDescriptor, ImpellerTextureSampling,
 };
 use crate::render::{RenderResources, RenderSurfaceBackend};
@@ -588,6 +589,19 @@ fn encode_display_list(
                 let op = to_impeller_clip_op(*clip_op);
                 (api.dl_builder_clip_rounded_rect)(builder, &r, &radii, op);
             },
+            DisplayListCommand::ClipPath {
+                ops,
+                fill_rule,
+                clip_op,
+            } => {
+                let path = build_impeller_path(api, ops, *fill_rule);
+                if !path.is_null() {
+                    unsafe {
+                        (api.dl_builder_clip_path)(builder, path, to_impeller_clip_op(*clip_op));
+                        (api.path_release)(path);
+                    }
+                }
+            }
             DisplayListCommand::Clear(color) => unsafe {
                 let paint = (api.paint_new)();
                 if !paint.is_null() {
@@ -625,8 +639,13 @@ fn encode_display_list(
                     (api.paint_release)(imp_paint);
                 }
             },
-            DisplayListCommand::DrawPath { path_id, ops, paint } => {
-                draw_path_impeller(api, builder, cache, *path_id, ops, *paint);
+            DisplayListCommand::DrawPath {
+                path_id,
+                ops,
+                fill_rule,
+                paint,
+            } => {
+                draw_path_impeller(api, builder, cache, *path_id, ops, *fill_rule, *paint);
             }
             DisplayListCommand::DrawImage {
                 image_id,
@@ -672,7 +691,7 @@ fn encode_display_list(
     }
 }
 
-fn build_impeller_path(api: &ImpellerApi, ops: &[PathOp]) -> ImpellerPath {
+fn build_impeller_path(api: &ImpellerApi, ops: &[PathOp], fill_rule: u32) -> ImpellerPath {
     let pb = unsafe { (api.path_builder_new)() };
     if pb.is_null() {
         return std::ptr::null_mut();
@@ -686,6 +705,11 @@ fn build_impeller_path(api: &ImpellerApi, ops: &[PathOp]) -> ImpellerPath {
             PathOp::LineTo { x, y } => unsafe {
                 let pt = ImpellerPoint { x, y };
                 (api.path_builder_line_to)(pb, &pt);
+            },
+            PathOp::QuadTo { cp_x, cp_y, x, y } => unsafe {
+                let cp = ImpellerPoint { x: cp_x, y: cp_y };
+                let end = ImpellerPoint { x, y };
+                (api.path_builder_quadratic_curve_to)(pb, &cp, &end);
             },
             PathOp::CubicTo {
                 cp1_x,
@@ -705,7 +729,12 @@ fn build_impeller_path(api: &ImpellerApi, ops: &[PathOp]) -> ImpellerPath {
             },
         }
     }
-    let path = unsafe { (api.path_builder_copy_path_new)(pb, ImpellerFillType::NonZero) };
+    let fill_type = if fill_rule == 1 {
+        ImpellerFillType::Odd
+    } else {
+        ImpellerFillType::NonZero
+    };
+    let path = unsafe { (api.path_builder_copy_path_new)(pb, fill_type) };
     unsafe { (api.path_builder_release)(pb) };
     path
 }
@@ -716,6 +745,7 @@ fn draw_path_impeller(
     cache: &mut ImpellerResourceCache,
     path_id: u64,
     ops: &[PathOp],
+    fill_rule: u32,
     paint: NativePaintDesc,
 ) {
     if ops.is_empty() {
@@ -731,7 +761,7 @@ fn draw_path_impeller(
             if cache.paths.len() >= MAX_CACHED_PATHS {
                 cache.clear_paths(api);
             }
-            let built = build_impeller_path(api, ops);
+            let built = build_impeller_path(api, ops, fill_rule);
             if !built.is_null() {
                 cache.paths.insert(path_id, built);
             }
@@ -740,7 +770,7 @@ fn draw_path_impeller(
             unsafe { (api.dl_builder_draw_path)(builder, cached, imp_paint) };
         }
     } else {
-        let built = build_impeller_path(api, ops);
+        let built = build_impeller_path(api, ops, fill_rule);
         if !built.is_null() {
             unsafe {
                 (api.dl_builder_draw_path)(builder, built, imp_paint);
@@ -1020,10 +1050,38 @@ fn create_impeller_paint(
         (api.paint_set_draw_style)(paint, style);
         if style == ImpellerDrawStyle::Stroke {
             (api.paint_set_stroke_width)(paint, desc.stroke_width.max(0.0));
+            (api.paint_set_stroke_cap)(paint, to_impeller_stroke_cap(desc.stroke_cap));
+            (api.paint_set_stroke_join)(paint, to_impeller_stroke_join(desc.stroke_join));
+            (api.paint_set_stroke_miter)(
+                paint,
+                if desc.miter_limit > 0.0 {
+                    desc.miter_limit
+                } else {
+                    10.0
+                },
+            );
         }
         (api.paint_set_blend_mode)(paint, to_impeller_blend_mode(desc.blend_mode));
     }
     paint
+}
+
+#[inline]
+fn to_impeller_stroke_cap(cap: u32) -> ImpellerStrokeCap {
+    match cap {
+        1 => ImpellerStrokeCap::Round,
+        2 => ImpellerStrokeCap::Square,
+        _ => ImpellerStrokeCap::Butt,
+    }
+}
+
+#[inline]
+fn to_impeller_stroke_join(join: u32) -> ImpellerStrokeJoin {
+    match join {
+        1 => ImpellerStrokeJoin::Round,
+        2 => ImpellerStrokeJoin::Bevel,
+        _ => ImpellerStrokeJoin::Miter,
+    }
 }
 
 #[inline]
@@ -1155,6 +1213,7 @@ mod tests {
             _pad0: 0,
             _pad1: 0,
             _pad2: 0,
+            ..Default::default()
         };
 
         let dl = DisplayList {
@@ -1261,6 +1320,7 @@ mod tests {
                         },
                         PathOp::Close,
                     ],
+                    fill_rule: 0,
                     paint,
                 },
                 DisplayListCommand::DrawImage {
@@ -1579,6 +1639,7 @@ mod tests {
                             _pad0: 0,
                             _pad1: 0,
                             _pad2: 0,
+                            ..Default::default()
                         },
                     },
                 ],

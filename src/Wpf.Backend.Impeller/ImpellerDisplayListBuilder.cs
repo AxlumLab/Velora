@@ -28,6 +28,9 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
     private const byte OpDrawPath = 13;
     private const byte OpDrawImage = 14;
     private const byte OpDrawGlyphRun = 15;
+    private const byte OpDrawInlinePath = 16;
+    private const byte OpClipPath = 17;
+    private const int PaintByteSize = 44;
 
     private readonly ImpellerPlatformHost _host;
     private byte[]? _buffer;
@@ -118,6 +121,20 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
         WriteUInt32Unsafe((uint)op);
     }
 
+    public void ClipPath(ReadOnlySpan<PathVerb> verbs, FillRuleKind fillRule, ClipOp op = ClipOp.Intersect)
+    {
+        EnsureActive();
+        if (verbs.IsEmpty) return;
+
+        var maxBytes = checked(1 + 4 + 4 + 4 + verbs.Length * 25);
+        EnsureCapacity(maxBytes);
+        WriteByteUnsafe(OpClipPath);
+        WriteUInt32Unsafe((uint)fillRule);
+        WriteUInt32Unsafe((uint)op);
+        WriteUInt32Unsafe((uint)verbs.Length);
+        WritePathVerbsUnsafe(verbs);
+    }
+
     public void Clear(in ColorF color)
     {
         EnsureActive();
@@ -129,7 +146,7 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
     public void DrawRect(in RectF rect, in PaintDesc paint)
     {
         EnsureActive();
-        EnsureCapacity(1 + 16 + 32);
+        EnsureCapacity(1 + 16 + PaintByteSize);
         WriteByteUnsafe(OpDrawRect);
         WriteRectUnsafe(in rect);
         WritePaintUnsafe(in paint);
@@ -138,7 +155,7 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
     public void DrawRoundedRect(in RoundedRectF rrect, in PaintDesc paint)
     {
         EnsureActive();
-        EnsureCapacity(1 + 48 + 32);
+        EnsureCapacity(1 + 48 + PaintByteSize);
         WriteByteUnsafe(OpDrawRoundedRect);
         WriteRoundedRectUnsafe(in rrect);
         WritePaintUnsafe(in paint);
@@ -147,7 +164,7 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
     public void DrawLine(in PointF p0, in PointF p1, in PaintDesc paint)
     {
         EnsureActive();
-        EnsureCapacity(1 + 8 + 8 + 32);
+        EnsureCapacity(1 + 8 + 8 + PaintByteSize);
         WriteByteUnsafe(OpDrawLine);
         WriteSingleUnsafe(p0.X);
         WriteSingleUnsafe(p0.Y);
@@ -159,10 +176,24 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
     public void DrawPath(PathId path, in PaintDesc paint)
     {
         EnsureActive();
-        EnsureCapacity(1 + 8 + 32);
+        EnsureCapacity(1 + 8 + PaintByteSize);
         WriteByteUnsafe(OpDrawPath);
         WriteUInt64Unsafe(path.Value);
         WritePaintUnsafe(in paint);
+    }
+
+    public void DrawPath(ReadOnlySpan<PathVerb> verbs, FillRuleKind fillRule, in PaintDesc paint)
+    {
+        EnsureActive();
+        if (verbs.IsEmpty) return;
+
+        var maxBytes = checked(1 + 4 + PaintByteSize + 4 + verbs.Length * 25);
+        EnsureCapacity(maxBytes);
+        WriteByteUnsafe(OpDrawInlinePath);
+        WriteUInt32Unsafe((uint)fillRule);
+        WritePaintUnsafe(in paint);
+        WriteUInt32Unsafe((uint)verbs.Length);
+        WritePathVerbsUnsafe(verbs);
     }
 
     public void DrawImage(ImageId image, in RectF srcRect, in RectF dstRect, float opacity)
@@ -182,7 +213,7 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
         var glyphs = glyphRun.Glyphs.Span;
         var count = glyphs.Length;
         var glyphBytes = checked(count * 16);
-        EnsureCapacity(checked(1 + 8 + 4 + 4 + 4 + 32 + 4 + glyphBytes));
+        EnsureCapacity(checked(1 + 8 + 4 + 4 + 4 + PaintByteSize + 4 + glyphBytes));
 
         WriteByteUnsafe(OpDrawGlyphRun);
         WriteUInt64Unsafe(glyphRun.FontFace.Value);
@@ -314,5 +345,41 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
         WriteByteUnsafe(0);
         WriteByteUnsafe(0);
         WriteByteUnsafe(0);
+        WriteUInt32Unsafe((uint)p.StrokeCap);
+        WriteUInt32Unsafe((uint)p.StrokeJoin);
+        WriteSingleUnsafe(p.MiterLimit);
+    }
+
+    private void WritePathVerbsUnsafe(ReadOnlySpan<PathVerb> verbs)
+    {
+        for (var i = 0; i < verbs.Length; i++)
+        {
+            ref readonly var v = ref verbs[i];
+            WriteByteUnsafe((byte)v.Kind);
+            switch (v.Kind)
+            {
+                case PathVerbKind.MoveTo:
+                case PathVerbKind.LineTo:
+                    WriteSingleUnsafe(v.X0);
+                    WriteSingleUnsafe(v.Y0);
+                    break;
+                case PathVerbKind.QuadTo:
+                    WriteSingleUnsafe(v.X0);
+                    WriteSingleUnsafe(v.Y0);
+                    WriteSingleUnsafe(v.X1);
+                    WriteSingleUnsafe(v.Y1);
+                    break;
+                case PathVerbKind.CubicTo:
+                    WriteSingleUnsafe(v.X0);
+                    WriteSingleUnsafe(v.Y0);
+                    WriteSingleUnsafe(v.X1);
+                    WriteSingleUnsafe(v.Y1);
+                    WriteSingleUnsafe(v.X2);
+                    WriteSingleUnsafe(v.Y2);
+                    break;
+                case PathVerbKind.Close:
+                    break;
+            }
+        }
     }
 }

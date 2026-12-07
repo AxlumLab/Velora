@@ -4,6 +4,7 @@
 #if WPF_XPLAT
 #nullable enable
 
+using System.Runtime.InteropServices;
 using Wpf.Platform.Rendering;
 
 namespace System.Windows.Media.Xplat;
@@ -85,10 +86,29 @@ public static class XplatVisualRenderer
             var clip = visual.VisualClip;
             if (clip != null)
             {
-                if (clip is RectangleGeometry rg && (rg.RadiusX > 0 || rg.RadiusY > 0))
-                    builder.ClipRoundedRect(
-                        XplatDrawingContext.ToRoundedRectF(rg.Rect, rg.RadiusX, rg.RadiusY));
-                else if (!clip.Bounds.IsEmpty) builder.ClipRect(XplatDrawingContext.ToRectF(clip.Bounds));
+                if (clip is RectangleGeometry rg)
+                {
+                    if (rg.RadiusX > 0 || rg.RadiusY > 0)
+                        builder.ClipRoundedRect(
+                            XplatDrawingContext.ToRoundedRectF(rg.Rect, rg.RadiusX, rg.RadiusY));
+                    else
+                        builder.ClipRect(XplatDrawingContext.ToRectF(rg.Rect));
+                }
+                else
+                {
+                    var path = clip as PathGeometry ?? PathGeometry.CreateFromGeometry(clip);
+                    if (path is not null)
+                    {
+                        var verbs = new List<PathVerb>();
+                        if (XplatDrawingContext.TryBuildPathVerbs(path, verbs))
+                        {
+                            var fillRule = path.FillRule == FillRule.EvenOdd
+                                ? FillRuleKind.EvenOdd
+                                : FillRuleKind.NonZero;
+                            builder.ClipPath(CollectionsMarshal.AsSpan(verbs), fillRule);
+                        }
+                    }
+                }
             }
 
             var pushedOpacityLayer = opacity < 1.0;

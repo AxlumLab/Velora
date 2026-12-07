@@ -682,6 +682,7 @@ mod tests {
                             _pad0: 0,
                             _pad1: 0,
                             _pad2: 0,
+                            ..Default::default()
                         },
                     },
                 );
