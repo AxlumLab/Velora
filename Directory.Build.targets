@@ -148,9 +148,10 @@
     <PropertyGroup>
         <_VeloraShimRustProfile Condition="'$(Configuration)' == 'Release'">release</_VeloraShimRustProfile>
         <_VeloraShimRustProfile Condition="'$(_VeloraShimRustProfile)' == ''">debug</_VeloraShimRustProfile>
-        <_VeloraWin32ShimLibName Condition="$([MSBuild]::IsOSPlatform('Linux'))">libvelora_win32_shim.so</_VeloraWin32ShimLibName>
-        <_VeloraWin32ShimLibName Condition="$([MSBuild]::IsOSPlatform('OSX'))">libvelora_win32_shim.dylib</_VeloraWin32ShimLibName>
-        <_VeloraWin32ShimLibPath>$(MSBuildThisFileDirectory)backend\velora-win32-shim\target\$(_VeloraShimRustProfile)\$(_VeloraWin32ShimLibName)</_VeloraWin32ShimLibPath>
+        <_VeloraWin32ShimLibName Condition="$([MSBuild]::IsOSPlatform('Linux'))">libvelora.so</_VeloraWin32ShimLibName>
+        <_VeloraWin32ShimLibName Condition="$([MSBuild]::IsOSPlatform('OSX'))">libvelora.dylib</_VeloraWin32ShimLibName>
+        <_VeloraWin32ShimLibName Condition="$([MSBuild]::IsOSPlatform('Windows'))">velora.dll</_VeloraWin32ShimLibName>
+        <_VeloraWin32ShimLibPath>$(MSBuildThisFileDirectory)backend\target\$(_VeloraShimRustProfile)\$(_VeloraWin32ShimLibName)</_VeloraWin32ShimLibPath>
     </PropertyGroup>
 
     <Target Name="CopyVeloraWin32ShimNativeLibrary"

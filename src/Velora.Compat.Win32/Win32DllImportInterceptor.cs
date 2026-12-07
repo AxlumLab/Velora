@@ -8,7 +8,7 @@ namespace Velora.Compat.Win32;
 
 public static class Win32DllImportInterceptor
 {
-    private const string ShimLibraryName = "velora_win32_shim";
+    private const string ShimLibraryName = "velora";
 
     private static readonly FrozenSet<string> Win32DllWhitelist = FrozenSet.ToFrozenSet(
     [
@@ -106,7 +106,11 @@ public static class Win32DllImportInterceptor
 
     private static bool TryLoadFromBaseDirectory(out nint handle)
     {
-        var fileName = OperatingSystem.IsMacOS() ? "libvelora_win32_shim.dylib" : "libvelora_win32_shim.so";
+        var fileName = OperatingSystem.IsMacOS()
+            ? "libvelora.dylib"
+            : OperatingSystem.IsWindows()
+                ? "velora.dll"
+                : "libvelora.so";
         var candidate = Path.Combine(AppContext.BaseDirectory, fileName);
         if (File.Exists(candidate) && NativeLibrary.TryLoad(candidate, out handle))
         {

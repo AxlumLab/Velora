@@ -83,7 +83,7 @@ public sealed class Win32ShimAuditTests(ITestOutputHelper output)
         Assert.NotEmpty(imports);
 
         var shimPath = FindShimLibraryPath(repoRoot);
-        Assert.True(File.Exists(shimPath), $"Expected velora_win32_shim at '{shimPath}'.");
+        Assert.True(File.Exists(shimPath), $"Expected unified libvelora at '{shimPath}'.");
         Assert.True(NativeLibrary.TryLoad(shimPath, out var shimHandle), $"Failed to load '{shimPath}'.");
 
         try
@@ -248,14 +248,18 @@ public sealed class Win32ShimAuditTests(ITestOutputHelper output)
 
     private static string FindShimLibraryPath(string repoRoot)
     {
-        var libName = OperatingSystem.IsMacOS() ? "libvelora_win32_shim.dylib" : "libvelora_win32_shim.so";
+        var libName = OperatingSystem.IsMacOS()
+            ? "libvelora.dylib"
+            : OperatingSystem.IsWindows()
+                ? "velora.dll"
+                : "libvelora.so";
         var local = Path.Combine(AppContext.BaseDirectory, libName);
         if (File.Exists(local))
         {
             return local;
         }
 
-        return Path.Combine(repoRoot, "backend", "velora-win32-shim", "target", "debug", libName);
+        return Path.Combine(repoRoot, "backend", "target", "debug", libName);
     }
 
     private static string FindRepoRoot()

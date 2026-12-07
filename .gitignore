@@ -6,6 +6,7 @@ obj/
 .vs/
 
 # Rust
+backend/target/
 backend/wpf-impeller-backend/target/
 backend/velora-win32-shim/target/
 **/*.rs.bk

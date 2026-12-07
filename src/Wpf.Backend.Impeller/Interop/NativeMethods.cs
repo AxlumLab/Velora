@@ -4,7 +4,7 @@ namespace Wpf.Backend.Impeller.Interop;
 
 public static partial class NativeMethods
 {
-    public const string LibraryName = "wpf_impeller_backend";
+    public const string LibraryName = "velora";
 
     // --- Lifecycle & Memory ---
 

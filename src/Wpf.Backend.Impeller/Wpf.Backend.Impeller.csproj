@@ -5,10 +5,10 @@
         <_RustProfile Condition="'$(Configuration)' == 'Release'">release</_RustProfile>
         <_RustProfile Condition="'$(_RustProfile)' == ''">debug</_RustProfile>
         <_CargoReleaseFlag Condition="'$(Configuration)' == 'Release'">--release</_CargoReleaseFlag>
-        <_NativeImpellerLibName Condition="$([MSBuild]::IsOSPlatform('Linux'))">libwpf_impeller_backend.so</_NativeImpellerLibName>
-        <_NativeImpellerLibName Condition="$([MSBuild]::IsOSPlatform('OSX'))">libwpf_impeller_backend.dylib</_NativeImpellerLibName>
-        <_NativeImpellerLibName Condition="$([MSBuild]::IsOSPlatform('Windows'))">wpf_impeller_backend.dll</_NativeImpellerLibName>
-        <_NativeImpellerLibPath>$(MSBuildThisFileDirectory)..\..\backend\wpf-impeller-backend\target\$(_RustProfile)\$(_NativeImpellerLibName)</_NativeImpellerLibPath>
+        <_NativeImpellerLibName Condition="$([MSBuild]::IsOSPlatform('Linux'))">libvelora.so</_NativeImpellerLibName>
+        <_NativeImpellerLibName Condition="$([MSBuild]::IsOSPlatform('OSX'))">libvelora.dylib</_NativeImpellerLibName>
+        <_NativeImpellerLibName Condition="$([MSBuild]::IsOSPlatform('Windows'))">velora.dll</_NativeImpellerLibName>
+        <_NativeImpellerLibPath>$(MSBuildThisFileDirectory)..\..\backend\target\$(_RustProfile)\$(_NativeImpellerLibName)</_NativeImpellerLibPath>
     </PropertyGroup>
 
     <ItemGroup>
@@ -25,6 +25,6 @@
 
     <Target Name="EnsureNativeImpellerLibrary" BeforeTargets="Build">
         <Error Condition="'$(_NativeImpellerLibName)' != '' and !Exists('$(_NativeImpellerLibPath)')"
-               Text="Native library '$(_NativeImpellerLibPath)' was not found. Build the Rust backend first: cd backend/wpf-impeller-backend &amp;&amp; cargo build$(_CargoReleaseFlag)"/>
+               Text="Native library '$(_NativeImpellerLibPath)' was not found. Build the Rust workspace first: cd backend &amp;&amp; cargo build$(_CargoReleaseFlag)"/>
     </Target>
 </Project>

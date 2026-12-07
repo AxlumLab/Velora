@@ -1979,6 +1979,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c6f5d3c3b1bf09027a88a6bc961fc00497d651009560b5463668dc81b0fa87a8"
 
 [[package]]
+name = "velora"
+version = "0.1.0"
+dependencies = [
+ "velora-win32-shim",
+ "wpf-impeller-backend",
+]
+
+[[package]]
+name = "velora-win32-shim"
+version = "0.1.0"
+dependencies = [
+ "tracing",
+]
+
+[[package]]
 name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"

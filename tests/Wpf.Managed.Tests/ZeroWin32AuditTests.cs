@@ -50,7 +50,7 @@ public sealed class ZeroWin32AuditTests
         var imports = ReadMethodImports(backendPath!);
         Assert.NotEmpty(imports);
         foreach (var import in imports)
-            Assert.StartsWith("wpf_impeller_backend!", import, StringComparison.OrdinalIgnoreCase);
+            Assert.StartsWith("velora!", import, StringComparison.OrdinalIgnoreCase);
     }
 
     public static IEnumerable<object[]> GetManagedAssemblyNames()

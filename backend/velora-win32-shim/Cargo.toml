@@ -6,7 +6,7 @@ description = "Cross-platform Win32 P/Invoke compatibility shim for third-party 
 
 [lib]
 name = "velora_win32_shim"
-crate-type = ["cdylib", "rlib"]
+crate-type = ["rlib"]
 
 [dependencies]
 tracing = "0.1"
