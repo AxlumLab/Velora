@@ -14,11 +14,13 @@ public static class XplatVisualRenderer
         Visual? rootVisual,
         IRenderBackend renderBackend,
         SurfaceId surfaceId,
-        ColorF? clearColor = null)
+        ColorF? clearColor = null,
+        float dpiScaleX = 1.0f,
+        float dpiScaleY = 1.0f)
     {
         ArgumentNullException.ThrowIfNull(renderBackend);
 
-        var displayList = RenderToDisplayList(rootVisual, renderBackend, clearColor);
+        var displayList = RenderToDisplayList(rootVisual, renderBackend, clearColor, dpiScaleX, dpiScaleY);
         try
         {
             renderBackend.Present(surfaceId, displayList);
@@ -32,14 +34,32 @@ public static class XplatVisualRenderer
     public static DisplayListId RenderToDisplayList(
         Visual? rootVisual,
         IRenderBackend renderBackend,
-        ColorF? clearColor = null)
+        ColorF? clearColor = null,
+        float dpiScaleX = 1.0f,
+        float dpiScaleY = 1.0f)
     {
         ArgumentNullException.ThrowIfNull(renderBackend);
 
         using var builder = renderBackend.CreateDisplayListBuilder();
         if (clearColor.HasValue) builder.Clear(clearColor.Value);
 
-        if (rootVisual is not null) RenderVisual(rootVisual, builder);
+        if (rootVisual is not null)
+        {
+            var hasDpiScale = dpiScaleX > 0f && dpiScaleY > 0f && (dpiScaleX != 1f || dpiScaleY != 1f);
+            if (hasDpiScale)
+            {
+                builder.Save();
+                builder.Scale(dpiScaleX, dpiScaleY);
+            }
+            try
+            {
+                RenderVisual(rootVisual, builder);
+            }
+            finally
+            {
+                if (hasDpiScale) builder.Restore();
+            }
+        }
 
         return builder.Build();
     }

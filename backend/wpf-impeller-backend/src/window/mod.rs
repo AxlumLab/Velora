@@ -695,8 +695,15 @@ impl ApplicationHandler<UserEvent> for WpfAppHandler<'_> {
                 *guard = modifiers_to_bitmask(new_mods.state());
             }
             WindowEvent::CursorMoved { position, .. } => {
-                let x = position.x as f32;
-                let y = position.y as f32;
+                let scale = self
+                    .subsystem
+                    .get_winit_window(window_id)
+                    .map(|w| w.scale_factor() as f32)
+                    .filter(|s| *s > 0.0 && s.is_finite())
+                    .unwrap_or(1.0);
+                // PointerInputEvent X/Y are always logical DIPs.
+                let x = position.x as f32 / scale;
+                let y = position.y as f32 / scale;
                 {
                     let mut pos_map = self
                         .subsystem

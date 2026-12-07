@@ -30,6 +30,11 @@ public enum KeyModifiers : uint
     Super = 1 << 3
 }
 
+/// <summary>
+/// Platform-neutral pointer input event.
+/// <para><see cref="X"/> and <see cref="Y"/> are in logical DIPs (device-independent pixels).</para>
+/// <para><see cref="WheelDeltaX"/> and <see cref="WheelDeltaY"/> are in scroll lines.</para>
+/// </summary>
 public readonly record struct PointerInputEvent(
     PointerEventKind Kind,
     PointerButton Button,

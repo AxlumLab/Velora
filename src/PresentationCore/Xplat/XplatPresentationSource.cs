@@ -379,7 +379,7 @@ public sealed class XplatPresentationSource : PresentationSource, IWindowEventSi
         UpdateRootLayoutIfNeeded();
         var t1 = s_perfLog ? Stopwatch.GetTimestamp() : 0;
 
-        XplatVisualRenderer.RenderRoot(_rootVisual, _renderBackend, SurfaceId, ClearColor);
+        XplatVisualRenderer.RenderRoot(_rootVisual, _renderBackend, SurfaceId, ClearColor, _dpiScaleX, _dpiScaleY);
 
         if (s_perfLog)
         {
