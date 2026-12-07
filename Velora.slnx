@@ -16,6 +16,7 @@
         <Project Path="src/PresentationFramework/PresentationFramework.csproj"/>
         <Project Path="src/System.Windows.Primitives/System.Windows.Primitives.csproj"/>
         <Project Path="src/System.Xaml/System.Xaml.csproj"/>
+        <Project Path="src/Velora.Compat.Win32/Velora.Compat.Win32.csproj"/>
         <Project Path="src/Velora.Xaml.Generator/Velora.Xaml.Generator.csproj"/>
         <Project Path="src/WindowsBase/WindowsBase.csproj"/>
         <Project Path="src/Wpf.Backend.Impeller/Wpf.Backend.Impeller.csproj"/>

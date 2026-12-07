@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <RootNamespace>Velora.Compat.Win32</RootNamespace>
+        <AssemblyName>Velora.Compat.Win32</AssemblyName>
+    </PropertyGroup>
+</Project>

@@ -144,4 +144,20 @@
             <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase'"/>
         </ItemGroup>
     </Target>
+
+    <PropertyGroup>
+        <_VeloraShimRustProfile Condition="'$(Configuration)' == 'Release'">release</_VeloraShimRustProfile>
+        <_VeloraShimRustProfile Condition="'$(_VeloraShimRustProfile)' == ''">debug</_VeloraShimRustProfile>
+        <_VeloraWin32ShimLibName Condition="$([MSBuild]::IsOSPlatform('Linux'))">libvelora_win32_shim.so</_VeloraWin32ShimLibName>
+        <_VeloraWin32ShimLibName Condition="$([MSBuild]::IsOSPlatform('OSX'))">libvelora_win32_shim.dylib</_VeloraWin32ShimLibName>
+        <_VeloraWin32ShimLibPath>$(MSBuildThisFileDirectory)backend\velora-win32-shim\target\$(_VeloraShimRustProfile)\$(_VeloraWin32ShimLibName)</_VeloraWin32ShimLibPath>
+    </PropertyGroup>
+
+    <Target Name="CopyVeloraWin32ShimNativeLibrary"
+            AfterTargets="CopyFilesToOutputDirectory"
+            Condition="'$(_VeloraWin32ShimLibName)' != '' and Exists('$(_VeloraWin32ShimLibPath)') and ('$(MSBuildProjectName)' == 'Velora.Compat.Win32' or Exists('$(OutDir)Velora.Compat.Win32.dll'))">
+        <Copy SourceFiles="$(_VeloraWin32ShimLibPath)"
+              DestinationFiles="$(OutDir)$(_VeloraWin32ShimLibName)"
+              SkipUnchangedFiles="true"/>
+    </Target>
 </Project>
