@@ -71,20 +71,32 @@ HelloWpfXplat_exit=124
 
 ## Phase 2：`Velora.Compat.Win32` + `velora-win32-shim`
 
-- **完成时间**：`<YYYY-MM-DD HH:MM>`
-- **Git Commit SHA**：`<commit-sha>`
+- **完成时间**：`2026-12-07 12:04`
+- **Git Commit SHA**：`746a6b5`
 
 ### 2.1 构建与测试
-- `backend/velora-win32-shim` (`cargo test && cargo build`)：exit `<>` | `passed: <>, failed: <>`
-- `dotnet test --filter "ZeroWin32AuditTests|Win32Shim"`：exit `<>` | `Total: <>, Passed: <>, Failed: <>`
+- `backend/velora-win32-shim` (`cargo test && cargo build`)：exit `0` | `passed: 2, failed: 0, ignored: 0`
+- `backend/wpf-impeller-backend` (`cargo test && cargo build`)：exit `0` | `passed: 31, failed: 0, ignored: 0`
+- `dotnet build Velora.slnx`：exit `0` | `254 Warning(s), 0 Error(s)`
+- `dotnet test Velora.slnx --no-build --filter "ZeroWin32AuditTests|Win32Shim" --verbosity normal`：exit `0` | `Total: 11, Passed: 11, Failed: 0, Skipped: 0`
+- `dotnet test Velora.slnx --no-build`：exit `0` | `Total: 52, Passed: 52, Failed: 0, Skipped: 0`（`Wpf.Backend.Tests`: `11/11`，`Wpf.Managed.Tests`: `41/41`）
 
 ### 2.2 `PEReader` 第三方库符号覆盖统计
-- Tier 1（真实语义映射）符号数：`<>`
-- Tier 2（`auto_stubs.rs` 告警兜底）符号数：`<>`
-- 未覆盖符号数：**必须为 `0`**
+- `velora-win32-shim` Tier 1（真实语义映射）导出符号数：`39`（其中命中 `SampleMusic`/`ModernWpf` 审计：`6`）
+- `velora-win32-shim` Tier 2（`auto_stubs.rs` 告警兜底）导出符号数：`15`（其中命中 `SampleMusic`/`ModernWpf` 审计：`11`）
+- 未覆盖符号数：**`0`**
 
 ```text
-<paste Win32ShimAuditTests verbatim output>
+[velora-win32-shim] stub called: user32!GetActiveWindow (returning 0)
+[velora-win32-shim] stub called: kernel32!GetCurrentPackageFullName (returning 15700)
+  已通过 Wpf.Managed.Tests.Win32ShimBehaviorTests.Win32PInvokes_ResolveThroughShimOnNonWindows_AndReturnExpectedValues [17 ms]
+  已通过 Wpf.Managed.Tests.Win32ShimAuditTests.SampleMusic_And_ModernWpf_Win32Imports_MustAllResolveInShim [17 ms]
+  标准输出消息:
+ Scanned assemblies (3): ModernWPF.dll, ModernWpf.dll, ModernWpf.Controls.dll
+ Total distinct Win32 imports: 17
+ Tier 1 covered: 6 (ntdll!RtlGetVersion, user32!GetMonitorInfo, user32!GetSystemMetrics, user32!GetWindowRect, user32!MonitorFromRect, user32!SetWindowPos)
+ Tier 2 covered: 11 (kernel32!GetCurrentPackageFullName, kernel32!GetModuleFileName, kernel32!SetProcessWorkingSetSize, shell32!ExtractIconEx, shell32!SHAppBarMessage, user32!ClientToScreen, user32!DestroyIcon, user32!FindWindow, user32!GetActiveWindow, user32!GetWindowPlacement, user32!ScreenToClient)
+ Missing symbols: 0
 ```
 
 ---
