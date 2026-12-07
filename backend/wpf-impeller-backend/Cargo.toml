@@ -18,6 +18,8 @@ impeller-sdk = []
 winit = "0.30"
 raw-window-handle = "0.6"
 softbuffer = "0.4"
+glutin = "0.32"
+glutin-winit = "0.5"
 
 # Text shaping, font discovery & glyph rasterization (replaces DirectWriteForwarder)
 swash = "0.2"

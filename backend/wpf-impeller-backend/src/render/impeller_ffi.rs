@@ -45,6 +45,10 @@ pub struct ImpellerPaint_ {
     _unused: [u8; 0],
 }
 #[repr(C)]
+pub struct ImpellerColorFilter_ {
+    _unused: [u8; 0],
+}
+#[repr(C)]
 pub struct ImpellerImageFilter_ {
     _unused: [u8; 0],
 }
@@ -69,6 +73,7 @@ pub type ImpellerContext = *mut ImpellerContext_;
 pub type ImpellerDisplayList = *mut ImpellerDisplayList_;
 pub type ImpellerDisplayListBuilder = *mut ImpellerDisplayListBuilder_;
 pub type ImpellerPaint = *mut ImpellerPaint_;
+pub type ImpellerColorFilter = *mut ImpellerColorFilter_;
 pub type ImpellerImageFilter = *mut ImpellerImageFilter_;
 pub type ImpellerPath = *mut ImpellerPath_;
 pub type ImpellerPathBuilder = *mut ImpellerPathBuilder_;
@@ -375,6 +380,13 @@ pub struct ImpellerApi {
         unsafe extern "C" fn(paint: ImpellerPaint, cap: ImpellerStrokeCap),
     pub paint_set_stroke_join:
         unsafe extern "C" fn(paint: ImpellerPaint, join: ImpellerStrokeJoin),
+    pub paint_set_color_filter:
+        unsafe extern "C" fn(paint: ImpellerPaint, color_filter: ImpellerColorFilter),
+    pub color_filter_create_blend_new: unsafe extern "C" fn(
+        color: *const ImpellerColor,
+        blend_mode: ImpellerBlendMode,
+    ) -> ImpellerColorFilter,
+    pub color_filter_release: unsafe extern "C" fn(color_filter: ImpellerColorFilter),
     pub path_builder_new: unsafe extern "C" fn() -> ImpellerPathBuilder,
     pub path_builder_release: unsafe extern "C" fn(builder: ImpellerPathBuilder),
     pub path_builder_move_to:
@@ -610,6 +622,10 @@ impl ImpellerApi {
             let paint_set_blend_mode = load_sym(&library, b"ImpellerPaintSetBlendMode\0")?;
             let paint_set_stroke_cap = load_sym(&library, b"ImpellerPaintSetStrokeCap\0")?;
             let paint_set_stroke_join = load_sym(&library, b"ImpellerPaintSetStrokeJoin\0")?;
+            let paint_set_color_filter = load_sym(&library, b"ImpellerPaintSetColorFilter\0")?;
+            let color_filter_create_blend_new =
+                load_sym(&library, b"ImpellerColorFilterCreateBlendNew\0")?;
+            let color_filter_release = load_sym(&library, b"ImpellerColorFilterRelease\0")?;
             let path_builder_new = load_sym(&library, b"ImpellerPathBuilderNew\0")?;
             let path_builder_release = load_sym(&library, b"ImpellerPathBuilderRelease\0")?;
             let path_builder_move_to = load_sym(&library, b"ImpellerPathBuilderMoveTo\0")?;
@@ -663,6 +679,9 @@ impl ImpellerApi {
                 paint_set_blend_mode,
                 paint_set_stroke_cap,
                 paint_set_stroke_join,
+                paint_set_color_filter,
+                color_filter_create_blend_new,
+                color_filter_release,
                 path_builder_new,
                 path_builder_release,
                 path_builder_move_to,
