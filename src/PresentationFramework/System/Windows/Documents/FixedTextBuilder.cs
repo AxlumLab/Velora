@@ -87,9 +87,7 @@ internal sealed class FixedTextBuilder
 
 
     internal FixedFlowMap FixedFlowMap { get; private set; }
-#if DEBUG
     internal FixedTextContainer FixedTextContainer { get; }
-#endif
 
 
     internal static bool AlwaysAdjacent(CultureInfo ci)

@@ -27,7 +27,9 @@ internal class MediaPlayerState
 
     private double _balance;
 
+#if !WPF_XPLAT
     private Helper _helper;
+#endif
 
     private MediaClock _mediaClock;
 
@@ -35,7 +37,9 @@ internal class MediaPlayerState
 
     private bool _muted;
 
+#if !WPF_XPLAT
     private SafeMediaHandle _nativeMedia;
+#endif
     private bool _paused;
 #if WPF_XPLAT
     private TimeSpan _position;
@@ -440,10 +444,12 @@ internal class MediaPlayerState
 #endif
     }
 
+#if !WPF_XPLAT
     ~MediaPlayerState()
     {
         if (_helper != null) AppDomain.CurrentDomain.ProcessExit -= _helper.ProcessExitHandler;
     }
+#endif
 
 
     internal event EventHandler<ExceptionEventArgs> MediaFailed
@@ -922,6 +928,7 @@ internal class MediaPlayerState
         _mediaOpenedHelper.InvokeEvents(sender, args);
     }
 
+#if !WPF_XPLAT
     private class Helper
     {
         private readonly WeakReference _nativeMedia;
@@ -945,4 +952,5 @@ internal class MediaPlayerState
             if (nativeMedia != null) MILMedia.ProcessExitHandler(nativeMedia);
         }
     }
+#endif
 }

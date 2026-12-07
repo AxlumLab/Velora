@@ -203,9 +203,7 @@ internal partial struct TextMetrics : ITextMetrics
 
         internal Brush DefaultTextDecorationsBrush { get; private set; }
 
-#if DEBUG
         internal FullTextState FullTextState { get; private set; }
-#endif
 
 
         ~FullTextLine()

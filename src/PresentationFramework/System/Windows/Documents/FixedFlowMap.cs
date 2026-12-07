@@ -79,9 +79,7 @@ internal sealed class FixedFlowMap
     // Get count of flow positions
     internal int FlowCount => FlowNodes.Count;
 
-#if DEBUG
     internal List<FlowNode> FlowNodes { get; private set; }
-#endif
 
 
     // Replace an existing FlowNode with a new set of FlowNode
