@@ -40,6 +40,20 @@ cargo test && cargo build
 cd ../..
 ```
 
+#### Impeller GPU Backend (`IMPELLER_LIB_DIR` & `VELORA_RENDER_BACKEND`)
+
+Velora dynamically loads Flutter's standalone `libimpeller` C API (`libimpeller.so` / `libimpeller.dylib` / `impeller.dll`) at runtime via `libloading`. When `libimpeller` is unavailable on headless/CI hosts, Velora automatically falls back to the built-in CPU `SoftwareSurface`.
+
+Library discovery priority:
+1. `IMPELLER_LIB_DIR` environment variable (directory containing `libimpeller.so` / `libimpeller.dylib` / `impeller.dll`, or SDK root containing `lib/`).
+2. Repository-relative `backend/wpf-impeller-backend/third_party/impeller/<target-os>-<target-arch>/`.
+3. System default library search paths (`/usr/lib`, `/usr/local/lib`, `LD_LIBRARY_PATH` / `PATH`).
+
+Render backend selection via `VELORA_RENDER_BACKEND`:
+- `auto` (or unset, default): prefers Impeller GPU when `libimpeller` and a window GLES context are available, falling back to `SoftwareSurface` with a warning.
+- `impeller`: forces Impeller GPU initialization and returns `BackendError` if unavailable.
+- `software`: forces `SoftwareSurface`.
+
 ### 2. Build the .NET 10 solution
 
 ```bash

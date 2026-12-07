@@ -2,6 +2,7 @@
 
 pub mod display_list;
 pub mod impeller;
+pub mod impeller_ffi;
 pub mod software;
 
 use std::sync::{Arc, Mutex};
