@@ -7,10 +7,10 @@
     <Folder Name="/samples/">
         <Project Path="samples/HelloImpeller/HelloImpeller.csproj"/>
         <Project Path="samples/HelloMvvmXaml/HelloMvvmXaml.csproj"/>
+        <Project Path="samples/HelloThemes/HelloThemes.csproj"/>
         <Project Path="samples/HelloVeloraAot/HelloVeloraAot.csproj"/>
         <Project Path="samples/HelloVeloraXaml/HelloVeloraXaml.csproj"/>
         <Project Path="samples/HelloWpfXplat/HelloWpfXplat.csproj"/>
-        <Project Path="samples/SampleMusic/netmusiconline.csproj"/>
     </Folder>
     <Folder Name="/src/">
         <Project Path="src/PresentationCore/PresentationCore.csproj"/>
