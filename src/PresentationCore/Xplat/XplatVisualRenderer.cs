@@ -17,11 +17,12 @@ public static class XplatVisualRenderer
         SurfaceId surfaceId,
         ColorF? clearColor = null,
         float dpiScaleX = 1.0f,
-        float dpiScaleY = 1.0f)
+        float dpiScaleY = 1.0f,
+        Rect? viewportRect = null)
     {
         ArgumentNullException.ThrowIfNull(renderBackend);
 
-        var displayList = RenderToDisplayList(rootVisual, renderBackend, clearColor, dpiScaleX, dpiScaleY);
+        var displayList = RenderToDisplayList(rootVisual, renderBackend, clearColor, dpiScaleX, dpiScaleY, viewportRect);
         try
         {
             renderBackend.Present(surfaceId, displayList);
@@ -37,7 +38,8 @@ public static class XplatVisualRenderer
         IRenderBackend renderBackend,
         ColorF? clearColor = null,
         float dpiScaleX = 1.0f,
-        float dpiScaleY = 1.0f)
+        float dpiScaleY = 1.0f,
+        Rect? viewportRect = null)
     {
         ArgumentNullException.ThrowIfNull(renderBackend);
 
@@ -54,7 +56,7 @@ public static class XplatVisualRenderer
             }
             try
             {
-                RenderVisual(rootVisual, builder);
+                RenderVisual(rootVisual, builder, viewportRect);
             }
             finally
             {
@@ -66,6 +68,11 @@ public static class XplatVisualRenderer
     }
 
     public static void RenderVisual(Visual visual, IDisplayListBuilder builder)
+    {
+        RenderVisual(visual, builder, null);
+    }
+
+    private static void RenderVisual(Visual visual, IDisplayListBuilder builder, Rect? clipBounds)
     {
         ArgumentNullException.ThrowIfNull(visual);
         ArgumentNullException.ThrowIfNull(builder);
@@ -79,13 +86,27 @@ public static class XplatVisualRenderer
             var offset = visual.VisualOffset;
             if (offset.X != 0.0 || offset.Y != 0.0) builder.Translate((float)offset.X, (float)offset.Y);
 
+            var localClip = clipBounds;
+            if (localClip.HasValue && (offset.X != 0.0 || offset.Y != 0.0))
+            {
+                var r = localClip.Value;
+                localClip = new Rect(r.X - offset.X, r.Y - offset.Y, r.Width, r.Height);
+            }
+
             var transform = visual.VisualTransform;
             if (transform != null && !transform.Value.IsIdentity)
+            {
                 builder.Transform(XplatDrawingContext.ToMatrix3x2F(transform.Value));
+                localClip = null;
+            }
 
             var clip = visual.VisualClip;
             if (clip != null)
             {
+                var cBounds = clip.Bounds;
+                if (!cBounds.IsEmpty)
+                    localClip = localClip.HasValue ? Rect.Intersect(localClip.Value, cBounds) : cBounds;
+
                 if (clip is RectangleGeometry rg)
                 {
                     if (rg.RadiusX > 0 || rg.RadiusY > 0)
@@ -111,15 +132,25 @@ public static class XplatVisualRenderer
                 }
             }
 
+            if (localClip.HasValue && (localClip.Value.IsEmpty || localClip.Value.Width <= 0 || localClip.Value.Height <= 0))
+                return;
+
             var pushedOpacityLayer = opacity < 1.0;
             if (pushedOpacityLayer)
             {
-                var clipBounds = clip != null && !clip.Bounds.IsEmpty
+                var layerBounds = clip != null && !clip.Bounds.IsEmpty
                     ? clip.Bounds
                     : visual is UIElement uie && uie.RenderSize.Width > 0 && uie.RenderSize.Height > 0
                         ? new Rect(uie.RenderSize)
-                        : new Rect(0, 0, 16384, 16384);
-                builder.SaveLayer(XplatDrawingContext.ToRectF(clipBounds), (float)opacity);
+                        : localClip ?? Rect.Empty;
+
+                if (localClip.HasValue && !layerBounds.IsEmpty)
+                    layerBounds = Rect.Intersect(layerBounds, localClip.Value);
+
+                if (layerBounds.IsEmpty || layerBounds.Width <= 0 || layerBounds.Height <= 0)
+                    return;
+
+                builder.SaveLayer(XplatDrawingContext.ToRectF(layerBounds), (float)opacity);
             }
 
             try
@@ -133,7 +164,7 @@ public static class XplatVisualRenderer
                 for (var i = 0; i < childCount; i++)
                 {
                     var child = visual.InternalGetVisualChild(i);
-                    if (child != null) RenderVisual(child, builder);
+                    if (child != null) RenderVisual(child, builder, localClip);
                 }
             }
             finally
