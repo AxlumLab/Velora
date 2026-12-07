@@ -1759,4 +1759,90 @@ mod tests {
         println!("[perf] 1280x720 simulated WPF frame: avg {avg_ms:.3} ms over {frames} frames");
         assert!(avg_ms < 20.0, "avg frame {avg_ms:.3}ms exceeds 20ms");
     }
+
+    #[test]
+    fn gradient_and_path_visual_tests() {
+        use crate::render::display_list::GradientStop;
+
+        let mut s = SoftwareSurface::new(100, 40, None);
+        let grad = GradientDesc {
+            kind: 1, // Linear
+            start_or_center: NativePointF { x: 0.0, y: 0.0 },
+            end_point: NativePointF { x: 100.0, y: 0.0 },
+            radius: 0.0,
+            spread: 0,
+            stops: vec![
+                GradientStop {
+                    offset: 0.0,
+                    color: NativeColorF {
+                        r: 1.0,
+                        g: 0.0,
+                        b: 0.0,
+                        a: 1.0,
+                    },
+                },
+                GradientStop {
+                    offset: 1.0,
+                    color: NativeColorF {
+                        r: 0.0,
+                        g: 0.0,
+                        b: 1.0,
+                        a: 1.0,
+                    },
+                },
+            ],
+        };
+        let dl_grad = DisplayList {
+            commands: vec![
+                DisplayListCommand::Clear(NativeColorF {
+                    r: 1.0,
+                    g: 1.0,
+                    b: 1.0,
+                    a: 1.0,
+                }),
+                DisplayListCommand::DrawRect {
+                    rect: rect(0.0, 0.0, 100.0, 40.0),
+                    paint: paint(1.0, 0.0, 0.0, 1.0, PAINT_STYLE_FILL),
+                    gradient: Some(grad),
+                },
+            ],
+        };
+        s.present(&dl_grad, &RenderResources::default()).unwrap();
+        let left = s.get_pixel(2, 20).unwrap();
+        let mid = s.get_pixel(50, 20).unwrap();
+        let right = s.get_pixel(97, 20).unwrap();
+        assert!(left[0] > 230 && left[2] < 25, "left={left:?}");
+        assert!(mid[0] > 100 && mid[2] > 100 && mid[1] < 20, "mid={mid:?}");
+        assert!(right[2] > 230 && right[0] < 25, "right={right:?}");
+
+        // CheckBox checkmark path: verify empty corner stays white background.
+        let mut stroke_paint = paint(0.0, 0.0, 0.0, 1.0, PAINT_STYLE_STROKE);
+        stroke_paint.stroke_width = 2.0;
+        let dl_check = DisplayList {
+            commands: vec![
+                DisplayListCommand::Clear(NativeColorF {
+                    r: 1.0,
+                    g: 1.0,
+                    b: 1.0,
+                    a: 1.0,
+                }),
+                DisplayListCommand::DrawPath {
+                    path_id: 0,
+                    ops: vec![
+                        PathOp::MoveTo { x: 4.0, y: 12.0 },
+                        PathOp::LineTo { x: 10.0, y: 18.0 },
+                        PathOp::LineTo { x: 20.0, y: 6.0 },
+                    ],
+                    fill_rule: 0,
+                    paint: stroke_paint,
+                    gradient: None,
+                },
+            ],
+        };
+        s.present(&dl_check, &RenderResources::default()).unwrap();
+        assert_eq!(s.get_pixel(4, 4), Some([255, 255, 255, 255]));
+        assert_eq!(s.get_pixel(20, 18), Some([255, 255, 255, 255]));
+        let vertex = s.get_pixel(10, 18).unwrap();
+        assert!(vertex[0] < 50 && vertex[1] < 50 && vertex[2] < 50, "vertex={vertex:?}");
+    }
 }
