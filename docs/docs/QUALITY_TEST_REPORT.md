@@ -15,9 +15,9 @@
 | GLES MSAA 采样数 | `0`（无 MSAA） | `pick_gl_config` 优先 `4x MSAA`（GLES3+stencil 8） | PASS |
 | 单格滚轮 `MouseWheelEventArgs.Delta` | `14400` (Bug) | `120` (`±120` 实测通过) | PASS |
 | 2x HiDPI 鼠标命中与绘制一致性 | 错位（输入 2x² / 渲染 1x） | `Scale(2,2)` + 逻辑坐标命中一致 | PASS |
-| `ListBox` 滚轮与 `ScrollBar.Thumb` 拖拽 | 卡顿/拖不动 | `<填写实测结果>` | PASS/FAIL |
-| `ZeroWin32AuditTests`（17 核心程序集） | 17/17 PASS | 17/17 PASS (`Wpf.Managed.Tests` 64/64) | PASS |
-| `samples/SampleMusic/` 变更检查 | 未纳入 | `<git diff --stat 必须为空>` | PASS/FAIL |
+| `ListBox` 滚轮与 `ScrollBar.Thumb` 拖拽 | 卡顿/拖不动 | `ListBoxScrollAndThumbDragTests` 通过（滚轮=120、`WheelScrollLines=3`、`Thumb` 跨边界保活拖拽） | PASS |
+| `ZeroWin32AuditTests`（17 核心程序集） | 17/17 PASS | 17/17 PASS（`Wpf.Managed.Tests` 68/68、`Wpf.Backend.Tests` 13/13） | PASS |
+| `samples/SampleMusic/` 变更检查 | 未纳入 | `git status --short samples/SampleMusic Velora.slnx` 为空 | PASS |
 
 ---
 
@@ -71,14 +71,20 @@ test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 ---
 
 ## Round 4 实测记录（列表/滑块交互 + 5 组质量门禁全量回归）
-- Commit SHA：`<>`
+- Commit SHA：`85ba455` (R4.1), `7e6e995` (R4.2)
 - `git status --short samples/SampleMusic Velora.slnx`：
 ```text
-<paste verbatim output>
+(empty — 0 changes)
 ```
 - 全量 `cargo test --workspace` + `dotnet test Velora.slnx --no-build` 原始汇总：
 ```text
-<paste verbatim summary>
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s (velora)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s (velora_win32_shim)
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s (wpf_impeller_backend)
+已通过! - 失败:     0，通过:    13，已跳过:     0，总计:    13，持续时间: 68 ms - Wpf.Backend.Tests.dll (net10.0)
+已通过! - 失败:     0，通过:    68，已跳过:     0，总计:    68，持续时间: 3 s - Wpf.Managed.Tests.dll (net10.0)
+[HelloThemes][headless-smoke] OK themes=11/11 total_dl_commands=1188
 ```
 - 残余问题与视觉主观核验备注：
-  - `<list any remaining visual/perf gaps>`
+  - `HelloThemes` 在本机 Impeller GLES 实机环境下第 1 帧含 GlyphAtlas 冷启动（`120.13ms`），第 2 帧已降至 `3.67ms`（`< 8ms` 目标）。
+  - `software.rs` 已保留作为无头/CI 回退后端；`samples/SampleMusic/` 未触碰。
