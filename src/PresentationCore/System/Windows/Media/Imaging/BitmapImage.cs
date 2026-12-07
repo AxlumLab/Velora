@@ -247,24 +247,49 @@ public sealed partial class BitmapImage : BitmapSource, ISupportInitialize, IUri
             }
             else if (uri != null)
             {
-                var path = uri.IsAbsoluteUri ? uri.LocalPath : uri.OriginalString;
-                if (!string.IsNullOrEmpty(path) && File.Exists(path)) encodedBytes = File.ReadAllBytes(path);
+                if (uri.IsAbsoluteUri && !uri.IsFile)
+                {
+                    try
+                    {
+                        using var webStream = MS.Internal.WpfWebRequestHelper.CreateRequestAndGetResponseStream(uri);
+                        if (webStream != null)
+                        {
+                            using var ms = new MemoryStream();
+                            webStream.CopyTo(ms);
+                            encodedBytes = ms.ToArray();
+                        }
+                    }
+                    catch
+                    {
+                    }
+                }
+                else
+                {
+                    var path = uri.IsAbsoluteUri ? uri.LocalPath : uri.OriginalString;
+                    if (!string.IsNullOrEmpty(path) && File.Exists(path)) encodedBytes = File.ReadAllBytes(path);
+                }
             }
 
             if (encodedBytes != null && encodedBytes.Length > 0)
             {
-                var imgId = WpfPlatform.Current.Imaging.DecodeFromMemory(
-                    encodedBytes,
-                    out var info);
-                XplatImageId = imgId;
-                _pixelWidth = info.PixelWidth;
-                _pixelHeight = info.PixelHeight;
-                _dpiX = 96.0;
-                _dpiY = 96.0;
-                _format = PixelFormats.Bgra32;
-                _isDownloading = false;
-                CreationCompleted = true;
-                return;
+                try
+                {
+                    var imgId = WpfPlatform.Current.Imaging.DecodeFromMemory(
+                        encodedBytes,
+                        out var info);
+                    XplatImageId = imgId;
+                    _pixelWidth = info.PixelWidth;
+                    _pixelHeight = info.PixelHeight;
+                    _dpiX = 96.0;
+                    _dpiY = 96.0;
+                    _format = PixelFormats.Bgra32;
+                    _isDownloading = false;
+                    CreationCompleted = true;
+                    return;
+                }
+                catch (NotSupportedException)
+                {
+                }
             }
         }
 #endif

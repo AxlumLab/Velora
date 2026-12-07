@@ -5,6 +5,12 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Net.Cache;
 using System.Windows.Markup;
+#if WPF_XPLAT
+using System.Windows.Navigation;
+using MS.Internal;
+using Wpf.Platform;
+using Wpf.Platform.Imaging;
+#endif
 
 namespace System.Windows.Media.Imaging;
 
@@ -51,6 +57,9 @@ public abstract class BitmapFrame : BitmapSource, IUriContext
         RequestCachePolicy uriCachePolicy
     )
     {
+#if WPF_XPLAT
+        return CreateXplatFrame(baseUri, uri, stream);
+#else
         // Create a decoder and return the first frame
         if (uri != null)
         {
@@ -84,7 +93,156 @@ public abstract class BitmapFrame : BitmapSource, IUriContext
 
             return decoder.Frames[0];
         }
+#endif
     }
+
+#if WPF_XPLAT
+    private static BitmapFrame CreateXplatFrame(Uri baseUri, Uri uri, Stream stream)
+    {
+        byte[] encodedBytes = null;
+        Uri resolvedUri = null;
+
+        if (stream != null)
+        {
+            using MemoryStream ms = new();
+            if (stream.CanSeek) stream.Position = 0;
+            stream.CopyTo(ms);
+            encodedBytes = ms.ToArray();
+        }
+        else if (uri != null)
+        {
+            resolvedUri = baseUri != null ? BaseUriHelper.GetResolvedUri(baseUri, uri) : uri;
+            if (resolvedUri.IsAbsoluteUri && resolvedUri.IsFile)
+            {
+                if (File.Exists(resolvedUri.LocalPath))
+                    encodedBytes = File.ReadAllBytes(resolvedUri.LocalPath);
+            }
+            else if (resolvedUri.IsAbsoluteUri)
+            {
+                try
+                {
+                    using Stream webStream = WpfWebRequestHelper.CreateRequestAndGetResponseStream(resolvedUri);
+                    if (webStream != null)
+                    {
+                        using MemoryStream ms = new();
+                        webStream.CopyTo(ms);
+                        encodedBytes = ms.ToArray();
+                    }
+                }
+                catch
+                {
+                }
+            }
+            else if (File.Exists(resolvedUri.OriginalString))
+            {
+                encodedBytes = File.ReadAllBytes(resolvedUri.OriginalString);
+            }
+        }
+
+        int width = 16;
+        int height = 16;
+        ImageId imgId = default;
+
+        if (encodedBytes != null && encodedBytes.Length > 0)
+        {
+            TryReadPngDimensions(encodedBytes, ref width, ref height);
+            if (WpfPlatform.IsInitialized)
+            {
+                try
+                {
+                    imgId = WpfPlatform.Current.Imaging.DecodeFromMemory(encodedBytes, out var info);
+                    if (info.PixelWidth > 0) width = info.PixelWidth;
+                    if (info.PixelHeight > 0) height = info.PixelHeight;
+                }
+                catch (NotSupportedException)
+                {
+                }
+            }
+        }
+
+        return new XplatBitmapFrame(width, height, imgId, resolvedUri ?? baseUri);
+    }
+
+    private static void TryReadPngDimensions(byte[] bytes, ref int width, ref int height)
+    {
+        if (bytes.Length >= 24 &&
+            bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47)
+        {
+            int w = (bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19];
+            int h = (bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23];
+            if (w > 0 && h > 0)
+            {
+                width = w;
+                height = h;
+            }
+        }
+    }
+
+    private sealed class XplatBitmapFrame : BitmapFrame
+    {
+        private Uri _baseUri;
+
+        public XplatBitmapFrame() : base(true)
+        {
+            _dpiX = 96.0;
+            _dpiY = 96.0;
+            _format = PixelFormats.Bgra32;
+            CreationCompleted = true;
+        }
+
+        public XplatBitmapFrame(int pixelWidth, int pixelHeight, ImageId imageId, Uri baseUri) : this()
+        {
+            _pixelWidth = Math.Max(1, pixelWidth);
+            _pixelHeight = Math.Max(1, pixelHeight);
+            XplatImageId = imageId;
+            _baseUri = baseUri;
+        }
+
+        public override BitmapSource Thumbnail => null;
+        public override BitmapDecoder Decoder => null;
+        public override ReadOnlyCollection<ColorContext> ColorContexts => null;
+        public override Uri BaseUri { get => _baseUri; set => _baseUri = value; }
+        public override InPlaceBitmapMetadataWriter CreateInPlaceBitmapMetadataWriter() => null;
+
+        protected override Freezable CreateInstanceCore() => new XplatBitmapFrame();
+
+        private void CopyFrom(XplatBitmapFrame source)
+        {
+            _pixelWidth = source._pixelWidth;
+            _pixelHeight = source._pixelHeight;
+            _dpiX = source._dpiX;
+            _dpiY = source._dpiY;
+            _format = source._format;
+            XplatImageId = source.XplatImageId;
+            _baseUri = source._baseUri;
+            CreationCompleted = true;
+        }
+
+        protected override void CloneCore(Freezable sourceFreezable)
+        {
+            base.CloneCore(sourceFreezable);
+            CopyFrom((XplatBitmapFrame)sourceFreezable);
+        }
+
+        protected override void CloneCurrentValueCore(Freezable sourceFreezable)
+        {
+            base.CloneCurrentValueCore(sourceFreezable);
+            CopyFrom((XplatBitmapFrame)sourceFreezable);
+        }
+
+        protected override void GetAsFrozenCore(Freezable sourceFreezable)
+        {
+            base.GetAsFrozenCore(sourceFreezable);
+            CopyFrom((XplatBitmapFrame)sourceFreezable);
+        }
+
+        protected override void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
+        {
+            base.GetCurrentValueAsFrozenCore(sourceFreezable);
+            CopyFrom((XplatBitmapFrame)sourceFreezable);
+        }
+    }
+#endif
 
     public static BitmapFrame Create(
         Uri bitmapUri

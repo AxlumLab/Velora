@@ -23,7 +23,8 @@ public sealed class ZeroWin32AuditTests
         "PresentationFramework.Classic.dll",
         "PresentationFramework.Fluent.dll",
         "PresentationFramework.Luna.dll",
-        "PresentationFramework.Royale.dll"
+        "PresentationFramework.Royale.dll",
+        "System.Windows.Controls.Ribbon.dll"
     ];
 
     [Theory]

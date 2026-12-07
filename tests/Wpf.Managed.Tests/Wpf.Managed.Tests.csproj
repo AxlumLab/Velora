@@ -20,6 +20,7 @@
         <ProjectReference Include="..\..\src\Velora.Xaml.Generator\Velora.Xaml.Generator.csproj"/>
         <ProjectReference Include="..\..\src\System.Windows.Primitives\System.Windows.Primitives.csproj"/>
         <ProjectReference Include="..\..\src\System.Windows.Presentation\System.Windows.Presentation.csproj"/>
+        <ProjectReference Include="..\..\src\System.Windows.Controls.Ribbon\System.Windows.Controls.Ribbon.csproj"/>
         <ProjectReference Include="..\..\src\System.Xaml\System.Xaml.csproj"/>
         <ProjectReference Include="..\..\src\WindowsBase\WindowsBase.csproj"/>
         <ProjectReference Include="..\..\src\PresentationCore\PresentationCore.csproj"/>
