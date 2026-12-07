@@ -788,9 +788,18 @@ impl ApplicationHandler<UserEvent> for WpfAppHandler<'_> {
             }
             WindowEvent::MouseWheel { delta, .. } => {
                 let (x, y) = self.last_cursor(window_id);
+                let scale = self
+                    .subsystem
+                    .get_winit_window(window_id)
+                    .map(|w| w.scale_factor() as f32)
+                    .filter(|s| *s > 0.0 && s.is_finite())
+                    .unwrap_or(1.0);
+                // PointerInputEvent WheelDeltaX/Y are in scroll lines.
                 let (dx, dy) = match delta {
-                    MouseScrollDelta::LineDelta(lx, ly) => (lx * 120.0, ly * 120.0),
-                    MouseScrollDelta::PixelDelta(PhysicalPosition { x, y }) => (x as f32, y as f32),
+                    MouseScrollDelta::LineDelta(lx, ly) => (lx, ly),
+                    MouseScrollDelta::PixelDelta(PhysicalPosition { x, y }) => {
+                        (x as f32 / (40.0 * scale), y as f32 / (40.0 * scale))
+                    }
                 };
                 if let Some(cb) = self.subsystem.get_callbacks(window_id) {
                     if let Some(on_pointer_event) = cb.on_pointer_event {
