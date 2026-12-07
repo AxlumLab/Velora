@@ -782,16 +782,26 @@ fn draw_path_impeller(
     unsafe { (api.paint_release)(imp_paint) };
 }
 
+unsafe extern "C" fn release_boxed_vec(user_data: *mut std::ffi::c_void) {
+    if !user_data.is_null() {
+        drop(unsafe { Box::from_raw(user_data as *mut Vec<u8>) });
+    }
+}
+
 fn upload_rgba_sync(
     api: &ImpellerApi,
     imp_context: ImpellerContext,
     width: u32,
     height: u32,
-    premultiplied_rgba: &[u8],
+    premultiplied_rgba: Vec<u8>,
 ) -> ImpellerTexture {
-    if imp_context.is_null() || width == 0 || height == 0 {
+    if imp_context.is_null() || width == 0 || height == 0 || premultiplied_rgba.is_empty() {
         return std::ptr::null_mut();
     }
+    let boxed = Box::new(premultiplied_rgba);
+    let data_ptr = boxed.as_ptr();
+    let data_len = boxed.len() as u64;
+    let user_data = Box::into_raw(boxed) as *mut std::ffi::c_void;
     let descriptor = ImpellerTextureDescriptor {
         pixel_format: ImpellerPixelFormat::RGBA8888,
         size: ImpellerISize {
@@ -801,17 +811,12 @@ fn upload_rgba_sync(
         mip_count: 1,
     };
     let mapping = ImpellerMapping {
-        data: premultiplied_rgba.as_ptr(),
-        length: premultiplied_rgba.len() as u64,
-        on_release: None,
+        data: data_ptr,
+        length: data_len,
+        on_release: Some(release_boxed_vec),
     };
     unsafe {
-        (api.texture_create_with_contents_new)(
-            imp_context,
-            &descriptor,
-            &mapping,
-            std::ptr::null_mut(),
-        )
+        (api.texture_create_with_contents_new)(imp_context, &descriptor, &mapping, user_data)
     }
 }
 
@@ -871,7 +876,7 @@ fn draw_image_impeller(
                 premul.push(px[3]);
             }
         }
-        let tex = upload_rgba_sync(api, imp_context, decoded.width, decoded.height, &premul);
+        let tex = upload_rgba_sync(api, imp_context, decoded.width, decoded.height, premul);
         if tex.is_null() {
             return;
         }
@@ -974,7 +979,7 @@ fn draw_glyph_run_impeller(
                         imp_context,
                         raster.width,
                         raster.height,
-                        &rgba,
+                        rgba,
                     );
                     if !tex.is_null() {
                         cache.glyphs.insert(
