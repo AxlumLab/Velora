@@ -10,7 +10,7 @@ use crate::ffi::types::{
     NativeRectF, NativeRoundedRectF, WpfResult,
 };
 use crate::image::ImageSubsystem;
-use crate::render::display_list::{DisplayList, DisplayListCommand, PathOp};
+use crate::render::display_list::{DisplayList, DisplayListCommand, GradientDesc, PathOp};
 use crate::render::{RenderResources, RenderSurfaceBackend};
 use crate::text::TextSubsystem;
 
@@ -424,29 +424,64 @@ impl RenderSurfaceBackend for SoftwareSurface {
                         active_target_mut(&mut self.pixels, self.width, self.height, &mut stack);
                     fill_clear(dst, dw, dh, ox, oy, clip, rgba);
                 }
-                DisplayListCommand::DrawRect { rect, paint } => {
+                DisplayListCommand::DrawRect {
+                    rect,
+                    paint,
+                    gradient,
+                } => {
                     let m = stack.last().unwrap().matrix;
                     let (dst, dw, dh, ox, oy, clip) =
                         active_target_mut(&mut self.pixels, self.width, self.height, &mut stack);
-                    draw_rect_cmd(dst, dw, dh, ox, oy, clip, m, *rect, *paint);
+                    draw_rect_cmd(
+                        dst,
+                        dw,
+                        dh,
+                        ox,
+                        oy,
+                        clip,
+                        m,
+                        *rect,
+                        *paint,
+                        gradient.as_ref(),
+                    );
                 }
-                DisplayListCommand::DrawRoundedRect { rrect, paint } => {
+                DisplayListCommand::DrawRoundedRect {
+                    rrect,
+                    paint,
+                    gradient,
+                } => {
                     let m = stack.last().unwrap().matrix;
                     let (dst, dw, dh, ox, oy, clip) =
                         active_target_mut(&mut self.pixels, self.width, self.height, &mut stack);
-                    draw_rrect_cmd(dst, dw, dh, ox, oy, clip, m, *rrect, *paint);
+                    draw_rrect_cmd(
+                        dst,
+                        dw,
+                        dh,
+                        ox,
+                        oy,
+                        clip,
+                        m,
+                        *rrect,
+                        *paint,
+                        gradient.as_ref(),
+                    );
                 }
-                DisplayListCommand::DrawLine { p0, p1, paint } => {
+                DisplayListCommand::DrawLine { p0, p1, paint, .. } => {
                     let m = stack.last().unwrap().matrix;
                     let (dst, dw, dh, ox, oy, clip) =
                         active_target_mut(&mut self.pixels, self.width, self.height, &mut stack);
                     draw_line_cmd(dst, dw, dh, ox, oy, clip, m, *p0, *p1, *paint);
                 }
-                DisplayListCommand::DrawPath { ops, paint, .. } => {
+                DisplayListCommand::DrawPath {
+                    ops,
+                    paint,
+                    gradient,
+                    ..
+                } => {
                     let m = stack.last().unwrap().matrix;
                     let (dst, dw, dh, ox, oy, clip) =
                         active_target_mut(&mut self.pixels, self.width, self.height, &mut stack);
-                    draw_path_cmd(dst, dw, dh, ox, oy, clip, m, ops, *paint);
+                    draw_path_cmd(dst, dw, dh, ox, oy, clip, m, ops, *paint, gradient.as_ref());
                 }
                 DisplayListCommand::DrawGlyphRun {
                     font_face_id,
@@ -455,6 +490,7 @@ impl RenderSurfaceBackend for SoftwareSurface {
                     origin_y,
                     glyphs,
                     paint,
+                    ..
                 } => {
                     let m = stack.last().unwrap().matrix;
                     let (dst, dw, dh, ox, oy, clip) =
@@ -832,6 +868,67 @@ fn composite_layer(
     }
 }
 
+fn sample_gradient(g: &GradientDesc, m: NativeMatrix3x2F, sx: f32, sy: f32) -> [u8; 4] {
+    if g.stops.is_empty() {
+        return [0, 0, 0, 0];
+    }
+    if g.stops.len() == 1 {
+        return color_to_rgba8(g.stops[0].color);
+    }
+    let raw_t = if g.kind == 2 {
+        let c = transform_point(m, g.start_or_center.x, g.start_or_center.y);
+        let scale = ((m.m11 * m.m11 + m.m12 * m.m12).sqrt()
+            + (m.m21 * m.m21 + m.m22 * m.m22).sqrt())
+            * 0.5;
+        let r = (g.radius * scale.max(1e-6)).max(1e-6);
+        let dx = sx - c.0;
+        let dy = sy - c.1;
+        (dx * dx + dy * dy).sqrt() / r
+    } else {
+        let p0 = transform_point(m, g.start_or_center.x, g.start_or_center.y);
+        let p1 = transform_point(m, g.end_point.x, g.end_point.y);
+        let vx = p1.0 - p0.0;
+        let vy = p1.1 - p0.1;
+        let len2 = vx * vx + vy * vy;
+        if len2 < 1e-8 {
+            0.0
+        } else {
+            ((sx - p0.0) * vx + (sy - p0.1) * vy) / len2
+        }
+    };
+
+    let t = match g.spread {
+        1 => {
+            let m2 = raw_t.rem_euclid(2.0);
+            if m2 > 1.0 { 2.0 - m2 } else { m2 }
+        }
+        2 => raw_t.rem_euclid(1.0),
+        _ => raw_t.clamp(0.0, 1.0),
+    };
+
+    let first = &g.stops[0];
+    if t <= first.offset {
+        return color_to_rgba8(first.color);
+    }
+    for win in g.stops.windows(2) {
+        let a = &win[0];
+        let b = &win[1];
+        if t <= b.offset {
+            let span = (b.offset - a.offset).max(1e-6);
+            let f = ((t - a.offset) / span).clamp(0.0, 1.0);
+            let c = NativeColorF {
+                r: a.color.r + (b.color.r - a.color.r) * f,
+                g: a.color.g + (b.color.g - a.color.g) * f,
+                b: a.color.b + (b.color.b - a.color.b) * f,
+                a: a.color.a + (b.color.a - a.color.a) * f,
+            };
+            return color_to_rgba8(c);
+        }
+    }
+    color_to_rgba8(g.stops[g.stops.len() - 1].color)
+}
+
+#[allow(clippy::too_many_arguments)]
 fn draw_rect_cmd(
     dst: &mut [u8],
     dw: i32,
@@ -842,6 +939,7 @@ fn draw_rect_cmd(
     m: NativeMatrix3x2F,
     rect: NativeRectF,
     paint: NativePaintDesc,
+    gradient: Option<&GradientDesc>,
 ) {
     let rgba = color_to_rgba8(paint.color);
     let p0 = transform_point(m, rect.x, rect.y);
@@ -909,7 +1007,8 @@ fn draw_rect_cmd(
     // Fast path for axis-aligned matrices.
     if m.m12.abs() < 1e-6 && m.m21.abs() < 1e-6 {
         let b = transform_rect_bounds(m, rect);
-        if paint.blend_mode == BLEND_SOURCE_OVER
+        if gradient.is_none()
+            && paint.blend_mode == BLEND_SOURCE_OVER
             && clip.includes.is_empty()
             && clip.excludes.is_empty()
         {
@@ -942,7 +1041,10 @@ fn draw_rect_cmd(
                 let cx = px as f32 + 0.5;
                 let cy = py as f32 + 0.5;
                 if cx >= b.x0 && cx < b.x1 && cy >= b.y0 && cy < b.y1 {
-                    put_pixel(dst, dw, dh, ox, oy, &clip, px, py, rgba, paint.blend_mode);
+                    let px_rgba = gradient
+                        .map(|g| sample_gradient(g, m, cx, cy))
+                        .unwrap_or(rgba);
+                    put_pixel(dst, dw, dh, ox, oy, &clip, px, py, px_rgba, paint.blend_mode);
                 }
             }
         }
@@ -1018,6 +1120,7 @@ fn point_in_rounded_rect(px: f32, py: f32, rr: &NativeRoundedRectF) -> bool {
     true
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_rrect_cmd(
     dst: &mut [u8],
     dw: i32,
@@ -1028,6 +1131,7 @@ fn draw_rrect_cmd(
     m: NativeMatrix3x2F,
     rrect: NativeRoundedRectF,
     paint: NativePaintDesc,
+    gradient: Option<&GradientDesc>,
 ) {
     let rgba = color_to_rgba8(paint.color);
     let tr = transform_rrect(m, rrect);
@@ -1086,7 +1190,10 @@ fn draw_rrect_cmd(
                 point_in_rounded_rect(cx, cy, &tr)
             };
             if inside {
-                put_pixel(dst, dw, dh, ox, oy, &clip, px, py, rgba, paint.blend_mode);
+                let px_rgba = gradient
+                    .map(|g| sample_gradient(g, m, cx, cy))
+                    .unwrap_or(rgba);
+                put_pixel(dst, dw, dh, ox, oy, &clip, px, py, px_rgba, paint.blend_mode);
             }
         }
     }
@@ -1317,6 +1424,7 @@ fn rasterize_thick_segment(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_path_cmd(
     dst: &mut [u8],
     dw: i32,
@@ -1327,6 +1435,7 @@ fn draw_path_cmd(
     m: NativeMatrix3x2F,
     ops: &[PathOp],
     paint: NativePaintDesc,
+    _gradient: Option<&GradientDesc>,
 ) {
     let mut subpaths: Vec<(Vec<(f32, f32)>, bool)> = Vec::new();
     let mut current: Vec<(f32, f32)> = Vec::new();
@@ -1549,14 +1658,17 @@ mod tests {
             cmds.push(DisplayListCommand::DrawRect {
                 rect: rect(0.0, 0.0, 1240.0, 50.0),
                 paint: paint(0.9, 0.92, 0.96, 1.0, PAINT_STYLE_FILL),
+                gradient: None,
             });
             cmds.push(DisplayListCommand::DrawRect {
                 rect: rect(0.5, 0.5, 1239.0, 49.0),
                 paint: paint(0.3, 0.3, 0.3, 1.0, PAINT_STYLE_STROKE),
+                gradient: None,
             });
             cmds.push(DisplayListCommand::DrawRect {
                 rect: rect(10.0, 10.0, 300.0, 30.0),
                 paint: paint(0.0, 0.4, 0.8, 0.5, PAINT_STYLE_FILL),
+                gradient: None,
             });
             cmds.push(DisplayListCommand::Restore);
         }
@@ -1574,6 +1686,7 @@ mod tests {
         cmds.push(DisplayListCommand::DrawRoundedRect {
             rrect: rr,
             paint: paint(0.2, 0.5, 0.9, 1.0, PAINT_STYLE_FILL),
+            gradient: None,
         });
         if let Some((font_face_id, g)) = glyphs {
             for i in 0..10 {
@@ -1584,6 +1697,7 @@ mod tests {
                     origin_y: 45.0 + i as f32 * 60.0,
                     glyphs: g.clone(),
                     paint: paint(0.0, 0.0, 0.0, 1.0, PAINT_STYLE_FILL),
+                    gradient: None,
                 });
             }
         }
@@ -1604,6 +1718,7 @@ mod tests {
                 DisplayListCommand::DrawRect {
                     rect: rect(4.0, 4.0, 8.0, 8.0),
                     paint: paint(0.0, 0.0, 0.0, 0.5, PAINT_STYLE_FILL),
+                    gradient: None,
                 },
             ],
         };

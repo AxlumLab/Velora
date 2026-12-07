@@ -684,6 +684,7 @@ mod tests {
                             _pad2: 0,
                             ..Default::default()
                         },
+                        gradient: None,
                     },
                 );
                 run_x += run_advance;

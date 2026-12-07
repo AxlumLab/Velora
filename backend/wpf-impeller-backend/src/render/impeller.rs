@@ -24,15 +24,15 @@ use crate::ffi::types::{
     NativeColorF, NativeMatrix3x2F, NativePaintDesc, NativeRectF, NativeRoundedRectF, WpfResult,
 };
 use crate::image::ImageSubsystem;
-use crate::render::display_list::{DisplayList, DisplayListCommand, PathOp};
+use crate::render::display_list::{DisplayList, DisplayListCommand, GradientDesc, PathOp};
 use crate::render::impeller_ffi::{
     IMPELLER_VERSION, IMPELLER_VERSION_MAJOR, IMPELLER_VERSION_VARIANT, ImpellerApi,
-    ImpellerBlendMode, ImpellerClipOperation, ImpellerColor, ImpellerColorSpace, ImpellerContext,
-    ImpellerDisplayListBuilder, ImpellerDrawStyle, ImpellerFillType, ImpellerISize,
-    ImpellerMapping, ImpellerMatrix, ImpellerPath, ImpellerPixelFormat, ImpellerPoint,
-    ImpellerRect, ImpellerRoundingRadii, ImpellerStrokeCap, ImpellerStrokeJoin,
-    ImpellerSurface as RawImpellerSurface, ImpellerTexture,
-    ImpellerTextureDescriptor, ImpellerTextureSampling,
+    ImpellerBlendMode, ImpellerClipOperation, ImpellerColor, ImpellerColorSource,
+    ImpellerColorSpace, ImpellerContext, ImpellerDisplayListBuilder, ImpellerDrawStyle,
+    ImpellerFillType, ImpellerISize, ImpellerMapping, ImpellerMatrix, ImpellerPath,
+    ImpellerPixelFormat, ImpellerPoint, ImpellerRect, ImpellerRoundingRadii, ImpellerStrokeCap,
+    ImpellerStrokeJoin, ImpellerSurface as RawImpellerSurface, ImpellerTexture,
+    ImpellerTextureDescriptor, ImpellerTextureSampling, ImpellerTileMode,
 };
 use crate::render::{RenderResources, RenderSurfaceBackend};
 use crate::text::TextSubsystem;
@@ -613,30 +613,58 @@ fn encode_display_list(
                     (api.paint_release)(paint);
                 }
             },
-            DisplayListCommand::DrawRect { rect, paint } => unsafe {
-                let imp_paint = create_impeller_paint(api, *paint, false);
+            DisplayListCommand::DrawRect {
+                rect,
+                paint,
+                gradient,
+            } => unsafe {
+                let (imp_paint, cs) = create_impeller_paint_with_gradient(
+                    api,
+                    *paint,
+                    gradient.as_ref(),
+                    false,
+                );
                 if !imp_paint.is_null() {
                     let r = to_impeller_rect(*rect);
                     (api.dl_builder_draw_rect)(builder, &r, imp_paint);
-                    (api.paint_release)(imp_paint);
+                    release_impeller_paint(api, imp_paint, cs);
                 }
             },
-            DisplayListCommand::DrawRoundedRect { rrect, paint } => unsafe {
-                let imp_paint = create_impeller_paint(api, *paint, false);
+            DisplayListCommand::DrawRoundedRect {
+                rrect,
+                paint,
+                gradient,
+            } => unsafe {
+                let (imp_paint, cs) = create_impeller_paint_with_gradient(
+                    api,
+                    *paint,
+                    gradient.as_ref(),
+                    false,
+                );
                 if !imp_paint.is_null() {
                     let r = to_impeller_rect(rrect.rect);
                     let radii = to_impeller_radii(rrect);
                     (api.dl_builder_draw_rounded_rect)(builder, &r, &radii, imp_paint);
-                    (api.paint_release)(imp_paint);
+                    release_impeller_paint(api, imp_paint, cs);
                 }
             },
-            DisplayListCommand::DrawLine { p0, p1, paint } => unsafe {
-                let imp_paint = create_impeller_paint(api, *paint, true);
+            DisplayListCommand::DrawLine {
+                p0,
+                p1,
+                paint,
+                gradient,
+            } => unsafe {
+                let (imp_paint, cs) = create_impeller_paint_with_gradient(
+                    api,
+                    *paint,
+                    gradient.as_ref(),
+                    true,
+                );
                 if !imp_paint.is_null() {
                     let from = ImpellerPoint { x: p0.x, y: p0.y };
                     let to = ImpellerPoint { x: p1.x, y: p1.y };
                     (api.dl_builder_draw_line)(builder, &from, &to, imp_paint);
-                    (api.paint_release)(imp_paint);
+                    release_impeller_paint(api, imp_paint, cs);
                 }
             },
             DisplayListCommand::DrawPath {
@@ -644,8 +672,18 @@ fn encode_display_list(
                 ops,
                 fill_rule,
                 paint,
+                gradient,
             } => {
-                draw_path_impeller(api, builder, cache, *path_id, ops, *fill_rule, *paint);
+                draw_path_impeller(
+                    api,
+                    builder,
+                    cache,
+                    *path_id,
+                    ops,
+                    *fill_rule,
+                    *paint,
+                    gradient.as_ref(),
+                );
             }
             DisplayListCommand::DrawImage {
                 image_id,
@@ -672,6 +710,7 @@ fn encode_display_list(
                 origin_y,
                 glyphs,
                 paint,
+                gradient: _,
             } => {
                 draw_glyph_run_impeller(
                     api,
@@ -739,6 +778,7 @@ fn build_impeller_path(api: &ImpellerApi, ops: &[PathOp], fill_rule: u32) -> Imp
     path
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_path_impeller(
     api: &ImpellerApi,
     builder: ImpellerDisplayListBuilder,
@@ -747,11 +787,12 @@ fn draw_path_impeller(
     ops: &[PathOp],
     fill_rule: u32,
     paint: NativePaintDesc,
+    gradient: Option<&GradientDesc>,
 ) {
     if ops.is_empty() {
         return;
     }
-    let imp_paint = create_impeller_paint(api, paint, false);
+    let (imp_paint, cs) = create_impeller_paint_with_gradient(api, paint, gradient, false);
     if imp_paint.is_null() {
         return;
     }
@@ -779,7 +820,7 @@ fn draw_path_impeller(
         }
     }
 
-    unsafe { (api.paint_release)(imp_paint) };
+    release_impeller_paint(api, imp_paint, cs);
 }
 
 unsafe extern "C" fn release_boxed_vec(user_data: *mut std::ffi::c_void) {
@@ -1071,6 +1112,93 @@ fn create_impeller_paint(
     paint
 }
 
+fn create_impeller_paint_with_gradient(
+    api: &ImpellerApi,
+    desc: NativePaintDesc,
+    gradient: Option<&GradientDesc>,
+    force_stroke: bool,
+) -> (crate::render::impeller_ffi::ImpellerPaint, ImpellerColorSource) {
+    let paint = create_impeller_paint(api, desc, force_stroke);
+    if paint.is_null() {
+        return (paint, std::ptr::null_mut());
+    }
+    let cs = gradient
+        .map(|g| create_gradient_color_source(api, g))
+        .unwrap_or(std::ptr::null_mut());
+    if !cs.is_null() {
+        unsafe { (api.paint_set_color_source)(paint, cs) };
+    }
+    (paint, cs)
+}
+
+#[inline]
+fn release_impeller_paint(
+    api: &ImpellerApi,
+    paint: crate::render::impeller_ffi::ImpellerPaint,
+    cs: ImpellerColorSource,
+) {
+    unsafe {
+        if !cs.is_null() {
+            (api.color_source_release)(cs);
+        }
+        if !paint.is_null() {
+            (api.paint_release)(paint);
+        }
+    }
+}
+
+fn create_gradient_color_source(api: &ImpellerApi, grad: &GradientDesc) -> ImpellerColorSource {
+    if grad.stops.is_empty() {
+        return std::ptr::null_mut();
+    }
+    let mut colors = Vec::with_capacity(grad.stops.len());
+    let mut stops = Vec::with_capacity(grad.stops.len());
+    for s in &grad.stops {
+        colors.push(to_impeller_color(s.color));
+        stops.push(s.offset.clamp(0.0, 1.0));
+    }
+    let tile_mode = match grad.spread {
+        1 => ImpellerTileMode::Mirror,
+        2 => ImpellerTileMode::Repeat,
+        _ => ImpellerTileMode::Clamp,
+    };
+    unsafe {
+        if grad.kind == 2 {
+            let center = ImpellerPoint {
+                x: grad.start_or_center.x,
+                y: grad.start_or_center.y,
+            };
+            (api.color_source_create_radial_gradient_new)(
+                &center,
+                grad.radius.max(0.001),
+                colors.len() as u32,
+                colors.as_ptr(),
+                stops.as_ptr(),
+                tile_mode,
+                std::ptr::null(),
+            )
+        } else {
+            let start = ImpellerPoint {
+                x: grad.start_or_center.x,
+                y: grad.start_or_center.y,
+            };
+            let end = ImpellerPoint {
+                x: grad.end_point.x,
+                y: grad.end_point.y,
+            };
+            (api.color_source_create_linear_gradient_new)(
+                &start,
+                &end,
+                colors.len() as u32,
+                colors.as_ptr(),
+                stops.as_ptr(),
+                tile_mode,
+                std::ptr::null(),
+            )
+        }
+    }
+}
+
 #[inline]
 fn to_impeller_stroke_cap(cap: u32) -> ImpellerStrokeCap {
     match cap {
@@ -1285,6 +1413,7 @@ mod tests {
                         height: 60.0,
                     },
                     paint,
+                    gradient: None,
                 },
                 DisplayListCommand::DrawRoundedRect {
                     rrect: NativeRoundedRectF {
@@ -1304,11 +1433,13 @@ mod tests {
                         bottom_left_y: 10.0,
                     },
                     paint,
+                    gradient: None,
                 },
                 DisplayListCommand::DrawLine {
                     p0: NativePointF { x: 0.0, y: 0.0 },
                     p1: NativePointF { x: 100.0, y: 100.0 },
                     paint,
+                    gradient: None,
                 },
                 DisplayListCommand::DrawPath {
                     path_id: 1,
@@ -1327,6 +1458,7 @@ mod tests {
                     ],
                     fill_rule: 0,
                     paint,
+                    gradient: None,
                 },
                 DisplayListCommand::DrawImage {
                     image_id: 99,
@@ -1356,6 +1488,7 @@ mod tests {
                         offset_y: 0.0,
                     }],
                     paint,
+                    gradient: None,
                 },
                 DisplayListCommand::Restore,
                 DisplayListCommand::Restore,
@@ -1646,6 +1779,7 @@ mod tests {
                             _pad2: 0,
                             ..Default::default()
                         },
+                        gradient: None,
                     },
                 ],
             };

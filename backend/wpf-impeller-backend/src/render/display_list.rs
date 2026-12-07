@@ -64,6 +64,22 @@ pub struct PathData {
 }
 
 #[derive(Debug, Clone)]
+pub struct GradientStop {
+    pub offset: f32,
+    pub color: NativeColorF,
+}
+
+#[derive(Debug, Clone)]
+pub struct GradientDesc {
+    pub kind: u32, // 1 = Linear, 2 = Radial
+    pub start_or_center: NativePointF,
+    pub end_point: NativePointF,
+    pub radius: f32,
+    pub spread: u32, // 0 = Pad, 1 = Reflect, 2 = Repeat
+    pub stops: Vec<GradientStop>,
+}
+
+#[derive(Debug, Clone)]
 pub enum DisplayListCommand {
     Save,
     SaveLayer {
@@ -92,21 +108,25 @@ pub enum DisplayListCommand {
     DrawRect {
         rect: NativeRectF,
         paint: NativePaintDesc,
+        gradient: Option<GradientDesc>,
     },
     DrawRoundedRect {
         rrect: NativeRoundedRectF,
         paint: NativePaintDesc,
+        gradient: Option<GradientDesc>,
     },
     DrawLine {
         p0: NativePointF,
         p1: NativePointF,
         paint: NativePaintDesc,
+        gradient: Option<GradientDesc>,
     },
     DrawPath {
         path_id: u64,
         ops: Vec<PathOp>,
         fill_rule: u32,
         paint: NativePaintDesc,
+        gradient: Option<GradientDesc>,
     },
     ClipPath {
         ops: Vec<PathOp>,
@@ -126,6 +146,7 @@ pub enum DisplayListCommand {
         origin_y: f32,
         glyphs: Vec<NativePositionedGlyph>,
         paint: NativePaintDesc,
+        gradient: Option<GradientDesc>,
     },
 }
 
@@ -277,6 +298,45 @@ impl<'a> BatchCursor<'a> {
         })
     }
 
+    fn read_paint_with_gradient(&mut self) -> Result<(NativePaintDesc, Option<GradientDesc>), WpfResult> {
+        let paint = self.read_paint()?;
+        let kind = self.read_u8()? as u32;
+        if kind == 0 {
+            return Ok((paint, None));
+        }
+        if kind != 1 && kind != 2 {
+            return Err(WpfResult::InvalidArgument);
+        }
+        let start_or_center = self.read_point()?;
+        let end_point = self.read_point()?;
+        let radius = self.read_f32()?;
+        let spread = self.read_u32()?;
+        let stop_count = self.read_u32()? as usize;
+        let stop_bytes = stop_count
+            .checked_mul(20)
+            .ok_or(WpfResult::InvalidArgument)?;
+        if self.remaining() < stop_bytes {
+            return Err(WpfResult::InvalidArgument);
+        }
+        let mut stops = Vec::with_capacity(stop_count);
+        for _ in 0..stop_count {
+            let offset = self.read_f32()?;
+            let color = self.read_color()?;
+            stops.push(GradientStop { offset, color });
+        }
+        Ok((
+            paint,
+            Some(GradientDesc {
+                kind,
+                start_or_center,
+                end_point,
+                radius,
+                spread,
+                stops,
+            }),
+        ))
+    }
+
     fn read_path_ops(&mut self, count: usize) -> Result<Vec<PathOp>, WpfResult> {
         let mut ops = Vec::with_capacity(count.min(1024));
         for _ in 0..count {
@@ -385,34 +445,48 @@ where
             }
             OP_DRAW_RECT => {
                 let rect = cursor.read_rect()?;
-                let paint = cursor.read_paint()?;
-                commands.push(DisplayListCommand::DrawRect { rect, paint });
+                let (paint, gradient) = cursor.read_paint_with_gradient()?;
+                commands.push(DisplayListCommand::DrawRect {
+                    rect,
+                    paint,
+                    gradient,
+                });
             }
             OP_DRAW_ROUNDED_RECT => {
                 let rrect = cursor.read_rrect()?;
-                let paint = cursor.read_paint()?;
-                commands.push(DisplayListCommand::DrawRoundedRect { rrect, paint });
+                let (paint, gradient) = cursor.read_paint_with_gradient()?;
+                commands.push(DisplayListCommand::DrawRoundedRect {
+                    rrect,
+                    paint,
+                    gradient,
+                });
             }
             OP_DRAW_LINE => {
                 let p0 = cursor.read_point()?;
                 let p1 = cursor.read_point()?;
-                let paint = cursor.read_paint()?;
-                commands.push(DisplayListCommand::DrawLine { p0, p1, paint });
+                let (paint, gradient) = cursor.read_paint_with_gradient()?;
+                commands.push(DisplayListCommand::DrawLine {
+                    p0,
+                    p1,
+                    paint,
+                    gradient,
+                });
             }
             OP_DRAW_PATH => {
                 let path_id = cursor.read_u64()?;
-                let paint = cursor.read_paint()?;
+                let (paint, gradient) = cursor.read_paint_with_gradient()?;
                 let ops = resolve_path_ops(path_id)?;
                 commands.push(DisplayListCommand::DrawPath {
                     path_id,
                     ops,
                     fill_rule: 0,
                     paint,
+                    gradient,
                 });
             }
             OP_DRAW_INLINE_PATH => {
                 let fill_rule = cursor.read_u32()?;
-                let paint = cursor.read_paint()?;
+                let (paint, gradient) = cursor.read_paint_with_gradient()?;
                 let verb_count = cursor.read_u32()? as usize;
                 let ops = cursor.read_path_ops(verb_count)?;
                 commands.push(DisplayListCommand::DrawPath {
@@ -420,6 +494,7 @@ where
                     ops,
                     fill_rule,
                     paint,
+                    gradient,
                 });
             }
             OP_CLIP_PATH => {
@@ -450,7 +525,7 @@ where
                 let font_size = cursor.read_f32()?;
                 let origin_x = cursor.read_f32()?;
                 let origin_y = cursor.read_f32()?;
-                let paint = cursor.read_paint()?;
+                let (paint, gradient) = cursor.read_paint_with_gradient()?;
                 let glyph_count = cursor.read_u32()? as usize;
                 let glyph_bytes = glyph_count
                     .checked_mul(16)
@@ -469,6 +544,7 @@ where
                     origin_y,
                     glyphs,
                     paint,
+                    gradient,
                 });
             }
             _ => return Err(WpfResult::InvalidArgument),
@@ -506,6 +582,7 @@ mod tests {
         push_u32(buf, 0);
         push_u32(buf, 0);
         push_f32(buf, 10.0);
+        buf.push(0);
     }
 
     #[test]

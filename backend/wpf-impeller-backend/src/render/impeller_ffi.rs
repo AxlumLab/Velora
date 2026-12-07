@@ -49,6 +49,10 @@ pub struct ImpellerColorFilter_ {
     _unused: [u8; 0],
 }
 #[repr(C)]
+pub struct ImpellerColorSource_ {
+    _unused: [u8; 0],
+}
+#[repr(C)]
 pub struct ImpellerImageFilter_ {
     _unused: [u8; 0],
 }
@@ -78,6 +82,7 @@ pub type ImpellerDisplayList = *mut ImpellerDisplayList_;
 pub type ImpellerDisplayListBuilder = *mut ImpellerDisplayListBuilder_;
 pub type ImpellerPaint = *mut ImpellerPaint_;
 pub type ImpellerColorFilter = *mut ImpellerColorFilter_;
+pub type ImpellerColorSource = *mut ImpellerColorSource_;
 pub type ImpellerImageFilter = *mut ImpellerImageFilter_;
 pub type ImpellerPath = *mut ImpellerPath_;
 pub type ImpellerPathBuilder = *mut ImpellerPathBuilder_;
@@ -93,6 +98,16 @@ pub type ImpellerVulkanProcAddressCallback = unsafe extern "C" fn(
     vulkan_proc_name: *const c_char,
     user_data: *mut c_void,
 ) -> *mut c_void;
+
+#[cfg_attr(windows, repr(i32))]
+#[cfg_attr(not(windows), repr(u32))]
+#[derive(Debug, Copy, Clone, Eq, PartialEq)]
+pub enum ImpellerTileMode {
+    Clamp = 0,
+    Repeat = 1,
+    Mirror = 2,
+    Decal = 3,
+}
 
 #[cfg_attr(windows, repr(i32))]
 #[cfg_attr(not(windows), repr(u32))]
@@ -419,6 +434,27 @@ pub struct ImpellerApi {
     pub paint_set_stroke_miter: unsafe extern "C" fn(paint: ImpellerPaint, miter: f32),
     pub paint_set_color_filter:
         unsafe extern "C" fn(paint: ImpellerPaint, color_filter: ImpellerColorFilter),
+    pub paint_set_color_source:
+        unsafe extern "C" fn(paint: ImpellerPaint, color_source: ImpellerColorSource),
+    pub color_source_create_linear_gradient_new: unsafe extern "C" fn(
+        start_point: *const ImpellerPoint,
+        end_point: *const ImpellerPoint,
+        stop_count: u32,
+        colors: *const ImpellerColor,
+        stops: *const f32,
+        tile_mode: ImpellerTileMode,
+        transformation: *const ImpellerMatrix,
+    ) -> ImpellerColorSource,
+    pub color_source_create_radial_gradient_new: unsafe extern "C" fn(
+        center: *const ImpellerPoint,
+        radius: f32,
+        stop_count: u32,
+        colors: *const ImpellerColor,
+        stops: *const f32,
+        tile_mode: ImpellerTileMode,
+        transformation: *const ImpellerMatrix,
+    ) -> ImpellerColorSource,
+    pub color_source_release: unsafe extern "C" fn(color_source: ImpellerColorSource),
     pub color_filter_create_blend_new: unsafe extern "C" fn(
         color: *const ImpellerColor,
         blend_mode: ImpellerBlendMode,
@@ -671,6 +707,12 @@ impl ImpellerApi {
             let paint_set_stroke_join = load_sym(&library, b"ImpellerPaintSetStrokeJoin\0")?;
             let paint_set_stroke_miter = load_sym(&library, b"ImpellerPaintSetStrokeMiter\0")?;
             let paint_set_color_filter = load_sym(&library, b"ImpellerPaintSetColorFilter\0")?;
+            let paint_set_color_source = load_sym(&library, b"ImpellerPaintSetColorSource\0")?;
+            let color_source_create_linear_gradient_new =
+                load_sym(&library, b"ImpellerColorSourceCreateLinearGradientNew\0")?;
+            let color_source_create_radial_gradient_new =
+                load_sym(&library, b"ImpellerColorSourceCreateRadialGradientNew\0")?;
+            let color_source_release = load_sym(&library, b"ImpellerColorSourceRelease\0")?;
             let color_filter_create_blend_new =
                 load_sym(&library, b"ImpellerColorFilterCreateBlendNew\0")?;
             let color_filter_release = load_sym(&library, b"ImpellerColorFilterRelease\0")?;
@@ -734,6 +776,10 @@ impl ImpellerApi {
                 paint_set_stroke_join,
                 paint_set_stroke_miter,
                 paint_set_color_filter,
+                paint_set_color_source,
+                color_source_create_linear_gradient_new,
+                color_source_create_radial_gradient_new,
+                color_source_release,
                 color_filter_create_blend_new,
                 color_filter_release,
                 path_builder_new,

@@ -96,6 +96,30 @@ public readonly record struct PathVerb(
     public static PathVerb Close() => new(PathVerbKind.Close);
 }
 
+public enum GradientSpreadKind : uint
+{
+    Pad = 0,
+    Reflect = 1,
+    Repeat = 2
+}
+
+public enum BrushKind : uint
+{
+    Solid = 0,
+    LinearGradient = 1,
+    RadialGradient = 2
+}
+
+public readonly record struct GradientStopDesc(float Offset, ColorF Color);
+
+public readonly record struct GradientDesc(
+    BrushKind Kind,
+    PointF StartOrCenter,
+    PointF EndPoint,
+    float Radius,
+    GradientSpreadKind Spread,
+    ReadOnlyMemory<GradientStopDesc> Stops);
+
 public readonly record struct PaintDesc(
     ColorF Color,
     PaintStyle Style = PaintStyle.Fill,
@@ -104,7 +128,8 @@ public readonly record struct PaintDesc(
     bool AntiAlias = true,
     StrokeCapKind StrokeCap = StrokeCapKind.Butt,
     StrokeJoinKind StrokeJoin = StrokeJoinKind.Miter,
-    float MiterLimit = 10.0f);
+    float MiterLimit = 10.0f,
+    GradientDesc? Gradient = null);
 
 public enum ClipOp : uint
 {

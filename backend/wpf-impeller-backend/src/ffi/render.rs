@@ -213,7 +213,11 @@ pub extern "C" fn wpf_dl_builder_draw_rect(
         let p = unsafe { *paint };
         host.render.push_command(
             builder_id,
-            DisplayListCommand::DrawRect { rect: r, paint: p },
+            DisplayListCommand::DrawRect {
+                rect: r,
+                paint: p,
+                gradient: None,
+            },
         )
     })
 }
@@ -236,6 +240,7 @@ pub extern "C" fn wpf_dl_builder_draw_rrect(
             DisplayListCommand::DrawRoundedRect {
                 rrect: rr,
                 paint: p,
+                gradient: None,
             },
         )
     })
@@ -262,6 +267,7 @@ pub extern "C" fn wpf_dl_builder_draw_line(
                 p0: pt0,
                 p1: pt1,
                 paint: p,
+                gradient: None,
             },
         )
     })
@@ -341,6 +347,7 @@ pub extern "C" fn wpf_dl_builder_draw_glyph_run(
                 origin_y,
                 glyphs: slice.to_vec(),
                 paint: p,
+                gradient: None,
             },
         )
     })

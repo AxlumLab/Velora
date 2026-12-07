@@ -312,6 +312,7 @@ impl RenderSubsystem {
                 ops,
                 fill_rule: 0,
                 paint,
+                gradient: None,
             },
         )
     }
@@ -540,6 +541,7 @@ mod tests {
                         height: 50.0,
                     },
                     paint: red_paint,
+                    gradient: None,
                 }
             ),
             WpfResult::Ok
@@ -697,6 +699,7 @@ mod tests {
                     origin_y: 40.0,
                     glyphs,
                     paint: white_paint,
+                    gradient: None,
                 }
             ),
             WpfResult::Ok

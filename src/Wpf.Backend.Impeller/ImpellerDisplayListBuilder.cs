@@ -146,7 +146,7 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
     public void DrawRect(in RectF rect, in PaintDesc paint)
     {
         EnsureActive();
-        EnsureCapacity(1 + 16 + PaintByteSize);
+        EnsureCapacity(1 + 16 + GetPaintByteSize(in paint));
         WriteByteUnsafe(OpDrawRect);
         WriteRectUnsafe(in rect);
         WritePaintUnsafe(in paint);
@@ -155,7 +155,7 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
     public void DrawRoundedRect(in RoundedRectF rrect, in PaintDesc paint)
     {
         EnsureActive();
-        EnsureCapacity(1 + 48 + PaintByteSize);
+        EnsureCapacity(1 + 48 + GetPaintByteSize(in paint));
         WriteByteUnsafe(OpDrawRoundedRect);
         WriteRoundedRectUnsafe(in rrect);
         WritePaintUnsafe(in paint);
@@ -164,7 +164,7 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
     public void DrawLine(in PointF p0, in PointF p1, in PaintDesc paint)
     {
         EnsureActive();
-        EnsureCapacity(1 + 8 + 8 + PaintByteSize);
+        EnsureCapacity(1 + 8 + 8 + GetPaintByteSize(in paint));
         WriteByteUnsafe(OpDrawLine);
         WriteSingleUnsafe(p0.X);
         WriteSingleUnsafe(p0.Y);
@@ -176,7 +176,7 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
     public void DrawPath(PathId path, in PaintDesc paint)
     {
         EnsureActive();
-        EnsureCapacity(1 + 8 + PaintByteSize);
+        EnsureCapacity(1 + 8 + GetPaintByteSize(in paint));
         WriteByteUnsafe(OpDrawPath);
         WriteUInt64Unsafe(path.Value);
         WritePaintUnsafe(in paint);
@@ -187,7 +187,7 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
         EnsureActive();
         if (verbs.IsEmpty) return;
 
-        var maxBytes = checked(1 + 4 + PaintByteSize + 4 + verbs.Length * 25);
+        var maxBytes = checked(1 + 4 + GetPaintByteSize(in paint) + 4 + verbs.Length * 25);
         EnsureCapacity(maxBytes);
         WriteByteUnsafe(OpDrawInlinePath);
         WriteUInt32Unsafe((uint)fillRule);
@@ -213,7 +213,7 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
         var glyphs = glyphRun.Glyphs.Span;
         var count = glyphs.Length;
         var glyphBytes = checked(count * 16);
-        EnsureCapacity(checked(1 + 8 + 4 + 4 + 4 + PaintByteSize + 4 + glyphBytes));
+        EnsureCapacity(checked(1 + 8 + 4 + 4 + 4 + GetPaintByteSize(in paint) + 4 + glyphBytes));
 
         WriteByteUnsafe(OpDrawGlyphRun);
         WriteUInt64Unsafe(glyphRun.FontFace.Value);
@@ -334,6 +334,14 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
         WriteSingleUnsafe(rr.BottomLeftY);
     }
 
+    private static int GetPaintByteSize(in PaintDesc p)
+    {
+        if (p.Gradient is not { } g || g.Kind == BrushKind.Solid || g.Stops.IsEmpty)
+            return PaintByteSize + 1;
+
+        return checked(PaintByteSize + 1 + 8 + 8 + 4 + 4 + 4 + g.Stops.Length * 20);
+    }
+
     private void WritePaintUnsafe(in PaintDesc p)
     {
         var color = p.Color;
@@ -348,6 +356,30 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
         WriteUInt32Unsafe((uint)p.StrokeCap);
         WriteUInt32Unsafe((uint)p.StrokeJoin);
         WriteSingleUnsafe(p.MiterLimit);
+
+        if (p.Gradient is { } g && g.Kind != BrushKind.Solid && !g.Stops.IsEmpty)
+        {
+            WriteByteUnsafe((byte)g.Kind);
+            WriteSingleUnsafe(g.StartOrCenter.X);
+            WriteSingleUnsafe(g.StartOrCenter.Y);
+            WriteSingleUnsafe(g.EndPoint.X);
+            WriteSingleUnsafe(g.EndPoint.Y);
+            WriteSingleUnsafe(g.Radius);
+            WriteUInt32Unsafe((uint)g.Spread);
+            var stops = g.Stops.Span;
+            WriteUInt32Unsafe((uint)stops.Length);
+            for (var i = 0; i < stops.Length; i++)
+            {
+                ref readonly var s = ref stops[i];
+                WriteSingleUnsafe(s.Offset);
+                var sc = s.Color;
+                WriteColorUnsafe(in sc);
+            }
+        }
+        else
+        {
+            WriteByteUnsafe(0);
+        }
     }
 
     private void WritePathVerbsUnsafe(ReadOnlySpan<PathVerb> verbs)

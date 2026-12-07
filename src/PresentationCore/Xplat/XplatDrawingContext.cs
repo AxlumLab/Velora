@@ -52,30 +52,114 @@ internal sealed class XplatDrawingContext : DrawingContextWalker
 
     private bool TryCreateFillPaint(Brush? brush, out PaintDesc paint)
     {
+        return TryCreateFillPaint(brush, Rect.Empty, out paint);
+    }
+
+    private bool TryCreateFillPaint(Brush? brush, Rect bounds, out PaintDesc paint)
+    {
         paint = default;
         if (brush is null) return false;
 
         if (brush is SolidColorBrush scb)
         {
-            paint = new PaintDesc(ToColorF(scb.Color, scb.Opacity));
+            paint = new PaintDesc(ToColorF(scb.Color, scb.Opacity * _currentOpacity));
+            return true;
+        }
+
+        if (brush is LinearGradientBrush lgb && lgb.GradientStops.Count > 0)
+        {
+            var start = lgb.StartPoint;
+            var end = lgb.EndPoint;
+            if (lgb.MappingMode == BrushMappingMode.RelativeToBoundingBox && !bounds.IsEmpty)
+            {
+                start = new Point(bounds.X + start.X * bounds.Width, bounds.Y + start.Y * bounds.Height);
+                end = new Point(bounds.X + end.X * bounds.Width, bounds.Y + end.Y * bounds.Height);
+            }
+
+            var stops = BuildGradientStops(lgb.GradientStops, lgb.Opacity * _currentOpacity);
+            var spread = MapSpread(lgb.SpreadMethod);
+            var grad = new GradientDesc(
+                BrushKind.LinearGradient,
+                new PalPointF((float)start.X, (float)start.Y),
+                new PalPointF((float)end.X, (float)end.Y),
+                0f,
+                spread,
+                stops);
+            paint = new PaintDesc(stops[0].Color, Gradient: grad);
+            return true;
+        }
+
+        if (brush is RadialGradientBrush rgb && rgb.GradientStops.Count > 0)
+        {
+            var center = rgb.Center;
+            var rx = rgb.RadiusX;
+            var ry = rgb.RadiusY;
+            if (rgb.MappingMode == BrushMappingMode.RelativeToBoundingBox && !bounds.IsEmpty)
+            {
+                center = new Point(bounds.X + center.X * bounds.Width, bounds.Y + center.Y * bounds.Height);
+                rx *= bounds.Width;
+                ry *= bounds.Height;
+            }
+
+            var radius = (float)Math.Max(0.001, (Math.Abs(rx) + Math.Abs(ry)) * 0.5);
+            var stops = BuildGradientStops(rgb.GradientStops, rgb.Opacity * _currentOpacity);
+            var spread = MapSpread(rgb.SpreadMethod);
+            var grad = new GradientDesc(
+                BrushKind.RadialGradient,
+                new PalPointF((float)center.X, (float)center.Y),
+                default,
+                radius,
+                spread,
+                stops);
+            paint = new PaintDesc(stops[0].Color, Gradient: grad);
             return true;
         }
 
         if (brush is GradientBrush gb && gb.GradientStops.Count > 0)
         {
-            paint = new PaintDesc(ToColorF(gb.GradientStops[0].Color, gb.Opacity));
+            paint = new PaintDesc(ToColorF(gb.GradientStops[0].Color, gb.Opacity * _currentOpacity));
             return true;
         }
 
         return false;
     }
 
+    private static GradientStopDesc[] BuildGradientStops(GradientStopCollection collection, double opacity)
+    {
+        var stops = new GradientStopDesc[collection.Count];
+        for (var i = 0; i < collection.Count; i++)
+        {
+            var s = collection[i];
+            stops[i] = new GradientStopDesc(
+                (float)Math.Clamp(s.Offset, 0.0, 1.0),
+                ToColorF(s.Color, opacity));
+        }
+
+        Array.Sort(stops, static (a, b) => a.Offset.CompareTo(b.Offset));
+        return stops;
+    }
+
+    private static GradientSpreadKind MapSpread(GradientSpreadMethod method)
+    {
+        return method switch
+        {
+            GradientSpreadMethod.Reflect => GradientSpreadKind.Reflect,
+            GradientSpreadMethod.Repeat => GradientSpreadKind.Repeat,
+            _ => GradientSpreadKind.Pad
+        };
+    }
+
     private bool TryCreateStrokePaint(Pen? pen, out PaintDesc paint)
+    {
+        return TryCreateStrokePaint(pen, Rect.Empty, out paint);
+    }
+
+    private bool TryCreateStrokePaint(Pen? pen, Rect bounds, out PaintDesc paint)
     {
         paint = default;
         if (pen is null || pen.Brush is null || pen.Thickness <= 0) return false;
 
-        if (!TryCreateFillPaint(pen.Brush, out var brushPaint)) return false;
+        if (!TryCreateFillPaint(pen.Brush, bounds, out var brushPaint)) return false;
 
         var cap = pen.StartLineCap switch
         {
@@ -97,13 +181,14 @@ internal sealed class XplatDrawingContext : DrawingContextWalker
             (float)pen.Thickness,
             StrokeCap: cap,
             StrokeJoin: join,
-            MiterLimit: miter);
+            MiterLimit: miter,
+            Gradient: brushPaint.Gradient);
         return true;
     }
 
     public override void DrawLine(Pen? pen, Point point0, Point point1)
     {
-        if (TryCreateStrokePaint(pen, out var paint))
+        if (TryCreateStrokePaint(pen, new Rect(point0, point1), out var paint))
             _builder.DrawLine(
                 new PalPointF((float)point0.X, (float)point0.Y),
                 new PalPointF((float)point1.X, (float)point1.Y),
@@ -121,9 +206,9 @@ internal sealed class XplatDrawingContext : DrawingContextWalker
         if (rectangle.IsEmpty) return;
 
         var rectF = ToRectF(rectangle);
-        if (TryCreateFillPaint(brush, out var fillPaint)) _builder.DrawRect(rectF, fillPaint);
+        if (TryCreateFillPaint(brush, rectangle, out var fillPaint)) _builder.DrawRect(rectF, fillPaint);
 
-        if (TryCreateStrokePaint(pen, out var strokePaint)) _builder.DrawRect(rectF, strokePaint);
+        if (TryCreateStrokePaint(pen, rectangle, out var strokePaint)) _builder.DrawRect(rectF, strokePaint);
     }
 
     public override void DrawRectangle(Brush? brush, Pen? pen, Rect rectangle, AnimationClock? rectangleAnimations)
@@ -136,9 +221,9 @@ internal sealed class XplatDrawingContext : DrawingContextWalker
         if (rectangle.IsEmpty) return;
 
         var rrect = ToRoundedRectF(rectangle, radiusX, radiusY);
-        if (TryCreateFillPaint(brush, out var fillPaint)) _builder.DrawRoundedRect(rrect, fillPaint);
+        if (TryCreateFillPaint(brush, rectangle, out var fillPaint)) _builder.DrawRoundedRect(rrect, fillPaint);
 
-        if (TryCreateStrokePaint(pen, out var strokePaint)) _builder.DrawRoundedRect(rrect, strokePaint);
+        if (TryCreateStrokePaint(pen, rectangle, out var strokePaint)) _builder.DrawRoundedRect(rrect, strokePaint);
     }
 
     public override void DrawRoundedRectangle(Brush? brush, Pen? pen, Rect rectangle,
@@ -211,11 +296,12 @@ internal sealed class XplatDrawingContext : DrawingContextWalker
 
         var fillRule = path.FillRule == FillRule.EvenOdd ? FillRuleKind.EvenOdd : FillRuleKind.NonZero;
         var span = CollectionsMarshal.AsSpan(verbs);
+        var bounds = path.Bounds;
 
-        if (TryCreateFillPaint(brush, out var fillPaint))
+        if (TryCreateFillPaint(brush, bounds, out var fillPaint))
             _builder.DrawPath(span, fillRule, fillPaint);
 
-        if (TryCreateStrokePaint(pen, out var strokePaint))
+        if (TryCreateStrokePaint(pen, bounds, out var strokePaint))
             _builder.DrawPath(span, fillRule, strokePaint);
     }
 
