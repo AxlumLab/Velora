@@ -168,7 +168,7 @@ internal static class Classification
 #if WPF_XPLAT
     internal static void MILGetClassificationTables(out RawClassificationTables ct)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!MILGetClassificationTables");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!MILGetClassificationTables");
         ct = default;
     }
 #else

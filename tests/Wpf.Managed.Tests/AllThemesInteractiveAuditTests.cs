@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Xplat;
+using System.Windows.Media.Velora;
 using System.Windows.Threading;
 using Wpf.Platform;
 using Wpf.Platform.Input;
@@ -37,10 +37,10 @@ public sealed class AllThemesInteractiveAuditTests
     ];
 
     [Fact]
-    public void MediaContext_XplatTickAnimations_AdvancesDoubleAnimation_ViaRenderFrame()
+    public void MediaContext_VeloraTickAnimations_AdvancesDoubleAnimation_ViaRenderFrame()
     {
         var border = new Border { Width = 100, Height = 40, Background = Brushes.Blue, Opacity = 0.0 };
-        using var source = new XplatPresentationSource(
+        using var source = new VeloraPresentationSource(
             new WindowCreateOptions("AnimTest", 200, 100),
             new HeadlessWindowBackend(),
             new CountingRenderBackend());
@@ -57,7 +57,7 @@ public sealed class AllThemesInteractiveAuditTests
     }
 
     [Fact]
-    public void XplatVisualRenderer_DoesNotCullOverflowingChild_WhenClipToBoundsIsFalse()
+    public void VeloraVisualRenderer_DoesNotCullOverflowingChild_WhenClipToBoundsIsFalse()
     {
         var canvas = new Canvas
         {
@@ -82,7 +82,7 @@ public sealed class AllThemesInteractiveAuditTests
         var recorder = new CountingRenderBackend();
         // Viewport covers (40..100, 40..100): does NOT intersect canvas's (0..10, 0..10) RenderSize,
         // but DOES intersect child at (50..90, 50..90). Since ClipToBounds is false, child MUST be rendered.
-        XplatVisualRenderer.RenderToDisplayList(canvas, recorder, null, 1f, 1f, new Rect(40, 40, 60, 60));
+        VeloraVisualRenderer.RenderToDisplayList(canvas, recorder, null, 1f, 1f, new Rect(40, 40, 60, 60));
 
         Assert.True(recorder.DrawRectCount > 0, "Overflowing child inside ClipToBounds=false parent was wrongly culled.");
     }
@@ -124,7 +124,7 @@ public sealed class AllThemesInteractiveAuditTests
 
         var fakeWindow = new HeadlessWindowBackend();
         var fakeRender = new CountingRenderBackend();
-        using var source = new XplatPresentationSource(
+        using var source = new VeloraPresentationSource(
             new WindowCreateOptions($"Test-{name}", 600, 420),
             fakeWindow,
             fakeRender);
@@ -172,7 +172,7 @@ public sealed class AllThemesInteractiveAuditTests
         foreach (var t in AllThemes) yield return [t.Name, t.PackUri];
     }
 
-    private static void SendClick(XplatPresentationSource source, float x, float y)
+    private static void SendClick(VeloraPresentationSource source, float x, float y)
     {
         source.OnPointerEvent(source.WindowId, new PointerInputEvent(
             PointerEventKind.Moved, PointerButton.None, x, y, 0, 0, KeyModifiers.None, 10));

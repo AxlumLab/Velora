@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <PackageId>Velora.BuildContracts.PresentationFramework</PackageId>
+    <AssemblyName>PresentationFramework</AssemblyName>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <Platforms>AnyCPU</Platforms>
+    <DefineConstants>$(DefineConstants);</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../PresentationCore/PresentationCore.csproj" />
+    <ProjectReference Include="../../WindowsBase/WindowsBase.csproj" />
+    <ProjectReference Include="../../System.Xaml/System.Xaml.csproj" />
+    <ProjectReference Include="../../UIAutomation/UIAutomationTypes/UIAutomationTypes.csproj" />
+    <ProjectReference Include="../../UIAutomation/UIAutomationProvider/UIAutomationProvider.csproj" />
+    <ProjectReference Include="../ReachFramework/ReachFramework.Contract.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../System.Printing/System.Printing.Contract.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="ReachFramework">
+      <HintPath>../ReachFramework/bin/$(Configuration)/net10.0/ReachFramework.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Printing">
+      <HintPath>../System.Printing/bin/$(Configuration)/net10.0/System.Printing.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

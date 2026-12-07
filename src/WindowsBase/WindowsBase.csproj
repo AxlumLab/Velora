@@ -62,7 +62,7 @@
         <Compile Include="$(WpfSharedDir)\MS\Utility\TraceProvider.cs"/>
         <Compile Include="$(WpfSharedDir)\Tracing\managed\wpf-etw.cs"/>
         <Compile Include="$(WpfSharedDir)\MS\Win32\ExternDll.cs"/>
-        <Compile Include="$(WpfSharedDir)\MS\Win32\XplatWin32Trace.cs" Condition="'$(WPF_XPLAT)' == 'true'"/>
+        <Compile Include="$(WpfSharedDir)\MS\Win32\VeloraWin32Trace.cs" Condition="'$(WPF_XPLAT)' == 'true'"/>
         <Compile Include="$(WpfSharedDir)\MS\Win32\HandleCollector.cs"/>
         <Compile Include="$(WpfSharedDir)\MS\Win32\NativeMethodsCLR.cs"/>
         <Compile Include="$(WpfSharedDir)\MS\Win32\NativeMethodsOther.cs"/>
@@ -291,7 +291,7 @@
         <Compile Include="System\Windows\Threading\PriorityRange.cs"/>
         <Compile Include="System\Windows\Threading\DispatcherPriority.cs"/>
         <Compile Include="System\Windows\Threading\Dispatcher.cs"/>
-        <Compile Include="System\Windows\Threading\Dispatcher.Xplat.cs"/>
+        <Compile Include="System\Windows\Threading\Dispatcher.Velora.cs"/>
         <Compile Include="System\Windows\Threading\DispatcherPriorityAwaitable.cs"/>
         <Compile Include="System\Windows\Threading\DispatcherPriorityAwaiter.cs"/>
         <Compile Include="System\Windows\Threading\DispatcherSynchronizationContext.cs"/>

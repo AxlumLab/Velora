@@ -951,7 +951,7 @@ public sealed partial class Dispatcher
             if (_frameDepth > 0)
             {
 #if WPF_XPLAT
-                XplatNotifyShutdownStarted();
+                VeloraNotifyShutdownStarted();
 #endif
                 // If there are any frames running, we have to wait for them
                 // to unwind before we can safely destroy the dispatcher.
@@ -1202,7 +1202,7 @@ public sealed partial class Dispatcher
     private void PushFrameImpl(DispatcherFrame frame)
     {
 #if WPF_XPLAT
-        PushFrameXplatImpl(frame);
+        PushFrameVeloraImpl(frame);
 #else
         SynchronizationContext oldSyncContext = null;
         SynchronizationContext newSyncContext = null;
@@ -1511,7 +1511,7 @@ public sealed partial class Dispatcher
         if (_postedProcessingType < PROCESS_FOREGROUND)
         {
             _postedProcessingType = PROCESS_FOREGROUND;
-            XplatWakeUp();
+            VeloraWakeUp();
         }
 
         return true;
@@ -1771,7 +1771,7 @@ public sealed partial class Dispatcher
     private void SetWin32Timer(int dueTimeInTicks)
     {
 #if WPF_XPLAT
-        SetXplatTimer(dueTimeInTicks);
+        SetVeloraTimer(dueTimeInTicks);
 #else
         if(!IsWindowNull())
         {
@@ -1797,7 +1797,7 @@ public sealed partial class Dispatcher
     private void KillWin32Timer()
     {
 #if WPF_XPLAT
-        KillXplatTimer();
+        KillVeloraTimer();
 #else
         if(!IsWindowNull())
         {

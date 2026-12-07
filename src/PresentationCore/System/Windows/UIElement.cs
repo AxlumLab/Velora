@@ -1444,7 +1444,7 @@ public partial class UIElement : Visual, IInputElement, IAnimatable
     }
 
 #if WPF_XPLAT
-    internal void XplatWalkContent(DrawingContextWalker walker)
+    internal void VeloraWalkContent(DrawingContextWalker walker)
     {
         _drawingContent?.WalkContent(walker);
     }

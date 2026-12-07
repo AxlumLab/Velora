@@ -155,7 +155,7 @@ public class Typeface
 #if WPF_XPLAT
         if (WpfPlatform.IsInitialized)
         {
-            glyphTypeface = XplatResolveGlyphTypeface();
+            glyphTypeface = VeloraResolveGlyphTypeface();
             return glyphTypeface != null;
         }
 #endif
@@ -181,7 +181,7 @@ public class Typeface
     internal GlyphTypeface TryGetGlyphTypeface()
     {
 #if WPF_XPLAT
-        if (WpfPlatform.IsInitialized) return XplatResolveGlyphTypeface();
+        if (WpfPlatform.IsInitialized) return VeloraResolveGlyphTypeface();
 #endif
         return CachedTypeface.TypefaceMetrics as GlyphTypeface;
     }
@@ -557,7 +557,7 @@ public class Typeface
 #if WPF_XPLAT
     private GlyphTypeface _xplatGlyphTypeface;
 
-    internal GlyphTypeface XplatResolveGlyphTypeface()
+    internal GlyphTypeface VeloraResolveGlyphTypeface()
     {
         if (_xplatGlyphTypeface != null) return _xplatGlyphTypeface;
 

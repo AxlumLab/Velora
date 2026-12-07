@@ -679,7 +679,7 @@ public sealed class VeloraXamlSourceGenerator : IIncrementalGenerator
             {
                 if (propName == "Command")
                 {
-                    _body.Append("        global::System.Windows.Xplat.CompiledBinding.BindCommand<").Append(dataType)
+                    _body.Append("        global::System.Windows.Velora.CompiledBinding.BindCommand<").Append(dataType)
                         .Append(">(")
                         .Append(varName).Append(", vm => vm.").Append(path).Append(", ")
                         .Append(FormatStringLiteral(path)).AppendLine(");");
@@ -695,7 +695,7 @@ public sealed class VeloraXamlSourceGenerator : IIncrementalGenerator
                 if (isTwoWay)
                 {
                     var valueType = propName == "IsChecked" ? "bool?" : propName == "Value" ? "double" : "string";
-                    _body.Append("        global::System.Windows.Xplat.CompiledBinding.BindTwoWay<").Append(dataType)
+                    _body.Append("        global::System.Windows.Velora.CompiledBinding.BindTwoWay<").Append(dataType)
                         .Append(", ").Append(valueType).Append(">(")
                         .Append(varName).Append(", ").Append(dpExpr)
                         .Append(", vm => vm.").Append(path)
@@ -704,7 +704,7 @@ public sealed class VeloraXamlSourceGenerator : IIncrementalGenerator
                     return;
                 }
 
-                _body.Append("        global::System.Windows.Xplat.CompiledBinding.BindOneWay<").Append(dataType)
+                _body.Append("        global::System.Windows.Velora.CompiledBinding.BindOneWay<").Append(dataType)
                     .Append(", object?>(")
                     .Append(varName).Append(", ").Append(dpExpr)
                     .Append(", vm => vm.").Append(path)

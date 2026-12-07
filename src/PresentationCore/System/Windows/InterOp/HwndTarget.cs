@@ -376,7 +376,7 @@ public class HwndTarget : CompositionTarget
 #if WPF_XPLAT
     internal static int VisualTarget_AttachToHwnd(IntPtr hwnd)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!VisualTarget_AttachToHwnd");
+        VeloraWin32Trace.LogUnimplemented("milcore!VisualTarget_AttachToHwnd");
         return default;
     }
 #else
@@ -390,7 +390,7 @@ public class HwndTarget : CompositionTarget
 #if WPF_XPLAT
     internal static int VisualTarget_DetachFromHwnd(IntPtr hwnd)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!VisualTarget_DetachFromHwnd");
+        VeloraWin32Trace.LogUnimplemented("milcore!VisualTarget_DetachFromHwnd");
         return default;
     }
 #else

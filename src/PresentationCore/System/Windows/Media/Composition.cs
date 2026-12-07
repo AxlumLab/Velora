@@ -194,7 +194,7 @@ internal static unsafe class MilCoreApi
 #if WPF_XPLAT
     internal static int MilComposition_SyncFlush(IntPtr pChannel)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MilComposition_SyncFlush");
+        VeloraWin32Trace.LogUnimplemented("milcore!MilComposition_SyncFlush");
         return default;
     }
 #else
@@ -208,7 +208,7 @@ internal static unsafe class MilCoreApi
     internal static int MilUtility_GetPointAtLengthFraction(MilMatrix3x2D* pMatrix, FillRule fillRule, byte* pPathData,
         uint nSize, double rFraction, out Point pt, out Point vecTangent)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MilUtility_GetPointAtLengthFraction");
+        VeloraWin32Trace.LogUnimplemented("milcore!MilUtility_GetPointAtLengthFraction");
         pt = default;
         vecTangent = default;
         return default;
@@ -230,7 +230,7 @@ internal static unsafe class MilCoreApi
         double* pDashArray, Point* pPoints, byte* pTypes, uint pointCount, uint segmentCount,
         MilMatrix3x2D* pGeometryMatrix, double rTolerance, bool fRelative, bool fSkipHollows, Rect* pBounds)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MilUtility_PolygonBounds");
+        VeloraWin32Trace.LogUnimplemented("milcore!MilUtility_PolygonBounds");
         return default;
     }
 #else
@@ -255,7 +255,7 @@ internal static unsafe class MilCoreApi
         double* pDashArray, Point* pPoints, byte* pTypes, uint cPoints, uint cSegments, double rTolerance,
         bool fRelative, Point* pHitPoint, out bool pDoesContain)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MilUtility_PolygonHitTest");
+        VeloraWin32Trace.LogUnimplemented("milcore!MilUtility_PolygonHitTest");
         pDoesContain = default;
         return default;
     }
@@ -280,7 +280,7 @@ internal static unsafe class MilCoreApi
         double* pDashArray, FillRule fillRule, byte* pPathData, uint nSize, double rTolerance, bool fRelative,
         Point* pHitPoint, out bool pDoesContain)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryHitTest");
+        VeloraWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryHitTest");
         pDoesContain = default;
         return default;
     }
@@ -304,7 +304,7 @@ internal static unsafe class MilCoreApi
         byte* pPathData1, uint nSize1, MilMatrix3x2D* pMatrix2, FillRule fillRule2, byte* pPathData2, uint nSize2,
         double rTolerance, bool fRelative, IntersectionDetail* pDetail)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryHitTestPathGeometry");
+        VeloraWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryHitTestPathGeometry");
         return default;
     }
 #else
@@ -327,7 +327,7 @@ internal static unsafe class MilCoreApi
     internal static int MilUtility_GeometryGetArea(FillRule fillRule, byte* pPathData, uint nSize,
         MilMatrix3x2D* pMatrix, double rTolerance, bool fRelative, double* pArea)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MilUtility_GeometryGetArea");
+        VeloraWin32Trace.LogUnimplemented("milcore!MilUtility_GeometryGetArea");
         return default;
     }
 #else
@@ -346,7 +346,7 @@ internal static unsafe class MilCoreApi
     internal static void MilUtility_ArcToBezier(Point ptStart, Size rRadii, double rRotation, bool fLargeArc,
         SweepDirection fSweepUp, Point ptEnd, MilMatrix3x2D* pMatrix, Point* pPt, out int cPieces)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MilUtility_ArcToBezier");
+        VeloraWin32Trace.LogUnimplemented("milcore!MilUtility_ArcToBezier");
         cPieces = default;
     }
 #else

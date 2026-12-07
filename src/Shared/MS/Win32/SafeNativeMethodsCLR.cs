@@ -28,7 +28,7 @@ internal static partial class SafeNativeMethods
     public static int GetKeyboardLayoutList(int size, [Out] [MarshalAs(UnmanagedType.LPArray)] IntPtr[] hkls)
     {
 #if WPF_XPLAT
-        XplatWin32Trace.LogUnimplemented("user32!GetKeyboardLayoutList");
+        VeloraWin32Trace.LogUnimplemented("user32!GetKeyboardLayoutList");
         return 0;
 #else
         int result = NativeMethodsSetLastError.GetKeyboardLayoutList(size, hkls);
@@ -75,7 +75,7 @@ internal static partial class SafeNativeMethods
     public static NativeMethods.CursorHandle LoadCursor(HandleRef hInst, IntPtr iconId)
     {
 #if WPF_XPLAT
-        XplatWin32Trace.LogUnimplemented("user32!LoadCursor");
+        VeloraWin32Trace.LogUnimplemented("user32!LoadCursor");
         return NativeMethods.CursorHandle.GetInvalidCursor();
 #else
         NativeMethods.CursorHandle cursorHandle = SafeNativeMethodsPrivate.LoadCursor(hInst, iconId);
@@ -304,85 +304,85 @@ internal static partial class SafeNativeMethods
 
         public static IntPtr GetCapture()
         {
-            XplatWin32Trace.LogUnimplemented("user32!GetCapture");
+            VeloraWin32Trace.LogUnimplemented("user32!GetCapture");
             return IntPtr.Zero;
         }
 
         public static bool IsWindowVisible(HandleRef hWnd)
         {
-            XplatWin32Trace.LogUnimplemented("user32!IsWindowVisible");
+            VeloraWin32Trace.LogUnimplemented("user32!IsWindowVisible");
             return false;
         }
 
         public static int GetMessagePos()
         {
-            XplatWin32Trace.LogUnimplemented("user32!GetMessagePos");
+            VeloraWin32Trace.LogUnimplemented("user32!GetMessagePos");
             return 0;
         }
 
         public static bool IntReleaseCapture()
         {
-            XplatWin32Trace.LogUnimplemented("user32!ReleaseCapture");
+            VeloraWin32Trace.LogUnimplemented("user32!ReleaseCapture");
             return true;
         }
 
         public static bool IntGetWindowRect(HandleRef hWnd, ref NativeMethods.RECT rect)
         {
-            XplatWin32Trace.LogUnimplemented("user32!GetWindowRect");
+            VeloraWin32Trace.LogUnimplemented("user32!GetWindowRect");
             return true;
         }
 
         public static bool IntGetClientRect(HandleRef hWnd, ref NativeMethods.RECT rect)
         {
-            XplatWin32Trace.LogUnimplemented("user32!GetClientRect");
+            VeloraWin32Trace.LogUnimplemented("user32!GetClientRect");
             return true;
         }
 
         public static bool IntAdjustWindowRectEx(ref NativeMethods.RECT lpRect, int dwStyle, bool bMenu, int dwExStyle)
         {
-            XplatWin32Trace.LogUnimplemented("user32!AdjustWindowRectEx");
+            VeloraWin32Trace.LogUnimplemented("user32!AdjustWindowRectEx");
             return true;
         }
 
         public static IntPtr MonitorFromRect(ref NativeMethods.RECT rect, int flags)
         {
-            XplatWin32Trace.LogUnimplemented("user32!MonitorFromRect");
+            VeloraWin32Trace.LogUnimplemented("user32!MonitorFromRect");
             return IntPtr.Zero;
         }
 
         public static IntPtr MonitorFromPoint(NativeMethods.POINT pt, int flags)
         {
-            XplatWin32Trace.LogUnimplemented("user32!MonitorFromPoint");
+            VeloraWin32Trace.LogUnimplemented("user32!MonitorFromPoint");
             return IntPtr.Zero;
         }
 
         public static IntPtr ActivateKeyboardLayout(HandleRef hkl, int uFlags)
         {
-            XplatWin32Trace.LogUnimplemented("user32!ActivateKeyboardLayout");
+            VeloraWin32Trace.LogUnimplemented("user32!ActivateKeyboardLayout");
             return IntPtr.Zero;
         }
 
         public static IntPtr GetKeyboardLayout(int dwLayout)
         {
-            XplatWin32Trace.LogUnimplemented("user32!GetKeyboardLayout");
+            VeloraWin32Trace.LogUnimplemented("user32!GetKeyboardLayout");
             return IntPtr.Zero;
         }
 
         public static IntPtr SetTimer(HandleRef hWnd, int nIDEvent, int uElapse, NativeMethods.TimerProc lpTimerFunc)
         {
-            XplatWin32Trace.LogUnimplemented("user32!SetTimer");
+            VeloraWin32Trace.LogUnimplemented("user32!SetTimer");
             return new IntPtr(1);
         }
 
         public static IntPtr TrySetTimer(HandleRef hWnd, int nIDEvent, int uElapse, NativeMethods.TimerProc lpTimerFunc)
         {
-            XplatWin32Trace.LogUnimplemented("user32!TrySetTimer");
+            VeloraWin32Trace.LogUnimplemented("user32!TrySetTimer");
             return IntPtr.Zero;
         }
 
         public static bool KillTimer(HandleRef hwnd, int idEvent)
         {
-            XplatWin32Trace.LogUnimplemented("user32!KillTimer");
+            VeloraWin32Trace.LogUnimplemented("user32!KillTimer");
             return true;
         }
 
@@ -398,62 +398,62 @@ internal static partial class SafeNativeMethods
 
         public static bool IsWindowEnabled(HandleRef hWnd)
         {
-            XplatWin32Trace.LogUnimplemented("user32!IsWindowEnabled");
+            VeloraWin32Trace.LogUnimplemented("user32!IsWindowEnabled");
             return true;
         }
 
         public static IntPtr GetCursor()
         {
-            XplatWin32Trace.LogUnimplemented("user32!GetCursor");
+            VeloraWin32Trace.LogUnimplemented("user32!GetCursor");
             return IntPtr.Zero;
         }
 
         public static int ShowCursor(bool show)
         {
-            XplatWin32Trace.LogUnimplemented("user32!ShowCursor");
+            VeloraWin32Trace.LogUnimplemented("user32!ShowCursor");
             return show ? 0 : -1;
         }
 
         public static bool IntGetMonitorInfo(HandleRef hmonitor, NativeMethods.MONITORINFOEX info)
         {
-            XplatWin32Trace.LogUnimplemented("user32!GetMonitorInfo");
+            VeloraWin32Trace.LogUnimplemented("user32!GetMonitorInfo");
             return true;
         }
 
         public static IntPtr MonitorFromWindow(HandleRef handle, int flags)
         {
-            XplatWin32Trace.LogUnimplemented("user32!MonitorFromWindow");
+            VeloraWin32Trace.LogUnimplemented("user32!MonitorFromWindow");
             return IntPtr.Zero;
         }
 
 #if BASE_NATIVEMETHODS
         internal static int MapVirtualKey(int nVirtKey, int nMapType)
         {
-            XplatWin32Trace.LogUnimplemented("user32!MapVirtualKey");
+            VeloraWin32Trace.LogUnimplemented("user32!MapVirtualKey");
             return 0;
         }
 
         public static IntPtr SetCapture(HandleRef hwnd)
         {
-            XplatWin32Trace.LogUnimplemented("user32!SetCapture");
+            VeloraWin32Trace.LogUnimplemented("user32!SetCapture");
             return IntPtr.Zero;
         }
 
         public static IntPtr SetCursor(SafeHandle hcursor)
         {
-            XplatWin32Trace.LogUnimplemented("user32!SetCursor");
+            VeloraWin32Trace.LogUnimplemented("user32!SetCursor");
             return IntPtr.Zero;
         }
 
         public static bool TrackMouseEvent(NativeMethods.TRACKMOUSEEVENT tme)
         {
-            XplatWin32Trace.LogUnimplemented("user32!TrackMouseEvent");
+            VeloraWin32Trace.LogUnimplemented("user32!TrackMouseEvent");
             return true;
         }
 
         public static NativeMethods.CursorHandle LoadCursor(HandleRef hInst, IntPtr iconId)
         {
-            XplatWin32Trace.LogUnimplemented("user32!LoadCursor");
+            VeloraWin32Trace.LogUnimplemented("user32!LoadCursor");
             return NativeMethods.CursorHandle.GetInvalidCursor();
         }
 #endif
@@ -467,14 +467,14 @@ internal static partial class SafeNativeMethods
 
         public static int IntScreenToClient(HandleRef hWnd, ref NativeMethods.POINT pt)
         {
-            XplatWin32Trace.LogUnimplemented("user32!ScreenToClient");
+            VeloraWin32Trace.LogUnimplemented("user32!ScreenToClient");
             return 1;
         }
 
 #if BASE_NATIVEMETHODS
         public static int MessageBeep(int uType)
         {
-            XplatWin32Trace.LogUnimplemented("user32!MessageBeep");
+            VeloraWin32Trace.LogUnimplemented("user32!MessageBeep");
             return 0;
         }
 #endif
@@ -486,7 +486,7 @@ internal static partial class SafeNativeMethods
             out IntPtr ppBuffer,
             out int BytesReturned)
         {
-            XplatWin32Trace.LogUnimplemented("wtsapi32!WTSQuerySessionInformation");
+            VeloraWin32Trace.LogUnimplemented("wtsapi32!WTSQuerySessionInformation");
             ppBuffer = IntPtr.Zero;
             BytesReturned = 0;
             return false;
@@ -499,7 +499,7 @@ internal static partial class SafeNativeMethods
 
         internal static uint GetProcessDpiAwareness(HandleRef hProcess, out IntPtr awareness)
         {
-            XplatWin32Trace.LogUnimplemented("shcore!GetProcessDpiAwareness");
+            VeloraWin32Trace.LogUnimplemented("shcore!GetProcessDpiAwareness");
             awareness = new IntPtr(2);
             return 0;
         }
@@ -507,7 +507,7 @@ internal static partial class SafeNativeMethods
 #if !DRT && !UIAUTOMATIONTYPES
         internal static DpiAwarenessContextHandle GetWindowDpiAwarenessContext(IntPtr hwnd)
         {
-            XplatWin32Trace.LogUnimplemented("user32!GetWindowDpiAwarenessContext");
+            VeloraWin32Trace.LogUnimplemented("user32!GetWindowDpiAwarenessContext");
             return new DpiAwarenessContextHandle();
         }
 #endif
@@ -519,13 +519,13 @@ internal static partial class SafeNativeMethods
 
         internal static uint GetDpiForWindow(HandleRef hwnd)
         {
-            XplatWin32Trace.LogUnimplemented("user32!GetDpiForWindow");
+            VeloraWin32Trace.LogUnimplemented("user32!GetDpiForWindow");
             return 96;
         }
 
         internal static uint GetDpiForSystem()
         {
-            XplatWin32Trace.LogUnimplemented("user32!GetDpiForSystem");
+            VeloraWin32Trace.LogUnimplemented("user32!GetDpiForSystem");
             return 96;
         }
 

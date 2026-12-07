@@ -4,6 +4,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <Compile Include="..\Shared\BuiltInThemes.cs" Link="BuiltInThemes.cs"/>
         <ProjectReference Include="..\..\src\Wpf.Platform\Wpf.Platform.csproj"/>
         <ProjectReference Include="..\..\src\Wpf.Backend.Impeller\Wpf.Backend.Impeller.csproj"/>
         <ProjectReference Include="..\..\src\System.Windows.Primitives\System.Windows.Primitives.csproj"/>

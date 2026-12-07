@@ -1990,7 +1990,7 @@ public class GlyphRun : DUCE.IResource, ISupportInitialize
     }
 
 #if WPF_XPLAT
-    internal FontFaceId XplatFontFaceId { get; set; }
-    internal PositionedGlyph[] XplatPositionedGlyphs { get; set; }
+    internal FontFaceId VeloraFontFaceId { get; set; }
+    internal PositionedGlyph[] VeloraPositionedGlyphs { get; set; }
 #endif
 }

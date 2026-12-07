@@ -1,0 +1,186 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+    <Platforms>x86;x64;arm64</Platforms>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <DefineConstants>$(DefineConstants);PRESENTATIONUI</DefineConstants>
+    <NoWarn>$(NoWarn);0618</NoWarn>
+    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Page Include="InstallationError.xaml" />
+    <Page Include="TenFeetInstallationError.xaml" />
+    <Page Include="TenFeetInstallationProgress.xaml" />
+    <Page Include="MS/Internal/Documents/FindToolBar.xaml" />
+    <Page Include="Themes/MediaCenterTheme.xaml" />
+    <Page Include="Themes/Aero.NormalColor.xaml">
+      <GenerateTheme>true</GenerateTheme>
+    </Page>
+    <Page Include="Themes/Aero2.NormalColor.xaml">
+      <GenerateTheme>true</GenerateTheme>
+    </Page>
+    <Page Include="Themes/AeroLite.NormalColor.xaml">
+      <GenerateTheme>true</GenerateTheme>
+    </Page>
+    <Page Include="Themes/Classic.xaml">
+      <GenerateTheme>true</GenerateTheme>
+    </Page>
+    <Page Include="Themes/Generic.xaml">
+      <GenerateTheme>true</GenerateTheme>
+    </Page>
+    <Page Include="Themes/Luna.HomeStead.xaml">
+      <GenerateTheme>true</GenerateTheme>
+    </Page>
+    <Page Include="Themes/Luna.Metallic.xaml">
+      <GenerateTheme>true</GenerateTheme>
+    </Page>
+    <Page Include="Themes/Luna.NormalColor.xaml">
+      <GenerateTheme>true</GenerateTheme>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources/Documents.resx">
+      <XlfInput>false</XlfInput>
+      <GenerateSource>false</GenerateSource>
+      <Generator>ResXFileCodeGenerator</Generator>
+      <StronglyTypedClassName>Resources</StronglyTypedClassName>
+      <StronglyTypedFileName>$(IntermediateOutputPath)\MS.Internal.Documents.Resources.cs</StronglyTypedFileName>
+      <StronglyTypedNameSpace>MS.Internal.Documents</StronglyTypedNameSpace>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <ManifestResourceName>MS.Internal.Documents.Resources</ManifestResourceName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources/Strings.resx" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(WpfCommonDir)src\System\SR.cs">
+      <Link>Common\System\SR.cs</Link>
+    </Compile>
+    <Compile Include="$(WpfSharedDir)\RefAssemblyAttrs.cs" />
+    <Compile Include="OtherAssemblyAttrs.cs" />
+    <Compile Include="InstallationError.xaml.cs" />
+    <Compile Include="PresentationUIStyleResources.cs" />
+    <Compile Include="TenFeetInstallationProgress.xaml.cs" />
+    <Compile Include="TenFeetInstallationError.xaml.cs" />
+    <Compile Include="MS/Internal/Documents/AccountType.cs" />
+    <Compile Include="MS/Internal/Documents/CertificatePriorityStatus.cs" />
+    <Compile Include="MS/Internal/Documents/CredentialManagerDialog.cs" />
+    <Compile Include="MS/Internal/Documents/DocumentStatusResources.cs" />
+    <Compile Include="MS/Internal/Documents/DocumentSignatureManager.cs" />
+    <Compile Include="MS/Internal/Documents/DigitalSignature.cs" />
+    <Compile Include="MS/Internal/Documents/DigitalSignatureProvider.cs" />
+    <Compile Include="MS/Internal/Documents/DialogBaseForm.cs" />
+    <Compile Include="MS/Internal/Documents/FindToolBar.xaml.cs" />
+    <Compile Include="MS/Internal/Documents/IDigitalSignatureProvider.cs" />
+    <Compile Include="MS/Internal/Documents/PeoplePickerWrapper.cs" />
+    <Compile Include="MS/Internal/Documents/RequestedSignatureDialog.cs" />
+    <Compile Include="MS/Internal/Documents/RMEnrollmentPage1.cs" />
+    <Compile Include="MS/Internal/Documents/RMEnrollmentPage2.cs" />
+    <Compile Include="MS/Internal/Documents/RMEnrollmentPage3.cs" />
+    <Compile Include="MS/Internal/Documents/RMPermissions.cs" />
+    <Compile Include="MS/Internal/Documents/RMPublishingDialog.cs" />
+    <Compile Include="MS/Internal/Documents/SignaturePolicy.cs" />
+    <Compile Include="MS/Internal/Documents/SignatureResourceHelper.cs" />
+    <Compile Include="MS/Internal/Documents/SignatureStatus.cs" />
+    <Compile Include="MS/Internal/Documents/SignatureSummaryDialog.cs" />
+    <Compile Include="MS/Internal/Documents/SigningDialog.cs" />
+    <Compile Include="MS/Internal/Documents/SigningProgress.cs" />
+    <Compile Include="MS/Internal/Documents/RightsManagementLicense.cs" />
+    <Compile Include="MS/Internal/Documents/RightsManagementManager.cs" />
+    <Compile Include="MS/Internal/Documents/RightsManagementPermissions.cs" />
+    <Compile Include="MS/Internal/Documents/RightsManagementPolicy.cs" />
+    <Compile Include="MS/Internal/Documents/RightsManagementProvider.cs" />
+    <Compile Include="MS/Internal/Documents/IRightsManagementProvider.cs" />
+    <Compile Include="MS/Internal/Documents/RightsManagementResourceHelper.cs" />
+    <Compile Include="MS/Internal/Documents/RightsManagementStatus.cs" />
+    <Compile Include="MS/Internal/Documents/RightsManagementUser.cs" />
+    <Compile Include="MS/Internal/Documents/DocumentApplicationDocumentViewer.cs" />
+    <Compile Include="MS/Internal/Documents/Application/AddressUtility.cs" />
+    <Compile Include="MS/Internal/Documents/Application/CommandEnforcer.cs" />
+    <Compile Include="MS/Internal/Documents/Application/DocumentApplicationState.cs" />
+    <Compile Include="MS/Internal/Documents/Application/DocumentApplicationJournalEntryEventArgs.cs" />
+    <Compile Include="MS/Internal/Documents/Application/DocumentProperties.cs" />
+    <Compile Include="MS/Internal/Documents/Application/DocumentPropertiesDialog.cs" />
+    <Compile Include="MS/Internal/Documents/Application/NativeDirectoryServicesQueryAPIs.cs" />
+    <Compile Include="MS/Internal/Documents/Application/NavigationHelper.cs" />
+    <Compile Include="MS/Internal/Documents/Application/PageTextBox.cs" />
+    <Compile Include="MS/Internal/Documents/Application/RightsManagementErrorHandler.cs" />
+    <Compile Include="MS/Internal/Documents/Application/StatusInfoItem.cs" />
+    <Compile Include="MS/Internal/Documents/Application/XpsViewerException.cs" />
+    <Compile Include="MS/Internal/Documents/Application/ZoomComboBox.cs" />
+    <Compile Include="MS/Internal/Documents/Application/ChainOfDependencies.cs" />
+    <Compile Include="MS/Internal/Documents/Application/ChainOfResponsibility.cs" />
+    <Compile Include="MS/Internal/Documents/Application/CriticalFileToken.cs" />
+    <Compile Include="MS/Internal/Documents/Application/Document.cs" />
+    <Compile Include="MS/Internal/Documents/Application/DocumentManager.cs" />
+    <Compile Include="MS/Internal/Documents/Application/DocumentStream.cs" />
+    <Compile Include="MS/Internal/Documents/Application/FileController.cs" />
+    <Compile Include="MS/Internal/Documents/Application/FileDocument.cs" />
+    <Compile Include="MS/Internal/Documents/Application/FilePresentation.cs" />
+    <Compile Include="MS/Internal/Documents/Application/HostedController.cs" />
+    <Compile Include="MS/Internal/Documents/Application/IChainOfDependenciesNode.cs" />
+    <Compile Include="MS/Internal/Documents/Application/IChainOfResponsibiltyNode.cs" />
+    <Compile Include="MS/Internal/Documents/Application/IDocumentController.cs" />
+    <Compile Include="MS/Internal/Documents/Application/PackageController.cs" />
+    <Compile Include="MS/Internal/Documents/Application/PackageDocument.cs" />
+    <Compile Include="MS/Internal/Documents/Application/RestrictedTransactionalPackage.cs" />
+    <Compile Include="MS/Internal/Documents/Application/RightsController.cs" />
+    <Compile Include="MS/Internal/Documents/Application/RightsDocument.cs" />
+    <Compile Include="MS/Internal/Documents/Application/RightsManagementSuppressedStream.cs" />
+    <Compile Include="MS/Internal/Documents/Application/SuppressedPackageProperties.cs" />
+    <Compile Include="MS/Internal/Documents/Application/StreamDocument.cs" />
+    <Compile Include="MS/Internal/Documents/Application/StreamHelper.cs" />
+    <Compile Include="MS/Internal/Documents/Application/StreamProxy.cs" />
+    <Compile Include="MS/Internal/Documents/Application/Trace.cs" />
+    <Compile Include="MS/Internal/Documents/Application/TransactionalPackage.cs" />
+    <Compile Include="MS/Internal/Documents/Application/WriteableOnDemandPackagePart.cs" />
+    <Compile Include="MS/Internal/Documents/Application/WriteableOnDemandStream.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    </ItemGroup>
+  <ItemGroup>
+    </ItemGroup>
+  <ItemGroup>
+    </ItemGroup>
+  <PropertyGroup>
+    <PrepareResourcesDependsOn>
+      PrepareResourceNames;
+      ResGen;
+      $(PrepareResourcesDependsOn);
+    </PrepareResourcesDependsOn>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <Platforms>AnyCPU</Platforms>
+    <EnableDefaultItems>false</EnableDefaultItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PresentationCore/PresentationCore.csproj" />
+    <ProjectReference Include="../WindowsBase/WindowsBase.csproj" />
+    <ProjectReference Include="../System.Xaml/System.Xaml.csproj" />
+    <ProjectReference Include="../UIAutomation/UIAutomationTypes/UIAutomationTypes.csproj" />
+    <ProjectReference Include="../UIAutomation/UIAutomationProvider/UIAutomationProvider.csproj" />
+    <ProjectReference Include="../PresentationFramework/PresentationFramework.csproj" />
+    <ProjectReference Include="../ReachFramework/ReachFramework.csproj" />
+    <ProjectReference Include="../System.Printing/System.Printing.csproj" />
+    <PackageReference Include="System.IO.Packaging" Version="10.0.0" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.0" />
+    <PackageReference Include="System.Drawing.Common" Version="10.0.0" />
+    <PackageReference Include="System.DirectoryServices" Version="10.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="VeloraNativeDialogs.cs" />
+    <AdditionalFiles Include="**/*.xaml" Exclude="bin/**;obj/**" />
+    <EmbeddedResource Include="**/*.xaml" Exclude="bin/**;obj/**" LogicalName="$([System.String]::Copy('%(Identity)').Replace('\', '/').ToLowerInvariant())" />
+    <ProjectReference Include="../Velora.Xaml.Generator/Velora.Xaml.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <PropertyGroup>
+    <VeloraRuntimeXaml>true</VeloraRuntimeXaml>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Resources.Extensions" Version="10.0.0" />
+  </ItemGroup>
+</Project>

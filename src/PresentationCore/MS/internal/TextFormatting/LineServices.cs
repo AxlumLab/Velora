@@ -1355,7 +1355,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoCreateContext(ref LsContextInfo contextInfo, ref LscbkRedefined lscbkRedef, out IntPtr ploc)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoCreateContext");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoCreateContext");
         ploc = default;
         return default;
     }
@@ -1371,7 +1371,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoDestroyContext(IntPtr ploc)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoDestroyContext");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoDestroyContext");
         return default;
     }
 #else
@@ -1385,7 +1385,7 @@ internal static unsafe class UnsafeNativeMethods
     internal static LsErr LoCreateLine(IntPtr ploc, int cp, int ccpLim, int durColumn, uint dwLineFlags,
         IntPtr pInputBreakRec, out LsLInfo plslinfo, out IntPtr pploline, out int maxDepth, out LsLineWidths lineWidths)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoCreateLine");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoCreateLine");
         plslinfo = default;
         pploline = default;
         maxDepth = default;
@@ -1411,7 +1411,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoDisposeLine(IntPtr ploline, bool finalizing)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoDisposeLine");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoDisposeLine");
         return default;
     }
 #else
@@ -1426,7 +1426,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoAcquireBreakRecord(IntPtr ploline, out IntPtr pbreakrec)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoAcquireBreakRecord");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoAcquireBreakRecord");
         pbreakrec = default;
         return default;
     }
@@ -1441,7 +1441,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoDisposeBreakRecord(IntPtr pBreakRec, bool finalizing)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoDisposeBreakRecord");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoDisposeBreakRecord");
         return default;
     }
 #else
@@ -1456,7 +1456,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoCloneBreakRecord(IntPtr pBreakRec, out IntPtr pBreakRecClone)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoCloneBreakRecord");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoCloneBreakRecord");
         pBreakRecClone = default;
         return default;
     }
@@ -1471,7 +1471,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoRelievePenaltyResource(IntPtr ploline)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoRelievePenaltyResource");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoRelievePenaltyResource");
         return default;
     }
 #else
@@ -1484,7 +1484,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoSetBreaking(IntPtr ploc, int strategy)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoSetBreaking");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoSetBreaking");
         return default;
     }
 #else
@@ -1499,7 +1499,7 @@ internal static unsafe class UnsafeNativeMethods
     internal static LsErr LoSetDoc(IntPtr ploc, int isDisplay, int isReferencePresentationEqual,
         ref LsDevRes deviceInfo)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoSetDoc");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoSetDoc");
         return default;
     }
 #else
@@ -1515,7 +1515,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoSetTabs(IntPtr ploc, int durIncrementalTab, int tabCount, LsTbd* pTabs)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoSetTabs");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoSetTabs");
         return default;
     }
 #else
@@ -1531,7 +1531,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoDisplayLine(IntPtr ploline, ref LSPOINT pt, uint displayMode, ref LSRECT clipRect)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoDisplayLine");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoDisplayLine");
         return default;
     }
 #else
@@ -1547,7 +1547,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoEnumLine(IntPtr ploline, bool reverseOder, bool fGeometryneeded, ref LSPOINT pt)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoEnumLine");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoEnumLine");
         return default;
     }
 #else
@@ -1564,7 +1564,7 @@ internal static unsafe class UnsafeNativeMethods
     internal static LsErr LoQueryLineCpPpoint(IntPtr ploline, int lscpQuery, int depthQueryMax, IntPtr pSubLineInfo,
         out int actualDepthQuery, out LsTextCell lsTextCell)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoQueryLineCpPpoint");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoQueryLineCpPpoint");
         actualDepthQuery = default;
         lsTextCell = default;
         return default;
@@ -1585,7 +1585,7 @@ internal static unsafe class UnsafeNativeMethods
     internal static LsErr LoQueryLinePointPcp(IntPtr ploline, ref LSPOINT ptQuery, int depthQueryMax,
         IntPtr pSubLineInfo, out int actualDepthQuery, out LsTextCell lsTextCell)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoQueryLinePointPcp");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoQueryLinePointPcp");
         actualDepthQuery = default;
         lsTextCell = default;
         return default;
@@ -1606,7 +1606,7 @@ internal static unsafe class UnsafeNativeMethods
     internal static LsErr LoCreateBreaks(IntPtr ploc, int cpFirst, IntPtr previousBreakRecord, IntPtr ploparabreak,
         IntPtr ptslinevariantRestriction, ref LsBreaks lsbreaks, out int bestFitIndex)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoCreateBreaks");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoCreateBreaks");
         bestFitIndex = default;
         return default;
     }
@@ -1627,7 +1627,7 @@ internal static unsafe class UnsafeNativeMethods
     internal static LsErr LoCreateParaBreakingSession(IntPtr ploc, int cpParagraphFirst, int maxWidth,
         IntPtr previousParaBreakRecord, ref IntPtr pploparabreak, ref bool fParagraphJustified)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoCreateParaBreakingSession");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoCreateParaBreakingSession");
         return default;
     }
 #else
@@ -1646,7 +1646,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoDisposeParaBreakingSession(IntPtr ploparabreak, bool finalizing)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoDisposeParaBreakingSession");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoDisposeParaBreakingSession");
         return default;
     }
 #else
@@ -1661,7 +1661,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LocbkGetObjectHandlerInfo(IntPtr ploc, uint objectId, void* objectInfo)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LocbkGetObjectHandlerInfo");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LocbkGetObjectHandlerInfo");
         return default;
     }
 #else
@@ -1706,7 +1706,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoAcquirePenaltyModule(IntPtr ploc, out IntPtr penaltyModuleHandle)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoAcquirePenaltyModule");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoAcquirePenaltyModule");
         penaltyModuleHandle = default;
         return default;
     }
@@ -1721,7 +1721,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static LsErr LoDisposePenaltyModule(IntPtr penaltyModuleHandle)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoDisposePenaltyModule");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoDisposePenaltyModule");
         return default;
     }
 #else
@@ -1735,7 +1735,7 @@ internal static unsafe class UnsafeNativeMethods
     internal static LsErr LoGetPenaltyModuleInternalHandle(IntPtr penaltyModuleHandle,
         out IntPtr penaltyModuleInternalHandle)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!LoGetPenaltyModuleInternalHandle");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!LoGetPenaltyModuleInternalHandle");
         penaltyModuleInternalHandle = default;
         return default;
     }
@@ -1750,7 +1750,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static void* CreateTextAnalysisSink()
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!CreateTextAnalysisSink");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!CreateTextAnalysisSink");
         return default;
     }
 #else
@@ -1761,7 +1761,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static void* GetScriptAnalysisList(void* textAnalysisSink)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!GetScriptAnalysisList");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!GetScriptAnalysisList");
         return default;
     }
 #else
@@ -1772,7 +1772,7 @@ internal static unsafe class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static void* GetNumberSubstitutionList(void* textAnalysisSink)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!GetNumberSubstitutionList");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!GetNumberSubstitutionList");
         return default;
     }
 #else
@@ -1785,7 +1785,7 @@ internal static unsafe class UnsafeNativeMethods
         bool isRightToLeft, char* numberCulture, bool ignoreUserOverride, uint numberSubstitutionMethod,
         void** ppTextAnalysisSource)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!CreateTextAnalysisSource");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!CreateTextAnalysisSource");
         return default;
     }
 #else

@@ -872,7 +872,7 @@ public partial class Window : ContentControl, IWindowService
         get
         {
 #if WPF_XPLAT
-            return XplatSource == null || XplatSource.IsDisposed;
+            return VeloraSource == null || VeloraSource.IsDisposed;
 #else
             if ( _swh != null )
             {
@@ -888,7 +888,7 @@ public partial class Window : ContentControl, IWindowService
         get
         {
 #if WPF_XPLAT
-            return XplatSource == null || XplatSource.IsDisposed || XplatSource.CompositionTarget == null;
+            return VeloraSource == null || VeloraSource.IsDisposed || VeloraSource.CompositionTarget == null;
 #else
             if (_swh != null)
             {
@@ -1071,7 +1071,7 @@ public partial class Window : ContentControl, IWindowService
         get
         {
 #if WPF_XPLAT
-            return XplatGetWindowBounds();
+            return VeloraGetWindowBounds();
 #else
             Debug.Assert( _swh != null );
             return _swh.WindowBounds;
@@ -1836,7 +1836,7 @@ public partial class Window : ContentControl, IWindowService
     internal Point DeviceToLogicalUnits(Point ptDeviceUnits)
     {
 #if WPF_XPLAT
-        var target = XplatSource?.CompositionTarget;
+        var target = VeloraSource?.CompositionTarget;
         return target != null ? target.TransformFromDevice.Transform(ptDeviceUnits) : ptDeviceUnits;
 #else
         Invariant.Assert(!IsCompositionTargetInvalid, "IsCompositionTargetInvalid is supposed to be false here");
@@ -1848,7 +1848,7 @@ public partial class Window : ContentControl, IWindowService
     internal Point LogicalToDeviceUnits(Point ptLogicalUnits)
     {
 #if WPF_XPLAT
-        var target = XplatSource?.CompositionTarget;
+        var target = VeloraSource?.CompositionTarget;
         return target != null ? target.TransformToDevice.Transform(ptLogicalUnits) : ptLogicalUnits;
 #else
         Invariant.Assert(!IsCompositionTargetInvalid, "IsCompositionTargetInvalid is supposed to be false here");
@@ -1901,7 +1901,7 @@ public partial class Window : ContentControl, IWindowService
     internal void InternalClose(bool shutdown, bool ignoreCancel)
     {
 #if WPF_XPLAT
-        XplatInternalClose(shutdown, ignoreCancel);
+        VeloraInternalClose(shutdown, ignoreCancel);
 #else
         VerifyNotClosing();
 
@@ -2070,7 +2070,7 @@ public partial class Window : ContentControl, IWindowService
     internal void CreateSourceWindow(bool duringShow)
     {
 #if WPF_XPLAT
-        XplatCreateSourceWindow(duringShow);
+        VeloraCreateSourceWindow(duringShow);
 #else
         VerifyContextAndObjectState();
         VerifyCanShow();
@@ -2574,7 +2574,7 @@ public partial class Window : ContentControl, IWindowService
     internal virtual void UpdateTitle(string title)
     {
 #if WPF_XPLAT
-        XplatUpdateTitle(title);
+        VeloraUpdateTitle(title);
 #else
         // Adding check for IsCompositionTargetInvalid
         if (!IsSourceWindowNull && !IsCompositionTargetInvalid)
@@ -2588,7 +2588,7 @@ public partial class Window : ContentControl, IWindowService
     private void UpdateHwndSizeOnWidthHeightChange(double widthLogicalUnits, double heightLogicalUnits)
     {
 #if WPF_XPLAT
-        XplatUpdateSize(widthLogicalUnits, heightLogicalUnits);
+        VeloraUpdateSize(widthLogicalUnits, heightLogicalUnits);
 #else
         if (!_inTrustedSubWindow)
         {
@@ -2744,7 +2744,7 @@ public partial class Window : ContentControl, IWindowService
 
         // if we reach here, we return the input size
 #if WPF_XPLAT
-        return XplatSource != null && !XplatSource.IsDisposed ? XplatSource.LogicalSize : new Size(0, 0);
+        return VeloraSource != null && !VeloraSource.IsDisposed ? VeloraSource.LogicalSize : new Size(0, 0);
 #else
         return _swh.GetSizeFromHwndInMeasureUnits();
 #endif
@@ -2772,7 +2772,7 @@ public partial class Window : ContentControl, IWindowService
     internal virtual WindowMinMax GetWindowMinMax()
     {
 #if WPF_XPLAT
-        return XplatGetWindowMinMax();
+        return VeloraGetWindowMinMax();
 #else
         WindowMinMax mm = new WindowMinMax( );
 
@@ -4499,7 +4499,7 @@ public partial class Window : ContentControl, IWindowService
     private object ShowHelper(object booleanBox)
     {
 #if WPF_XPLAT
-        return XplatShowHelper(booleanBox);
+        return VeloraShowHelper(booleanBox);
 #else
         // Setting Visiblilty is async. When this is called from the async callback,
         // check whether the window is already closed.
@@ -5734,7 +5734,7 @@ public partial class Window : ContentControl, IWindowService
     private void ClearRootVisual()
     {
 #if WPF_XPLAT
-        XplatClearRootVisual();
+        VeloraClearRootVisual();
 #else
         _swh?.ClearRootVisual();
 #endif
@@ -5762,7 +5762,7 @@ public partial class Window : ContentControl, IWindowService
     private void ClearSourceWindow()
     {
 #if WPF_XPLAT
-        XplatClearSourceWindow();
+        VeloraClearSourceWindow();
 #else
         if (_swh != null)
         {

@@ -27,7 +27,7 @@
         <Compile Include="$(WpfCommonDir)\src\System\AppContextDefaultValues.cs"/>
         <Compile Include="GlobalSuppressions.cs"/>
         <Compile Include="GlobalUsings.cs"/>
-        <Compile Include="Xplat\**\*.cs" Condition="'$(WPF_XPLAT)' == 'true'"/>
+        <Compile Include="Velora\**\*.cs" Condition="'$(WPF_XPLAT)' == 'true'"/>
         <Compile Include="System\AppContextDefaultValues.cs"/>
     </ItemGroup>
     <ItemGroup>
@@ -92,7 +92,7 @@
         <Compile Include="$(WpfSharedDir)\MS\Win32\UnsafeNativeMethodsCompiler.cs"/>
         <Compile Include="$(WpfSharedDir)\MS\Win32\WinInet.cs"/>
         <Compile Include="$(WpfSharedDir)\MS\Win32\LoadLibraryHelper.cs"/>
-        <Compile Include="$(WpfSharedDir)\MS\Win32\XplatWin32Trace.cs" Condition="'$(WPF_XPLAT)' == 'true'"/>
+        <Compile Include="$(WpfSharedDir)\MS\Win32\VeloraWin32Trace.cs" Condition="'$(WPF_XPLAT)' == 'true'"/>
         <Compile Include="$(WpfSharedDir)\MS\Utility\BindUriHelper.cs"/>
         <Compile Include="$(WpfSharedDir)\MS\Utility\PerfService.cs"/>
         <Compile Include="$(WpfSharedDir)\MS\Utility\Maps.cs"/>
@@ -1405,7 +1405,7 @@
             <UndefineProperties>TargetFramework;TargetFrameworks</UndefineProperties>
         </ProjectReference>
         <ProjectReference Include="$(WpfSourceDir)System.Xaml\System.Xaml.csproj"/>
-        <ProjectReference Condition="'$(WPF_XPLAT)' != 'true'" Include="$(WpfSourceDir)System.Windows.Input.Manipulations\System.Windows.Input.Manipulations.csproj"/>
+        <ProjectReference Include="$(WpfSourceDir)System.Windows.Input.Manipulations\System.Windows.Input.Manipulations.csproj"/>
         <ProjectReference Include="$(WpfSourceDir)System.Windows.Primitives\System.Windows.Primitives.csproj"/>
         <ProjectReference Include="$(WpfSourceDir)UIAutomation\UIAutomationTypes\UIAutomationTypes.csproj"/>
         <ProjectReference Include="$(WpfSourceDir)UIAutomation\UIAutomationProvider\UIAutomationProvider.csproj"/>

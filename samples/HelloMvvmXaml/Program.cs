@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
-using System.Windows.Media.Xplat;
+using System.Windows.Media.Velora;
 using HelloMvvmXaml.ViewModels;
 using Wpf.Backend.Impeller;
 using Wpf.Platform;
@@ -34,7 +34,7 @@ var window = new Window
 // Trigger redraw when ViewModel properties change while hosted in a desktop window
 vm.PropertyChanged += (_, _) =>
 {
-    if (PresentationSource.FromVisual(window) is XplatPresentationSource source)
+    if (PresentationSource.FromVisual(window) is VeloraPresentationSource source)
     {
         source.UpdateRootLayout();
         source.RequestRedraw();
@@ -79,7 +79,7 @@ if (args.Contains("--headless-smoke"))
         view.Measure(new Size(800, 560));
         view.Arrange(new Rect(0, 0, 800, 560));
         view.UpdateLayout();
-        XplatVisualRenderer.RenderRoot(view, host.Rendering, surface, new ColorF(1f, 1f, 1f, 1f));
+        VeloraVisualRenderer.RenderRoot(view, host.Rendering, surface, new ColorF(1f, 1f, 1f, 1f));
     }
     finally
     {

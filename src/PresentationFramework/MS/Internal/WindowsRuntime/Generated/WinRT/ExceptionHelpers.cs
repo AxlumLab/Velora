@@ -29,7 +29,7 @@ internal static class ExceptionHelpers
 #if WPF_XPLAT
     private static int SetErrorInfo(uint dwReserved, IntPtr perrinfo)
     {
-        XplatWin32Trace.LogUnimplemented("oleaut32!SetErrorInfo");
+        VeloraWin32Trace.LogUnimplemented("oleaut32!SetErrorInfo");
         return default;
     }
 #else

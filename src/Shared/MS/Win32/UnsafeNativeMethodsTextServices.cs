@@ -11,28 +11,28 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int TF_CreateThreadMgr(out ITfThreadMgr threadManager)
     {
-        XplatWin32Trace.LogUnimplemented("msctf!TF_CreateThreadMgr");
+        VeloraWin32Trace.LogUnimplemented("msctf!TF_CreateThreadMgr");
         threadManager = null;
         return unchecked((int)0x80004001); // E_NOTIMPL
     }
 
     public static int TF_CreateInputProcessorProfiles(out ITfInputProcessorProfiles profiles)
     {
-        XplatWin32Trace.LogUnimplemented("msctf!TF_CreateInputProcessorProfiles");
+        VeloraWin32Trace.LogUnimplemented("msctf!TF_CreateInputProcessorProfiles");
         profiles = null;
         return unchecked((int)0x80004001);
     }
 
     public static int TF_CreateDisplayAttributeMgr(out ITfDisplayAttributeMgr dam)
     {
-        XplatWin32Trace.LogUnimplemented("msctf!TF_CreateDisplayAttributeMgr");
+        VeloraWin32Trace.LogUnimplemented("msctf!TF_CreateDisplayAttributeMgr");
         dam = null;
         return unchecked((int)0x80004001);
     }
 
     public static int TF_CreateCategoryMgr(out ITfCategoryMgr catmgr)
     {
-        XplatWin32Trace.LogUnimplemented("msctf!TF_CreateCategoryMgr");
+        VeloraWin32Trace.LogUnimplemented("msctf!TF_CreateCategoryMgr");
         catmgr = null;
         return unchecked((int)0x80004001);
     }

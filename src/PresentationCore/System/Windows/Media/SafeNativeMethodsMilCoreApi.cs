@@ -36,7 +36,7 @@ internal static partial class SafeNativeMethods
 #if WPF_XPLAT
         internal static int MilCompositionEngine_InitializePartitionManager(int nPriority)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilCompositionEngine_InitializePartitionManager");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilCompositionEngine_InitializePartitionManager");
             return default;
         }
 #else
@@ -47,7 +47,7 @@ internal static partial class SafeNativeMethods
 #if WPF_XPLAT
         internal static int MilCompositionEngine_DeinitializePartitionManager()
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilCompositionEngine_DeinitializePartitionManager");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilCompositionEngine_DeinitializePartitionManager");
             return default;
         }
 #else
@@ -58,7 +58,7 @@ internal static partial class SafeNativeMethods
 #if WPF_XPLAT
         internal static long GetNextPerfElementId()
         {
-            XplatWin32Trace.LogUnimplemented("milcore!GetNextPerfElementId");
+            VeloraWin32Trace.LogUnimplemented("milcore!GetNextPerfElementId");
             return default;
         }
 #else

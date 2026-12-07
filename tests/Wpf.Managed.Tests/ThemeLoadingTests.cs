@@ -9,7 +9,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Xplat;
+using System.Windows.Media.Velora;
 using System.Windows.Navigation;
 using Wpf.Platform.Imaging;
 using Wpf.Platform.Rendering;
@@ -136,7 +136,7 @@ public sealed class ThemeLoadingTests
         host.Arrange(new Rect(0, 0, 200, 240));
 
         var backend = new RecordingRenderBackend();
-        var dl = XplatVisualRenderer.RenderToDisplayList(host, backend, new ColorF(1f, 1f, 1f, 1f));
+        var dl = VeloraVisualRenderer.RenderToDisplayList(host, backend, new ColorF(1f, 1f, 1f, 1f));
         Assert.NotEqual(default, dl);
         Assert.True(backend.TotalDrawCommands > 0, $"Expected > 0 draw commands, got {backend.TotalDrawCommands}");
     }

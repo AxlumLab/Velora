@@ -448,7 +448,7 @@ public abstract class BitmapSource : ImageSource, DUCE.IResource
     internal virtual bool ShouldCloneEventDelegates => true;
 
 #if WPF_XPLAT
-    internal ImageId XplatImageId { get; set; }
+    internal ImageId VeloraImageId { get; set; }
 #endif
 
     // Whether or not the _wicSource handle must be cached on the UI Thread

@@ -1301,7 +1301,7 @@ internal sealed class SafeDC : SafeHandleZeroOrMinusOneIsInvalid
 #if WPF_XPLAT
         public static int ReleaseDC(IntPtr hWnd, IntPtr hDC)
         {
-            XplatWin32Trace.LogUnimplemented("user32!ReleaseDC");
+            VeloraWin32Trace.LogUnimplemented("user32!ReleaseDC");
             return default;
         }
 #else
@@ -1312,7 +1312,7 @@ internal sealed class SafeDC : SafeHandleZeroOrMinusOneIsInvalid
 #if WPF_XPLAT
         public static SafeDC GetDC(IntPtr hwnd)
         {
-            XplatWin32Trace.LogUnimplemented("user32!GetDC");
+            VeloraWin32Trace.LogUnimplemented("user32!GetDC");
             return default;
         }
 #else
@@ -1324,7 +1324,7 @@ internal sealed class SafeDC : SafeHandleZeroOrMinusOneIsInvalid
 #if WPF_XPLAT
         public static SafeDC CreateDC(string lpszDriver, string lpszDevice, IntPtr lpszOutput, IntPtr lpInitData)
         {
-            XplatWin32Trace.LogUnimplemented("gdi32!CreateDC");
+            VeloraWin32Trace.LogUnimplemented("gdi32!CreateDC");
             return default;
         }
 #else
@@ -1335,7 +1335,7 @@ internal sealed class SafeDC : SafeHandleZeroOrMinusOneIsInvalid
 #if WPF_XPLAT
         public static SafeDC CreateCompatibleDC(IntPtr hdc)
         {
-            XplatWin32Trace.LogUnimplemented("gdi32!CreateCompatibleDC");
+            VeloraWin32Trace.LogUnimplemented("gdi32!CreateCompatibleDC");
             return default;
         }
 #else
@@ -1346,7 +1346,7 @@ internal sealed class SafeDC : SafeHandleZeroOrMinusOneIsInvalid
 #if WPF_XPLAT
         public static bool DeleteDC(IntPtr hdc)
         {
-            XplatWin32Trace.LogUnimplemented("gdi32!DeleteDC");
+            VeloraWin32Trace.LogUnimplemented("gdi32!DeleteDC");
             return default;
         }
 #else
@@ -2046,7 +2046,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool _AdjustWindowRectEx(ref RECT lpRect, WS dwStyle, bool bMenu, WS_EX dwExStyle)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_AdjustWindowRectEx");
+        VeloraWin32Trace.LogUnimplemented("user32!_AdjustWindowRectEx");
         return default;
     }
 #else
@@ -2066,7 +2066,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool _ChangeWindowMessageFilter(WM message, MSGFLT dwFlag)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_ChangeWindowMessageFilter");
+        VeloraWin32Trace.LogUnimplemented("user32!_ChangeWindowMessageFilter");
         return default;
     }
 #else
@@ -2079,7 +2079,7 @@ internal static class NativeMethods
     private static bool _ChangeWindowMessageFilterEx(IntPtr hwnd, WM message, MSGFLT action,
         ref CHANGEFILTERSTRUCT pChangeFilterStruct)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_ChangeWindowMessageFilterEx");
+        VeloraWin32Trace.LogUnimplemented("user32!_ChangeWindowMessageFilterEx");
         return default;
     }
 #else
@@ -2122,7 +2122,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static CombineRgnResult CombineRgn(IntPtr hrgnDest, IntPtr hrgnSrc1, IntPtr hrgnSrc2, RGN fnCombineMode)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!CombineRgn");
+        VeloraWin32Trace.LogUnimplemented("gdi32!CombineRgn");
         return default;
     }
 #else
@@ -2133,7 +2133,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static IntPtr _CommandLineToArgvW(string cmdLine, out int numArgs)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!_CommandLineToArgvW");
+        VeloraWin32Trace.LogUnimplemented("shell32!_CommandLineToArgvW");
         numArgs = default;
         return default;
     }
@@ -2171,7 +2171,7 @@ internal static class NativeMethods
     private static SafeHBITMAP _CreateDIBSection(SafeDC hdc, ref BITMAPINFO bitmapInfo, int iUsage, out IntPtr ppvBits,
         IntPtr hSection, int dwOffset)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!_CreateDIBSection");
+        VeloraWin32Trace.LogUnimplemented("gdi32!_CreateDIBSection");
         ppvBits = default;
         return default;
     }
@@ -2184,7 +2184,7 @@ internal static class NativeMethods
     private static SafeHBITMAP _CreateDIBSectionIntPtr(IntPtr hdc, ref BITMAPINFO bitmapInfo, int iUsage,
         out IntPtr ppvBits, IntPtr hSection, int dwOffset)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!_CreateDIBSectionIntPtr");
+        VeloraWin32Trace.LogUnimplemented("gdi32!_CreateDIBSectionIntPtr");
         ppvBits = default;
         return default;
     }
@@ -2213,7 +2213,7 @@ internal static class NativeMethods
     private static IntPtr _CreateRoundRectRgn(int nLeftRect, int nTopRect, int nRightRect, int nBottomRect,
         int nWidthEllipse, int nHeightEllipse)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!_CreateRoundRectRgn");
+        VeloraWin32Trace.LogUnimplemented("gdi32!_CreateRoundRectRgn");
         return default;
     }
 #else
@@ -2232,7 +2232,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static IntPtr _CreateRectRgn(int nLeftRect, int nTopRect, int nRightRect, int nBottomRect)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!_CreateRectRgn");
+        VeloraWin32Trace.LogUnimplemented("gdi32!_CreateRectRgn");
         return default;
     }
 #else
@@ -2250,7 +2250,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static IntPtr _CreateRectRgnIndirect(ref RECT lprc)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!_CreateRectRgnIndirect");
+        VeloraWin32Trace.LogUnimplemented("gdi32!_CreateRectRgnIndirect");
         return default;
     }
 #else
@@ -2268,7 +2268,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static IntPtr CreateSolidBrush(int crColor)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!CreateSolidBrush");
+        VeloraWin32Trace.LogUnimplemented("gdi32!CreateSolidBrush");
         return default;
     }
 #else
@@ -2280,7 +2280,7 @@ internal static class NativeMethods
     private static IntPtr _CreateWindowEx(WS_EX dwExStyle, string lpClassName, string lpWindowName, WS dwStyle, int x,
         int y, int nWidth, int nHeight, IntPtr hWndParent, IntPtr hMenu, IntPtr hInstance, IntPtr lpParam)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_CreateWindowEx");
+        VeloraWin32Trace.LogUnimplemented("user32!_CreateWindowEx");
         return default;
     }
 #else
@@ -2324,7 +2324,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static IntPtr DefWindowProc(IntPtr hWnd, WM Msg, IntPtr wParam, IntPtr lParam)
     {
-        XplatWin32Trace.LogUnimplemented("user32!DefWindowProc");
+        VeloraWin32Trace.LogUnimplemented("user32!DefWindowProc");
         return default;
     }
 #else
@@ -2335,7 +2335,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static bool DeleteObject(IntPtr hObject)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!DeleteObject");
+        VeloraWin32Trace.LogUnimplemented("gdi32!DeleteObject");
         return default;
     }
 #else
@@ -2347,7 +2347,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static bool DestroyIcon(IntPtr handle)
     {
-        XplatWin32Trace.LogUnimplemented("user32!DestroyIcon");
+        VeloraWin32Trace.LogUnimplemented("user32!DestroyIcon");
         return default;
     }
 #else
@@ -2359,7 +2359,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static bool DestroyWindow(IntPtr hwnd)
     {
-        XplatWin32Trace.LogUnimplemented("user32!DestroyWindow");
+        VeloraWin32Trace.LogUnimplemented("user32!DestroyWindow");
         return default;
     }
 #else
@@ -2371,7 +2371,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static bool IsWindow(IntPtr hwnd)
     {
-        XplatWin32Trace.LogUnimplemented("user32!IsWindow");
+        VeloraWin32Trace.LogUnimplemented("user32!IsWindow");
         return default;
     }
 #else
@@ -2384,7 +2384,7 @@ internal static class NativeMethods
     public static int DwmGetWindowAttribute(IntPtr hWnd, DWMWA dwAttributeToGet, ref int pvAttributeValue,
         int cbAttribute)
     {
-        XplatWin32Trace.LogUnimplemented("dwmapi!DwmGetWindowAttribute");
+        VeloraWin32Trace.LogUnimplemented("dwmapi!DwmGetWindowAttribute");
         return default;
     }
 #else
@@ -2395,7 +2395,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static HRESULT _DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS pMarInset)
     {
-        XplatWin32Trace.LogUnimplemented("dwmapi!_DwmExtendFrameIntoClientArea");
+        VeloraWin32Trace.LogUnimplemented("dwmapi!_DwmExtendFrameIntoClientArea");
         return default;
     }
 #else
@@ -2406,7 +2406,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool _DwmIsCompositionEnabled()
     {
-        XplatWin32Trace.LogUnimplemented("dwmapi!_DwmIsCompositionEnabled");
+        VeloraWin32Trace.LogUnimplemented("dwmapi!_DwmIsCompositionEnabled");
         return default;
     }
 #else
@@ -2418,7 +2418,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static HRESULT _DwmGetColorizationColor(out uint pcrColorization, out bool pfOpaqueBlend)
     {
-        XplatWin32Trace.LogUnimplemented("dwmapi!_DwmGetColorizationColor");
+        VeloraWin32Trace.LogUnimplemented("dwmapi!_DwmGetColorizationColor");
         pcrColorization = default;
         pfOpaqueBlend = default;
         return default;
@@ -2471,7 +2471,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static bool DwmDefWindowProc(IntPtr hwnd, WM msg, IntPtr wParam, IntPtr lParam, out IntPtr plResult)
     {
-        XplatWin32Trace.LogUnimplemented("dwmapi!DwmDefWindowProc");
+        VeloraWin32Trace.LogUnimplemented("dwmapi!DwmDefWindowProc");
         plResult = default;
         return default;
     }
@@ -2484,7 +2484,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static HRESULT _DwmSetWindowAttribute(IntPtr hwnd, DWMWA dwAttribute, ref int pvAttribute, int cbAttribute)
     {
-        XplatWin32Trace.LogUnimplemented("dwmapi!_DwmSetWindowAttribute");
+        VeloraWin32Trace.LogUnimplemented("dwmapi!_DwmSetWindowAttribute");
         return default;
     }
 #else
@@ -2524,7 +2524,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static int _EnableMenuItem(IntPtr hMenu, SC uIDEnableItem, MF uEnable)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_EnableMenuItem");
+        VeloraWin32Trace.LogUnimplemented("user32!_EnableMenuItem");
         return default;
     }
 #else
@@ -2542,7 +2542,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool _RemoveMenu(IntPtr hMenu, uint uPosition, uint uFlags)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_RemoveMenu");
+        VeloraWin32Trace.LogUnimplemented("user32!_RemoveMenu");
         return default;
     }
 #else
@@ -2559,7 +2559,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool _DrawMenuBar(IntPtr hWnd)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_DrawMenuBar");
+        VeloraWin32Trace.LogUnimplemented("user32!_DrawMenuBar");
         return default;
     }
 #else
@@ -2576,7 +2576,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static bool FindClose(IntPtr handle)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!FindClose");
+        VeloraWin32Trace.LogUnimplemented("kernel32!FindClose");
         return default;
     }
 #else
@@ -2590,7 +2590,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static SafeFindHandle FindFirstFileW(string lpFileName, WIN32_FIND_DATAW lpFindFileData)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!FindFirstFileW");
+        VeloraWin32Trace.LogUnimplemented("kernel32!FindFirstFileW");
         return default;
     }
 #else
@@ -2602,7 +2602,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static bool FindNextFileW(SafeFindHandle hndFindFile, WIN32_FIND_DATAW lpFindFileData)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!FindNextFileW");
+        VeloraWin32Trace.LogUnimplemented("kernel32!FindNextFileW");
         return default;
     }
 #else
@@ -2614,7 +2614,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool _GetClientRect(IntPtr hwnd, out RECT lpRect)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_GetClientRect");
+        VeloraWin32Trace.LogUnimplemented("user32!_GetClientRect");
         lpRect = default;
         return default;
     }
@@ -2634,7 +2634,7 @@ internal static class NativeMethods
     private static HRESULT _GetCurrentThemeName(StringBuilder pszThemeFileName, int dwMaxNameChars,
         StringBuilder pszColorBuff, int cchMaxColorChars, StringBuilder pszSizeBuff, int cchMaxSizeChars)
     {
-        XplatWin32Trace.LogUnimplemented("uxtheme!_GetCurrentThemeName");
+        VeloraWin32Trace.LogUnimplemented("uxtheme!_GetCurrentThemeName");
         return default;
     }
 #else
@@ -2669,7 +2669,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static bool IsThemeActive()
     {
-        XplatWin32Trace.LogUnimplemented("uxtheme!IsThemeActive");
+        VeloraWin32Trace.LogUnimplemented("uxtheme!IsThemeActive");
         return default;
     }
 #else
@@ -2681,7 +2681,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static int GetDeviceCaps(SafeDC hdc, DeviceCap nIndex)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!GetDeviceCaps");
+        VeloraWin32Trace.LogUnimplemented("gdi32!GetDeviceCaps");
         return default;
     }
 #else
@@ -2692,7 +2692,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static int _GetModuleFileName(IntPtr hModule, StringBuilder lpFilename, int nSize)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!_GetModuleFileName");
+        VeloraWin32Trace.LogUnimplemented("kernel32!_GetModuleFileName");
         return default;
     }
 #else
@@ -2724,7 +2724,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static IntPtr _GetModuleHandle(string lpModuleName)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!_GetModuleHandle");
+        VeloraWin32Trace.LogUnimplemented("kernel32!_GetModuleHandle");
         return default;
     }
 #else
@@ -2742,7 +2742,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool _GetMonitorInfo(IntPtr hMonitor, MONITORINFO lpmi)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_GetMonitorInfo");
+        VeloraWin32Trace.LogUnimplemented("user32!_GetMonitorInfo");
         return default;
     }
 #else
@@ -2761,7 +2761,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static IntPtr _GetStockObject(StockObject fnObject)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!_GetStockObject");
+        VeloraWin32Trace.LogUnimplemented("gdi32!_GetStockObject");
         return default;
     }
 #else
@@ -2779,7 +2779,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static IntPtr GetSystemMenu(IntPtr hWnd, bool bRevert)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetSystemMenu");
+        VeloraWin32Trace.LogUnimplemented("user32!GetSystemMenu");
         return default;
     }
 #else
@@ -2790,7 +2790,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static int GetSystemMetrics(SM nIndex)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetSystemMetrics");
+        VeloraWin32Trace.LogUnimplemented("user32!GetSystemMetrics");
         return default;
     }
 #else
@@ -2814,7 +2814,7 @@ internal static class NativeMethods
     public static void SetWindowThemeAttribute(IntPtr hwnd, WINDOWTHEMEATTRIBUTETYPE eAttribute,
         ref WTA_OPTIONS pvAttribute, uint cbAttribute)
     {
-        XplatWin32Trace.LogUnimplemented("uxtheme!SetWindowThemeAttribute");
+        VeloraWin32Trace.LogUnimplemented("uxtheme!SetWindowThemeAttribute");
     }
 #else
     [DllImport("uxtheme.dll", PreserveSig = false)]
@@ -2824,7 +2824,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool GetWindowPlacement(IntPtr hwnd, WINDOWPLACEMENT lpwndpl)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetWindowPlacement");
+        VeloraWin32Trace.LogUnimplemented("user32!GetWindowPlacement");
         return default;
     }
 #else
@@ -2843,7 +2843,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool _GetWindowRect(IntPtr hWnd, out RECT lpRect)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_GetWindowRect");
+        VeloraWin32Trace.LogUnimplemented("user32!_GetWindowRect");
         lpRect = default;
         return default;
     }
@@ -2862,7 +2862,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static Status GdipCreateBitmapFromStream(IStream stream, out IntPtr bitmap)
     {
-        XplatWin32Trace.LogUnimplemented("gdiplus!GdipCreateBitmapFromStream");
+        VeloraWin32Trace.LogUnimplemented("gdiplus!GdipCreateBitmapFromStream");
         bitmap = default;
         return default;
     }
@@ -2874,7 +2874,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static Status GdipCreateHBITMAPFromBitmap(IntPtr bitmap, out IntPtr hbmReturn, int background)
     {
-        XplatWin32Trace.LogUnimplemented("gdiplus!GdipCreateHBITMAPFromBitmap");
+        VeloraWin32Trace.LogUnimplemented("gdiplus!GdipCreateHBITMAPFromBitmap");
         hbmReturn = default;
         return default;
     }
@@ -2886,7 +2886,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static Status GdipCreateHICONFromBitmap(IntPtr bitmap, out IntPtr hbmReturn)
     {
-        XplatWin32Trace.LogUnimplemented("gdiplus!GdipCreateHICONFromBitmap");
+        VeloraWin32Trace.LogUnimplemented("gdiplus!GdipCreateHICONFromBitmap");
         hbmReturn = default;
         return default;
     }
@@ -2898,7 +2898,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static Status GdipDisposeImage(IntPtr image)
     {
-        XplatWin32Trace.LogUnimplemented("gdiplus!GdipDisposeImage");
+        VeloraWin32Trace.LogUnimplemented("gdiplus!GdipDisposeImage");
         return default;
     }
 #else
@@ -2909,7 +2909,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static Status GdipImageForceValidation(IntPtr image)
     {
-        XplatWin32Trace.LogUnimplemented("gdiplus!GdipImageForceValidation");
+        VeloraWin32Trace.LogUnimplemented("gdiplus!GdipImageForceValidation");
         return default;
     }
 #else
@@ -2920,7 +2920,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static Status GdiplusStartup(out IntPtr token, StartupInput input, out StartupOutput output)
     {
-        XplatWin32Trace.LogUnimplemented("gdiplus!GdiplusStartup");
+        VeloraWin32Trace.LogUnimplemented("gdiplus!GdiplusStartup");
         token = default;
         output = default;
         return default;
@@ -2933,7 +2933,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static Status GdiplusShutdown(IntPtr token)
     {
-        XplatWin32Trace.LogUnimplemented("gdiplus!GdiplusShutdown");
+        VeloraWin32Trace.LogUnimplemented("gdiplus!GdiplusShutdown");
         return default;
     }
 #else
@@ -2944,7 +2944,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static bool IsWindowVisible(IntPtr hwnd)
     {
-        XplatWin32Trace.LogUnimplemented("user32!IsWindowVisible");
+        VeloraWin32Trace.LogUnimplemented("user32!IsWindowVisible");
         return default;
     }
 #else
@@ -2956,7 +2956,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static IntPtr _LocalFree(IntPtr hMem)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!_LocalFree");
+        VeloraWin32Trace.LogUnimplemented("kernel32!_LocalFree");
         return default;
     }
 #else
@@ -2967,7 +2967,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags)
     {
-        XplatWin32Trace.LogUnimplemented("user32!MonitorFromWindow");
+        VeloraWin32Trace.LogUnimplemented("user32!MonitorFromWindow");
         return default;
     }
 #else
@@ -2978,7 +2978,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool _PostMessage(IntPtr hWnd, WM Msg, IntPtr wParam, IntPtr lParam)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_PostMessage");
+        VeloraWin32Trace.LogUnimplemented("user32!_PostMessage");
         return default;
     }
 #else
@@ -2995,7 +2995,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static short _RegisterClassEx(ref WNDCLASSEX lpwcx)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_RegisterClassEx");
+        VeloraWin32Trace.LogUnimplemented("user32!_RegisterClassEx");
         return default;
     }
 #else
@@ -3017,7 +3017,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static uint _RegisterWindowMessage(string lpString)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_RegisterWindowMessage");
+        VeloraWin32Trace.LogUnimplemented("user32!_RegisterWindowMessage");
         return default;
     }
 #else
@@ -3035,7 +3035,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static IntPtr _SetActiveWindow(IntPtr hWnd)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_SetActiveWindow");
+        VeloraWin32Trace.LogUnimplemented("user32!_SetActiveWindow");
         return default;
     }
 #else
@@ -3062,7 +3062,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static int SetClassLongPtr32(IntPtr hWnd, GCLP nIndex, int dwNewLong)
     {
-        XplatWin32Trace.LogUnimplemented("user32!SetClassLongPtr32");
+        VeloraWin32Trace.LogUnimplemented("user32!SetClassLongPtr32");
         return default;
     }
 #else
@@ -3073,7 +3073,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static IntPtr SetClassLongPtr64(IntPtr hWnd, GCLP nIndex, IntPtr dwNewLong)
     {
-        XplatWin32Trace.LogUnimplemented("user32!SetClassLongPtr64");
+        VeloraWin32Trace.LogUnimplemented("user32!SetClassLongPtr64");
         return default;
     }
 #else
@@ -3084,7 +3084,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static ErrorModes SetErrorMode(ErrorModes newMode)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!SetErrorMode");
+        VeloraWin32Trace.LogUnimplemented("kernel32!SetErrorMode");
         return default;
     }
 #else
@@ -3096,7 +3096,7 @@ internal static class NativeMethods
     private static bool _SetProcessWorkingSetSize(IntPtr hProcess, IntPtr dwMinimiumWorkingSetSize,
         IntPtr dwMaximumWorkingSetSize)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!_SetProcessWorkingSetSize");
+        VeloraWin32Trace.LogUnimplemented("kernel32!_SetProcessWorkingSetSize");
         return default;
     }
 #else
@@ -3122,7 +3122,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static int _SetWindowRgn(IntPtr hWnd, IntPtr hRgn, bool bRedraw)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_SetWindowRgn");
+        VeloraWin32Trace.LogUnimplemented("user32!_SetWindowRgn");
         return default;
     }
 #else
@@ -3139,7 +3139,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool _SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, SWP uFlags)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_SetWindowPos");
+        VeloraWin32Trace.LogUnimplemented("user32!_SetWindowPos");
         return default;
     }
 #else
@@ -3160,7 +3160,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static Win32Error SHFileOperation(ref SHFILEOPSTRUCT lpFileOp)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!SHFileOperation");
+        VeloraWin32Trace.LogUnimplemented("shell32!SHFileOperation");
         return default;
     }
 #else
@@ -3171,7 +3171,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static bool ShowWindow(IntPtr hwnd, SW nCmdShow)
     {
-        XplatWin32Trace.LogUnimplemented("user32!ShowWindow");
+        VeloraWin32Trace.LogUnimplemented("user32!ShowWindow");
         return default;
     }
 #else
@@ -3183,7 +3183,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool _SystemParametersInfo_String(SPI uiAction, int uiParam, string pvParam, SPIF fWinIni)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_SystemParametersInfo_String");
+        VeloraWin32Trace.LogUnimplemented("user32!_SystemParametersInfo_String");
         return default;
     }
 #else
@@ -3196,7 +3196,7 @@ internal static class NativeMethods
     private static bool _SystemParametersInfo_NONCLIENTMETRICS(SPI uiAction, int uiParam, ref NONCLIENTMETRICS pvParam,
         SPIF fWinIni)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_SystemParametersInfo_NONCLIENTMETRICS");
+        VeloraWin32Trace.LogUnimplemented("user32!_SystemParametersInfo_NONCLIENTMETRICS");
         return default;
     }
 #else
@@ -3209,7 +3209,7 @@ internal static class NativeMethods
     private static bool _SystemParametersInfo_HIGHCONTRAST(SPI uiAction, int uiParam, ref HIGHCONTRAST pvParam,
         SPIF fWinIni)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_SystemParametersInfo_HIGHCONTRAST");
+        VeloraWin32Trace.LogUnimplemented("user32!_SystemParametersInfo_HIGHCONTRAST");
         return default;
     }
 #else
@@ -3250,7 +3250,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static uint TrackPopupMenuEx(IntPtr hmenu, uint fuFlags, int x, int y, IntPtr hwnd, IntPtr lptpm)
     {
-        XplatWin32Trace.LogUnimplemented("user32!TrackPopupMenuEx");
+        VeloraWin32Trace.LogUnimplemented("user32!TrackPopupMenuEx");
         return default;
     }
 #else
@@ -3261,7 +3261,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static IntPtr _SelectObject(SafeDC hdc, IntPtr hgdiobj)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!_SelectObject");
+        VeloraWin32Trace.LogUnimplemented("gdi32!_SelectObject");
         return default;
     }
 #else
@@ -3279,7 +3279,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static IntPtr _SelectObjectSafeHBITMAP(SafeDC hdc, SafeHBITMAP hgdiobj)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!_SelectObjectSafeHBITMAP");
+        VeloraWin32Trace.LogUnimplemented("gdi32!_SelectObjectSafeHBITMAP");
         return default;
     }
 #else
@@ -3297,7 +3297,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static int SendInput(int nInputs, ref INPUT pInputs, int cbSize)
     {
-        XplatWin32Trace.LogUnimplemented("user32!SendInput");
+        VeloraWin32Trace.LogUnimplemented("user32!SendInput");
         return default;
     }
 #else
@@ -3309,7 +3309,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static IntPtr SendMessage(IntPtr hWnd, WM Msg, IntPtr wParam, IntPtr lParam)
     {
-        XplatWin32Trace.LogUnimplemented("user32!SendMessage");
+        VeloraWin32Trace.LogUnimplemented("user32!SendMessage");
         return default;
     }
 #else
@@ -3320,7 +3320,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool _UnregisterClassAtom(IntPtr lpClassName, IntPtr hInstance)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_UnregisterClassAtom");
+        VeloraWin32Trace.LogUnimplemented("user32!_UnregisterClassAtom");
         return default;
     }
 #else
@@ -3332,7 +3332,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static bool _UnregisterClassName(string lpClassName, IntPtr hInstance)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_UnregisterClassName");
+        VeloraWin32Trace.LogUnimplemented("user32!_UnregisterClassName");
         return default;
     }
 #else
@@ -3355,7 +3355,7 @@ internal static class NativeMethods
     private static bool _UpdateLayeredWindow(IntPtr hwnd, SafeDC hdcDst, ref POINT pptDst, ref SIZE psize,
         SafeDC hdcSrc, ref POINT pptSrc, int crKey, ref BLENDFUNCTION pblend, ULW dwFlags)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_UpdateLayeredWindow");
+        VeloraWin32Trace.LogUnimplemented("user32!_UpdateLayeredWindow");
         return default;
     }
 #else
@@ -3377,7 +3377,7 @@ internal static class NativeMethods
     private static bool _UpdateLayeredWindowIntPtr(IntPtr hwnd, IntPtr hdcDst, IntPtr pptDst, IntPtr psize,
         IntPtr hdcSrc, IntPtr pptSrc, int crKey, ref BLENDFUNCTION pblend, ULW dwFlags)
     {
-        XplatWin32Trace.LogUnimplemented("user32!_UpdateLayeredWindowIntPtr");
+        VeloraWin32Trace.LogUnimplemented("user32!_UpdateLayeredWindowIntPtr");
         return default;
     }
 #else
@@ -3424,7 +3424,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static void _SHAddToRecentDocs_String(SHARD uFlags, string pv)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!_SHAddToRecentDocs_String");
+        VeloraWin32Trace.LogUnimplemented("shell32!_SHAddToRecentDocs_String");
     }
 #else
     [DllImport("shell32.dll", EntryPoint = "SHAddToRecentDocs")]
@@ -3436,7 +3436,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static void _SHAddToRecentDocs_ShellLink(SHARD uFlags, IShellLinkW pv)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!_SHAddToRecentDocs_ShellLink");
+        VeloraWin32Trace.LogUnimplemented("shell32!_SHAddToRecentDocs_ShellLink");
     }
 #else
     [DllImport("shell32.dll", EntryPoint = "SHAddToRecentDocs")]
@@ -3460,7 +3460,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     private static HRESULT _DwmGetCompositionTimingInfo(IntPtr hwnd, ref DWM_TIMING_INFO pTimingInfo)
     {
-        XplatWin32Trace.LogUnimplemented("dwmapi!_DwmGetCompositionTimingInfo");
+        VeloraWin32Trace.LogUnimplemented("dwmapi!_DwmGetCompositionTimingInfo");
         return default;
     }
 #else
@@ -3487,7 +3487,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static void DwmInvalidateIconicBitmaps(IntPtr hwnd)
     {
-        XplatWin32Trace.LogUnimplemented("dwmapi!DwmInvalidateIconicBitmaps");
+        VeloraWin32Trace.LogUnimplemented("dwmapi!DwmInvalidateIconicBitmaps");
     }
 #else
     [DllImport("dwmapi.dll", PreserveSig = false)]
@@ -3497,7 +3497,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static void DwmSetIconicThumbnail(IntPtr hwnd, IntPtr hbmp, DWM_SIT dwSITFlags)
     {
-        XplatWin32Trace.LogUnimplemented("dwmapi!DwmSetIconicThumbnail");
+        VeloraWin32Trace.LogUnimplemented("dwmapi!DwmSetIconicThumbnail");
     }
 #else
     [DllImport("dwmapi.dll", PreserveSig = false)]
@@ -3507,7 +3507,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static void DwmSetIconicLivePreviewBitmap(IntPtr hwnd, IntPtr hbmp, RefPOINT pptClient, DWM_SIT dwSITFlags)
     {
-        XplatWin32Trace.LogUnimplemented("dwmapi!DwmSetIconicLivePreviewBitmap");
+        VeloraWin32Trace.LogUnimplemented("dwmapi!DwmSetIconicLivePreviewBitmap");
     }
 #else
     [DllImport("dwmapi.dll", PreserveSig = false)]
@@ -3517,7 +3517,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static void SHGetItemFromDataObject(IDataObject pdtobj, DOGIF dwFlags, ref Guid riid, out object ppv)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!SHGetItemFromDataObject");
+        VeloraWin32Trace.LogUnimplemented("shell32!SHGetItemFromDataObject");
         ppv = default;
     }
 #else
@@ -3528,7 +3528,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static HRESULT SHCreateItemFromParsingName(string pszPath, IBindCtx pbc, ref Guid riid, out object ppv)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!SHCreateItemFromParsingName");
+        VeloraWin32Trace.LogUnimplemented("shell32!SHCreateItemFromParsingName");
         ppv = default;
         return default;
     }
@@ -3540,7 +3540,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static bool Shell_NotifyIcon(NIM dwMessage, NOTIFYICONDATA lpdata)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!Shell_NotifyIcon");
+        VeloraWin32Trace.LogUnimplemented("shell32!Shell_NotifyIcon");
         return default;
     }
 #else
@@ -3552,7 +3552,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static void SetCurrentProcessExplicitAppUserModelID(string AppID)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!SetCurrentProcessExplicitAppUserModelID");
+        VeloraWin32Trace.LogUnimplemented("shell32!SetCurrentProcessExplicitAppUserModelID");
     }
 #else
     [DllImport("shell32.dll", PreserveSig = false)]
@@ -3562,7 +3562,7 @@ internal static class NativeMethods
 #if WPF_XPLAT
     public static HRESULT GetCurrentProcessExplicitAppUserModelID(out string AppID)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!GetCurrentProcessExplicitAppUserModelID");
+        VeloraWin32Trace.LogUnimplemented("shell32!GetCurrentProcessExplicitAppUserModelID");
         AppID = default;
         return default;
     }

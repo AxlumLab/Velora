@@ -201,7 +201,7 @@ public sealed class InteractiveStressTests
             Assert.Equal(120, wheelDeltaSum);
 
             // Focus toggle: press down then blur (OnFocusChanged(false)) cleanly resets hover/pressed + redraws
-            var xplatSource = Assert.IsType<XplatPresentationSource>(PresentationSource.FromVisual(window));
+            var xplatSource = Assert.IsType<VeloraPresentationSource>(PresentationSource.FromVisual(window));
             sink.OnFocusChanged(winId, true);
             Assert.True(xplatSource.IsFocused);
             sink.OnPointerEvent(winId, new PointerInputEvent(
@@ -317,7 +317,7 @@ public sealed class InteractiveStressTests
             };
 
             window.Show();
-            var xplatSource = Assert.IsType<XplatPresentationSource>(PresentationSource.FromVisual(window));
+            var xplatSource = Assert.IsType<VeloraPresentationSource>(PresentationSource.FromVisual(window));
             var sink = windowBackend.LastSink!;
             WindowId winId = new(1);
 

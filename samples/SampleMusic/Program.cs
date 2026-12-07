@@ -4,7 +4,7 @@ using System.Linq;
 using System.Numerics;
 using System.Windows;
 using System.Windows.Media;
-using System.Windows.Media.Xplat;
+using System.Windows.Media.Velora;
 using Velora.Compat.Win32;
 using Wpf.Backend.Impeller;
 using Wpf.Platform;
@@ -40,7 +40,7 @@ public static class Program
 
             var visualNodes = CountVisualNodes(content);
             var countingBackend = new CountingRenderBackend(host.Rendering);
-            var dl = XplatVisualRenderer.RenderToDisplayList(content, countingBackend, new ColorF(1f, 1f, 1f, 1f));
+            var dl = VeloraVisualRenderer.RenderToDisplayList(content, countingBackend, new ColorF(1f, 1f, 1f, 1f));
             host.Rendering.DestroyDisplayList(dl);
 
             Console.WriteLine(

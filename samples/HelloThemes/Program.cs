@@ -1,10 +1,9 @@
-using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Xplat;
+using System.Windows.Media.Velora;
+using Velora.Samples;
 using Wpf.Backend.Impeller;
 using Wpf.Platform;
 using Wpf.Platform.Imaging;
@@ -13,52 +12,8 @@ using Wpf.Platform.Text;
 
 namespace HelloThemes;
 
-public sealed record ThemeEntry(
-    string DisplayName,
-    string AssemblyName,
-    string PackUri,
-    string EnvKey,
-    bool IsDark);
-
 public static class Program
 {
-    private static readonly ThemeEntry[] BuiltInThemes =
-    [
-        new("Aero2", "PresentationFramework.Aero2",
-            "pack://application:,,,/PresentationFramework.Aero2;component/themes/aero2.normalcolor.xaml",
-            "Aero2", false),
-        new("Aero", "PresentationFramework.Aero",
-            "pack://application:,,,/PresentationFramework.Aero;component/themes/aero.normalcolor.xaml",
-            "Aero", false),
-        new("AeroLite", "PresentationFramework.AeroLite",
-            "pack://application:,,,/PresentationFramework.AeroLite;component/themes/aerolite.normalcolor.xaml",
-            "AeroLite", false),
-        new("Classic", "PresentationFramework.Classic",
-            "pack://application:,,,/PresentationFramework.Classic;component/themes/classic.xaml",
-            "Classic", false),
-        new("Luna", "PresentationFramework.Luna",
-            "pack://application:,,,/PresentationFramework.Luna;component/themes/luna.normalcolor.xaml",
-            "Luna", false),
-        new("Luna.Homestead", "PresentationFramework.Luna",
-            "pack://application:,,,/PresentationFramework.Luna;component/themes/luna.homestead.xaml",
-            "Luna.Homestead", false),
-        new("Luna.Metallic", "PresentationFramework.Luna",
-            "pack://application:,,,/PresentationFramework.Luna;component/themes/luna.metallic.xaml",
-            "Luna.Metallic", false),
-        new("Royale", "PresentationFramework.Royale",
-            "pack://application:,,,/PresentationFramework.Royale;component/themes/royale.normalcolor.xaml",
-            "Royale", false),
-        new("Fluent", "PresentationFramework.Fluent",
-            "pack://application:,,,/PresentationFramework.Fluent;component/themes/fluent.light.xaml",
-            "Fluent", false),
-        new("Fluent.Dark", "PresentationFramework.Fluent",
-            "pack://application:,,,/PresentationFramework.Fluent;component/themes/fluent.dark.xaml",
-            "Fluent.Dark", true),
-        new("Fluent.HC", "PresentationFramework.Fluent",
-            "pack://application:,,,/PresentationFramework.Fluent;component/themes/fluent.hc.xaml",
-            "Fluent.HC", true)
-    ];
-
     public static int Main(string[] args)
     {
         var headlessSmoke = args.Contains("--headless-smoke", StringComparer.OrdinalIgnoreCase);
@@ -67,7 +22,7 @@ public static class Program
         WpfPlatform.Register(host);
 
         var app = new Application();
-        EnsurePackSchemeAndAssemblies();
+        BuiltInThemes.EnsurePackSchemeAndAssemblies();
 
         var dictionaryCache = new Dictionary<string, ResourceDictionary>(StringComparer.Ordinal);
         ResourceDictionary GetThemeDictionary(ThemeEntry entry)
@@ -146,12 +101,12 @@ public static class Program
             Content = rootPanel
         };
 
-        var themeButtons = new List<Button>(BuiltInThemes.Length);
+        var themeButtons = new List<Button>(BuiltInThemes.Entries.Count);
 
         void ApplyTheme(int index)
         {
-            activeIndex = ((index % BuiltInThemes.Length) + BuiltInThemes.Length) % BuiltInThemes.Length;
-            var entry = BuiltInThemes[activeIndex];
+            activeIndex = ((index % BuiltInThemes.Entries.Count) + BuiltInThemes.Entries.Count) % BuiltInThemes.Entries.Count;
+            var entry = BuiltInThemes.Entries[activeIndex];
 
             Environment.SetEnvironmentVariable("VELORA_DEFAULT_THEME", entry.EnvKey);
             var themeDict = GetThemeDictionary(entry);
@@ -296,7 +251,7 @@ public static class Program
                 previewBtn.Content = $"Themed Button ({sampleClicks})";
                 actionStatus.Text =
                     $"交互状态: Clicks={sampleClicks}, Slider={(int)slider.Value}, 输入=\"{textBox.Text}\"";
-                if (PresentationSource.FromVisual(window) is XplatPresentationSource src)
+                if (PresentationSource.FromVisual(window) is VeloraPresentationSource src)
                 {
                     src.RequestRedraw();
                 }
@@ -338,17 +293,17 @@ public static class Program
 
             previewHost.Child = previewContent;
 
-            if (PresentationSource.FromVisual(window) is XplatPresentationSource source)
+            if (PresentationSource.FromVisual(window) is VeloraPresentationSource source)
             {
                 source.UpdateRootLayout();
                 source.RequestRedraw();
             }
         }
 
-        for (var i = 0; i < BuiltInThemes.Length; i++)
+        for (var i = 0; i < BuiltInThemes.Entries.Count; i++)
         {
             var idx = i;
-            var entry = BuiltInThemes[i];
+            var entry = BuiltInThemes.Entries[i];
             var btn = new Button
             {
                 Content = entry.DisplayName,
@@ -366,7 +321,7 @@ public static class Program
         if (headlessSmoke)
         {
             var totalCommands = 0;
-            for (var i = 0; i < BuiltInThemes.Length; i++)
+            for (var i = 0; i < BuiltInThemes.Entries.Count; i++)
             {
                 ApplyTheme(i);
                 rootPanel.Measure(new Size(980, 680));
@@ -374,7 +329,7 @@ public static class Program
                 rootPanel.UpdateLayout();
 
                 var counter = new CountingRenderBackend(host.Rendering);
-                var dl = XplatVisualRenderer.RenderToDisplayList(
+                var dl = VeloraVisualRenderer.RenderToDisplayList(
                     rootPanel,
                     counter,
                     new ColorF(0.95f, 0.96f, 0.97f, 1f));
@@ -383,46 +338,20 @@ public static class Program
                 if (counter.TotalCommands <= 5)
                 {
                     throw new InvalidOperationException(
-                        $"Theme '{BuiltInThemes[i].DisplayName}' produced only {counter.TotalCommands} DisplayList commands.");
+                        $"Theme '{BuiltInThemes.Entries[i].DisplayName}' produced only {counter.TotalCommands} DisplayList commands.");
                 }
 
                 Console.WriteLine(
-                    $"[HelloThemes] theme={BuiltInThemes[i].DisplayName} dict_count={GetThemeDictionary(BuiltInThemes[i]).Count} dl_commands={counter.TotalCommands}");
+                    $"[HelloThemes] theme={BuiltInThemes.Entries[i].DisplayName} dict_count={GetThemeDictionary(BuiltInThemes.Entries[i]).Count} dl_commands={counter.TotalCommands}");
                 totalCommands += counter.TotalCommands;
             }
 
             Console.WriteLine(
-                $"[HelloThemes][headless-smoke] OK themes={BuiltInThemes.Length}/{BuiltInThemes.Length} total_dl_commands={totalCommands}");
+                $"[HelloThemes][headless-smoke] OK themes={BuiltInThemes.Entries.Count}/{BuiltInThemes.Entries.Count} total_dl_commands={totalCommands}");
             return 0;
         }
 
         return app.Run(window);
-    }
-
-    private static void EnsurePackSchemeAndAssemblies()
-    {
-        if (!UriParser.IsKnownScheme("pack"))
-        {
-            UriParser.Register(new GenericUriParser(GenericUriParserOptions.GenericAuthority), "pack", -1);
-        }
-
-        RuntimeHelpers.RunClassConstructor(typeof(Application).TypeHandle);
-
-        string[] themeAssemblies =
-        [
-            "PresentationFramework.Aero",
-            "PresentationFramework.Aero2",
-            "PresentationFramework.AeroLite",
-            "PresentationFramework.Classic",
-            "PresentationFramework.Fluent",
-            "PresentationFramework.Luna",
-            "PresentationFramework.Royale"
-        ];
-
-        foreach (var asmName in themeAssemblies)
-        {
-            Assembly.Load(asmName);
-        }
     }
 
     private sealed class CountingRenderBackend(IRenderBackend inner) : IRenderBackend

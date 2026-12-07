@@ -96,7 +96,7 @@ public sealed class PresentationFrameworkTests
                 Assert.True(label.DesiredSize.Width > 0);
                 Assert.True(label.DesiredSize.Height > 0);
 
-                var source = PresentationSource.FromVisual(window) as XplatPresentationSource;
+                var source = PresentationSource.FromVisual(window) as VeloraPresentationSource;
                 Assert.NotNull(source);
 
                 source!.RenderFrame();
@@ -124,7 +124,7 @@ public sealed class PresentationFrameworkTests
                 Assert.False(closedCalled);
                 Assert.False(source.IsDisposed);
 
-                // Second Close succeeds and disposes XplatPresentationSource.
+                // Second Close succeeds and disposes VeloraPresentationSource.
                 allowClose = true;
                 window.Close();
                 Assert.True(closedCalled);
@@ -226,7 +226,7 @@ public sealed class PresentationFrameworkTests
     }
 
     [Fact]
-    public void XplatPresentationSource_PointerMoveDownUp_TriggersButtonClickWithoutWin32()
+    public void VeloraPresentationSource_PointerMoveDownUp_TriggersButtonClickWithoutWin32()
     {
         RunOnStaThread(() =>
         {

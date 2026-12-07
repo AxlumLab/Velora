@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Xplat;
+using System.Windows.Media.Velora;
 using Wpf.Platform;
 using Wpf.Platform.Clipboard;
 using Wpf.Platform.Dispatching;
@@ -39,7 +39,7 @@ public sealed class FramePerformanceBenchmarkTests
             for (var i = 0; i < 100; i++)
                 listBox.Items.Add($"Row {i:D3}");
 
-            using var source = new XplatPresentationSource(
+            using var source = new VeloraPresentationSource(
                 new WindowCreateOptions("PerfBench", 220, 120),
                 windowBackend,
                 renderBackend);
@@ -53,7 +53,7 @@ public sealed class FramePerformanceBenchmarkTests
             for (var frame = 0; frame < 20; frame++)
             {
                 builder.GlyphRunCount = 0;
-                XplatVisualRenderer.RenderToDisplayList(listBox, renderBackend, viewportRect: viewport);
+                VeloraVisualRenderer.RenderToDisplayList(listBox, renderBackend, viewportRect: viewport);
                 lastGlyphRunCount = builder.GlyphRunCount;
             }
             sw.Stop();

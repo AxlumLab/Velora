@@ -880,7 +880,7 @@ internal static class NativeMethods2
 #if WPF_XPLAT
     private static void SHAddToRecentDocsString(SHARD uFlags, string pv)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!SHAddToRecentDocsString");
+        VeloraWin32Trace.LogUnimplemented("shell32!SHAddToRecentDocsString");
     }
 #else
     [DllImport(ExternDll.Shell32, EntryPoint = "SHAddToRecentDocs")]
@@ -892,7 +892,7 @@ internal static class NativeMethods2
 #if WPF_XPLAT
     private static void SHAddToRecentDocs_ShellLink(SHARD uFlags, IShellLinkW pv)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!SHAddToRecentDocs_ShellLink");
+        VeloraWin32Trace.LogUnimplemented("shell32!SHAddToRecentDocs_ShellLink");
     }
 #else
     [DllImport(ExternDll.Shell32, EntryPoint = "SHAddToRecentDocs")]
@@ -914,7 +914,7 @@ internal static class NativeMethods2
 #if WPF_XPLAT
     internal static HRESULT SHCreateItemFromParsingName(string pszPath, IBindCtx pbc, ref Guid riid, out object ppv)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!SHCreateItemFromParsingName");
+        VeloraWin32Trace.LogUnimplemented("shell32!SHCreateItemFromParsingName");
         ppv = default;
         return default;
     }
@@ -928,7 +928,7 @@ internal static class NativeMethods2
     internal static HRESULT SHGetFolderPathEx(ref Guid rfid, KF_FLAG dwFlags, IntPtr hToken, StringBuilder pszPath,
         uint cchPath)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!SHGetFolderPathEx");
+        VeloraWin32Trace.LogUnimplemented("shell32!SHGetFolderPathEx");
         return default;
     }
 #else
@@ -939,7 +939,7 @@ internal static class NativeMethods2
 #if WPF_XPLAT
     internal static void SetCurrentProcessExplicitAppUserModelID(string AppID)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!SetCurrentProcessExplicitAppUserModelID");
+        VeloraWin32Trace.LogUnimplemented("shell32!SetCurrentProcessExplicitAppUserModelID");
     }
 #else
     [DllImport(ExternDll.Shell32, PreserveSig = false)]
@@ -949,7 +949,7 @@ internal static class NativeMethods2
 #if WPF_XPLAT
     internal static HRESULT GetCurrentProcessExplicitAppUserModelID(out string AppID)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!GetCurrentProcessExplicitAppUserModelID");
+        VeloraWin32Trace.LogUnimplemented("shell32!GetCurrentProcessExplicitAppUserModelID");
         AppID = default;
         return default;
     }

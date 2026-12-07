@@ -197,7 +197,7 @@ internal partial class NativeMethods
 #if WPF_XPLAT
     internal static IntPtr SetEnhMetaFileBits(uint cbBuffer, byte[] buffer)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!SetEnhMetaFileBits");
+        VeloraWin32Trace.LogUnimplemented("gdi32!SetEnhMetaFileBits");
         return IntPtr.Zero;
     }
 #else
@@ -553,7 +553,7 @@ internal partial class NativeMethods
 #if WPF_XPLAT
         private static IntPtr LocalFree(IntPtr hMem)
         {
-            XplatWin32Trace.LogUnimplemented("kernel32!LocalFree");
+            VeloraWin32Trace.LogUnimplemented("kernel32!LocalFree");
             return IntPtr.Zero;
         }
 #else
@@ -1253,7 +1253,7 @@ internal partial class NativeMethods
 #if WPF_XPLAT
     public static int EndDoc(HDC hdc)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!EndDoc");
+        VeloraWin32Trace.LogUnimplemented("gdi32!EndDoc");
         return 0;
     }
 #else
@@ -1283,7 +1283,7 @@ internal partial class NativeMethods
     public static unsafe int ExtEscape(HDC hdc, int nEscape, int cbInput, PrinterEscape* lpvInData, int cbOutput,
         void* lpvOutData)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!ExtEscape");
+        VeloraWin32Trace.LogUnimplemented("gdi32!ExtEscape");
         return 0;
     }
 #else
@@ -1311,32 +1311,32 @@ internal partial class NativeMethods
 #if WPF_XPLAT
     public static int StartDoc(HDC hdc, ref DocInfo docInfo)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!StartDoc");
+        VeloraWin32Trace.LogUnimplemented("gdi32!StartDoc");
         return 0;
     }
 
     public static unsafe int OpenPrinterA(string printerName, IntPtr* phPrinter, void* pDefaults)
     {
-        XplatWin32Trace.LogUnimplemented("winspool!OpenPrinterA");
+        VeloraWin32Trace.LogUnimplemented("winspool!OpenPrinterA");
         if (phPrinter != null) *phPrinter = IntPtr.Zero;
         return 0;
     }
 
     public static int ClosePrinter(IntPtr hPrinter)
     {
-        XplatWin32Trace.LogUnimplemented("winspool!ClosePrinter");
+        VeloraWin32Trace.LogUnimplemented("winspool!ClosePrinter");
         return 0;
     }
 
     public static int EndPage(HDC hdc)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!EndPage");
+        VeloraWin32Trace.LogUnimplemented("gdi32!EndPage");
         return 0;
     }
 
     public static int StartPage(HDC hdc)
     {
-        XplatWin32Trace.LogUnimplemented("gdi32!StartPage");
+        VeloraWin32Trace.LogUnimplemented("gdi32!StartPage");
         return 0;
     }
 #else

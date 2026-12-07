@@ -32,26 +32,26 @@ internal static class NativeMethodsSetLastError
 #if WINDOWSFORMSINTEGRATION // WinFormsIntegration
         public static bool EnableWindow(IntPtr hWnd, bool enable)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!EnableWindowWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!EnableWindowWrapper");
             return false;
         }
 
 #elif UIAUTOMATIONCLIENT || UIAUTOMATIONCLIENTSIDEPROVIDERS // UIAutomation
         public static Int32 GetWindowLong(IntPtr hWnd, int nIndex)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongWrapper");
             return 0;
         }
 
         public static IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongPtrWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongPtrWrapper");
             return IntPtr.Zero;
         }
 
         public static short GlobalDeleteAtom(short atom)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!GlobalDeleteAtomWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!GlobalDeleteAtomWrapper");
             return 0;
         }
 
@@ -59,25 +59,25 @@ internal static class NativeMethodsSetLastError
 
         public static bool GetMenuBarInfo(IntPtr hwnd, int idObject, uint idItem, ref UnsafeNativeMethods.MENUBARINFO mbi)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!GetMenuBarInfoWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!GetMenuBarInfoWrapper");
             return false;
         }
 
         public static NativeMethods.HWND GetWindow(NativeMethods.HWND hWnd, int uCmd)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowWrapper");
             return NativeMethods.HWND.NULL;
         }
 
         public static int MapWindowPoints(NativeMethods.HWND hWndFrom, NativeMethods.HWND hWndTo, ref NativeMethods.RECT rect, int cPoints)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!MapWindowPointsWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!MapWindowPointsWrapper");
             return 0;
         }
 
         public static int MapWindowPoints(NativeMethods.HWND hWndFrom, NativeMethods.HWND hWndTo, ref NativeMethods.POINT pt, int cPoints)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!MapWindowPointsWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!MapWindowPointsWrapper");
             return 0;
         }
 
@@ -85,56 +85,56 @@ internal static class NativeMethodsSetLastError
 
         public static IntPtr GetAncestor(IntPtr hwnd, int gaFlags)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!GetAncestorWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!GetAncestorWrapper");
             return IntPtr.Zero;
         }
 
         public static IntPtr FindWindowEx(IntPtr hwndParent, IntPtr hwndChildAfter, string className, string wndName)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!FindWindowExWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!FindWindowExWrapper");
             return IntPtr.Zero;
         }
 
         public static bool GetMenuBarInfo(IntPtr hwnd, int idObject, uint idItem, ref NativeMethods.MENUBARINFO mbi)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!GetMenuBarInfoWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!GetMenuBarInfoWrapper");
             return false;
         }
 
         public static int GetTextExtentPoint32(IntPtr hdc, string lpString, int cbString, out NativeMethods.SIZE lpSize)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!GetTextExtentPoint32Wrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!GetTextExtentPoint32Wrapper");
             lpSize = default;
             return 0;
         }
 
         public static IntPtr GetWindow(IntPtr hWnd, int uCmd)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowWrapper");
             return IntPtr.Zero;
         }
 
         public static int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowTextWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowTextWrapper");
             return 0;
         }
 
         public static int MapWindowPoints(IntPtr hWndFrom, IntPtr hWndTo, ref NativeMethods.Win32Rect rect, int cPoints)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!MapWindowPointsWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!MapWindowPointsWrapper");
             return 0;
         }
 
         public static int MapWindowPoints(IntPtr hWndFrom, IntPtr hWndTo, ref NativeMethods.Win32Point pt, int cPoints)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!MapWindowPointsWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!MapWindowPointsWrapper");
             return 0;
         }
 
         public static int SetScrollPos(IntPtr hWnd, int nBar, int nPos, bool bRedraw)
         {
-            XplatWin32Trace.LogUnimplemented("PresentationNative!SetScrollPosWrapper");
+            VeloraWin32Trace.LogUnimplemented("PresentationNative!SetScrollPosWrapper");
             return 0;
         }
 
@@ -143,128 +143,128 @@ internal static class NativeMethodsSetLastError
 
     public static bool EnableWindow(HandleRef hWnd, bool enable)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!EnableWindowWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!EnableWindowWrapper");
         return false;
     }
 
     public static IntPtr GetAncestor(IntPtr hwnd, int gaFlags)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!GetAncestorWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!GetAncestorWrapper");
         return IntPtr.Zero;
     }
 
     public static int GetKeyboardLayoutList(int size, IntPtr[] hkls)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!GetKeyboardLayoutListWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!GetKeyboardLayoutListWrapper");
         return 0;
     }
 
     public static IntPtr GetParent(HandleRef hWnd)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!GetParentWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!GetParentWrapper");
         return IntPtr.Zero;
     }
 
     public static IntPtr GetWindow(IntPtr hWnd, int uCmd)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowWrapper");
         return IntPtr.Zero;
     }
 
     public static int GetWindowLong(HandleRef hWnd, int nIndex)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongWrapper");
         return 0;
     }
 
     public static int GetWindowLong(IntPtr hWnd, int nIndex)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongWrapper");
         return 0;
     }
 
     public static NativeMethods.WndProc GetWindowLongWndProc(HandleRef hWnd, int nIndex)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongWrapper");
         return null;
     }
 
     public static IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongPtrWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongPtrWrapper");
         return IntPtr.Zero;
     }
 
     public static IntPtr GetWindowLongPtr(HandleRef hWnd, int nIndex)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongPtrWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongPtrWrapper");
         return IntPtr.Zero;
     }
 
     public static NativeMethods.WndProc GetWindowLongPtrWndProc(HandleRef hWnd, int nIndex)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongPtrWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowLongPtrWrapper");
         return null;
     }
 
     public static int GetWindowText(HandleRef hWnd, StringBuilder lpString, int nMaxCount)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowTextWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowTextWrapper");
         return 0;
     }
 
     public static int GetWindowTextLength(HandleRef hWnd)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!GetWindowTextLengthWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!GetWindowTextLengthWrapper");
         return 0;
     }
 
     public static int MapWindowPoints(HandleRef hWndFrom, HandleRef hWndTo, ref NativeMethods.RECT rect,
         int cPoints)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!MapWindowPointsWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!MapWindowPointsWrapper");
         return 0;
     }
 
     public static IntPtr SetFocus(HandleRef hWnd)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!SetFocusWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!SetFocusWrapper");
         return IntPtr.Zero;
     }
 
     public static int SetWindowLong(HandleRef hWnd, int nIndex, int dwNewLong)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!SetWindowLongWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!SetWindowLongWrapper");
         return 0;
     }
 
     public static int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!SetWindowLongWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!SetWindowLongWrapper");
         return 0;
     }
 
     public static int SetWindowLongWndProc(HandleRef hWnd, int nIndex, NativeMethods.WndProc dwNewLong)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!SetWindowLongWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!SetWindowLongWrapper");
         return 0;
     }
 
     public static IntPtr SetWindowLongPtr(HandleRef hWnd, int nIndex, IntPtr dwNewLong)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!SetWindowLongPtrWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!SetWindowLongPtrWrapper");
         return IntPtr.Zero;
     }
 
     public static IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!SetWindowLongPtrWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!SetWindowLongPtrWrapper");
         return IntPtr.Zero;
     }
 
     public static IntPtr SetWindowLongPtrWndProc(HandleRef hWnd, int nIndex, NativeMethods.WndProc dwNewLong)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!SetWindowLongPtrWrapper");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!SetWindowLongPtrWrapper");
         return IntPtr.Zero;
     }
 
@@ -272,7 +272,7 @@ internal static class NativeMethodsSetLastError
 
     public static void LsDisableSpecialCharacterLigature(bool fDisable)
     {
-        XplatWin32Trace.LogUnimplemented("PresentationNative!LsDisableSpecialCharacterLigature");
+        VeloraWin32Trace.LogUnimplemented("PresentationNative!LsDisableSpecialCharacterLigature");
     }
 #else
 #if WINDOWSFORMSINTEGRATION     // WinFormsIntegration

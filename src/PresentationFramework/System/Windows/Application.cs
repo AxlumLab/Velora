@@ -1444,7 +1444,7 @@ public partial class Application : DispatcherObject, IHaveResources, IQueryAmbie
     private void EnsureHwndSource()
     {
 #if WPF_XPLAT
-        XplatEnsureHost();
+        VeloraEnsureHost();
 #else
         if (_parkingHwnd == null)
         {

@@ -22,7 +22,7 @@ internal static class UnsafeNativeCompoundFileMethods
     internal static int StgCreateDocfileOnILockBytes(UnsafeNativeILockBytes plkbyt, int grfMode, int reserved,
         out UnsafeNativeIStorage ppstgOpen)
     {
-        XplatWin32Trace.LogUnimplemented("ole32!StgCreateDocfileOnILockBytes");
+        VeloraWin32Trace.LogUnimplemented("ole32!StgCreateDocfileOnILockBytes");
         ppstgOpen = default;
         return default;
     }
@@ -40,7 +40,7 @@ internal static class UnsafeNativeCompoundFileMethods
     internal static int StgOpenStorageOnILockBytes(UnsafeNativeILockBytes plkbyt, UnsafeNativeIStorage pStgPriority,
         int grfMode, IntPtr snbExclude, int reserved, out UnsafeNativeIStorage ppstgOpen)
     {
-        XplatWin32Trace.LogUnimplemented("ole32!StgOpenStorageOnILockBytes");
+        VeloraWin32Trace.LogUnimplemented("ole32!StgOpenStorageOnILockBytes");
         ppstgOpen = default;
         return default;
     }
@@ -60,7 +60,7 @@ internal static class UnsafeNativeCompoundFileMethods
     internal static int StgCreateStorageEx(string pwcsName, int grfMode, int stgfmt, int grfAttrs, IntPtr pStgOptions,
         IntPtr reserved2, ref Guid riid, out UnsafeNativeIStorage ppObjectOpen)
     {
-        XplatWin32Trace.LogUnimplemented("ole32!StgCreateStorageEx");
+        VeloraWin32Trace.LogUnimplemented("ole32!StgCreateStorageEx");
         ppObjectOpen = default;
         return default;
     }
@@ -82,7 +82,7 @@ internal static class UnsafeNativeCompoundFileMethods
     internal static int StgOpenStorageEx(string pwcsName, int grfMode, int stgfmt, int grfAttrs, IntPtr pStgOptions,
         IntPtr reserved2, ref Guid riid, out UnsafeNativeIStorage ppObjectOpen)
     {
-        XplatWin32Trace.LogUnimplemented("ole32!StgOpenStorageEx");
+        VeloraWin32Trace.LogUnimplemented("ole32!StgOpenStorageEx");
         ppObjectOpen = default;
         return default;
     }
@@ -103,7 +103,7 @@ internal static class UnsafeNativeCompoundFileMethods
 #if WPF_XPLAT
     internal static int PropVariantClear(ref PROPVARIANT pvar)
     {
-        XplatWin32Trace.LogUnimplemented("ole32!PropVariantClear");
+        VeloraWin32Trace.LogUnimplemented("ole32!PropVariantClear");
         return default;
     }
 #else

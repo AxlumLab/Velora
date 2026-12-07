@@ -137,7 +137,7 @@ internal class MediaContextNotificationWindow : IDisposable
 #if WPF_XPLAT
     private static int MilContent_AttachToHwnd(IntPtr hwnd)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MilContent_AttachToHwnd");
+        VeloraWin32Trace.LogUnimplemented("milcore!MilContent_AttachToHwnd");
         return default;
     }
 #else
@@ -150,7 +150,7 @@ internal class MediaContextNotificationWindow : IDisposable
 #if WPF_XPLAT
     private static int MilContent_DetachFromHwnd(IntPtr hwnd)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MilContent_DetachFromHwnd");
+        VeloraWin32Trace.LogUnimplemented("milcore!MilContent_DetachFromHwnd");
         return default;
     }
 #else

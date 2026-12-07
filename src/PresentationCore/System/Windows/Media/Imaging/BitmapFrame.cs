@@ -58,7 +58,7 @@ public abstract class BitmapFrame : BitmapSource, IUriContext
     )
     {
 #if WPF_XPLAT
-        return CreateXplatFrame(baseUri, uri, stream);
+        return CreateVeloraFrame(baseUri, uri, stream);
 #else
         // Create a decoder and return the first frame
         if (uri != null)
@@ -97,7 +97,7 @@ public abstract class BitmapFrame : BitmapSource, IUriContext
     }
 
 #if WPF_XPLAT
-    private static BitmapFrame CreateXplatFrame(Uri baseUri, Uri uri, Stream stream)
+    private static BitmapFrame CreateVeloraFrame(Uri baseUri, Uri uri, Stream stream)
     {
         byte[] encodedBytes = null;
         Uri resolvedUri = null;
@@ -160,7 +160,7 @@ public abstract class BitmapFrame : BitmapSource, IUriContext
             }
         }
 
-        return new XplatBitmapFrame(width, height, imgId, resolvedUri ?? baseUri);
+        return new VeloraBitmapFrame(width, height, imgId, resolvedUri ?? baseUri);
     }
 
     private static void TryReadPngDimensions(byte[] bytes, ref int width, ref int height)
@@ -178,11 +178,11 @@ public abstract class BitmapFrame : BitmapSource, IUriContext
         }
     }
 
-    private sealed class XplatBitmapFrame : BitmapFrame
+    private sealed class VeloraBitmapFrame : BitmapFrame
     {
         private Uri _baseUri;
 
-        public XplatBitmapFrame() : base(true)
+        public VeloraBitmapFrame() : base(true)
         {
             _dpiX = 96.0;
             _dpiY = 96.0;
@@ -190,11 +190,11 @@ public abstract class BitmapFrame : BitmapSource, IUriContext
             CreationCompleted = true;
         }
 
-        public XplatBitmapFrame(int pixelWidth, int pixelHeight, ImageId imageId, Uri baseUri) : this()
+        public VeloraBitmapFrame(int pixelWidth, int pixelHeight, ImageId imageId, Uri baseUri) : this()
         {
             _pixelWidth = Math.Max(1, pixelWidth);
             _pixelHeight = Math.Max(1, pixelHeight);
-            XplatImageId = imageId;
+            VeloraImageId = imageId;
             _baseUri = baseUri;
         }
 
@@ -204,16 +204,16 @@ public abstract class BitmapFrame : BitmapSource, IUriContext
         public override Uri BaseUri { get => _baseUri; set => _baseUri = value; }
         public override InPlaceBitmapMetadataWriter CreateInPlaceBitmapMetadataWriter() => null;
 
-        protected override Freezable CreateInstanceCore() => new XplatBitmapFrame();
+        protected override Freezable CreateInstanceCore() => new VeloraBitmapFrame();
 
-        private void CopyFrom(XplatBitmapFrame source)
+        private void CopyFrom(VeloraBitmapFrame source)
         {
             _pixelWidth = source._pixelWidth;
             _pixelHeight = source._pixelHeight;
             _dpiX = source._dpiX;
             _dpiY = source._dpiY;
             _format = source._format;
-            XplatImageId = source.XplatImageId;
+            VeloraImageId = source.VeloraImageId;
             _baseUri = source._baseUri;
             CreationCompleted = true;
         }
@@ -221,25 +221,25 @@ public abstract class BitmapFrame : BitmapSource, IUriContext
         protected override void CloneCore(Freezable sourceFreezable)
         {
             base.CloneCore(sourceFreezable);
-            CopyFrom((XplatBitmapFrame)sourceFreezable);
+            CopyFrom((VeloraBitmapFrame)sourceFreezable);
         }
 
         protected override void CloneCurrentValueCore(Freezable sourceFreezable)
         {
             base.CloneCurrentValueCore(sourceFreezable);
-            CopyFrom((XplatBitmapFrame)sourceFreezable);
+            CopyFrom((VeloraBitmapFrame)sourceFreezable);
         }
 
         protected override void GetAsFrozenCore(Freezable sourceFreezable)
         {
             base.GetAsFrozenCore(sourceFreezable);
-            CopyFrom((XplatBitmapFrame)sourceFreezable);
+            CopyFrom((VeloraBitmapFrame)sourceFreezable);
         }
 
         protected override void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
         {
             base.GetCurrentValueAsFrozenCore(sourceFreezable);
-            CopyFrom((XplatBitmapFrame)sourceFreezable);
+            CopyFrom((VeloraBitmapFrame)sourceFreezable);
         }
     }
 #endif

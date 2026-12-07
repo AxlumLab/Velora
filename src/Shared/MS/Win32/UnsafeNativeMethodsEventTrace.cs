@@ -44,13 +44,13 @@ internal static class ManifestEtw
         [In] void* callbackContext,
         [In] [Out] ref ulong registrationHandle)
     {
-        XplatWin32Trace.LogUnimplemented("ManifestEtw.EventRegister");
+        VeloraWin32Trace.LogUnimplemented("ManifestEtw.EventRegister");
         return 0;
     }
 
     internal static uint EventUnregister([In] ulong registrationHandle)
     {
-        XplatWin32Trace.LogUnimplemented("ManifestEtw.EventUnregister");
+        VeloraWin32Trace.LogUnimplemented("ManifestEtw.EventUnregister");
         return 0;
     }
 
@@ -60,7 +60,7 @@ internal static class ManifestEtw
         [In] uint userDataCount,
         [In] EventData* userData)
     {
-        XplatWin32Trace.LogUnimplemented("ManifestEtw.EventWrite");
+        VeloraWin32Trace.LogUnimplemented("ManifestEtw.EventWrite");
         return 0;
     }
 #else
@@ -157,7 +157,7 @@ internal static class ClassicEtw
         int taskGuidCount, ref TRACE_GUID_REGISTRATION taskGuids, string mofImagePath, string mofResourceName,
         out ulong regHandle)
     {
-        XplatWin32Trace.LogUnimplemented("ClassicEtw.RegisterTraceGuidsW");
+        VeloraWin32Trace.LogUnimplemented("ClassicEtw.RegisterTraceGuidsW");
         regHandle = 0;
         return 0;
     }

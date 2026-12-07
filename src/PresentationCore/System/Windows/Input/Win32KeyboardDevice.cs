@@ -48,12 +48,12 @@ internal sealed class Win32KeyboardDevice : KeyboardDevice
     private readonly HashSet<Key> _xplatDownKeys = new();
     private KeyModifiers _xplatModifiers;
 
-    internal void UpdateXplatModifiers(KeyModifiers modifiers)
+    internal void UpdateVeloraModifiers(KeyModifiers modifiers)
     {
         _xplatModifiers = modifiers;
     }
 
-    internal void UpdateXplatKey(Key key, bool isDown)
+    internal void UpdateVeloraKey(Key key, bool isDown)
     {
         if (key == Key.None) return;
 
@@ -63,7 +63,7 @@ internal sealed class Win32KeyboardDevice : KeyboardDevice
             _xplatDownKeys.Remove(key);
     }
 
-    internal void ClearXplatKeyState()
+    internal void ClearVeloraKeyState()
     {
         _xplatDownKeys.Clear();
         _xplatModifiers = KeyModifiers.None;

@@ -148,7 +148,7 @@ internal static class UxThemeWrapper
     static UxThemeWrapper()
     {
 #if WPF_XPLAT
-        _themeState = ResolveXplatThemeState();
+        _themeState = ResolveVeloraThemeState();
 #else
         // When in high contrast we want to force the WPF theme to be Classic
         // because that is the only WPF theme that has full fidelity support for the
@@ -234,7 +234,7 @@ internal static class UxThemeWrapper
     private static ThemeState EnsureThemeState(bool themeChanged)
     {
 #if WPF_XPLAT
-        ThemeState state = ResolveXplatThemeState();
+        ThemeState state = ResolveVeloraThemeState();
         _themeState = state;
         return state;
 #else
@@ -385,7 +385,7 @@ internal static class UxThemeWrapper
     }
 
 #if WPF_XPLAT
-    private static ThemeState ResolveXplatThemeState()
+    private static ThemeState ResolveVeloraThemeState()
     {
         var configured = Environment.GetEnvironmentVariable("VELORA_DEFAULT_THEME")?.Trim();
         if (string.IsNullOrEmpty(configured))

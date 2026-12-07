@@ -53,7 +53,7 @@ internal static unsafe class DWriteLoader
         out delegate* unmanaged<int, void*, void*, int> DWriteCreateFactory)
     {
 #if WPF_XPLAT
-        XplatWin32Trace.LogUnimplemented("dwrite!DWriteCreateFactory");
+        VeloraWin32Trace.LogUnimplemented("dwrite!DWriteCreateFactory");
         DWriteCreateFactory = null;
         return IntPtr.Zero;
 #else

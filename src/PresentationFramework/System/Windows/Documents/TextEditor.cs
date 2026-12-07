@@ -69,8 +69,11 @@ internal class TextEditor
     // Register for classes to which we already added static command handlers
     private static readonly ArrayList _registeredEditingTypes = new(4);
 
-    // If the system is IMM enabled, this is true.
+#if WPF_XPLAT
+    private static readonly bool _immEnabled = false;
+#else
     private static readonly bool _immEnabled = SafeSystemMetrics.IsImmEnabled;
+#endif
 
     // Thread local storage for TextEditor and dependent classes.
     private static readonly LocalDataStoreSlot _threadLocalStoreSlot = Thread.AllocateDataSlot();
@@ -150,8 +153,10 @@ internal class TextEditor
 
     // TextConatiner representing a text subject to editing
 
+#if !WPF_XPLAT
     // Flag set true after scheduling a callback to InitTextStore.
     private bool _textStoreInitStarted;
+#endif
     private ITextView _textView;
 
     // ITextStoreACP implementation, used when text services (IMEs, etc.)
@@ -227,7 +232,11 @@ internal class TextEditor
 
         // If no IME/TextServices are installed, we have no native reasources
         // to clean up at Finalizer.
+#if WPF_XPLAT
+        GC.SuppressFinalize(this);
+#else
         if (!TextServicesLoader.ServicesInstalled) GC.SuppressFinalize(this);
+#endif
     }
 
 
@@ -1217,6 +1226,7 @@ internal class TextEditor
         UiScope.Dispatcher.BeginInvoke(DispatcherPriority.Normal,
             new DispatcherOperationCallback(OnTextViewUpdatedWorker), EventArgs.Empty);
 
+#if !WPF_XPLAT
         if (!_textStoreInitStarted)
         {
             Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background,
@@ -1224,6 +1234,7 @@ internal class TextEditor
             _pendingTextStoreInit = true;
             _textStoreInitStarted = true;
         }
+#endif
     }
 
     // Responds to OnTextViewUpdated calls.

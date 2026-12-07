@@ -1,5 +1,5 @@
 using System.Windows;
-using System.Windows.Media.Xplat;
+using System.Windows.Media.Velora;
 using Wpf.Backend.Impeller;
 using Wpf.Platform;
 
@@ -26,7 +26,7 @@ public static class Program
             window.Measure(new Size(520, 320));
             window.Arrange(new Rect(0, 0, 520, 320));
 
-            var dl = XplatVisualRenderer.RenderToDisplayList(window, host.Rendering);
+            var dl = VeloraVisualRenderer.RenderToDisplayList(window, host.Rendering);
             host.Rendering.DestroyDisplayList(dl);
             Console.WriteLine(
                 $"HelloVeloraAot headless-smoke OK (title=\"{window.GetTitleText()}\", status=\"{window.GetStatusText()}\")");

@@ -21,7 +21,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
-using System.Windows.Xplat;
+using System.Windows.Velora;
 using System.Xaml;
 using MS.Internal;
 using MS.Internal.Ink;

@@ -10,7 +10,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int PrintDlgEx(IntPtr pdex)
     {
-        XplatWin32Trace.LogUnimplemented("comdlg32!PrintDlgEx");
+        VeloraWin32Trace.LogUnimplemented("comdlg32!PrintDlgEx");
         return default;
     }
 #else
@@ -27,7 +27,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static IntPtr GlobalFree(IntPtr hMem)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!GlobalFree");
+        VeloraWin32Trace.LogUnimplemented("kernel32!GlobalFree");
         return default;
     }
 #else
@@ -44,7 +44,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static IntPtr GlobalLock(IntPtr hMem)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!GlobalLock");
+        VeloraWin32Trace.LogUnimplemented("kernel32!GlobalLock");
         return default;
     }
 #else
@@ -61,7 +61,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool GlobalUnlock(IntPtr hMem)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!GlobalUnlock");
+        VeloraWin32Trace.LogUnimplemented("kernel32!GlobalUnlock");
         return default;
     }
 #else

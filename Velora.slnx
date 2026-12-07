@@ -16,6 +16,10 @@
         <Project Path="src/PresentationCore/PresentationCore.csproj"/>
         <Project Path="src/PresentationFramework/PresentationFramework.csproj"/>
         <Project Path="src/System.Windows.Presentation/System.Windows.Presentation.csproj"/>
+        <Project Path="src/System.Windows.Input.Manipulations/System.Windows.Input.Manipulations.csproj"/>
+        <Project Path="src/ReachFramework/ReachFramework.csproj"/>
+        <Project Path="src/PresentationUI/PresentationUI.csproj"/>
+        <Project Path="src/System.Printing/System.Printing.csproj"/>
         <Project Path="src/System.Windows.Controls.Ribbon/System.Windows.Controls.Ribbon.csproj"/>
         <Project Path="src/System.Windows.Primitives/System.Windows.Primitives.csproj"/>
         <Project Path="src/System.Xaml/System.Xaml.csproj"/>
@@ -35,11 +39,18 @@
         <Project Path="src/Themes/PresentationFramework.Royale/PresentationFramework.Royale.csproj"/>
     </Folder>
     <Folder Name="/src/UIAutomation/">
+        <Project Path="src/UIAutomation/UIAutomationClient/UIAutomationClient.csproj"/>
         <Project Path="src/UIAutomation/UIAutomationProvider/UIAutomationProvider.csproj"/>
         <Project Path="src/UIAutomation/UIAutomationTypes/UIAutomationTypes.csproj"/>
     </Folder>
     <Folder Name="/tests/">
         <Project Path="tests/Wpf.Backend.Tests/Wpf.Backend.Tests.csproj"/>
         <Project Path="tests/Wpf.Managed.Tests/Wpf.Managed.Tests.csproj"/>
+    </Folder>
+    <Folder Name="/src/BuildContracts/">
+        <Project Path="src/BuildContracts/ReachFramework/ReachFramework.Contract.csproj"/>
+        <Project Path="src/BuildContracts/PresentationFramework/PresentationFramework.Contract.csproj"/>
+        <Project Path="src/BuildContracts/System.Printing/System.Printing.Contract.csproj"/>
+        <Project Path="src/BuildContracts/PresentationUI/PresentationUI.Contract.csproj"/>
     </Folder>
 </Solution>

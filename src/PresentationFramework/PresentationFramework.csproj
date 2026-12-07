@@ -1,6 +1,7 @@
 ﻿<Project>
     <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk"/>
     <PropertyGroup>
+        <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
         <DefineConstants>$(DefineConstants);FRAMEWORK_NATIVEMETHODS;COMMONDPS;PRESENTATIONFRAMEWORK_ONLY;PRESENTATIONFRAMEWORK;RIBBON_IN_FRAMEWORK</DefineConstants>
         <DefineConstants Condition="'$(WeakEventTelemetry)'=='true'">$(DefineConstants);WeakEventTelemetry</DefineConstants>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -38,7 +39,7 @@
         <Compile Include="$(WpfCommonDir)\src\System\LocalAppContext.cs"/>
         <Compile Include="$(WpfCommonDir)\src\System\AppContextDefaultValues.cs"/>
         <Compile Include="GlobalUsings.cs"/>
-        <Compile Include="Xplat\**\*.cs" Condition="'$(WPF_XPLAT)' == 'true'"/>
+        <Compile Include="Velora\**\*.cs" Condition="'$(WPF_XPLAT)' == 'true'"/>
         <Compile Include="HashHelper.cs"/>
         <Compile Include="LibraryAssemblyInfo.cs"/>
         <Compile Include="System\AppContextDefaultValues.cs"/>
@@ -405,7 +406,7 @@
         <Compile Include="MS\Internal\WindowsRuntime\Generated\**\*.cs"/>
         <Compile Include="MS\Internal\WindowsRuntime\Windows\Data\Text\WordsSegmenter.cs"/>
         <Compile Include="MS\Win32\UxThemeWrapper.cs"/>
-        <Compile Include="$(WpfSharedDir)\MS\Win32\XplatWin32Trace.cs" Condition="'$(WPF_XPLAT)' == 'true'"/>
+        <Compile Include="$(WpfSharedDir)\MS\Win32\VeloraWin32Trace.cs" Condition="'$(WPF_XPLAT)' == 'true'"/>
         <Compile Include="OtherAssemblyAttrs.cs"/>
         <Compile Include="System\ComponentModel\DesignerProperties.cs"/>
         <Compile Include="System\Windows\Annotations\AnchorInfo.cs"/>
@@ -1380,9 +1381,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Condition="'$(WPF_XPLAT)' != 'true'" Include="$(WpfCycleBreakersDir)PresentationUI\PresentationUI-PresentationFramework-impl-cycle.csproj"/>
-        <ProjectReference Condition="'$(WPF_XPLAT)' != 'true'" Include="$(WpfSourceDir)ReachFramework\ReachFramework.csproj"/>
-        <ProjectReference Condition="'$(WPF_XPLAT)' != 'true'" Include="$(WpfSourceDir)System.Printing\ref\System.Printing-ref.csproj"/>
+        <ProjectReference Include="../BuildContracts/PresentationUI/PresentationUI.Contract.csproj" ReferenceOutputAssembly="false"/>
+        <ProjectReference Include="$(WpfSourceDir)ReachFramework\ReachFramework.csproj"/>
+        <ProjectReference Include="$(WpfSourceDir)System.Printing\System.Printing.csproj"/>
         <PackageReference Include="System.Formats.Nrbf" Version="$(SystemFormatsNrbfVersion)"/>
     </ItemGroup>
 
@@ -1417,4 +1418,14 @@
     <Import Project="$(WpfCodeGenDir)AvTrace\GenAvMessages.targets" Condition="'$(WPF_XPLAT)' != 'true'"/>
     <!-- DevDiv Bug 888747: Re-enable AvTrace codegen -->
     <!-- <Import Project="$(WpfCodeGenDir)DesignTimeTextTemplating.targets" /> -->
+    <Target Name="BuildVeloraPresentationUI" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+        <MSBuild Projects="../PresentationUI/PresentationUI.csproj" Targets="Build"
+                 BuildInParallel="false" Properties="Configuration=$(Configuration);BuildProjectReferences=false" />
+    </Target>
+    <ItemGroup>
+        <Reference Include="PresentationUI">
+            <HintPath>../BuildContracts/PresentationUI/bin/$(Configuration)/net10.0/PresentationUI.dll</HintPath>
+            <Private>true</Private>
+        </Reference>
+    </ItemGroup>
 </Project>

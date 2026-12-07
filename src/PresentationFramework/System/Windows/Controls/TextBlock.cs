@@ -802,7 +802,7 @@ public partial class TextBlock : FrameworkElement, IContentHost, IAddChildIntern
     protected sealed override Size MeasureOverride(Size constraint)
     {
 #if WPF_XPLAT
-        return XplatMeasureOverride(constraint);
+        return VeloraMeasureOverride(constraint);
 #else
         VerifyReentrancy();
 
@@ -1014,7 +1014,7 @@ public partial class TextBlock : FrameworkElement, IContentHost, IAddChildIntern
     protected sealed override Size ArrangeOverride(Size arrangeSize)
     {
 #if WPF_XPLAT
-        return XplatArrangeOverride(arrangeSize);
+        return VeloraArrangeOverride(arrangeSize);
 #else
         VerifyReentrancy();
 
@@ -1119,7 +1119,7 @@ Debug.Assert(lineCount == LineCount);
     protected sealed override void OnRender(DrawingContext ctx)
     {
 #if WPF_XPLAT
-        XplatOnRender(ctx);
+        VeloraOnRender(ctx);
 #else
         VerifyReentrancy();
 

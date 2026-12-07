@@ -7,7 +7,7 @@
 ## R2.1 接通 Impeller 真线性/径向渐变（消灭主题单色死板）
 
 ### 现状 Bug 位置
-- `src/PresentationCore/Xplat/XplatDrawingContext.cs:63-67`：所有 `GradientBrush` 被截断成 `GradientStops[0].Color` 一个纯色。
+- `src/PresentationCore/Velora/VeloraDrawingContext.cs:63-67`：所有 `GradientBrush` 被截断成 `GradientStops[0].Color` 一个纯色。
 - `BulletChrome.cs`、`ButtonChrome.cs`、`ScrollChrome.cs`、`DataGridHeaderBorder.cs` 均重度依赖 `LinearGradientBrush` 与 `RadialGradientBrush`。
 
 ### 修复规格
@@ -17,7 +17,7 @@
    - 在 `PaintDesc`（或配套 `GradientDesc`）中携带：
      - `LinearGradient`: `StartPoint (PointF)`, `EndPoint (PointF)`, `Spread`, `ReadOnlyMemory<GradientStopDesc> Stops`
      - `RadialGradient`: `Center (PointF)`, `Radius (float)`, `Spread`, `ReadOnlyMemory<GradientStopDesc> Stops`
-   - **坐标系换算（关键！极易写错）**：WPF `GradientBrush.MappingMode` 默认是 **`BrushMappingMode.RelativeToBoundingBox`**（`0..1` 比例坐标）。在 `XplatDrawingContext` 发出绘制命令前，必须用目标图元的 `bounds` 将 `(StartPoint, EndPoint)` / `(Center, RadiusX/RadiusY)` 换算成绝对绘制坐标（`x = bounds.X + p.X * bounds.Width`, `y = bounds.Y + p.Y * bounds.Height`），并把 `gb.Opacity * _currentOpacity` 乘入每个 Stop 的 Alpha！
+   - **坐标系换算（关键！极易写错）**：WPF `GradientBrush.MappingMode` 默认是 **`BrushMappingMode.RelativeToBoundingBox`**（`0..1` 比例坐标）。在 `VeloraDrawingContext` 发出绘制命令前，必须用目标图元的 `bounds` 将 `(StartPoint, EndPoint)` / `(Center, RadiusX/RadiusY)` 换算成绝对绘制坐标（`x = bounds.X + p.X * bounds.Width`, `y = bounds.Y + p.Y * bounds.Height`），并把 `gb.Opacity * _currentOpacity` 乘入每个 Stop 的 Alpha！
 2. **Rust `impeller_ffi.rs` + `impeller.rs` 绑定与实现**：
    - 绑定并加载 `ImpellerColorSourceCreateLinearGradientNew`、`ImpellerColorSourceCreateRadialGradientNew`、`ImpellerColorSourceRelease`、`ImpellerPaintSetColorSource`。
    - 对每个带渐变的 `Paint`，构造 `ImpellerColorSource` 绑定到 `ImpellerPaint`，绘制后立即 release（无内存泄漏）。
@@ -57,9 +57,9 @@
 
 ## R2.4 透明度传递、圆角钳制与 1px 细线锐化
 
-1. **`XplatDrawingContext.TryCreateFillPaint`**：所有画刷（`SolidColorBrush`、`GradientBrush`）统一乘上 `_currentOpacity`（注意避免与 `SaveLayer` 双重乘算：`PushOpacity` 仅在无法通过颜色 alpha 合并时才走 `SaveLayer`，详见 Round 3）。
+1. **`VeloraDrawingContext.TryCreateFillPaint`**：所有画刷（`SolidColorBrush`、`GradientBrush`）统一乘上 `_currentOpacity`（注意避免与 `SaveLayer` 双重乘算：`PushOpacity` 仅在无法通过颜色 alpha 合并时才走 `SaveLayer`，详见 Round 3）。
 2. **`to_impeller_radii` 半径安全钳制**：在 `impeller.rs:1040` 中对四角半径执行 `rx.min(rect.width * 0.5).max(0.0)`、`ry.min(rect.height * 0.5).max(0.0)`，防止 CheckBox 等小控件出现圆角撕裂。
-3. **`ImageBrush` 基础支持**：在 `XplatDrawingContext.DrawRectangle` / `DrawRoundedRectangle` 中若遇到 `ImageBrush` 且 `ImageSource` 为 `BitmapSource`，按 `Stretch` 模式转为 `DrawImage`（带圆角 `ClipRoundedRect`）。
+3. **`ImageBrush` 基础支持**：在 `VeloraDrawingContext.DrawRectangle` / `DrawRoundedRectangle` 中若遇到 `ImageBrush` 且 `ImageSource` 为 `BitmapSource`，按 `Stretch` 模式转为 `DrawImage`（带圆角 `ClipRoundedRect`）。
 
 ---
 

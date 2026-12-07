@@ -603,7 +603,7 @@ public abstract class TextBoxBase : Control
         if (e.Handled) return;
 
 #if WPF_XPLAT
-        XplatOnKeyDown(e);
+        VeloraOnKeyDown(e);
 #else
         _textEditor?.OnKeyDown(e);
 #endif
@@ -629,7 +629,7 @@ public abstract class TextBoxBase : Control
         if (e.Handled) return;
 
 #if WPF_XPLAT
-        XplatOnTextInput(e);
+        VeloraOnTextInput(e);
 #else
         _textEditor?.OnTextInput(e);
 #endif
@@ -642,7 +642,7 @@ public abstract class TextBoxBase : Control
         if (e.Handled) return;
 
 #if WPF_XPLAT
-        XplatOnMouseDown(e);
+        VeloraOnMouseDown(e);
 #else
         _textEditor?.OnMouseDown(e);
 #endif
@@ -749,7 +749,7 @@ public abstract class TextBoxBase : Control
         if (e.Handled) return;
 
 #if WPF_XPLAT
-        XplatOnGotKeyboardFocus(e);
+        VeloraOnGotKeyboardFocus(e);
 #else
         _textEditor?.OnGotKeyboardFocus(e);
 #endif
@@ -762,7 +762,7 @@ public abstract class TextBoxBase : Control
         if (e.Handled) return;
 
 #if WPF_XPLAT
-        XplatOnLostKeyboardFocus(e);
+        VeloraOnLostKeyboardFocus(e);
 #else
         _textEditor?.OnLostKeyboardFocus(e);
 #endif
@@ -781,23 +781,23 @@ public abstract class TextBoxBase : Control
     internal abstract FrameworkElement CreateRenderScope();
 
 #if WPF_XPLAT
-    internal virtual void XplatOnKeyDown(KeyEventArgs e)
+    internal virtual void VeloraOnKeyDown(KeyEventArgs e)
     {
     }
 
-    internal virtual void XplatOnTextInput(TextCompositionEventArgs e)
+    internal virtual void VeloraOnTextInput(TextCompositionEventArgs e)
     {
     }
 
-    internal virtual void XplatOnMouseDown(MouseButtonEventArgs e)
+    internal virtual void VeloraOnMouseDown(MouseButtonEventArgs e)
     {
     }
 
-    internal virtual void XplatOnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    internal virtual void VeloraOnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
     }
 
-    internal virtual void XplatOnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    internal virtual void VeloraOnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
     }
 #endif

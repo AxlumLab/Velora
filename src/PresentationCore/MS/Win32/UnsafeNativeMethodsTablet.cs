@@ -17,7 +17,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int CreateRecognizer(ref Guid clsid, out RecognizerSafeHandle hRec)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!CreateRecognizer");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!CreateRecognizer");
         hRec = default;
         return default;
     }
@@ -29,7 +29,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int DestroyRecognizer(IntPtr hRec)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!DestroyRecognizer");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!DestroyRecognizer");
         return default;
     }
 #else
@@ -40,7 +40,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int CreateContext(RecognizerSafeHandle hRec, out ContextSafeHandle hRecContext)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!CreateContext");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!CreateContext");
         hRecContext = default;
         return default;
     }
@@ -52,7 +52,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int DestroyContext(IntPtr hRecContext)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!DestroyContext");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!DestroyContext");
         return default;
     }
 #else
@@ -64,7 +64,7 @@ internal static class UnsafeNativeMethods
     internal static int AddStroke(ContextSafeHandle hRecContext, ref PACKET_DESCRIPTION packetDesc, uint cbPackets,
         IntPtr pByte, NativeMethods.XFORM xForm)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!AddStroke");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!AddStroke");
         return default;
     }
 #else
@@ -76,7 +76,7 @@ internal static class UnsafeNativeMethods
     internal static int SetEnabledUnicodeRanges(ContextSafeHandle hRecContext, uint cRangs,
         CHARACTER_RANGE[] charRanges)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!SetEnabledUnicodeRanges");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!SetEnabledUnicodeRanges");
         return default;
     }
 #else
@@ -87,7 +87,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int EndInkInput(ContextSafeHandle hRecContext)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!EndInkInput");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!EndInkInput");
         return default;
     }
 #else
@@ -98,7 +98,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int Process(ContextSafeHandle hRecContext, out bool partialProcessing)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!Process");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!Process");
         partialProcessing = default;
         return default;
     }
@@ -111,7 +111,7 @@ internal static class UnsafeNativeMethods
     internal static int GetAlternateList(ContextSafeHandle hRecContext, ref RECO_RANGE recoRange, ref uint cAlts,
         IntPtr[] recAtls, ALT_BREAKS breaks)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!GetAlternateList");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!GetAlternateList");
         return default;
     }
 #else
@@ -122,7 +122,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int DestroyAlternate(IntPtr hRecAtls)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!DestroyAlternate");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!DestroyAlternate");
         return default;
     }
 #else
@@ -133,7 +133,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int GetString(IntPtr hRecAtls, out RECO_RANGE recoRange, ref uint size, StringBuilder recoString)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!GetString");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!GetString");
         recoRange = default;
         return default;
     }
@@ -146,7 +146,7 @@ internal static class UnsafeNativeMethods
     internal static int GetConfidenceLevel(IntPtr hRecAtls, out RECO_RANGE recoRange,
         out RecognitionConfidence confidenceLevel)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!GetConfidenceLevel");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!GetConfidenceLevel");
         recoRange = default;
         confidenceLevel = default;
         return default;
@@ -159,7 +159,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int ResetContext(ContextSafeHandle hRecContext)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!ResetContext");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!ResetContext");
         return default;
     }
 #else
@@ -170,7 +170,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int GetLatticePtr(ContextSafeHandle hRecContext, ref IntPtr pRecoLattice)
     {
-        XplatWin32Trace.LogUnimplemented("mshwgst!GetLatticePtr");
+        VeloraWin32Trace.LogUnimplemented("mshwgst!GetLatticePtr");
         return default;
     }
 #else

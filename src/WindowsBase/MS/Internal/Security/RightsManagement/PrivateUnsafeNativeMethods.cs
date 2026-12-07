@@ -27,7 +27,7 @@ internal static partial class SafeNativeMethods
         internal static int DRMCreateClientSession(CallbackDelegate pfnCallback, uint uCallbackVersion,
             string GroupIDProviderType, string GroupID, out SafeRightsManagementSessionHandle phSession)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMCreateClientSession");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMCreateClientSession");
             phSession = default;
             return default;
         }
@@ -49,7 +49,7 @@ internal static partial class SafeNativeMethods
 #if WPF_XPLAT
         internal static int DRMCloseSession(uint sessionHandle)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMCloseSession");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMCloseSession");
             return default;
         }
 #else
@@ -67,7 +67,7 @@ internal static partial class SafeNativeMethods
 #if WPF_XPLAT
         internal static int DRMCloseHandle(uint handle)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMCloseHandle");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMCloseHandle");
             return default;
         }
 #else
@@ -89,7 +89,7 @@ CallingConvention.StdCall)]
 #if WPF_XPLAT
         internal static int DRMCloseQueryHandle(uint queryHandle)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMCloseQueryHandle");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMCloseQueryHandle");
             return default;
         }
 #else
@@ -107,7 +107,7 @@ CallingConvention.StdCall)]
 #if WPF_XPLAT
         internal static int DRMCloseEnvironmentHandle(uint envHandle)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMCloseEnvironmentHandle");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMCloseEnvironmentHandle");
             return default;
         }
 #else
@@ -128,7 +128,7 @@ CallingConvention.StdCall)]
             string manifestCredentials, string machineCredentials,
             out SafeRightsManagementEnvironmentHandle environmentHandle, out SafeRightsManagementHandle defaultLibrary)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMInitEnvironment");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMInitEnvironment");
             environmentHandle = default;
             defaultLibrary = default;
             return default;
@@ -155,7 +155,7 @@ CallingConvention.StdCall)]
         internal static int DRMIsActivated(SafeRightsManagementSessionHandle hSession, uint uFlags,
             ActivationServerInfo activationServerInfo)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMIsActivated");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMIsActivated");
             return default;
         }
 #else
@@ -171,7 +171,7 @@ CallingConvention.StdCall)]
         internal static int DRMActivate(SafeRightsManagementSessionHandle hSession, uint uFlags, uint uLangID,
             ActivationServerInfo activationServerInfo, IntPtr context, IntPtr parentWindowHandle)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMActivate");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMActivate");
             return default;
         }
 #else
@@ -191,7 +191,7 @@ CallingConvention.StdCall)]
             SafeRightsManagementHandle hDefLib, SafeRightsManagementSessionHandle hClientSession, uint uFlags,
             string IssuanceLicense, out SafeRightsManagementSessionHandle phLicenseStorageSession)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMCreateLicenseStorageSession");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMCreateLicenseStorageSession");
             phLicenseStorageSession = default;
             return default;
         }
@@ -216,7 +216,7 @@ CallingConvention.StdCall)]
         internal static int DRMAcquireLicense(SafeRightsManagementSessionHandle hSession, uint uFlags,
             string GroupIdentityCredential, string RequestedRights, string CustomData, string url, IntPtr context)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMAcquireLicense");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMAcquireLicense");
             return default;
         }
 #else
@@ -236,7 +236,7 @@ CallingConvention.StdCall)]
         internal static int DRMEnumerateLicense(SafeRightsManagementSessionHandle hSession, uint uFlags, uint uIndex,
             ref bool pfSharedFlag, ref uint puCertDataLen, StringBuilder wszCertificateData)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMEnumerateLicense");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMEnumerateLicense");
             return default;
         }
 #else
@@ -256,7 +256,7 @@ CallingConvention.StdCall)]
             uint serviceType, uint serviceLocation, string issuanceLicense, ref uint serviceUrlLength,
             StringBuilder serviceUrl)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMGetServiceLocation");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMGetServiceLocation");
             return default;
         }
 #else
@@ -281,7 +281,7 @@ CallingConvention.StdCall)]
         internal static int DRMDeconstructCertificateChain(string chain, uint index, ref uint certificateLength,
             StringBuilder certificate)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMDeconstructCertificateChain");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMDeconstructCertificateChain");
             return default;
         }
 #else
@@ -298,7 +298,7 @@ CallingConvention.StdCall)]
         internal static int DRMParseUnboundLicense(string certificate,
             out SafeRightsManagementQueryHandle queryRootHandle)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMParseUnboundLicense");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMParseUnboundLicense");
             queryRootHandle = default;
             return default;
         }
@@ -314,7 +314,7 @@ CallingConvention.StdCall)]
         internal static int DRMGetUnboundLicenseObjectCount(SafeRightsManagementQueryHandle queryRootHandle,
             string subObjectType, out uint objectCount)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetUnboundLicenseObjectCount");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetUnboundLicenseObjectCount");
             objectCount = default;
             return default;
         }
@@ -331,7 +331,7 @@ CallingConvention.StdCall)]
         internal static int DRMGetBoundLicenseObject(SafeRightsManagementHandle queryRootHandle, string subObjectType,
             uint index, out SafeRightsManagementHandle subQueryHandle)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMGetBoundLicenseObject");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMGetBoundLicenseObject");
             subQueryHandle = default;
             return default;
         }
@@ -354,7 +354,7 @@ CallingConvention.StdCall)]
         internal static int DRMGetUnboundLicenseObject(SafeRightsManagementQueryHandle queryRootHandle,
             string subObjectType, uint index, out SafeRightsManagementQueryHandle subQueryHandle)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetUnboundLicenseObject");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetUnboundLicenseObject");
             subQueryHandle = default;
             return default;
         }
@@ -372,7 +372,7 @@ CallingConvention.StdCall)]
         internal static int DRMGetUnboundLicenseAttribute(SafeRightsManagementQueryHandle queryRootHandle,
             string attributeType, uint index, out uint encodingType, ref uint bufferSize, byte[] buffer)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetUnboundLicenseAttribute");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetUnboundLicenseAttribute");
             encodingType = default;
             return default;
         }
@@ -392,7 +392,7 @@ CallingConvention.StdCall)]
         internal static int DRMGetBoundLicenseAttribute(SafeRightsManagementHandle queryRootHandle,
             string attributeType, uint index, out uint encodingType, ref uint bufferSize, byte[] buffer)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMGetBoundLicenseAttribute");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMGetBoundLicenseAttribute");
             encodingType = default;
             return default;
         }
@@ -418,7 +418,7 @@ CallingConvention.StdCall)]
             string referralInfoUrl, SafeRightsManagementPubHandle ownerUserHandle, string issuanceLicense,
             SafeRightsManagementHandle boundLicenseHandle, out SafeRightsManagementPubHandle issuanceLicenseHandle)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMCreateIssuanceLicense");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMCreateIssuanceLicense");
             issuanceLicenseHandle = default;
             return default;
         }
@@ -440,7 +440,7 @@ CallingConvention.StdCall)]
         internal static int DRMCreateUser(string userName, string userId, string userIdType,
             out SafeRightsManagementPubHandle userHandle)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMCreateUser");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMCreateUser");
             userHandle = default;
             return default;
         }
@@ -458,7 +458,7 @@ CallingConvention.StdCall)]
         internal static int DRMGetUsers(SafeRightsManagementPubHandle issuanceLicenseHandle, uint index,
             out SafeRightsManagementPubHandle userHandle)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetUsers");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetUsers");
             userHandle = default;
             return default;
         }
@@ -475,7 +475,7 @@ CallingConvention.StdCall)]
         internal static int DRMGetUserRights(SafeRightsManagementPubHandle issuanceLicenseHandle,
             SafeRightsManagementPubHandle userHandle, uint index, out SafeRightsManagementPubHandle rightHandle)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetUserRights");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetUserRights");
             rightHandle = default;
             return default;
         }
@@ -494,7 +494,7 @@ CallingConvention.StdCall)]
             StringBuilder userName, ref uint userIdLength, StringBuilder userId, ref uint userIdTypeLength,
             StringBuilder userIdType)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetUserInfo");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetUserInfo");
             return default;
         }
 #else
@@ -514,7 +514,7 @@ CallingConvention.StdCall)]
         internal static int DRMGetRightInfo(SafeRightsManagementPubHandle rightHandle, ref uint rightNameLength,
             StringBuilder rightName, SystemTime timeFrom, SystemTime timeUntil)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetRightInfo");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetRightInfo");
             return default;
         }
 #else
@@ -533,7 +533,7 @@ CallingConvention.StdCall)]
             uint countExtendedInfo, string[] extendedInfoNames, string[] extendedInfoValues,
             out SafeRightsManagementPubHandle rightHandle)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMCreateRight");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMCreateRight");
             rightHandle = default;
             return default;
         }
@@ -554,7 +554,7 @@ CallingConvention.StdCall)]
         internal static int DRMGetIssuanceLicenseTemplate(SafeRightsManagementPubHandle issuanceLicenseHandle,
             ref uint issuanceLicenseTemplateLength, StringBuilder issuanceLicenseTemplate)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetIssuanceLicenseTemplate");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetIssuanceLicenseTemplate");
             return default;
         }
 #else
@@ -573,7 +573,7 @@ CallingConvention.StdCall)]
 #if WPF_XPLAT
         internal static int DRMClosePubHandle(uint pubHandle)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMClosePubHandle");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMClosePubHandle");
             return default;
         }
 #else
@@ -587,7 +587,7 @@ CallingConvention.StdCall)]
         internal static int DRMAddRightWithUser(SafeRightsManagementPubHandle issuanceLicenseHandle,
             SafeRightsManagementPubHandle rightHandle, SafeRightsManagementPubHandle userHandle)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMAddRightWithUser");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMAddRightWithUser");
             return default;
         }
 #else
@@ -604,7 +604,7 @@ CallingConvention.StdCall)]
         internal static int DRMSetMetaData(SafeRightsManagementPubHandle issuanceLicenseHandle, string contentId,
             string contentIdType, string SkuId, string SkuIdType, string contentType, string contentName)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMSetMetaData");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMSetMetaData");
             return default;
         }
 #else
@@ -626,7 +626,7 @@ CallingConvention.StdCall)]
             StringBuilder DistributionPointName, ref uint distributionPointUriLength,
             StringBuilder DistributionPointUri, out SafeRightsManagementPubHandle ownerHandle, out bool officialFlag)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetIssuanceLicenseInfo");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetIssuanceLicenseInfo");
             ownerHandle = default;
             officialFlag = default;
             return default;
@@ -652,7 +652,7 @@ CallingConvention.StdCall)]
         internal static int DRMGetSecurityProvider(uint flags, ref uint typeLength, StringBuilder type,
             ref uint pathLength, StringBuilder path)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetSecurityProvider");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetSecurityProvider");
             return default;
         }
 #else
@@ -669,7 +669,7 @@ CallingConvention.StdCall)]
 #if WPF_XPLAT
         internal static int DRMDeleteLicense(SafeRightsManagementSessionHandle hSession, string wszLicenseId)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMDeleteLicense");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMDeleteLicense");
             return default;
         }
 #else
@@ -684,7 +684,7 @@ CallingConvention.StdCall)]
         internal static int DRMSetNameAndDescription(SafeRightsManagementPubHandle issuanceLicenseHandle,
             bool flagDelete, uint localeId, string name, string description)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMSetNameAndDescription");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMSetNameAndDescription");
             return default;
         }
 #else
@@ -703,7 +703,7 @@ CallingConvention.StdCall)]
             out uint localeId, ref uint nameLength, StringBuilder name, ref uint descriptionLength,
             StringBuilder description)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetNameAndDescription");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetNameAndDescription");
             localeId = default;
             return default;
         }
@@ -726,7 +726,7 @@ CallingConvention.StdCall)]
             uint symmetricKeyByteCount, string symmetricKeyType, string clientLicensorCertificate,
             CallbackDelegate pfnCallback, string url, uint context)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMGetSignedIssuanceLicense");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMGetSignedIssuanceLicense");
             return default;
         }
 #else
@@ -755,7 +755,7 @@ CallingConvention.StdCall)]
         internal static int DRMGetOwnerLicense(SafeRightsManagementPubHandle issuanceLicenseHandle,
             ref uint ownerLicenseLength, StringBuilder ownerLicense)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetOwnerLicense");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetOwnerLicense");
             return default;
         }
 #else
@@ -772,7 +772,7 @@ CallingConvention.StdCall)]
             BoundLicenseParams boundLicenseParams, string licenseChain,
             out SafeRightsManagementHandle boundLicenseHandle, out uint errorLogHandle)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMCreateBoundLicense");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMCreateBoundLicense");
             boundLicenseHandle = default;
             errorLogHandle = default;
             return default;
@@ -798,7 +798,7 @@ CallingConvention.StdCall)]
         internal static int DRMCreateEnablingBitsDecryptor(SafeRightsManagementHandle boundLicenseHandle, string right,
             uint auxLibrary, string auxPlugin, out SafeRightsManagementHandle decryptorHandle)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMCreateEnablingBitsDecryptor");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMCreateEnablingBitsDecryptor");
             decryptorHandle = default;
             return default;
         }
@@ -822,7 +822,7 @@ CallingConvention.StdCall)]
         internal static int DRMCreateEnablingBitsEncryptor(SafeRightsManagementHandle boundLicenseHandle, string right,
             uint auxLibrary, string auxPlugin, out SafeRightsManagementHandle encryptorHandle)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMCreateEnablingBitsEncryptor");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMCreateEnablingBitsEncryptor");
             encryptorHandle = default;
             return default;
         }
@@ -846,7 +846,7 @@ CallingConvention.StdCall)]
         internal static int DRMDecrypt(SafeRightsManagementHandle cryptoProvHandle, uint position, uint inputByteCount,
             byte[] inputBuffer, ref uint outputByteCount, byte[] outputBuffer)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMDecrypt");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMDecrypt");
             return default;
         }
 #else
@@ -870,7 +870,7 @@ CallingConvention.StdCall)]
         internal static int DRMEncrypt(SafeRightsManagementHandle cryptoProvHandle, uint position, uint inputByteCount,
             byte[] inputBuffer, ref uint outputByteCount, byte[] outputBuffer)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMEncrypt");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMEncrypt");
             return default;
         }
 #else
@@ -894,7 +894,7 @@ CallingConvention.StdCall)]
         internal static int DRMGetInfo(SafeRightsManagementHandle handle, string attributeType, out uint encodingType,
             ref uint outputByteCount, byte[] outputBuffer)
         {
-            XplatWin32Trace.LogUnimplemented("presentationhostdll!DRMGetInfo");
+            VeloraWin32Trace.LogUnimplemented("presentationhostdll!DRMGetInfo");
             encodingType = default;
             return default;
         }
@@ -918,7 +918,7 @@ CallingConvention.StdCall)]
         internal static int DRMGetApplicationSpecificData(SafeRightsManagementPubHandle issuanceLicenseHandle,
             uint index, ref uint nameLength, StringBuilder name, ref uint valueLength, StringBuilder value)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetApplicationSpecificData");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetApplicationSpecificData");
             return default;
         }
 #else
@@ -937,7 +937,7 @@ CallingConvention.StdCall)]
         internal static int DRMSetApplicationSpecificData(SafeRightsManagementPubHandle issuanceLicenseHandle,
             bool flagDelete, string name, string value)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMSetApplicationSpecificData");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMSetApplicationSpecificData");
             return default;
         }
 #else
@@ -954,7 +954,7 @@ CallingConvention.StdCall)]
 #if WPF_XPLAT
         internal static int DRMGetIntervalTime(SafeRightsManagementPubHandle issuanceLicenseHandle, ref uint days)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetIntervalTime");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetIntervalTime");
             return default;
         }
 #else
@@ -968,7 +968,7 @@ CallingConvention.StdCall)]
 #if WPF_XPLAT
         internal static int DRMSetIntervalTime(SafeRightsManagementPubHandle issuanceLicenseHandle, uint days)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMSetIntervalTime");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMSetIntervalTime");
             return default;
         }
 #else
@@ -986,7 +986,7 @@ CallingConvention.StdCall)]
             StringBuilder url, SystemTime frequency, ref uint nameLength, StringBuilder name, ref uint publicKeyLength,
             StringBuilder publicKey)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMGetRevocationPoint");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMGetRevocationPoint");
             return default;
         }
 #else
@@ -1011,7 +1011,7 @@ CallingConvention.StdCall)]
         internal static int DRMSetRevocationPoint(SafeRightsManagementPubHandle issuanceLicenseHandle, bool flagDelete,
             string id, string idType, string url, SystemTime frequency, string name, string publicKey)
         {
-            XplatWin32Trace.LogUnimplemented("msdrm!DRMSetRevocationPoint");
+            VeloraWin32Trace.LogUnimplemented("msdrm!DRMSetRevocationPoint");
             return default;
         }
 #else

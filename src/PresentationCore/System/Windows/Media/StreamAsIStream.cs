@@ -631,7 +631,7 @@ internal class StreamAsIStream
 #if WPF_XPLAT
     private static int MILIStreamWrite(IntPtr pStream, byte[] buffer, uint cb, out uint cbWritten)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MILIStreamWrite");
+        VeloraWin32Trace.LogUnimplemented("milcore!MILIStreamWrite");
         cbWritten = default;
         return default;
     }

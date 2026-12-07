@@ -16,7 +16,7 @@ internal static class UnsafeNativeMethods
 #if !PBTCOMPILER
     public static int SHGetFolderPath(IntPtr hwndOwner, int nFolder, IntPtr hToken, int dwFlags, StringBuilder lpszPath)
     {
-        XplatWin32Trace.LogUnimplemented("SHGetFolderPath");
+        VeloraWin32Trace.LogUnimplemented("SHGetFolderPath");
         return 0;
     }
 #endif
@@ -31,7 +31,7 @@ internal static class UnsafeNativeMethods
         out string wzMimeOut,
         int dwReserved)
     {
-        XplatWin32Trace.LogUnimplemented("FindMimeFromData");
+        VeloraWin32Trace.LogUnimplemented("FindMimeFromData");
         wzMimeOut = null;
         return 0;
     }

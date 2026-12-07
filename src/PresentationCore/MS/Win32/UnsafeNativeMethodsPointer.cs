@@ -370,7 +370,7 @@ internal class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool GetPointerDevices(ref uint deviceCount, POINTER_DEVICE_INFO[] devices)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetPointerDevices");
+        VeloraWin32Trace.LogUnimplemented("user32!GetPointerDevices");
         return default;
     }
 #else
@@ -382,7 +382,7 @@ internal class UnsafeNativeMethods
     internal static bool GetPointerDeviceCursors(IntPtr device, ref uint cursorCount,
         POINTER_DEVICE_CURSOR_INFO[] cursors)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetPointerDeviceCursors");
+        VeloraWin32Trace.LogUnimplemented("user32!GetPointerDeviceCursors");
         return default;
     }
 #else
@@ -393,7 +393,7 @@ internal class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool GetPointerInfo(uint pointerId, ref POINTER_INFO pointerInfo)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetPointerInfo");
+        VeloraWin32Trace.LogUnimplemented("user32!GetPointerInfo");
         return default;
     }
 #else
@@ -404,7 +404,7 @@ internal class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool GetPointerInfoHistory(uint pointerId, ref uint entriesCount, POINTER_INFO[] pointerInfo)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetPointerInfoHistory");
+        VeloraWin32Trace.LogUnimplemented("user32!GetPointerInfoHistory");
         return default;
     }
 #else
@@ -416,7 +416,7 @@ internal class UnsafeNativeMethods
     internal static bool GetPointerDeviceProperties(IntPtr device, ref uint propertyCount,
         POINTER_DEVICE_PROPERTY[] pointerProperties)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetPointerDeviceProperties");
+        VeloraWin32Trace.LogUnimplemented("user32!GetPointerDeviceProperties");
         return default;
     }
 #else
@@ -427,7 +427,7 @@ internal class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool GetPointerDeviceRects(IntPtr device, ref RECT pointerDeviceRect, ref RECT displayRect)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetPointerDeviceRects");
+        VeloraWin32Trace.LogUnimplemented("user32!GetPointerDeviceRects");
         return default;
     }
 #else
@@ -438,7 +438,7 @@ internal class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool GetPointerCursorId(uint pointerId, ref uint cursorId)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetPointerCursorId");
+        VeloraWin32Trace.LogUnimplemented("user32!GetPointerCursorId");
         return default;
     }
 #else
@@ -449,7 +449,7 @@ internal class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool GetPointerPenInfo(uint pointerId, ref POINTER_PEN_INFO penInfo)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetPointerPenInfo");
+        VeloraWin32Trace.LogUnimplemented("user32!GetPointerPenInfo");
         return default;
     }
 #else
@@ -460,7 +460,7 @@ internal class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool GetPointerTouchInfo(uint pointerId, ref POINTER_TOUCH_INFO touchInfo)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetPointerTouchInfo");
+        VeloraWin32Trace.LogUnimplemented("user32!GetPointerTouchInfo");
         return default;
     }
 #else
@@ -472,7 +472,7 @@ internal class UnsafeNativeMethods
     internal static bool GetRawPointerDeviceData(uint pointerId, uint historyCount, uint propertiesCount,
         POINTER_DEVICE_PROPERTY[] pProperties, int[] pValues)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetRawPointerDeviceData");
+        VeloraWin32Trace.LogUnimplemented("user32!GetRawPointerDeviceData");
         return default;
     }
 #else
@@ -487,7 +487,7 @@ internal class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static void CreateInteractionContext(out IntPtr interactionContext)
     {
-        XplatWin32Trace.LogUnimplemented("ninput!CreateInteractionContext");
+        VeloraWin32Trace.LogUnimplemented("ninput!CreateInteractionContext");
         interactionContext = default;
     }
 #else
@@ -498,7 +498,7 @@ internal class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static void DestroyInteractionContext(IntPtr interactionContext)
     {
-        XplatWin32Trace.LogUnimplemented("ninput!DestroyInteractionContext");
+        VeloraWin32Trace.LogUnimplemented("ninput!DestroyInteractionContext");
     }
 #else
     [DllImport(DllImport.NInput, EntryPoint = "DestroyInteractionContext", SetLastError = true)]
@@ -509,7 +509,7 @@ internal class UnsafeNativeMethods
     internal static void SetInteractionConfigurationInteractionContext(IntPtr interactionContext,
         uint configurationCount, INTERACTION_CONTEXT_CONFIGURATION[] configuration)
     {
-        XplatWin32Trace.LogUnimplemented("ninput!SetInteractionConfigurationInteractionContext");
+        VeloraWin32Trace.LogUnimplemented("ninput!SetInteractionConfigurationInteractionContext");
     }
 #else
     [DllImport(DllImport.NInput, EntryPoint = "SetInteractionConfigurationInteractionContext", SetLastError = true)]
@@ -520,7 +520,7 @@ internal class UnsafeNativeMethods
     internal static void RegisterOutputCallbackInteractionContext(IntPtr interactionContext,
         INTERACTION_CONTEXT_OUTPUT_CALLBACK outputCallback, IntPtr clientData = default)
     {
-        XplatWin32Trace.LogUnimplemented("ninput!RegisterOutputCallbackInteractionContext");
+        VeloraWin32Trace.LogUnimplemented("ninput!RegisterOutputCallbackInteractionContext");
     }
 #else
     [DllImport(DllImport.NInput, EntryPoint = "RegisterOutputCallbackInteractionContext", SetLastError =
@@ -532,7 +532,7 @@ internal class UnsafeNativeMethods
     internal static void SetPropertyInteractionContext(IntPtr interactionContext,
         INTERACTION_CONTEXT_PROPERTY contextProperty, uint value)
     {
-        XplatWin32Trace.LogUnimplemented("ninput!SetPropertyInteractionContext");
+        VeloraWin32Trace.LogUnimplemented("ninput!SetPropertyInteractionContext");
     }
 #else
     [DllImport(DllImport.NInput, EntryPoint = "SetPropertyInteractionContext", SetLastError = true)]
@@ -543,7 +543,7 @@ internal class UnsafeNativeMethods
     internal static void BufferPointerPacketsInteractionContext(IntPtr interactionContext, uint entriesCount,
         POINTER_INFO[] pointerInfo)
     {
-        XplatWin32Trace.LogUnimplemented("ninput!BufferPointerPacketsInteractionContext");
+        VeloraWin32Trace.LogUnimplemented("ninput!BufferPointerPacketsInteractionContext");
     }
 #else
     [DllImport(DllImport.NInput, EntryPoint = "BufferPointerPacketsInteractionContext", SetLastError = true, PreserveSig
@@ -554,7 +554,7 @@ internal class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static void ProcessBufferedPacketsInteractionContext(IntPtr interactionContext)
     {
-        XplatWin32Trace.LogUnimplemented("ninput!ProcessBufferedPacketsInteractionContext");
+        VeloraWin32Trace.LogUnimplemented("ninput!ProcessBufferedPacketsInteractionContext");
     }
 #else
     [DllImport(DllImport.NInput, EntryPoint = "ProcessBufferedPacketsInteractionContext", SetLastError =

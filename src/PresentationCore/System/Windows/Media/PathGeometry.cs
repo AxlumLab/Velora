@@ -473,7 +473,7 @@ public sealed partial class PathGeometry : Geometry
     }
 
 #if WPF_XPLAT
-    private sealed class XplatBoundsContext : CapacityStreamGeometryContext
+    private sealed class VeloraBoundsContext : CapacityStreamGeometryContext
     {
         private readonly Matrix _transform;
         private double _minX = double.PositiveInfinity;
@@ -482,7 +482,7 @@ public sealed partial class PathGeometry : Geometry
         private double _maxY = double.NegativeInfinity;
         private bool _hasPoint;
 
-        public XplatBoundsContext(Matrix transform) => _transform = transform;
+        public VeloraBoundsContext(Matrix transform) => _transform = transform;
 
         private void Include(Point pt)
         {
@@ -532,7 +532,7 @@ public sealed partial class PathGeometry : Geometry
         if (pathData.IsEmpty()) return MilRectD.NaN;
         var pathMatrix = CompositionResourceManager.MilMatrix3x2DToMatrix(ref pathData.Matrix);
         var combined = pathMatrix * worldMatrix;
-        var ctx = new XplatBoundsContext(combined);
+        var ctx = new VeloraBoundsContext(combined);
         ParsePathGeometryData(pathData, ctx);
         return ctx.GetBounds(pen);
 #else

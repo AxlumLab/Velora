@@ -66,7 +66,7 @@ internal partial class SafeNativeMethods
         Span<ushort> charTypes)
     {
 #if WPF_XPLAT
-        XplatWin32Trace.LogUnimplemented("kernel32!GetStringTypeEx");
+        VeloraWin32Trace.LogUnimplemented("kernel32!GetStringTypeEx");
         charTypes.Clear();
         return true;
 #else
@@ -128,43 +128,43 @@ internal partial class SafeNativeMethods
 #if WPF_XPLAT
         public static int IsThemeActive()
         {
-            XplatWin32Trace.LogUnimplemented("uxtheme!IsThemeActive");
+            VeloraWin32Trace.LogUnimplemented("uxtheme!IsThemeActive");
             return 0;
         }
 
         public static bool SetCaretPos(int x, int y)
         {
-            XplatWin32Trace.LogUnimplemented("user32!SetCaretPos");
+            VeloraWin32Trace.LogUnimplemented("user32!SetCaretPos");
             return false;
         }
 
         public static bool DestroyCaret()
         {
-            XplatWin32Trace.LogUnimplemented("user32!DestroyCaret");
+            VeloraWin32Trace.LogUnimplemented("user32!DestroyCaret");
             return false;
         }
 
         public static int GetCaretBlinkTime()
         {
-            XplatWin32Trace.LogUnimplemented("user32!GetCaretBlinkTime");
+            VeloraWin32Trace.LogUnimplemented("user32!GetCaretBlinkTime");
             return 530;
         }
 
         public static unsafe bool GetStringTypeEx(uint locale, uint infoType, char* sourceString, int count, ushort* charTypes)
         {
-            XplatWin32Trace.LogUnimplemented("kernel32!GetStringTypeEx");
+            VeloraWin32Trace.LogUnimplemented("kernel32!GetStringTypeEx");
             return true;
         }
 
         public static int GetSysColor(int nIndex)
         {
-            XplatWin32Trace.LogUnimplemented("user32!GetSysColor");
+            VeloraWin32Trace.LogUnimplemented("user32!GetSysColor");
             return unchecked(0x00F0F0F0);
         }
 
         public static bool IsClipboardFormatAvailable(int format)
         {
-            XplatWin32Trace.LogUnimplemented("user32!IsClipboardFormatAvailable");
+            VeloraWin32Trace.LogUnimplemented("user32!IsClipboardFormatAvailable");
             return false;
         }
 

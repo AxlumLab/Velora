@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+    <IsPackable>false</IsPackable>
+    <PackageId>Velora.BuildContracts.System.Printing</PackageId>
+    <AssemblyName>System.Printing</AssemblyName>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <Platforms>AnyCPU</Platforms>
+    <DefineConstants>$(DefineConstants);</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+  </ItemGroup>
+  <ItemGroup />
+  <ItemGroup>
+    <Compile Include="../../System.Printing/LegacyDevice.cs" />
+    <ProjectReference Include="../ReachFramework/ReachFramework.Contract.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../PresentationCore/PresentationCore.csproj" />
+    <ProjectReference Include="../../WindowsBase/WindowsBase.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="ReachFramework">
+      <HintPath>../ReachFramework/bin/$(Configuration)/net10.0/ReachFramework.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

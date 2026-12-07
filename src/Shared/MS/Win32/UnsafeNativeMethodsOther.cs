@@ -15,7 +15,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static uint _GetTempFileName(string tmpPath, string prefix, uint uniqueIdOrZero, StringBuilder tmpFileName)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!_GetTempFileName");
+        VeloraWin32Trace.LogUnimplemented("kernel32!_GetTempFileName");
         return default;
     }
 #else
@@ -35,7 +35,7 @@ internal partial class UnsafeNativeMethods
     internal static int ExtractIconEx(string szExeFileName, int nIconIndex, out NativeMethods.IconHandle phiconLarge,
         out NativeMethods.IconHandle phiconSmall, int nIcons)
     {
-        XplatWin32Trace.LogUnimplemented("shell32!ExtractIconEx");
+        VeloraWin32Trace.LogUnimplemented("shell32!ExtractIconEx");
         phiconLarge = default;
         phiconSmall = default;
         return default;
@@ -53,7 +53,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     public static bool CreateCaret(HandleRef hwnd, NativeMethods.BitmapHandle hbitmap, int width, int height)
     {
-        XplatWin32Trace.LogUnimplemented("user32!CreateCaret");
+        VeloraWin32Trace.LogUnimplemented("user32!CreateCaret");
         return default;
     }
 #else
@@ -64,7 +64,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     public static bool ShowCaret(HandleRef hwnd)
     {
-        XplatWin32Trace.LogUnimplemented("user32!ShowCaret");
+        VeloraWin32Trace.LogUnimplemented("user32!ShowCaret");
         return default;
     }
 #else
@@ -75,7 +75,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     public static bool HideCaret(HandleRef hwnd)
     {
-        XplatWin32Trace.LogUnimplemented("user32!HideCaret");
+        VeloraWin32Trace.LogUnimplemented("user32!HideCaret");
         return default;
     }
 #else
@@ -86,7 +86,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     public static bool ShowWindowAsync(HandleRef hWnd, int nCmdShow)
     {
-        XplatWin32Trace.LogUnimplemented("user32!ShowWindowAsync");
+        VeloraWin32Trace.LogUnimplemented("user32!ShowWindowAsync");
         return default;
     }
 #else
@@ -98,7 +98,7 @@ internal partial class UnsafeNativeMethods
     internal static NativeMethods.CursorHandle LoadImageCursor(IntPtr hinst, string stName, int nType, int cxDesired,
         int cyDesired, int nFlags)
     {
-        XplatWin32Trace.LogUnimplemented("user32!LoadImageCursor");
+        VeloraWin32Trace.LogUnimplemented("user32!LoadImageCursor");
         return default;
     }
 #else
@@ -110,7 +110,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int CoInternetSetFeatureEnabled(int featureEntry, int dwFlags, bool fEnable)
     {
-        XplatWin32Trace.LogUnimplemented("urlmon!CoInternetSetFeatureEnabled");
+        VeloraWin32Trace.LogUnimplemented("urlmon!CoInternetSetFeatureEnabled");
         return default;
     }
 #else
@@ -122,7 +122,7 @@ internal partial class UnsafeNativeMethods
     internal static int CoInternetCreateSecurityManager(object pIServiceProvider, out object ppISecurityManager,
         int dwReserved)
     {
-        XplatWin32Trace.LogUnimplemented("urlmon!CoInternetCreateSecurityManager");
+        VeloraWin32Trace.LogUnimplemented("urlmon!CoInternetCreateSecurityManager");
         ppISecurityManager = default;
         return default;
     }
@@ -185,7 +185,7 @@ internal partial class UnsafeNativeMethods
         NativeMethods.SECURITY_ATTRIBUTES lpSecurityAttributes, int dwCreationDisposition, int dwFlagsAndAttributes,
         IntPtr hTemplateFile)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!CreateFile");
+        VeloraWin32Trace.LogUnimplemented("kernel32!CreateFile");
         return default;
     }
 #else
@@ -207,7 +207,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static IntPtr GetMessageExtraInfo()
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetMessageExtraInfo");
+        VeloraWin32Trace.LogUnimplemented("user32!GetMessageExtraInfo");
         return default;
     }
 #else
@@ -218,7 +218,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static IntPtr SetMessageExtraInfo(IntPtr lParam)
     {
-        XplatWin32Trace.LogUnimplemented("user32!SetMessageExtraInfo");
+        VeloraWin32Trace.LogUnimplemented("user32!SetMessageExtraInfo");
         return default;
     }
 #else
@@ -232,7 +232,7 @@ internal partial class UnsafeNativeMethods
     private static int IntWaitForMultipleObjectsEx(int nCount, IntPtr[] pHandles, bool bWaitAll, int dwMilliseconds,
         bool bAlertable)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!IntWaitForMultipleObjectsEx");
+        VeloraWin32Trace.LogUnimplemented("kernel32!IntWaitForMultipleObjectsEx");
         return default;
     }
 #else
@@ -256,7 +256,7 @@ internal partial class UnsafeNativeMethods
     private static int IntMsgWaitForMultipleObjectsEx(int nCount, IntPtr[] pHandles, int dwMilliseconds, int dwWakeMask,
         int dwFlags)
     {
-        XplatWin32Trace.LogUnimplemented("user32!IntMsgWaitForMultipleObjectsEx");
+        VeloraWin32Trace.LogUnimplemented("user32!IntMsgWaitForMultipleObjectsEx");
         return default;
     }
 #else
@@ -278,7 +278,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static ushort IntRegisterClassEx(NativeMethods.WNDCLASSEX_D wc_d)
     {
-        XplatWin32Trace.LogUnimplemented("user32!IntRegisterClassEx");
+        VeloraWin32Trace.LogUnimplemented("user32!IntRegisterClassEx");
         return default;
     }
 #else
@@ -298,7 +298,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int IntUnregisterClass(IntPtr atomString, IntPtr hInstance)
     {
-        XplatWin32Trace.LogUnimplemented("user32!IntUnregisterClass");
+        VeloraWin32Trace.LogUnimplemented("user32!IntUnregisterClass");
         return default;
     }
 #else
@@ -318,7 +318,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     private static bool IntChangeWindowMessageFilter(WindowMessage message, MSGFLT dwFlag)
     {
-        XplatWin32Trace.LogUnimplemented("user32!IntChangeWindowMessageFilter");
+        VeloraWin32Trace.LogUnimplemented("user32!IntChangeWindowMessageFilter");
         return default;
     }
 #else
@@ -331,7 +331,7 @@ internal partial class UnsafeNativeMethods
     private static bool IntChangeWindowMessageFilterEx(IntPtr hwnd, WindowMessage message, MSGFLT action,
         ref CHANGEFILTERSTRUCT pChangeFilterStruct)
     {
-        XplatWin32Trace.LogUnimplemented("user32!IntChangeWindowMessageFilterEx");
+        VeloraWin32Trace.LogUnimplemented("user32!IntChangeWindowMessageFilterEx");
         return default;
     }
 #else
@@ -372,7 +372,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     private static HRESULT ObtainUserAgentString(int dwOption, StringBuilder userAgent, ref int length)
     {
-        XplatWin32Trace.LogUnimplemented("urlmon!ObtainUserAgentString");
+        VeloraWin32Trace.LogUnimplemented("urlmon!ObtainUserAgentString");
         return default;
     }
 #else
@@ -408,7 +408,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static IntPtr SendMessage(IntPtr hWnd, WindowMessage msg, IntPtr wParam, IntPtr lParam)
     {
-        XplatWin32Trace.LogUnimplemented("user32!SendMessage");
+        VeloraWin32Trace.LogUnimplemented("user32!SendMessage");
         return default;
     }
 #else
@@ -421,7 +421,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static IntPtr UnsafeSendMessage(IntPtr hWnd, WindowMessage msg, IntPtr wParam, IntPtr lParam)
     {
-        XplatWin32Trace.LogUnimplemented("user32!UnsafeSendMessage");
+        VeloraWin32Trace.LogUnimplemented("user32!UnsafeSendMessage");
         return default;
     }
 #else
@@ -432,7 +432,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static unsafe IntPtr RegisterPowerSettingNotification(IntPtr hRecipient, Guid* pGuid, int Flags)
     {
-        XplatWin32Trace.LogUnimplemented("user32!RegisterPowerSettingNotification");
+        VeloraWin32Trace.LogUnimplemented("user32!RegisterPowerSettingNotification");
         return default;
     }
 #else
@@ -443,7 +443,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static IntPtr UnregisterPowerSettingNotification(IntPtr hPowerNotify)
     {
-        XplatWin32Trace.LogUnimplemented("user32!UnregisterPowerSettingNotification");
+        VeloraWin32Trace.LogUnimplemented("user32!UnregisterPowerSettingNotification");
         return default;
     }
 #else
@@ -456,7 +456,7 @@ internal partial class UnsafeNativeMethods
     internal static IntPtr SendMessage(HandleRef hWnd, WindowMessage msg, IntPtr wParam,
         NativeMethods.IconHandle iconHandle)
     {
-        XplatWin32Trace.LogUnimplemented("user32!SendMessage");
+        VeloraWin32Trace.LogUnimplemented("user32!SendMessage");
         return default;
     }
 #else
@@ -469,7 +469,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     public static bool GetLayeredWindowAttributes(HandleRef hwnd, IntPtr pcrKey, IntPtr pbAlpha, IntPtr pdwFlags)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetLayeredWindowAttributes");
+        VeloraWin32Trace.LogUnimplemented("user32!GetLayeredWindowAttributes");
         return default;
     }
 #else
@@ -523,7 +523,7 @@ internal partial class UnsafeNativeMethods
         NativeMethods.SECURITY_ATTRIBUTES lpFileMappingAttributes, int flProtect, uint dwMaximumSizeHigh,
         uint dwMaximumSizeLow, string lpName)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!CreateFileMapping");
+        VeloraWin32Trace.LogUnimplemented("kernel32!CreateFileMapping");
         return default;
     }
 #else
@@ -536,7 +536,7 @@ internal partial class UnsafeNativeMethods
     internal static SafeViewOfFileHandle MapViewOfFileEx(SafeFileMappingHandle hFileMappingObject, int dwDesiredAccess,
         int dwFileOffsetHigh, int dwFileOffsetLow, IntPtr dwNumberOfBytesToMap, IntPtr lpBaseAddress)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!MapViewOfFileEx");
+        VeloraWin32Trace.LogUnimplemented("kernel32!MapViewOfFileEx");
         return default;
     }
 #else
@@ -696,7 +696,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool PlaySound(string soundName, IntPtr hmod, SafeNativeMethods.PlaySoundFlags soundFlags)
     {
-        XplatWin32Trace.LogUnimplemented("winmm!PlaySound");
+        VeloraWin32Trace.LogUnimplemented("winmm!PlaySound");
         return default;
     }
 #else
@@ -720,7 +720,7 @@ internal partial class UnsafeNativeMethods
     internal static bool InternetGetCookieEx(string Url, string cookieName, StringBuilder cookieData,
         ref uint pchCookieData, uint flags, IntPtr reserved)
     {
-        XplatWin32Trace.LogUnimplemented("wininet!InternetGetCookieEx");
+        VeloraWin32Trace.LogUnimplemented("wininet!InternetGetCookieEx");
         return default;
     }
 #else
@@ -734,7 +734,7 @@ internal partial class UnsafeNativeMethods
     internal static uint InternetSetCookieEx(string Url, string CookieName, string cookieData, uint flags,
         string p3pHeader)
     {
-        XplatWin32Trace.LogUnimplemented("wininet!InternetSetCookieEx");
+        VeloraWin32Trace.LogUnimplemented("wininet!InternetSetCookieEx");
         return default;
     }
 #else
@@ -747,7 +747,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static void Mouse_event(int flags, int dx, int dy, int dwData, IntPtr extrainfo)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("user32!Mouse_event");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("user32!Mouse_event");
     }
 #else
     [DllImport(ExternDll.User32, ExactSpelling = true, EntryPoint = "mouse_event", CharSet = CharSet.Auto)]
@@ -760,7 +760,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int GetLocaleInfoW(int locale, int type, string data, int dataSize)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!GetLocaleInfoW");
+        VeloraWin32Trace.LogUnimplemented("kernel32!GetLocaleInfoW");
         return default;
     }
 #else
@@ -772,7 +772,7 @@ internal partial class UnsafeNativeMethods
     internal static int FindNLSString(int locale, uint flags, string sourceString, int sourceCount, string findString,
         int findCount, out int found)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!FindNLSString");
+        VeloraWin32Trace.LogUnimplemented("kernel32!FindNLSString");
         found = default;
         return default;
     }
@@ -797,7 +797,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     private static bool IntSetWindowText(HandleRef hWnd, string text)
     {
-        XplatWin32Trace.LogUnimplemented("user32!IntSetWindowText");
+        VeloraWin32Trace.LogUnimplemented("user32!IntSetWindowText");
         return default;
     }
 #else
@@ -814,7 +814,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     private static bool GetIconInfoImpl(HandleRef hIcon, ICONINFO_IMPL piconinfo)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetIconInfoImpl");
+        VeloraWin32Trace.LogUnimplemented("user32!GetIconInfoImpl");
         return default;
     }
 #else
@@ -874,7 +874,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     private static bool IntGetWindowPlacement(HandleRef hWnd, ref NativeMethods.WINDOWPLACEMENT placement)
     {
-        XplatWin32Trace.LogUnimplemented("user32!IntGetWindowPlacement");
+        VeloraWin32Trace.LogUnimplemented("user32!IntGetWindowPlacement");
         return default;
     }
 #else
@@ -892,7 +892,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     private static bool IntSetWindowPlacement(HandleRef hWnd, ref NativeMethods.WINDOWPLACEMENT placement)
     {
-        XplatWin32Trace.LogUnimplemented("user32!IntSetWindowPlacement");
+        VeloraWin32Trace.LogUnimplemented("user32!IntSetWindowPlacement");
         return default;
     }
 #else
@@ -910,7 +910,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool SystemParametersInfo(int nAction, int nParam, NativeMethods.ANIMATIONINFO anim, int nUpdate)
     {
-        XplatWin32Trace.LogUnimplemented("user32!SystemParametersInfo");
+        VeloraWin32Trace.LogUnimplemented("user32!SystemParametersInfo");
         return default;
     }
 #else
@@ -921,7 +921,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool SystemParametersInfo(int nAction, int nParam, NativeMethods.ICONMETRICS metrics, int nUpdate)
     {
-        XplatWin32Trace.LogUnimplemented("user32!SystemParametersInfo");
+        VeloraWin32Trace.LogUnimplemented("user32!SystemParametersInfo");
         return default;
     }
 #else
@@ -951,7 +951,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     public static uint SetWindowThemeAttribute(HandleRef hwnd, NativeMethods.WINDOWTHEMEATTRIBUTETYPE eAttribute, NativeMethods.WTA_OPTIONS pvAttribute, int cbAttribute)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("uxtheme!SetWindowThemeAttribute");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("uxtheme!SetWindowThemeAttribute");
         return default;
     }
 #else
@@ -967,7 +967,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     public static bool BeginPanningFeedback(HandleRef hwnd)
     {
-        XplatWin32Trace.LogUnimplemented("uxtheme!BeginPanningFeedback");
+        VeloraWin32Trace.LogUnimplemented("uxtheme!BeginPanningFeedback");
         return default;
     }
 #else
@@ -1004,7 +1004,7 @@ internal partial class UnsafeNativeMethods
     public static bool UpdatePanningFeedback(HandleRef hwnd, int lTotalOverpanOffsetX, int lTotalOverpanOffsetY,
         bool fInInertia)
     {
-        XplatWin32Trace.LogUnimplemented("uxtheme!UpdatePanningFeedback");
+        VeloraWin32Trace.LogUnimplemented("uxtheme!UpdatePanningFeedback");
         return default;
     }
 #else
@@ -1032,7 +1032,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     public static bool EndPanningFeedback(HandleRef hwnd, bool fAnimateBack)
     {
-        XplatWin32Trace.LogUnimplemented("uxtheme!EndPanningFeedback");
+        VeloraWin32Trace.LogUnimplemented("uxtheme!EndPanningFeedback");
         return default;
     }
 #else
@@ -1045,7 +1045,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     public static int SetEvent(SafeWaitHandle hHandle)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!SetEvent");
+        VeloraWin32Trace.LogUnimplemented("kernel32!SetEvent");
         return default;
     }
 #else
@@ -1059,7 +1059,7 @@ internal partial class UnsafeNativeMethods
     internal static int GetMouseMovePointsEx(uint cbSize, ref NativeMethods.MOUSEMOVEPOINT pointsIn,
         NativeMethods.MOUSEMOVEPOINT[] pointsBufferOut, int nBufPoints, uint resolution)
     {
-        XplatWin32Trace.LogUnimplemented("user32!GetMouseMovePointsEx");
+        VeloraWin32Trace.LogUnimplemented("user32!GetMouseMovePointsEx");
         return default;
     }
 #else
@@ -1086,7 +1086,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool GetFileSizeEx(SafeFileHandle hFile, ref LARGE_INTEGER lpFileSize)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!GetFileSizeEx");
+        VeloraWin32Trace.LogUnimplemented("kernel32!GetFileSizeEx");
         return default;
     }
 #else
@@ -1116,7 +1116,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int GetOEMCP()
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!GetOEMCP");
+        VeloraWin32Trace.LogUnimplemented("kernel32!GetOEMCP");
         return default;
     }
 #else
@@ -1155,7 +1155,7 @@ internal partial class UnsafeNativeMethods
     internal static bool GetUrlCacheConfigInfo(ref NativeMethods.InternetCacheConfigInfo pInternetCacheConfigInfo,
         ref uint cbCacheConfigInfo, uint fieldControl)
     {
-        XplatWin32Trace.LogUnimplemented("wininet!GetUrlCacheConfigInfo");
+        VeloraWin32Trace.LogUnimplemented("wininet!GetUrlCacheConfigInfo");
         return default;
     }
 #else
@@ -1171,7 +1171,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     public static bool WTSRegisterSessionNotification(IntPtr hwnd, uint dwFlags)
     {
-        XplatWin32Trace.LogUnimplemented("WtsApi32!WTSRegisterSessionNotification");
+        VeloraWin32Trace.LogUnimplemented("WtsApi32!WTSRegisterSessionNotification");
         return default;
     }
 #else
@@ -1183,7 +1183,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     public static bool WTSUnRegisterSessionNotification(IntPtr hwnd)
     {
-        XplatWin32Trace.LogUnimplemented("WtsApi32!WTSUnRegisterSessionNotification");
+        VeloraWin32Trace.LogUnimplemented("WtsApi32!WTSUnRegisterSessionNotification");
         return default;
     }
 #else
@@ -1195,7 +1195,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     public static IntPtr GetCurrentProcess()
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!GetCurrentProcess");
+        VeloraWin32Trace.LogUnimplemented("kernel32!GetCurrentProcess");
         return default;
     }
 #else
@@ -1210,7 +1210,7 @@ internal partial class UnsafeNativeMethods
     public static bool DuplicateHandle(IntPtr hSourceProcess, SafeWaitHandle hSourceHandle, IntPtr hTargetProcessHandle,
         out IntPtr hTargetHandle, uint dwDesiredAccess, bool fInheritHandle, uint dwOptions)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!DuplicateHandle");
+        VeloraWin32Trace.LogUnimplemented("kernel32!DuplicateHandle");
         hTargetHandle = default;
         return default;
     }
@@ -1272,7 +1272,7 @@ internal partial class UnsafeNativeMethods
 #if WPF_XPLAT
     public static bool IsIconic(IntPtr hWnd)
     {
-        XplatWin32Trace.LogUnimplemented("user32!IsIconic");
+        VeloraWin32Trace.LogUnimplemented("user32!IsIconic");
         return default;
     }
 #else

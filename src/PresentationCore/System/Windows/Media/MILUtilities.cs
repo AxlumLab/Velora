@@ -138,7 +138,7 @@ internal static class MILUtilities
     private static int MIL3DCalcProjected2DBounds(ref D3DMATRIX pFullTransform3D, ref MILRect3D pboxBounds,
         out MilRectF prcDestRect)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MIL3DCalcProjected2DBounds");
+        VeloraWin32Trace.LogUnimplemented("milcore!MIL3DCalcProjected2DBounds");
         prcDestRect = default;
         return default;
     }
@@ -155,7 +155,7 @@ internal static class MILUtilities
         uint outputBufferOffsetInBits, byte* pInputBuffer, uint inputBufferSize, uint inputBufferStride,
         uint inputBufferOffsetInBits, uint height, uint copyWidthInBits)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MILCopyPixelBuffer");
+        VeloraWin32Trace.LogUnimplemented("milcore!MILCopyPixelBuffer");
     }
 #else
     [DllImport(DllImport.MilCore, EntryPoint = "MilUtility_CopyPixelBuffer", PreserveSig = false)]

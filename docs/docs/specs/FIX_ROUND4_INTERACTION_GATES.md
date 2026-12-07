@@ -7,14 +7,14 @@
 ## R4.1 修复 `PointUtil.ClientToScreen` 与 `ScrollBar.Thumb` 拖拽
 
 ### 现状问题
-1. `src/Shared/MS/Internal/PointUtil.cs:130-158`：`ClientToScreen` / `ScreenToClient` 在 `presentationSource` 为 `XplatPresentationSource` 时直接 `return point`，导致依赖屏幕坐标差值的 `Thumb` 拖拽、`Slider` 滑块、`Popup` 定位在窗口移动或 DPI 缩放后偏移或无响应。
-2. `XplatPresentationSource.cs:212`：鼠标拖拽滑块时若指针短暂移出窗口边缘，`PointerEventKind.Exited` 直接调用了 `_mouseProvider.ClearCaptureFlag()`，**强行打断了 `Thumb` 的鼠标捕获**！
+1. `src/Shared/MS/Internal/PointUtil.cs:130-158`：`ClientToScreen` / `ScreenToClient` 在 `presentationSource` 为 `VeloraPresentationSource` 时直接 `return point`，导致依赖屏幕坐标差值的 `Thumb` 拖拽、`Slider` 滑块、`Popup` 定位在窗口移动或 DPI 缩放后偏移或无响应。
+2. `VeloraPresentationSource.cs:212`：鼠标拖拽滑块时若指针短暂移出窗口边缘，`PointerEventKind.Exited` 直接调用了 `_mouseProvider.ClearCaptureFlag()`，**强行打断了 `Thumb` 的鼠标捕获**！
 
 ### 修复规格
 1. **修复捕获中断 Bug（关键）**：
-   - 在 `XplatPresentationSource.OnPointerEvent` 的 `PointerEventKind.Exited` 分支中，若 `Mouse.Captured != null`（正在拖拽 `Thumb` 或 `Slider`），**严禁**清除捕获标志或发送 `Deactivate`！只有收到 `ButtonUp` 或窗口失焦时才释放捕获。
+   - 在 `VeloraPresentationSource.OnPointerEvent` 的 `PointerEventKind.Exited` 分支中，若 `Mouse.Captured != null`（正在拖拽 `Thumb` 或 `Slider`），**严禁**清除捕获标志或发送 `Deactivate`！只有收到 `ButtonUp` 或窗口失焦时才释放捕获。
 2. **修复 `PointUtil` 在 `WPF_XPLAT` 下的坐标转换**：
-   - 为 `XplatPresentationSource` 提供窗口屏幕原点（或逻辑/物理转换），在 `PointUtil.ClientToScreen` / `ScreenToClient` 中识别 `XplatPresentationSource` 并正确加减窗口位置与 DPI 缩放，保证 `Thumb.OnMouseLeftButtonDown` / `OnMouseMove` 计算出的 `DragDelta` 精确无误。
+   - 为 `VeloraPresentationSource` 提供窗口屏幕原点（或逻辑/物理转换），在 `PointUtil.ClientToScreen` / `ScreenToClient` 中识别 `VeloraPresentationSource` 并正确加减窗口位置与 DPI 缩放，保证 `Thumb.OnMouseLeftButtonDown` / `OnMouseMove` 计算出的 `DragDelta` 精确无误。
 3. **验证 `ListBox` 内部 `ScrollViewer` + `ScrollBar` 交互**：
    - 核查 `Aero2`/`Aero`/`Fluent` 主题中 `ListBox` 与 `ScrollViewer` 的 `ControlTemplate`，确认 `PART_VerticalScrollBar`、`PART_Track`、`PART_ScrollContentPresenter` 均正常绑定且 `ScrollBar.Thumb` 可点击拖拽、滚轮可平滑滚动。
 
@@ -32,7 +32,7 @@
    - 渲染 `LinearGradientBrush`（红→蓝）矩形，回读像素断言左/中/右 RGB 呈平滑渐变而非单色。
    - 渲染带圆角与斜线的 `Path`，断言边缘存在抗锯齿过渡像素而非纯二值锯齿。
 3. **`HiDpiAndWheelInputTests.cs`**：
-   - 在 `DpiScale = 2.0` 的 `XplatPresentationSource` 下，验证逻辑坐标 `(100, 50)` 的控件，在收到物理坐标 `(200, 100)`（经 Rust 转为逻辑 `(100, 50)`）点击时能准确命中并触发 `CheckBox.IsChecked` 切换。
+   - 在 `DpiScale = 2.0` 的 `VeloraPresentationSource` 下，验证逻辑坐标 `(100, 50)` 的控件，在收到物理坐标 `(200, 100)`（经 Rust 转为逻辑 `(100, 50)`）点击时能准确命中并触发 `CheckBox.IsChecked` 切换。
    - 验证 1 格 `LineDelta = -1.0` 滚轮事件传到 WPF 后 `MouseWheelEventArgs.Delta == -120`（严禁 `-14400`）。
 4. **`ListBoxScrollAndThumbDragTests.cs`**：
    - 构造含 50 个条目的 `ListBox`（固定高度 `120`），模拟：

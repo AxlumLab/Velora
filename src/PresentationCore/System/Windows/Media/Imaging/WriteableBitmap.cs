@@ -248,7 +248,7 @@ public sealed class WriteableBitmap : BitmapSource
             {
                 if (_xplatPinHandle.IsAllocated) _xplatPinHandle.Free();
                 BackBuffer = IntPtr.Zero;
-                XplatUploadPixels();
+                VeloraUploadPixels();
                 return;
             }
 #endif
@@ -1147,15 +1147,15 @@ public sealed class WriteableBitmap : BitmapSource
     private readonly bool _xplatHasPixels;
     private GCHandle _xplatPinHandle;
 
-    internal void XplatUploadPixels()
+    internal void VeloraUploadPixels()
     {
         if (!_xplatHasPixels || _xplatPixels == null || !WpfPlatform.IsInitialized) return;
 
         var imaging = WpfPlatform.Current.Imaging;
-        if (XplatImageId.Value != 0)
+        if (VeloraImageId.Value != 0)
         {
-            imaging.DestroyImage(XplatImageId);
-            XplatImageId = default;
+            imaging.DestroyImage(VeloraImageId);
+            VeloraImageId = default;
         }
 
         // Convert BGRA/BGR32 -> RGBA8 expected by IImageBackend.CreateFromRgba8
@@ -1201,7 +1201,7 @@ public sealed class WriteableBitmap : BitmapSource
             }
         }
 
-        XplatImageId = imaging.CreateFromRgba8(rgba, _pixelWidth, _pixelHeight);
+        VeloraImageId = imaging.CreateFromRgba8(rgba, _pixelWidth, _pixelHeight);
     }
 #endif
 

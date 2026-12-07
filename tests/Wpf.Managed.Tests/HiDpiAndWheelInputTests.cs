@@ -37,7 +37,7 @@ public sealed class HiDpiAndWheelInputTests
             canvas.Children.Add(checkBox);
             canvas.MouseWheel += (_, e) => wheelDeltas.Add(e.Delta);
 
-            using var source = new XplatPresentationSource(
+            using var source = new VeloraPresentationSource(
                 new WindowCreateOptions("HiDPI-Gate", 400, 300),
                 windowBackend,
                 renderBackend);

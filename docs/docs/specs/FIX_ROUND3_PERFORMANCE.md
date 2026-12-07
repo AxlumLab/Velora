@@ -25,13 +25,13 @@
 ## R3.2 消灭 `16384×16384` 巨型离屏 `SaveLayer`
 
 ### 现状瓶颈
-- `src/PresentationCore/Xplat/XplatDrawingContext.cs:379` & `src/PresentationCore/Xplat/XplatVisualRenderer.cs:81`：只要元素有 `Opacity < 1.0` 或调用 `PushOpacity`，就向 Impeller 申请 `16384×16384` 离屏层！
+- `src/PresentationCore/Velora/VeloraDrawingContext.cs:379` & `src/PresentationCore/Velora/VeloraVisualRenderer.cs:81`：只要元素有 `Opacity < 1.0` 或调用 `PushOpacity`，就向 Impeller 申请 `16384×16384` 离屏层！
 
 ### 修复规格
-1. `XplatVisualRenderer.cs`：
+1. `VeloraVisualRenderer.cs`：
    - 传入当前窗口视口尺寸 `viewportRect`，计算 `SaveLayer` 边界时必须取 `Intersect(elementBounds, viewportRect)`；若边界为空直接跳过绘制。
    - **严禁**出现 `16384` 这类硬编码超大尺寸。
-2. `XplatDrawingContext.cs`：
+2. `VeloraDrawingContext.cs`：
    - `PushOpacity(double opacity)` 优先通过 `_currentOpacity *= opacity` 向下传递乘到子节点画刷 Alpha（**0 离屏层开销**），仅当明确需要组合成语义（如 `DrawingGroup` 含多个重叠子图元且 `Opacity < 1.0`）时，才使用精确 `bounds` 调用 `SaveLayer`。
 
 ---
@@ -48,19 +48,19 @@
 
 ---
 
-## R3.4 `XplatVisualRenderer` 视口/裁剪 AABB 粗剔除
+## R3.4 `VeloraVisualRenderer` 视口/裁剪 AABB 粗剔除
 
 ### 修复规格
-1. 在 `XplatVisualRenderer.RenderVisual` 中维护当前累计变换下的可见裁剪盒 `clipBounds`（初始为逻辑窗口矩形 `(0, 0, logicalWidth, logicalHeight)`）。
+1. 在 `VeloraVisualRenderer.RenderVisual` 中维护当前累计变换下的可见裁剪盒 `clipBounds`（初始为逻辑窗口矩形 `(0, 0, logicalWidth, logicalHeight)`）。
 2. 遍历每个子 `UIElement` 时，若其 `RenderSize` 非空且在当前偏移/变换后的外接框与 `clipBounds` **完全不相交**（且自身 `ClipToBounds` 或父容器已裁剪），**直接跳过该子树**（不递归、不生成 `VDLB` 指令）。
 3. 对含 200+ 项的 `ListBox` / `ScrollViewer`，可见区外的项将不再进入绘制流。
 
 ---
 
-## R3.5 `XplatPresentationSource` 单帧重绘合并（Frame Coalescing）
+## R3.5 `VeloraPresentationSource` 单帧重绘合并（Frame Coalescing）
 
 ### 现状瓶颈
-- `XplatPresentationSource.cs:230-240`：每次 `OnPointerEvent`（包括高频 1000Hz 鼠标移动）都同步执行 `UpdateRootLayoutIfNeeded()` + `RequestRedraw()`。
+- `VeloraPresentationSource.cs:230-240`：每次 `OnPointerEvent`（包括高频 1000Hz 鼠标移动）都同步执行 `UpdateRootLayoutIfNeeded()` + `RequestRedraw()`。
 
 ### 修复规格
 1. 新增 `_redrawPending` 标志：多次 `RequestRedraw()` 在真正进入 `OnRedrawRequested` / `RenderFrame` 前合并为**一次**请求，不在每次 `CursorMoved` 时同步做全树重排。

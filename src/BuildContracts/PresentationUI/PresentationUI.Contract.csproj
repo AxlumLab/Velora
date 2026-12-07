@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+    <IsPackable>false</IsPackable>
+    <PackageId>Velora.BuildContracts.PresentationUI</PackageId>
+    <AssemblyName>PresentationUI</AssemblyName>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <Platforms>AnyCPU</Platforms>
+    <DefineConstants>$(DefineConstants);PRESENTATION_CORE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../PresentationCore/PresentationCore.csproj" />
+    <ProjectReference Include="../../WindowsBase/WindowsBase.csproj" />
+    <ProjectReference Include="../../System.Xaml/System.Xaml.csproj" />
+    <ProjectReference Include="../../UIAutomation/UIAutomationTypes/UIAutomationTypes.csproj" />
+    <ProjectReference Include="../../UIAutomation/UIAutomationProvider/UIAutomationProvider.csproj" />
+    <ProjectReference Include="../PresentationFramework/PresentationFramework.Contract.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="PresentationFramework">
+      <HintPath>../PresentationFramework/bin/$(Configuration)/net10.0/PresentationFramework.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

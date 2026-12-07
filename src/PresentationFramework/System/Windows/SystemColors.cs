@@ -1323,9 +1323,9 @@ public static partial class SystemColors
 #if WPF_XPLAT
     static SystemColors()
     {
-        InitializeXplatDefaults();
+        InitializeVeloraDefaults();
     }
 
-    static partial void InitializeXplatDefaults();
+    static partial void InitializeVeloraDefaults();
 #endif
 }

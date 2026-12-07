@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Media.Xplat;
+using System.Windows.Media.Velora;
 using Wpf.Platform;
 using Wpf.Platform.Clipboard;
 using Wpf.Platform.Dispatching;
@@ -90,7 +90,7 @@ public sealed class PresentationCoreTests
             }
 
             var surfaceId = new SurfaceId(7);
-            XplatVisualRenderer.RenderRoot(root, renderBackend, surfaceId, new ColorF(0f, 0f, 0f, 1f));
+            VeloraVisualRenderer.RenderRoot(root, renderBackend, surfaceId, new ColorF(0f, 0f, 0f, 1f));
 
             Assert.Equal(surfaceId, renderBackend.PresentedSurface);
             Assert.Equal(1, recordingBuilder.ClearedCount);
@@ -118,7 +118,7 @@ public sealed class PresentationCoreTests
     }
 
     [Fact]
-    public void XplatPresentationSource_UIElementOnRenderResizeAndClipboard_WorkViaPal()
+    public void VeloraPresentationSource_UIElementOnRenderResizeAndClipboard_WorkViaPal()
     {
         var builder = new RecordingDisplayListBuilder();
         var renderBackend = new RecordingRenderBackend(builder);
@@ -135,7 +135,7 @@ public sealed class PresentationCoreTests
         try
         {
             var root = new RedBoxElement();
-            using var source = new XplatPresentationSource(new WindowCreateOptions("Xplat", 400, 300), windowBackend,
+            using var source = new VeloraPresentationSource(new WindowCreateOptions("Xplat", 400, 300), windowBackend,
                 renderBackend);
             source.RootVisual = root;
             source.Show();
@@ -165,7 +165,7 @@ public sealed class PresentationCoreTests
                 dc.DrawImage(wb, new Rect(5, 6, 32, 16));
             }
 
-            XplatVisualRenderer.RenderRoot(imgVisual, renderBackend, source.SurfaceId);
+            VeloraVisualRenderer.RenderRoot(imgVisual, renderBackend, source.SurfaceId);
             var drawImgCall = Assert.Single(builder.ImageCalls);
             Assert.NotEqual(0UL, drawImgCall.Image.Value);
             Assert.Equal(new RectF(0, 0, 2, 2), drawImgCall.SrcRect);

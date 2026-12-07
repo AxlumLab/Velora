@@ -25,7 +25,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static void EnterCompositionEngineLock()
         {
-            XplatWin32Trace.LogUnimplemented("milcore!EnterCompositionEngineLock");
+            VeloraWin32Trace.LogUnimplemented("milcore!EnterCompositionEngineLock");
         }
 #else
         [DllImport(DllImport.MilCore, EntryPoint = "MilCompositionEngine_EnterCompositionEngineLock")]
@@ -35,7 +35,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static void ExitCompositionEngineLock()
         {
-            XplatWin32Trace.LogUnimplemented("milcore!ExitCompositionEngineLock");
+            VeloraWin32Trace.LogUnimplemented("milcore!ExitCompositionEngineLock");
         }
 #else
         [DllImport(DllImport.MilCore, EntryPoint = "MilCompositionEngine_ExitCompositionEngineLock")]
@@ -45,7 +45,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static void EnterMediaSystemLock()
         {
-            XplatWin32Trace.LogUnimplemented("milcore!EnterMediaSystemLock");
+            VeloraWin32Trace.LogUnimplemented("milcore!EnterMediaSystemLock");
         }
 #else
         [DllImport(DllImport.MilCore, EntryPoint = "MilCompositionEngine_EnterMediaSystemLock")]
@@ -55,7 +55,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static void ExitMediaSystemLock()
         {
-            XplatWin32Trace.LogUnimplemented("milcore!ExitMediaSystemLock");
+            VeloraWin32Trace.LogUnimplemented("milcore!ExitMediaSystemLock");
         }
 #else
         [DllImport(DllImport.MilCore, EntryPoint = "MilCompositionEngine_ExitMediaSystemLock")]
@@ -65,7 +65,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int MilVersionCheck(uint uiCallerMilSdkVersion)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilVersionCheck");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilVersionCheck");
             return default;
         }
 #else
@@ -78,7 +78,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static bool WgxConnection_ShouldForceSoftwareForGraphicsStreamClient()
         {
-            XplatWin32Trace.LogUnimplemented("milcore!WgxConnection_ShouldForceSoftwareForGraphicsStreamClient");
+            VeloraWin32Trace.LogUnimplemented("milcore!WgxConnection_ShouldForceSoftwareForGraphicsStreamClient");
             return default;
         }
 #else
@@ -89,7 +89,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int WgxConnection_Create(bool requestSynchronousTransport, out IntPtr ppConnection)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!WgxConnection_Create");
+            VeloraWin32Trace.LogUnimplemented("milcore!WgxConnection_Create");
             ppConnection = default;
             return default;
         }
@@ -103,7 +103,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int WgxConnection_Disconnect(IntPtr pTranspManager)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!WgxConnection_Disconnect");
+            VeloraWin32Trace.LogUnimplemented("milcore!WgxConnection_Disconnect");
             return default;
         }
 #else
@@ -114,7 +114,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int MILCreateStreamFromStreamDescriptor(ref StreamDescriptor pSD, out IntPtr ppStream)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MILCreateStreamFromStreamDescriptor");
+            VeloraWin32Trace.LogUnimplemented("milcore!MILCreateStreamFromStreamDescriptor");
             ppStream = default;
             return default;
         }
@@ -129,7 +129,7 @@ internal static class UnsafeNativeMethods
             BrushMappingMode viewBoxUnits, Rect* shapeFillBounds, Rect* contentBounds, ref Rect viewport,
             ref Rect viewbox, out D3DMATRIX contentToShape, out int brushIsEmpty)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilUtility_GetTileBrushMapping");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilUtility_GetTileBrushMapping");
             contentToShape = default;
             brushIsEmpty = default;
         }
@@ -157,7 +157,7 @@ internal static class UnsafeNativeMethods
             MilMatrix3x2D* pWorldMatrix, FillRule fillRule, byte* pPathData, uint nSize, MilMatrix3x2D* pGeometryMatrix,
             double rTolerance, bool fRelative, bool fSkipHollows, MilRectD* pBounds)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryBounds");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryBounds");
             return default;
         }
 #else
@@ -183,7 +183,7 @@ internal static class UnsafeNativeMethods
             PathGeometry.AddFigureToListDelegate addFigureCallback, GeometryCombineMode combineMode,
             out FillRule resultFillRule)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryCombine");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryCombine");
             resultFillRule = default;
             return default;
         }
@@ -211,7 +211,7 @@ internal static class UnsafeNativeMethods
             MilMatrix3x2D* pMatrix, FillRule fillRule, byte* pPathData, uint nSize, double rTolerance, bool fRelative,
             PathGeometry.AddFigureToListDelegate addFigureCallback, out FillRule widenedFillRule)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryWiden");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryWiden");
             widenedFillRule = default;
             return default;
         }
@@ -235,7 +235,7 @@ internal static class UnsafeNativeMethods
             uint nSize, double rTolerance, bool fRelative, PathGeometry.AddFigureToListDelegate addFigureCallback,
             out FillRule outlinedFillRule)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryOutline");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryOutline");
             outlinedFillRule = default;
             return default;
         }
@@ -257,7 +257,7 @@ internal static class UnsafeNativeMethods
             uint nSize, double rTolerance, bool fRelative, PathGeometry.AddFigureToListDelegate addFigureCallback,
             out FillRule resultFillRule)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryFlatten");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilUtility_PathGeometryFlatten");
             resultFillRule = default;
             return default;
         }
@@ -278,7 +278,7 @@ internal static class UnsafeNativeMethods
         internal static int MilGlyphCache_BeginCommandAtRenderTime(IntPtr pMilSlaveGlyphCacheTarget, byte* pbData,
             uint cbSize, uint cbExtra)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilGlyphCache_BeginCommandAtRenderTime");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilGlyphCache_BeginCommandAtRenderTime");
             return default;
         }
 #else
@@ -295,7 +295,7 @@ internal static class UnsafeNativeMethods
         internal static int MilGlyphCache_AppendCommandDataAtRenderTime(IntPtr pMilSlaveGlyphCacheTarget, byte* pbData,
             uint cbSize)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilGlyphCache_AppendCommandDataAtRenderTime");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilGlyphCache_AppendCommandDataAtRenderTime");
             return default;
         }
 #else
@@ -310,7 +310,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int MilGlyphCache_EndCommandAtRenderTime(IntPtr pMilSlaveGlyphCacheTarget)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilGlyphCache_EndCommandAtRenderTime");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilGlyphCache_EndCommandAtRenderTime");
             return default;
         }
 #else
@@ -323,7 +323,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int MilGlyphRun_SetGeometryAtRenderTime(IntPtr pMilGlyphRunTarget, byte* pCmd, uint cbCmd)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilGlyphRun_SetGeometryAtRenderTime");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilGlyphRun_SetGeometryAtRenderTime");
             return default;
         }
 #else
@@ -339,7 +339,7 @@ internal static class UnsafeNativeMethods
         internal static int MilGlyphRun_GetGlyphOutline(IntPtr pFontFace, ushort glyphIndex, bool sideways,
             double renderingEmSize, out byte* pPathGeometryData, out uint pSize, out FillRule pFillRule)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilGlyphRun_GetGlyphOutline");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilGlyphRun_GetGlyphOutline");
             pPathGeometryData = default;
             pSize = default;
             pFillRule = default;
@@ -361,7 +361,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int MilGlyphRun_ReleasePathGeometryData(byte* pPathGeometryData)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilGlyphRun_ReleasePathGeometryData");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilGlyphRun_ReleasePathGeometryData");
             return default;
         }
 #else
@@ -374,7 +374,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int MilCreateReversePInvokeWrapper(IntPtr pFcn, out IntPtr reversePInvokeWrapper)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilCreateReversePInvokeWrapper");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilCreateReversePInvokeWrapper");
             reversePInvokeWrapper = default;
             return default;
         }
@@ -388,7 +388,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static void MilReleasePInvokePtrBlocking(IntPtr reversePInvokeWrapper)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!MilReleasePInvokePtrBlocking");
+            VeloraWin32Trace.LogUnimplemented("milcore!MilReleasePInvokePtrBlocking");
         }
 #else
         [DllImport(DllImport.MilCore, EntryPoint = "MilReleasePInvokePtrBlocking")]
@@ -399,7 +399,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static void RenderOptions_ForceSoftwareRenderingModeForProcess(bool fForce)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!RenderOptions_ForceSoftwareRenderingModeForProcess");
+            VeloraWin32Trace.LogUnimplemented("milcore!RenderOptions_ForceSoftwareRenderingModeForProcess");
         }
 #else
         [DllImport(DllImport.MilCore, EntryPoint = "RenderOptions_ForceSoftwareRenderingModeForProcess")]
@@ -410,7 +410,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static bool RenderOptions_IsSoftwareRenderingForcedForProcess()
         {
-            XplatWin32Trace.LogUnimplemented("milcore!RenderOptions_IsSoftwareRenderingForcedForProcess");
+            VeloraWin32Trace.LogUnimplemented("milcore!RenderOptions_IsSoftwareRenderingForcedForProcess");
             return default;
         }
 #else
@@ -421,7 +421,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static void RenderOptions_EnableHardwareAccelerationInRdp(bool value)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!RenderOptions_EnableHardwareAccelerationInRdp");
+            VeloraWin32Trace.LogUnimplemented("milcore!RenderOptions_EnableHardwareAccelerationInRdp");
         }
 #else
         [DllImport(DllImport.MilCore, EntryPoint = "RenderOptions_EnableHardwareAccelerationInRdp")]
@@ -431,7 +431,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static void WpfGfx_SetDisableBoundsCheckProtection(bool value)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!WpfGfx_SetDisableBoundsCheckProtection");
+            VeloraWin32Trace.LogUnimplemented("milcore!WpfGfx_SetDisableBoundsCheckProtection");
         }
 #else
         [DllImport(DllImport.MilCore, EntryPoint = "WpfGfx_SetDisableBoundsCheckProtection")]
@@ -442,7 +442,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateCWICWrapperBitmap(BitmapSourceSafeMILHandle pIWICBitmapSource,
             out BitmapSourceSafeMILHandle pCWICWrapperBitmap)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!CreateCWICWrapperBitmap");
+            VeloraWin32Trace.LogUnimplemented("milcore!CreateCWICWrapperBitmap");
             pCWICWrapperBitmap = default;
             return default;
         }
@@ -459,7 +459,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetCLSID(SafeMILHandle THIS_PTR, out Guid pclsid)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetCLSID");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetCLSID");
             pclsid = default;
             return default;
         }
@@ -474,7 +474,7 @@ internal static class UnsafeNativeMethods
         internal static int GetAuthor(SafeMILHandle THIS_PTR, uint cchAuthor, StringBuilder wzAuthor,
             out uint pcchActual)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetAuthor");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetAuthor");
             pcchActual = default;
             return default;
         }
@@ -491,7 +491,7 @@ internal static class UnsafeNativeMethods
         internal static int GetVersion(SafeMILHandle THIS_PTR, uint cchVersion, StringBuilder wzVersion,
             out uint pcchActual)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetVersion");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetVersion");
             pcchActual = default;
             return default;
         }
@@ -508,7 +508,7 @@ internal static class UnsafeNativeMethods
         internal static int GetSpecVersion(SafeMILHandle THIS_PTR, uint cchSpecVersion, StringBuilder wzSpecVersion,
             out uint pcchActual)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetSpecVersion");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetSpecVersion");
             pcchActual = default;
             return default;
         }
@@ -525,7 +525,7 @@ internal static class UnsafeNativeMethods
         internal static int GetFriendlyName(SafeMILHandle THIS_PTR, uint cchFriendlyName, StringBuilder wzFriendlyName,
             out uint pcchActual)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetFriendlyName");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetFriendlyName");
             pcchActual = default;
             return default;
         }
@@ -544,7 +544,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetContainerFormat(SafeMILHandle THIS_PTR, out Guid pguidContainerFormat)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetContainerFormat");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetContainerFormat");
             pguidContainerFormat = default;
             return default;
         }
@@ -559,7 +559,7 @@ internal static class UnsafeNativeMethods
         internal static int GetDeviceManufacturer(SafeMILHandle THIS_PTR, uint cchDeviceManufacturer,
             StringBuilder wzDeviceManufacturer, out uint pcchActual)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetDeviceManufacturer");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetDeviceManufacturer");
             pcchActual = default;
             return default;
         }
@@ -577,7 +577,7 @@ internal static class UnsafeNativeMethods
         internal static int GetDeviceModels(SafeMILHandle THIS_PTR, uint cchDeviceModels, StringBuilder wzDeviceModels,
             out uint pcchActual)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetDeviceModels");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetDeviceModels");
             pcchActual = default;
             return default;
         }
@@ -595,7 +595,7 @@ internal static class UnsafeNativeMethods
         internal static int GetMimeTypes(SafeMILHandle THIS_PTR, uint cchMimeTypes, StringBuilder wzMimeTypes,
             out uint pcchActual)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetMimeTypes");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetMimeTypes");
             pcchActual = default;
             return default;
         }
@@ -613,7 +613,7 @@ internal static class UnsafeNativeMethods
         internal static int GetFileExtensions(SafeMILHandle THIS_PTR, uint cchFileExtensions,
             StringBuilder wzFileExtensions, out uint pcchActual)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetFileExtensions");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetFileExtensions");
             pcchActual = default;
             return default;
         }
@@ -630,7 +630,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int DoesSupportAnimation(SafeMILHandle THIS_PTR, out bool pfSupportAnimation)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!DoesSupportAnimation");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!DoesSupportAnimation");
             pfSupportAnimation = default;
             return default;
         }
@@ -645,7 +645,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int DoesSupportLossless(SafeMILHandle THIS_PTR, out bool pfSupportLossless)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!DoesSupportLossless");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!DoesSupportLossless");
             pfSupportLossless = default;
             return default;
         }
@@ -660,7 +660,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int DoesSupportMultiframe(SafeMILHandle THIS_PTR, out bool pfSupportMultiframe)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!DoesSupportMultiframe");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!DoesSupportMultiframe");
             pfSupportMultiframe = default;
             return default;
         }
@@ -678,7 +678,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetContainerFormat(SafeMILHandle THIS_PTR, out Guid pguidContainerFormat)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetContainerFormat");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetContainerFormat");
             pguidContainerFormat = default;
             return default;
         }
@@ -693,7 +693,7 @@ internal static class UnsafeNativeMethods
         internal static int GetLocation(SafeMILHandle THIS_PTR, uint cchLocation, StringBuilder wzNamespace,
             out uint pcchActual)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetLocation");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetLocation");
             pcchActual = default;
             return default;
         }
@@ -710,7 +710,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetMetadataByName(SafeMILHandle THIS_PTR, string wzName, ref PROPVARIANT propValue)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetMetadataByName");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetMetadataByName");
             return default;
         }
 #else
@@ -725,7 +725,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int ContainsMetadataByName(SafeMILHandle THIS_PTR, string wzName, IntPtr propVar)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!ContainsMetadataByName");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!ContainsMetadataByName");
             return default;
         }
 #else
@@ -740,7 +740,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetEnumerator(SafeMILHandle THIS_PTR, out SafeMILHandle enumString)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetEnumerator");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetEnumerator");
             enumString = default;
             return default;
         }
@@ -758,7 +758,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int SetMetadataByName(SafeMILHandle THIS_PTR, string wzName, ref PROPVARIANT propValue)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!SetMetadataByName");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!SetMetadataByName");
             return default;
         }
 #else
@@ -773,7 +773,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int RemoveMetadataByName(SafeMILHandle THIS_PTR, string wzName)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!RemoveMetadataByName");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!RemoveMetadataByName");
             return default;
         }
 #else
@@ -790,7 +790,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int Commit(SafeMILHandle THIS_PTR)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!Commit");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!Commit");
             return default;
         }
 #else
@@ -803,7 +803,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetMetadataQueryWriter(SafeMILHandle THIS_PTR, out SafeMILHandle ppIQueryWriter)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetMetadataQueryWriter");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetMetadataQueryWriter");
             ppIQueryWriter = default;
             return default;
         }
@@ -821,7 +821,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int Next(SafeMILHandle THIS_PTR, int celt, ref IntPtr rgElt, ref int pceltFetched)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!Next");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!Next");
             return default;
         }
 #else
@@ -837,7 +837,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int Reset(SafeMILHandle THIS_PTR)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!Reset");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!Reset");
             return default;
         }
 #else
@@ -854,7 +854,7 @@ internal static class UnsafeNativeMethods
         internal static int Write(SafeMILHandle THIS_PTR, uint cProperties, ref PROPBAG2 propBag,
             ref PROPVARIANT propValue)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!Write");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!Write");
             return default;
         }
 #else
@@ -873,7 +873,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetSize(SafeMILHandle THIS_PTR, out uint puiWidth, out uint puiHeight)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetSize");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetSize");
             puiWidth = default;
             puiHeight = default;
             return default;
@@ -889,7 +889,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetPixelFormat(SafeMILHandle THIS_PTR, out Guid pPixelFormatEnum)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetPixelFormat");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetPixelFormat");
             pPixelFormatEnum = default;
             return default;
         }
@@ -903,7 +903,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetResolution(SafeMILHandle THIS_PTR, out double pDpiX, out double pDpiY)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetResolution");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetResolution");
             pDpiX = default;
             pDpiY = default;
             return default;
@@ -919,7 +919,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int CopyPalette(SafeMILHandle THIS_PTR, SafeMILHandle pIPalette)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CopyPalette");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CopyPalette");
             return default;
         }
 #else
@@ -933,7 +933,7 @@ internal static class UnsafeNativeMethods
         internal static int CopyPixels(SafeMILHandle THIS_PTR, ref Int32Rect prc, uint cbStride, uint cbBufferSize,
             IntPtr pvPixels)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CopyPixels");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CopyPixels");
             return default;
         }
 #else
@@ -952,7 +952,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetDecoderInfo(SafeMILHandle THIS_PTR, out SafeMILHandle ppIDecoderInfo)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetDecoderInfo");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetDecoderInfo");
             ppIDecoderInfo = default;
             return default;
         }
@@ -966,7 +966,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int CopyPalette(SafeMILHandle THIS_PTR, SafeMILHandle pIPalette)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CopyPalette");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CopyPalette");
             return default;
         }
 #else
@@ -979,7 +979,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetPreview(SafeMILHandle THIS_PTR, out IntPtr ppIBitmapSource)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetPreview");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetPreview");
             ppIBitmapSource = default;
             return default;
         }
@@ -995,7 +995,7 @@ internal static class UnsafeNativeMethods
         internal static int GetColorContexts(SafeMILHandle THIS_PTR, uint count, IntPtr[] ppIColorContext,
             out uint pActualCount)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetColorContexts");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetColorContexts");
             pActualCount = default;
             return default;
         }
@@ -1012,7 +1012,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetThumbnail(SafeMILHandle THIS_PTR, out IntPtr ppIThumbnail)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetThumbnail");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetThumbnail");
             ppIThumbnail = default;
             return default;
         }
@@ -1027,7 +1027,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetMetadataQueryReader(SafeMILHandle THIS_PTR, out IntPtr ppIQueryReader)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetMetadataQueryReader");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetMetadataQueryReader");
             ppIQueryReader = default;
             return default;
         }
@@ -1042,7 +1042,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetFrameCount(SafeMILHandle THIS_PTR, out uint pFrameCount)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetFrameCount");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetFrameCount");
             pFrameCount = default;
             return default;
         }
@@ -1057,7 +1057,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetFrame(SafeMILHandle THIS_PTR, uint index, out IntPtr ppIFrameDecode)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetFrame");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetFrame");
             ppIFrameDecode = default;
             return default;
         }
@@ -1076,7 +1076,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetThumbnail(SafeMILHandle THIS_PTR, out IntPtr ppIThumbnail)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetThumbnail");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetThumbnail");
             ppIThumbnail = default;
             return default;
         }
@@ -1091,7 +1091,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetMetadataQueryReader(SafeMILHandle THIS_PTR, out IntPtr ppIQueryReader)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetMetadataQueryReader");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetMetadataQueryReader");
             ppIQueryReader = default;
             return default;
         }
@@ -1107,7 +1107,7 @@ internal static class UnsafeNativeMethods
         internal static int GetColorContexts(SafeMILHandle THIS_PTR, uint count, IntPtr[] ppIColorContext,
             out uint pActualCount)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetColorContexts");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetColorContexts");
             pActualCount = default;
             return default;
         }
@@ -1127,7 +1127,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static uint AddRef(SafeMILHandle pIUnkown)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!AddRef");
+            VeloraWin32Trace.LogUnimplemented("milcore!AddRef");
             return default;
         }
 #else
@@ -1138,7 +1138,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static uint AddRef(SafeReversePInvokeWrapper pIUnknown)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!AddRef");
+            VeloraWin32Trace.LogUnimplemented("milcore!AddRef");
             return default;
         }
 #else
@@ -1149,7 +1149,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int Release(IntPtr pIUnkown)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!Release");
+            VeloraWin32Trace.LogUnimplemented("milcore!Release");
             return default;
         }
 #else
@@ -1171,7 +1171,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int QueryInterface(IntPtr pIUnknown, ref Guid guid, out IntPtr ppvObject)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!QueryInterface");
+            VeloraWin32Trace.LogUnimplemented("milcore!QueryInterface");
             ppvObject = default;
             return default;
         }
@@ -1186,7 +1186,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int QueryInterface(SafeMILHandle pIUnknown, ref Guid guid, out IntPtr ppvObject)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!QueryInterface");
+            VeloraWin32Trace.LogUnimplemented("milcore!QueryInterface");
             ppvObject = default;
             return default;
         }
@@ -1204,7 +1204,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int InitializeFromIStream(IntPtr pIWICStream, IntPtr pIStream)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!InitializeFromIStream");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!InitializeFromIStream");
             return default;
         }
 #else
@@ -1217,7 +1217,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int InitializeFromMemory(IntPtr pIWICStream, IntPtr pbBuffer, uint cbSize)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!InitializeFromMemory");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!InitializeFromMemory");
             return default;
         }
 #else
@@ -1235,7 +1235,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateBitmapFromSection(uint width, uint height, ref Guid pixelFormatGuid, IntPtr hSection,
             uint stride, uint offset, out BitmapSourceSafeMILHandle ppIBitmap)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapFromSection");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapFromSection");
             ppIBitmap = default;
             return default;
         }
@@ -1257,7 +1257,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int Initialize(SafeMILHandle THIS_PTR, SafeMILHandle pIEncoderOptions)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!Initialize");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!Initialize");
             return default;
         }
 #else
@@ -1269,7 +1269,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int Commit(SafeMILHandle THIS_PTR)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!Commit");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!Commit");
             return default;
         }
 #else
@@ -1280,7 +1280,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int SetSize(SafeMILHandle THIS_PTR, int width, int height)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!SetSize");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!SetSize");
             return default;
         }
 #else
@@ -1293,7 +1293,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int SetResolution(SafeMILHandle THIS_PTR, double dpiX, double dpiY)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!SetResolution");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!SetResolution");
             return default;
         }
 #else
@@ -1306,7 +1306,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int WriteSource(SafeMILHandle THIS_PTR, SafeMILHandle pIBitmapSource, ref Int32Rect r)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!WriteSource");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!WriteSource");
             return default;
         }
 #else
@@ -1319,7 +1319,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int SetThumbnail(SafeMILHandle THIS_PTR, SafeMILHandle pIThumbnail)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!SetThumbnail");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!SetThumbnail");
             return default;
         }
 #else
@@ -1331,7 +1331,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetMetadataQueryWriter(SafeMILHandle THIS_PTR, out SafeMILHandle ppIQueryWriter)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetMetadataQueryWriter");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetMetadataQueryWriter");
             ppIQueryWriter = default;
             return default;
         }
@@ -1346,7 +1346,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int SetColorContexts(SafeMILHandle THIS_PTR, uint nIndex, IntPtr[] ppIColorContext)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!SetColorContexts");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!SetColorContexts");
             return default;
         }
 #else
@@ -1363,7 +1363,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int Initialize(SafeMILHandle THIS_PTR, IntPtr pStream, WICBitmapEncodeCacheOption option)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!Initialize");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!Initialize");
             return default;
         }
 #else
@@ -1376,7 +1376,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetEncoderInfo(SafeMILHandle THIS_PTR, out SafeMILHandle ppIEncoderInfo)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetEncoderInfo");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetEncoderInfo");
             ppIEncoderInfo = default;
             return default;
         }
@@ -1391,7 +1391,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateNewFrame(SafeMILHandle THIS_PTR, out SafeMILHandle ppIFramEncode,
             out SafeMILHandle ppIEncoderOptions)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateNewFrame");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateNewFrame");
             ppIFramEncode = default;
             ppIEncoderOptions = default;
             return default;
@@ -1407,7 +1407,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int SetThumbnail(SafeMILHandle THIS_PTR, SafeMILHandle pIThumbnail)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!SetThumbnail");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!SetThumbnail");
             return default;
         }
 #else
@@ -1419,7 +1419,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int SetPalette(SafeMILHandle THIS_PTR, SafeMILHandle pIPalette)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!SetPalette");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!SetPalette");
             return default;
         }
 #else
@@ -1431,7 +1431,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetMetadataQueryWriter(SafeMILHandle THIS_PTR, out SafeMILHandle ppIQueryWriter)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetMetadataQueryWriter");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetMetadataQueryWriter");
             ppIQueryWriter = default;
             return default;
         }
@@ -1446,7 +1446,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int Commit(SafeMILHandle THIS_PTR)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!Commit");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!Commit");
             return default;
         }
 #else
@@ -1461,7 +1461,7 @@ internal static class UnsafeNativeMethods
         internal static int InitializePredefined(SafeMILHandle THIS_PTR, WICPaletteType ePaletteType,
             bool fAddTransparentColor)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!InitializePredefined");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!InitializePredefined");
             return default;
         }
 #else
@@ -1474,7 +1474,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int InitializeCustom(SafeMILHandle THIS_PTR, IntPtr pColors, int colorCount)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!InitializeCustom");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!InitializeCustom");
             return default;
         }
 #else
@@ -1488,7 +1488,7 @@ internal static class UnsafeNativeMethods
         internal static int InitializeFromBitmap(SafeMILHandle THIS_PTR, SafeMILHandle pISurface, int colorCount,
             bool fAddTransparentColor)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!InitializeFromBitmap");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!InitializeFromBitmap");
             return default;
         }
 #else
@@ -1502,7 +1502,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int InitializeFromPalette(IntPtr THIS_PTR, SafeMILHandle pIWICPalette)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!InitializeFromPalette");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!InitializeFromPalette");
             return default;
         }
 #else
@@ -1514,7 +1514,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetType(SafeMILHandle THIS_PTR, out WICPaletteType pePaletteType)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetType");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetType");
             pePaletteType = default;
             return default;
         }
@@ -1527,7 +1527,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetColorCount(SafeMILHandle THIS_PTR, out int pColorCount)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetColorCount");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetColorCount");
             pColorCount = default;
             return default;
         }
@@ -1540,7 +1540,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetColors(SafeMILHandle THIS_PTR, int colorCount, IntPtr pColors, out int pcActualCount)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetColors");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetColors");
             pcActualCount = default;
             return default;
         }
@@ -1555,7 +1555,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int HasAlpha(SafeMILHandle THIS_PTR, out bool pfHasAlpha)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!HasAlpha");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!HasAlpha");
             pfHasAlpha = default;
             return default;
         }
@@ -1572,7 +1572,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateDecoderFromStream(IntPtr pICodecFactory, IntPtr pIStream, ref Guid guidVendor,
             uint metadataFlags, out IntPtr ppIDecode)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateDecoderFromStream");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateDecoderFromStream");
             ppIDecode = default;
             return default;
         }
@@ -1590,7 +1590,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateDecoderFromFileHandle(IntPtr pICodecFactory, SafeFileHandle hFileHandle,
             ref Guid guidVendor, uint metadataFlags, out IntPtr ppIDecode)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateDecoderFromFileHandle");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateDecoderFromFileHandle");
             ppIDecode = default;
             return default;
         }
@@ -1608,7 +1608,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateComponentInfo(IntPtr pICodecFactory, ref Guid clsidComponent,
             out IntPtr ppIComponentInfo)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateComponentInfo");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateComponentInfo");
             ppIComponentInfo = default;
             return default;
         }
@@ -1623,7 +1623,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int CreatePalette(IntPtr pICodecFactory, out SafeMILHandle ppIPalette)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreatePalette");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreatePalette");
             ppIPalette = default;
             return default;
         }
@@ -1638,7 +1638,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateFormatConverter(IntPtr pICodecFactory,
             out BitmapSourceSafeMILHandle ppFormatConverter)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateFormatConverter");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateFormatConverter");
             ppFormatConverter = default;
             return default;
         }
@@ -1652,7 +1652,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int CreateBitmapScaler(IntPtr pICodecFactory, out BitmapSourceSafeMILHandle ppBitmapScaler)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapScaler");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapScaler");
             ppBitmapScaler = default;
             return default;
         }
@@ -1666,7 +1666,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int CreateBitmapClipper(IntPtr pICodecFactory, out BitmapSourceSafeMILHandle ppBitmapClipper)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapClipper");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapClipper");
             ppBitmapClipper = default;
             return default;
         }
@@ -1681,7 +1681,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateBitmapFlipRotator(IntPtr pICodecFactory,
             out BitmapSourceSafeMILHandle ppBitmapFlipRotator)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapFlipRotator");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapFlipRotator");
             ppBitmapFlipRotator = default;
             return default;
         }
@@ -1695,7 +1695,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int CreateStream(IntPtr pICodecFactory, out IntPtr ppIStream)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateStream");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateStream");
             ppIStream = default;
             return default;
         }
@@ -1710,7 +1710,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateEncoder(IntPtr pICodecFactory, ref Guid guidContainerFormat, ref Guid guidVendor,
             out SafeMILHandle ppICodec)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateEncoder");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateEncoder");
             ppICodec = default;
             return default;
         }
@@ -1727,7 +1727,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateBitmapFromSource(IntPtr THIS_PTR, SafeMILHandle pIBitmapSource,
             WICBitmapCreateCacheOptions options, out BitmapSourceSafeMILHandle ppIBitmap)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapFromSource");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapFromSource");
             ppIBitmap = default;
             return default;
         }
@@ -1744,7 +1744,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateBitmapFromMemory(IntPtr THIS_PTR, uint width, uint height, ref Guid pixelFormatGuid,
             uint stride, uint cbBufferSize, IntPtr pvPixels, out BitmapSourceSafeMILHandle ppIBitmap)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapFromMemory");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapFromMemory");
             ppIBitmap = default;
             return default;
         }
@@ -1765,7 +1765,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateBitmap(IntPtr THIS_PTR, uint width, uint height, ref Guid pixelFormatGuid,
             WICBitmapCreateCacheOptions options, out BitmapSourceSafeMILHandle ppIBitmap)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateBitmap");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateBitmap");
             ppIBitmap = default;
             return default;
         }
@@ -1784,7 +1784,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateBitmapFromHBITMAP(IntPtr THIS_PTR, IntPtr hBitmap, IntPtr hPalette,
             WICBitmapAlphaChannelOption options, out BitmapSourceSafeMILHandle ppIBitmap)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapFromHBITMAP");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapFromHBITMAP");
             ppIBitmap = default;
             return default;
         }
@@ -1802,7 +1802,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateBitmapFromHICON(IntPtr THIS_PTR, IntPtr hIcon,
             out BitmapSourceSafeMILHandle ppIBitmap)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapFromHICON");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateBitmapFromHICON");
             ppIBitmap = default;
             return default;
         }
@@ -1818,7 +1818,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateFastMetadataEncoderFromDecoder(IntPtr THIS_PTR, SafeMILHandle pIDecoder,
             out SafeMILHandle ppIFME)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateFastMetadataEncoderFromDecoder");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateFastMetadataEncoderFromDecoder");
             ppIFME = default;
             return default;
         }
@@ -1835,7 +1835,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateFastMetadataEncoderFromFrameDecode(IntPtr THIS_PTR,
             BitmapSourceSafeMILHandle pIFrameDecode, out SafeMILHandle ppIBitmap)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateFastMetadataEncoderFromFrameDecode");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateFastMetadataEncoderFromFrameDecode");
             ppIBitmap = default;
             return default;
         }
@@ -1852,7 +1852,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateQueryWriter(IntPtr THIS_PTR, ref Guid metadataFormat, ref Guid guidVendor,
             out IntPtr queryWriter)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateQueryWriter");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateQueryWriter");
             queryWriter = default;
             return default;
         }
@@ -1870,7 +1870,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateQueryWriterFromReader(IntPtr THIS_PTR, SafeMILHandle queryReader, ref Guid guidVendor,
             out IntPtr queryWriter)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateQueryWriterFromReader");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateQueryWriterFromReader");
             queryWriter = default;
             return default;
         }
@@ -1891,7 +1891,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateMetadataWriterFromReader(IntPtr pICodecFactory, SafeMILHandle pIMetadataReader,
             ref Guid guidVendor, out IntPtr metadataWriter)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateMetadataWriterFromReader");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateMetadataWriterFromReader");
             metadataWriter = default;
             return default;
         }
@@ -1909,7 +1909,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateQueryWriterFromBlockWriter(IntPtr pICodecFactory, IntPtr pIBlockWriter,
             ref IntPtr ppIQueryWriter)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateQueryWriterFromBlockWriter");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateQueryWriterFromBlockWriter");
             return default;
         }
 #else
@@ -1927,7 +1927,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetCount(IntPtr pIBlockReader, out uint count)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetCount");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetCount");
             count = default;
             return default;
         }
@@ -1942,7 +1942,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetReaderByIndex(IntPtr pIBlockReader, uint index, out SafeMILHandle pIMetadataReader)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetReaderByIndex");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetReaderByIndex");
             pIMetadataReader = default;
             return default;
         }
@@ -1961,7 +1961,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetBitsPerPixel(IntPtr pIPixelFormatInfo, out uint uiBitsPerPixel)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetBitsPerPixel");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetBitsPerPixel");
             uiBitsPerPixel = default;
             return default;
         }
@@ -1976,7 +1976,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetChannelCount(IntPtr pIPixelFormatInfo, out uint uiChannelCount)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetChannelCount");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetChannelCount");
             uiChannelCount = default;
             return default;
         }
@@ -1992,7 +1992,7 @@ internal static class UnsafeNativeMethods
         internal static int GetChannelMask(IntPtr pIPixelFormatInfo, uint uiChannelIndex, uint cbMaskBuffer,
             byte* pbMaskBuffer, out uint cbActual)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetChannelMask");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetChannelMask");
             cbActual = default;
             return default;
         }
@@ -2013,7 +2013,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int Initialize(SafeMILHandle THIS_PTR, SafeMILHandle source, ref Int32Rect prc)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!Initialize");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!Initialize");
             return default;
         }
 #else
@@ -2030,7 +2030,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int Initialize(SafeMILHandle THIS_PTR, SafeMILHandle source, WICBitmapTransformOptions options)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!Initialize");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!Initialize");
             return default;
         }
 #else
@@ -2048,7 +2048,7 @@ internal static class UnsafeNativeMethods
         internal static int Initialize(SafeMILHandle THIS_PTR, SafeMILHandle source, uint width, uint height,
             WICInterpolationMode mode)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!Initialize");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!Initialize");
             return default;
         }
 #else
@@ -2068,7 +2068,7 @@ internal static class UnsafeNativeMethods
         internal static int Initialize(SafeMILHandle THIS_PTR, SafeMILHandle source, ref Guid dstFormat,
             DitherType dither, SafeMILHandle bitmapPalette, double alphaThreshold, WICPaletteType paletteTranslate)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!Initialize");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!Initialize");
             return default;
         }
 #else
@@ -2097,7 +2097,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int InitializeFromMemory(SafeMILHandle THIS_PTR, byte[] pbBuffer, uint cbBufferSize)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!InitializeFromMemory");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!InitializeFromMemory");
             return default;
         }
 #else
@@ -2114,7 +2114,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetProfileBytes(SafeMILHandle THIS_PTR, uint cbBuffer, byte[] pbBuffer, out uint pcbActual)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!GetProfileBytes");
+            VeloraWin32Trace.LogUnimplemented("milcore!GetProfileBytes");
             pcbActual = default;
             return default;
         }
@@ -2131,7 +2131,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetType(SafeMILHandle THIS_PTR, out WICColorContextType pType)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!GetType");
+            VeloraWin32Trace.LogUnimplemented("milcore!GetType");
             pType = default;
             return default;
         }
@@ -2146,7 +2146,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetExifColorSpace(SafeMILHandle THIS_PTR, out uint pValue)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!GetExifColorSpace");
+            VeloraWin32Trace.LogUnimplemented("milcore!GetExifColorSpace");
             pValue = default;
             return default;
         }
@@ -2165,7 +2165,7 @@ internal static class UnsafeNativeMethods
         internal static int Initialize(SafeMILHandle THIS_PTR, SafeMILHandle source, SafeMILHandle pIContextSource,
             SafeMILHandle pIContextDest, ref Guid pixelFmtDest)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecsext!Initialize");
+            VeloraWin32Trace.LogUnimplemented("windowscodecsext!Initialize");
             return default;
         }
 #else
@@ -2186,7 +2186,7 @@ internal static class UnsafeNativeMethods
         internal static int Lock(SafeMILHandle THIS_PTR, ref Int32Rect prcLock, LockFlags flags,
             out SafeMILHandle ppILock)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!Lock");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!Lock");
             ppILock = default;
             return default;
         }
@@ -2202,7 +2202,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int SetResolution(SafeMILHandle THIS_PTR, double dpiX, double dpiY)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!SetResolution");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!SetResolution");
             return default;
         }
 #else
@@ -2216,7 +2216,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int SetPalette(SafeMILHandle THIS_PTR, SafeMILHandle pIPalette)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!SetPalette");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!SetPalette");
             return default;
         }
 #else
@@ -2232,7 +2232,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetStride(SafeMILHandle pILock, ref uint pcbStride)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetStride");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetStride");
             return default;
         }
 #else
@@ -2246,7 +2246,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetDataPointer(SafeMILHandle pILock, ref uint pcbBufferSize, ref IntPtr ppbData)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!GetDataPointer");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!GetDataPointer");
             return default;
         }
 #else
@@ -2268,7 +2268,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int CreateImagingFactory(uint SDKVersion, out IntPtr ppICodecFactory)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateImagingFactory");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateImagingFactory");
             ppICodecFactory = default;
             return default;
         }
@@ -2284,7 +2284,7 @@ internal static class UnsafeNativeMethods
         internal static int WICConvertBitmapSource(ref Guid dstPixelFormatGuid, SafeMILHandle pISrc,
             out BitmapSourceSafeMILHandle ppIDst)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!WICConvertBitmapSource");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!WICConvertBitmapSource");
             ppIDst = default;
             return default;
         }
@@ -2300,7 +2300,7 @@ internal static class UnsafeNativeMethods
         internal static int WICSetEncoderFormat(SafeMILHandle pSourceIn, SafeMILHandle pIPalette,
             SafeMILHandle pIFrameEncode, out SafeMILHandle ppSourceOut)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!WICSetEncoderFormat");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!WICSetEncoderFormat");
             ppSourceOut = default;
             return default;
         }
@@ -2317,7 +2317,7 @@ internal static class UnsafeNativeMethods
         internal static int WICMapGuidToShortName(ref Guid guid, uint cchName, StringBuilder wzName,
             ref uint pcchActual)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!WICMapGuidToShortName");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!WICMapGuidToShortName");
             return default;
         }
 #else
@@ -2332,7 +2332,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int WICMapShortNameToGuid(string wzName, ref Guid guid)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!WICMapShortNameToGuid");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!WICMapShortNameToGuid");
             return default;
         }
 #else
@@ -2345,7 +2345,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int CreateColorTransform(out BitmapSourceSafeMILHandle ppWICColorTransform)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecsext!CreateColorTransform");
+            VeloraWin32Trace.LogUnimplemented("windowscodecsext!CreateColorTransform");
             ppWICColorTransform = default;
             return default;
         }
@@ -2358,7 +2358,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int CreateColorContext(IntPtr pICodecFactory, out SafeMILHandle ppColorContext)
         {
-            XplatWin32Trace.LogUnimplemented("windowscodecs!CreateColorContext");
+            VeloraWin32Trace.LogUnimplemented("windowscodecs!CreateColorContext");
             ppColorContext = default;
             return default;
         }
@@ -2372,7 +2372,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int CoInitialize(IntPtr reserved)
         {
-            XplatWin32Trace.LogUnimplemented("ole32!CoInitialize");
+            VeloraWin32Trace.LogUnimplemented("ole32!CoInitialize");
             return default;
         }
 #else
@@ -2384,7 +2384,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static void CoUninitialize()
         {
-            XplatWin32Trace.LogUnimplemented("ole32!CoUninitialize");
+            VeloraWin32Trace.LogUnimplemented("ole32!CoUninitialize");
         }
 #else
         [DllImport("ole32.dll")]
@@ -2398,7 +2398,7 @@ internal static class UnsafeNativeMethods
         internal static ColorTransformHandle CreateMultiProfileTransform(IntPtr[] pahProfiles, uint nProfiles,
             uint[] padwIntent, uint nIntents, uint dwFlags, uint indexPreferredCMM)
         {
-            XplatWin32Trace.LogUnimplemented("mscms!CreateMultiProfileTransform");
+            VeloraWin32Trace.LogUnimplemented("mscms!CreateMultiProfileTransform");
             return default;
         }
 #else
@@ -2409,7 +2409,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static bool DeleteColorTransform(IntPtr hColorTransform)
         {
-            XplatWin32Trace.LogUnimplemented("mscms!DeleteColorTransform");
+            VeloraWin32Trace.LogUnimplemented("mscms!DeleteColorTransform");
             return default;
         }
 #else
@@ -2421,7 +2421,7 @@ internal static class UnsafeNativeMethods
         internal static int TranslateColors(ColorTransformHandle hColorTransform, IntPtr paInputColors, uint nColors,
             uint ctInput, IntPtr paOutputColors, uint ctOutput)
         {
-            XplatWin32Trace.LogUnimplemented("mscms!TranslateColors");
+            VeloraWin32Trace.LogUnimplemented("mscms!TranslateColors");
             return default;
         }
 #else
@@ -2433,7 +2433,7 @@ internal static class UnsafeNativeMethods
         internal static SafeProfileHandle OpenColorProfile(ref Win32.UnsafeNativeMethods.PROFILE pProfile,
             uint dwDesiredAccess, uint dwShareMode, uint dwCreationMode)
         {
-            XplatWin32Trace.LogUnimplemented("mscms!OpenColorProfile");
+            VeloraWin32Trace.LogUnimplemented("mscms!OpenColorProfile");
             return default;
         }
 #else
@@ -2444,7 +2444,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static bool CloseColorProfile(IntPtr phProfile)
         {
-            XplatWin32Trace.LogUnimplemented("mscms!CloseColorProfile");
+            VeloraWin32Trace.LogUnimplemented("mscms!CloseColorProfile");
             return default;
         }
 #else
@@ -2456,7 +2456,7 @@ internal static class UnsafeNativeMethods
         internal static bool GetColorProfileHeader(SafeProfileHandle phProfile,
             out Win32.UnsafeNativeMethods.PROFILEHEADER pHeader)
         {
-            XplatWin32Trace.LogUnimplemented("mscms!GetColorProfileHeader");
+            VeloraWin32Trace.LogUnimplemented("mscms!GetColorProfileHeader");
             pHeader = default;
             return default;
         }
@@ -2468,7 +2468,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int GetColorDirectory(IntPtr pMachineName, StringBuilder pBuffer, out uint pdwSize)
         {
-            XplatWin32Trace.LogUnimplemented("mscms!GetColorDirectory");
+            VeloraWin32Trace.LogUnimplemented("mscms!GetColorDirectory");
             pdwSize = default;
             return default;
         }
@@ -2481,7 +2481,7 @@ internal static class UnsafeNativeMethods
         internal static int GetStandardColorSpaceProfile(IntPtr pMachineName, uint dwProfileID,
             StringBuilder pProfileName, out uint pdwSize)
         {
-            XplatWin32Trace.LogUnimplemented("mscms!GetStandardColorSpaceProfile");
+            VeloraWin32Trace.LogUnimplemented("mscms!GetStandardColorSpaceProfile");
             pdwSize = default;
             return default;
         }
@@ -2493,7 +2493,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static bool GetColorProfileFromHandle(SafeProfileHandle hProfile, byte[] pBuffer, ref uint pdwSize)
         {
-            XplatWin32Trace.LogUnimplemented("mscms!GetColorProfileFromHandle");
+            VeloraWin32Trace.LogUnimplemented("mscms!GetColorProfileFromHandle");
             return default;
         }
 #else
@@ -2507,7 +2507,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int CreateFactory(out IntPtr ppIFactory, uint SDKVersion)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!CreateFactory");
+            VeloraWin32Trace.LogUnimplemented("milcore!CreateFactory");
             ppIFactory = default;
             return default;
         }
@@ -2523,7 +2523,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateMediaPlayer(IntPtr THIS_PTR, SafeMILHandle pEventProxy, bool canOpenAllMedia,
             out SafeMediaHandle ppMedia)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!CreateMediaPlayer");
+            VeloraWin32Trace.LogUnimplemented("milcore!CreateMediaPlayer");
             ppMedia = default;
             return default;
         }
@@ -2541,7 +2541,7 @@ internal static class UnsafeNativeMethods
             PixelFormatEnum pixelFormatEnum, float dpiX, float dpiY, MILRTInitializationFlags dwFlags,
             out SafeMILHandle ppIRenderTargetBitmap)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!CreateBitmapRenderTarget");
+            VeloraWin32Trace.LogUnimplemented("milcore!CreateBitmapRenderTarget");
             ppIRenderTargetBitmap = default;
             return default;
         }
@@ -2562,7 +2562,7 @@ internal static class UnsafeNativeMethods
         internal static int CreateBitmapRenderTargetForBitmap(IntPtr THIS_PTR, BitmapSourceSafeMILHandle pIBitmap,
             out SafeMILHandle ppIRenderTargetBitmap)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!CreateBitmapRenderTargetForBitmap");
+            VeloraWin32Trace.LogUnimplemented("milcore!CreateBitmapRenderTargetForBitmap");
             ppIRenderTargetBitmap = default;
             return default;
         }
@@ -2584,7 +2584,7 @@ internal static class UnsafeNativeMethods
             FrontBufferAvailableCallback pfnCallback, bool isSoftwareFallbackEnabled,
             out SafeMILHandle ppInteropDeviceBitmap, out uint pixelWidth, out uint pixelHeight)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!Create");
+            VeloraWin32Trace.LogUnimplemented("milcore!Create");
             ppInteropDeviceBitmap = default;
             pixelWidth = default;
             pixelHeight = default;
@@ -2608,7 +2608,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static void Detach(SafeMILHandle pInteropDeviceBitmap)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!Detach");
+            VeloraWin32Trace.LogUnimplemented("milcore!Detach");
         }
 #else
         [DllImport(DllImport.MilCore, EntryPoint = "InteropDeviceBitmap_Detach")]
@@ -2620,7 +2620,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
         internal static int AddDirtyRect(int x, int y, int w, int h, SafeMILHandle pInteropDeviceBitmap)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!AddDirtyRect");
+            VeloraWin32Trace.LogUnimplemented("milcore!AddDirtyRect");
             return default;
         }
 #else
@@ -2639,7 +2639,7 @@ internal static class UnsafeNativeMethods
         internal static int GetAsSoftwareBitmap(SafeMILHandle pInteropDeviceBitmap,
             out BitmapSourceSafeMILHandle pIWICBitmapSource)
         {
-            XplatWin32Trace.LogUnimplemented("milcore!GetAsSoftwareBitmap");
+            VeloraWin32Trace.LogUnimplemented("milcore!GetAsSoftwareBitmap");
             pIWICBitmapSource = default;
             return default;
         }

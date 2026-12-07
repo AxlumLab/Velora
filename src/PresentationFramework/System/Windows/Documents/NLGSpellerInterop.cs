@@ -870,7 +870,7 @@ namespace System.Windows.Documents
 #if WPF_XPLAT
             internal static void NlLoad()
             {
-                MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!NlLoad");
+                MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!NlLoad");
             }
 #else
             [DllImport(DllImport.PresentationNative, PreserveSig = false)]
@@ -880,7 +880,7 @@ namespace System.Windows.Documents
 #if WPF_XPLAT
             internal static void NlUnload()
             {
-                MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!NlUnload");
+                MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!NlUnload");
             }
 #else
             [DllImport(DllImport.PresentationNative, PreserveSig = true)]
@@ -890,7 +890,7 @@ namespace System.Windows.Documents
 #if WPF_XPLAT
             internal static void NlGetClassObject(ref Guid clsid, ref Guid iid, out object classObject)
             {
-                MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!NlGetClassObject");
+                MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!NlGetClassObject");
                 classObject = default;
             }
 #else

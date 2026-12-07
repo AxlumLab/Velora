@@ -1995,7 +1995,7 @@ public abstract class MouseDevice : InputDevice
 #if WPF_XPLAT
     private int _xplatPressedMask;
 
-    internal MouseButtonState GetXplatButtonState(MouseButton mouseButton)
+    internal MouseButtonState GetVeloraButtonState(MouseButton mouseButton)
     {
         var bit = mouseButton switch
         {

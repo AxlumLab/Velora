@@ -12,7 +12,7 @@ internal static class Context
 #if WPF_XPLAT
     private static int CoGetObjectContext(ref Guid riid, out IntPtr ppv)
     {
-        XplatWin32Trace.LogUnimplemented("api-ms-win-core-com-l1-1-0!CoGetObjectContext");
+        VeloraWin32Trace.LogUnimplemented("api-ms-win-core-com-l1-1-0!CoGetObjectContext");
         ppv = default;
         return default;
     }

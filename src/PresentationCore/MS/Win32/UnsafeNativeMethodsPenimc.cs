@@ -40,7 +40,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static IntPtr RegisterDllForSxSCOM()
     {
-        XplatWin32Trace.LogUnimplemented("penimc!RegisterDllForSxSCOM");
+        VeloraWin32Trace.LogUnimplemented("penimc!RegisterDllForSxSCOM");
         return default;
     }
 #else
@@ -51,7 +51,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static void SetDisablePenImcBoundsCheckProtection(bool value)
     {
-        XplatWin32Trace.LogUnimplemented("penimc!SetDisablePenImcBoundsCheckProtection");
+        VeloraWin32Trace.LogUnimplemented("penimc!SetDisablePenImcBoundsCheckProtection");
     }
 #else
     [DllImport(ExternDll.Penimc, CharSet = CharSet.Auto)]
@@ -211,7 +211,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int IsfCompressPropertyData(byte [] pbInput, uint cbInput, ref byte pnAlgoByte, ref uint pcbOutput, byte [] pbOutput)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("penimc!IsfCompressPropertyData");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("penimc!IsfCompressPropertyData");
         return default;
     }
 #else
@@ -228,7 +228,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int IsfDecompressPropertyData(byte [] pbCompressed, uint cbCompressed, ref uint pcbOutput, byte [] pbOutput, ref byte pnAlgoByte)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("penimc!IsfDecompressPropertyData");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("penimc!IsfDecompressPropertyData");
         return default;
     }
 #else
@@ -245,7 +245,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int IsfCompressPacketData(CompressorSafeHandle hCompress, int [] pbInput, uint cInCount, ref byte pnAlgoByte, ref uint pcbOutput, byte [] pbOutput)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("penimc!IsfCompressPacketData");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("penimc!IsfCompressPacketData");
         return default;
     }
 #else
@@ -263,7 +263,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static int IsfDecompressPacketData(CompressorSafeHandle hCompress, byte [] pbCompressed, ref uint pcbCompressed, uint cInCount, int [] pbOutput, ref byte pnAlgoData)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("penimc!IsfDecompressPacketData");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("penimc!IsfDecompressPacketData");
         return default;
     }
 #else
@@ -281,7 +281,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static CompressorSafeHandle IsfLoadCompressor(byte [] pbInput, ref uint pcbInput)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("penimc!IsfLoadCompressor");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("penimc!IsfLoadCompressor");
         return default;
     }
 #else
@@ -295,7 +295,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static void IsfReleaseCompressor(IntPtr hCompress)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("penimc!IsfReleaseCompressor");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("penimc!IsfReleaseCompressor");
     }
 #else
     [DllImport(ExternDll.Penimc, CharSet = CharSet.Auto)]
@@ -309,7 +309,7 @@ internal static class UnsafeNativeMethods
     internal static bool GetPenEvent(IntPtr commHandle, IntPtr handleReset, out int evt, out int stylusPointerId,
         out int cPackets, out int cbPacket, out IntPtr pPackets)
     {
-        XplatWin32Trace.LogUnimplemented("penimc!GetPenEvent");
+        VeloraWin32Trace.LogUnimplemented("penimc!GetPenEvent");
         evt = default;
         stylusPointerId = default;
         cPackets = default;
@@ -334,7 +334,7 @@ internal static class UnsafeNativeMethods
     internal static bool GetPenEventMultiple(int cCommHandles, IntPtr[] commHandles, IntPtr handleReset,
         out int iHandle, out int evt, out int stylusPointerId, out int cPackets, out int cbPacket, out IntPtr pPackets)
     {
-        XplatWin32Trace.LogUnimplemented("penimc!GetPenEventMultiple");
+        VeloraWin32Trace.LogUnimplemented("penimc!GetPenEventMultiple");
         iHandle = default;
         evt = default;
         stylusPointerId = default;
@@ -362,7 +362,7 @@ internal static class UnsafeNativeMethods
     internal static bool GetLastSystemEventData(IntPtr commHandle, out int evt, out int modifier, out int key,
         out int x, out int y, out int cursorMode, out int buttonState)
     {
-        XplatWin32Trace.LogUnimplemented("penimc!GetLastSystemEventData");
+        VeloraWin32Trace.LogUnimplemented("penimc!GetLastSystemEventData");
         evt = default;
         modifier = default;
         key = default;
@@ -389,7 +389,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool CreateResetEvent(out IntPtr handle)
     {
-        XplatWin32Trace.LogUnimplemented("penimc!CreateResetEvent");
+        VeloraWin32Trace.LogUnimplemented("penimc!CreateResetEvent");
         handle = default;
         return default;
     }
@@ -402,7 +402,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool DestroyResetEvent(IntPtr handle)
     {
-        XplatWin32Trace.LogUnimplemented("penimc!DestroyResetEvent");
+        VeloraWin32Trace.LogUnimplemented("penimc!DestroyResetEvent");
         return default;
     }
 #else
@@ -414,7 +414,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     internal static bool RaiseResetEvent(IntPtr handle)
     {
-        XplatWin32Trace.LogUnimplemented("penimc!RaiseResetEvent");
+        VeloraWin32Trace.LogUnimplemented("penimc!RaiseResetEvent");
         return default;
     }
 #else
@@ -426,7 +426,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     private static bool LockWispObjectFromGit(uint gitKey)
     {
-        XplatWin32Trace.LogUnimplemented("penimc!LockWispObjectFromGit");
+        VeloraWin32Trace.LogUnimplemented("penimc!LockWispObjectFromGit");
         return default;
     }
 #else
@@ -438,7 +438,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     private static bool UnlockWispObjectFromGit(uint gitKey)
     {
-        XplatWin32Trace.LogUnimplemented("penimc!UnlockWispObjectFromGit");
+        VeloraWin32Trace.LogUnimplemented("penimc!UnlockWispObjectFromGit");
         return default;
     }
 #else
@@ -450,7 +450,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     private static object CoCreateInstance(ref Guid clsid, object punkOuter, int context, ref Guid iid)
     {
-        XplatWin32Trace.LogUnimplemented("ole32!CoCreateInstance");
+        VeloraWin32Trace.LogUnimplemented("ole32!CoCreateInstance");
         return default;
     }
 #else
@@ -469,7 +469,7 @@ internal static class UnsafeNativeMethods
 #if WPF_XPLAT
     private static bool DeactivateActCtx(int flags, IntPtr activationCtxCookie)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!DeactivateActCtx");
+        VeloraWin32Trace.LogUnimplemented("kernel32!DeactivateActCtx");
         return default;
     }
 #else

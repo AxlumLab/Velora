@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Xplat;
+using System.Windows.Media.Velora;
 using Wpf.Platform.Imaging;
 using Wpf.Platform.Rendering;
 using Wpf.Platform.Text;
@@ -37,7 +37,7 @@ public sealed class PathAndCheckBoxRenderingTests
         checkBox.Arrange(new Rect(0, 0, 100, 24));
         checkBox.UpdateLayout();
 
-        XplatVisualRenderer.RenderToDisplayList(checkBox, backend);
+        VeloraVisualRenderer.RenderToDisplayList(checkBox, backend);
         Assert.Contains(builder.InlinePathCalls, p => p.Verbs.Length >= 2);
         // CheckBox checkmark must be rendered via DrawPath, not a solid DrawRect matching the checkmark bounds.
         Assert.DoesNotContain(builder.RectCalls, r =>
@@ -62,7 +62,7 @@ public sealed class PathAndCheckBoxRenderingTests
         border.Arrange(new Rect(0, 0, 80, 40));
         border.UpdateLayout();
 
-        XplatVisualRenderer.RenderToDisplayList(border, backend);
+        VeloraVisualRenderer.RenderToDisplayList(border, backend);
         Assert.True(builder.InlinePathCalls.Count > 0 || builder.RoundedRectCalls.Count > 0);
     }
 

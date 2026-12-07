@@ -15,7 +15,7 @@ namespace MS.Internal.WindowsRuntime
 #if WPF_XPLAT
             internal static int WindowsCreateString(string sourceString, int length, out IntPtr hstring)
             {
-                XplatWin32Trace.LogUnimplemented("apisetwinrtstring!WindowsCreateString");
+                VeloraWin32Trace.LogUnimplemented("apisetwinrtstring!WindowsCreateString");
                 hstring = default;
                 return default;
             }
@@ -29,7 +29,7 @@ namespace MS.Internal.WindowsRuntime
 #if WPF_XPLAT
             internal static int WindowsDeleteString(IntPtr hstring)
             {
-                XplatWin32Trace.LogUnimplemented("apisetwinrtstring!WindowsDeleteString");
+                VeloraWin32Trace.LogUnimplemented("apisetwinrtstring!WindowsDeleteString");
                 return default;
             }
 #else
@@ -40,7 +40,7 @@ namespace MS.Internal.WindowsRuntime
 #if WPF_XPLAT
             internal static int RoGetActivationFactory(IntPtr runtimeClassId, ref Guid iid, out object factory)
             {
-                XplatWin32Trace.LogUnimplemented("apisetwinrt!RoGetActivationFactory");
+                VeloraWin32Trace.LogUnimplemented("apisetwinrt!RoGetActivationFactory");
                 factory = default;
                 return default;
             }
@@ -52,7 +52,7 @@ namespace MS.Internal.WindowsRuntime
 #if WPF_XPLAT
             internal static int RoActivateInstance(IntPtr runtimeClassId, out object instance)
             {
-                XplatWin32Trace.LogUnimplemented("apisetwinrt!RoActivateInstance");
+                VeloraWin32Trace.LogUnimplemented("apisetwinrt!RoActivateInstance");
                 instance = default;
                 return default;
             }

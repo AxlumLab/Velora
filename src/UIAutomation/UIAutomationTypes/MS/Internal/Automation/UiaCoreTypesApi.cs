@@ -36,13 +36,13 @@ internal static class UiaCoreTypesApi
     private static readonly object s_notSupportedValue = new();
     private static readonly object s_mixedAttributeValue = new();
     private static readonly ConcurrentDictionary<Guid, int> s_xplatIds = new();
-    private static int s_nextXplatId = 100000;
+    private static int s_nextVeloraId = 100000;
 #endif
 
     internal static int UiaLookupId(AutomationIdType type, ref Guid guid)
     {
 #if WPF_XPLAT
-        return s_xplatIds.GetOrAdd(guid, _ => Interlocked.Increment(ref s_nextXplatId));
+        return s_xplatIds.GetOrAdd(guid, _ => Interlocked.Increment(ref s_nextVeloraId));
 #else
         return RawUiaLookupId( type, ref guid );
 #endif

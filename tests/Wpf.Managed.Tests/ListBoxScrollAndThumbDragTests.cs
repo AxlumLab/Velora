@@ -40,7 +40,7 @@ public sealed class ListBoxScrollAndThumbDragTests
             for (var i = 0; i < 50; i++)
                 listBox.Items.Add($"Item {i:D2}");
 
-            using var source = new XplatPresentationSource(
+            using var source = new VeloraPresentationSource(
                 new WindowCreateOptions("ListBoxDrag", 220, 120),
                 windowBackend,
                 renderBackend);

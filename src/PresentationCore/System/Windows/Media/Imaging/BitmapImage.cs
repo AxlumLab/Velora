@@ -277,7 +277,7 @@ public sealed partial class BitmapImage : BitmapSource, ISupportInitialize, IUri
                     var imgId = WpfPlatform.Current.Imaging.DecodeFromMemory(
                         encodedBytes,
                         out var info);
-                    XplatImageId = imgId;
+                    VeloraImageId = imgId;
                     _pixelWidth = info.PixelWidth;
                     _pixelHeight = info.PixelHeight;
                     _dpiX = 96.0;

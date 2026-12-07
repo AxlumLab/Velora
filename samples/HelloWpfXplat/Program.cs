@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Xplat;
+using System.Windows.Media.Velora;
 using Wpf.Backend.Impeller;
 using Wpf.Platform;
 using Wpf.Platform.Rendering;
@@ -93,7 +93,7 @@ button.Click += (_, _) =>
 {
     clicks++;
     RefreshStatus();
-    if (PresentationSource.FromVisual(window) is XplatPresentationSource source) source.RequestRedraw();
+    if (PresentationSource.FromVisual(window) is VeloraPresentationSource source) source.RequestRedraw();
 };
 
 includeInputCheck.Checked += (_, _) => RefreshStatus();
@@ -104,7 +104,7 @@ if (args.Contains("--headless-smoke"))
     root.Measure(new Size(592, 352));
     root.Arrange(new Rect(0, 0, 592, 352));
 
-    var dl1 = XplatVisualRenderer.RenderToDisplayList(root, host.Rendering, new ColorF(0.95f, 0.96f, 0.97f, 1f));
+    var dl1 = VeloraVisualRenderer.RenderToDisplayList(root, host.Rendering, new ColorF(0.95f, 0.96f, 0.97f, 1f));
     host.Rendering.DestroyDisplayList(dl1);
 
     // Exercise editable TextBox input + Backspace + multi-line TextBlock offscreen layout/render
@@ -130,10 +130,10 @@ if (args.Contains("--headless-smoke"))
 
     root.Measure(new Size(592, 352));
     root.Arrange(new Rect(0, 0, 592, 352));
-    var dl2 = XplatVisualRenderer.RenderToDisplayList(root, host.Rendering, new ColorF(0.95f, 0.96f, 0.97f, 1f));
+    var dl2 = VeloraVisualRenderer.RenderToDisplayList(root, host.Rendering, new ColorF(0.95f, 0.96f, 0.97f, 1f));
     host.Rendering.DestroyDisplayList(dl2);
 
-    var multiLineLayout = new XplatTextLayout(
+    var multiLineLayout = new VeloraTextLayout(
         titleBlock.Text,
         new Typeface("sans-serif"),
         18.0,

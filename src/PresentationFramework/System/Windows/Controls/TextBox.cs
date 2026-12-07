@@ -409,7 +409,7 @@ public partial class TextBox : TextBoxBase, IAddChild, ITextBoxViewHost
         // Set new selection
         TextSelectionInternal.Select(newStart, newEnd);
 #if WPF_XPLAT
-        if (RenderScope is XplatTextBoxView xplatView)
+        if (RenderScope is VeloraTextBoxView xplatView)
             xplatView.InvalidateVisual();
         else
             InvalidateVisual();
@@ -428,7 +428,7 @@ public partial class TextBox : TextBoxBase, IAddChild, ITextBoxViewHost
     public int GetCharacterIndexFromPoint(Point point, bool snapToText)
     {
 #if WPF_XPLAT
-        return XplatGetCharacterIndexFromPoint(point, snapToText);
+        return VeloraGetCharacterIndexFromPoint(point, snapToText);
 #else
         if (this.RenderScope == null)
         {
@@ -468,7 +468,7 @@ public partial class TextBox : TextBoxBase, IAddChild, ITextBoxViewHost
     public int GetLineIndexFromCharacterIndex(int charIndex)
     {
 #if WPF_XPLAT
-        return XplatGetLineIndexFromCharacterIndex(charIndex);
+        return VeloraGetLineIndexFromCharacterIndex(charIndex);
 #else
         if (this.RenderScope == null)
         {
@@ -583,7 +583,7 @@ public partial class TextBox : TextBoxBase, IAddChild, ITextBoxViewHost
     public Rect GetRectFromCharacterIndex(int charIndex, bool trailingEdge)
     {
 #if WPF_XPLAT
-        return XplatGetRectFromCharacterIndex(charIndex, trailingEdge);
+        return VeloraGetRectFromCharacterIndex(charIndex, trailingEdge);
 #else
         ArgumentOutOfRangeException.ThrowIfNegative(charIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(charIndex, this.TextContainer.SymbolCount);
@@ -697,7 +697,7 @@ public partial class TextBox : TextBoxBase, IAddChild, ITextBoxViewHost
         base.OnPropertyChanged(e);
 
 #if WPF_XPLAT
-        XplatOnPropertyChanged(e);
+        VeloraOnPropertyChanged(e);
 #else
         if (this.RenderScope != null)
         {
@@ -769,7 +769,7 @@ public partial class TextBox : TextBoxBase, IAddChild, ITextBoxViewHost
     internal override FrameworkElement CreateRenderScope()
     {
 #if WPF_XPLAT
-        return XplatCreateRenderScope();
+        return VeloraCreateRenderScope();
 #else
         return new TextBoxView(this);
 #endif
@@ -1296,7 +1296,7 @@ public partial class TextBox : TextBoxBase, IAddChild, ITextBoxViewHost
     private double GetLineHeight()
     {
 #if WPF_XPLAT
-        return GetXplatLayout().LineHeight;
+        return GetVeloraLayout().LineHeight;
 #else
         // change Text height based on line size
         FontFamily fontFamily = (FontFamily)this.GetValue(FontFamilyProperty);

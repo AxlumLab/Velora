@@ -118,7 +118,7 @@ internal class EventProxyWrapper
 #if WPF_XPLAT
     private static int MILCreateEventProxy(ref EventProxyDescriptor pEPD, out SafeMILHandle ppEventProxy)
     {
-        XplatWin32Trace.LogUnimplemented("milcore!MILCreateEventProxy");
+        VeloraWin32Trace.LogUnimplemented("milcore!MILCreateEventProxy");
         ppEventProxy = default;
         return default;
     }

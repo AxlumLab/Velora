@@ -2969,7 +2969,7 @@ internal delegate int GetCellFootnoteInfo(
 #if WPF_XPLAT
     internal static int GetFloaterHandlerInfo(ref FSFLOATERINIT pfsfloaterinit, IntPtr pFloaterObjectInfo)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!GetFloaterHandlerInfo");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!GetFloaterHandlerInfo");
         return default;
     }
 #else
@@ -2983,7 +2983,7 @@ internal delegate int GetCellFootnoteInfo(
 #if WPF_XPLAT
     internal static int GetTableObjHandlerInfo(ref FSTABLEOBJINIT pfstableobjinit, IntPtr pTableObjectInfo)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!GetTableObjHandlerInfo");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!GetTableObjHandlerInfo");
         return default;
     }
 #else
@@ -2998,7 +2998,7 @@ internal delegate int GetCellFootnoteInfo(
     internal static int CreateInstalledObjectsInfo(ref FSIMETHODS fssubtrackparamethods,
         ref FSIMETHODS fssubpageparamethods, out IntPtr pInstalledObjects, out int cInstalledObjects)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!CreateInstalledObjectsInfo");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!CreateInstalledObjectsInfo");
         pInstalledObjects = default;
         cInstalledObjects = default;
         return default;
@@ -3016,7 +3016,7 @@ internal delegate int GetCellFootnoteInfo(
 #if WPF_XPLAT
     internal static int DestroyInstalledObjectsInfo(IntPtr pInstalledObjects)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!DestroyInstalledObjectsInfo");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!DestroyInstalledObjectsInfo");
         return default;
     }
 #else
@@ -3027,7 +3027,7 @@ internal delegate int GetCellFootnoteInfo(
 #if WPF_XPLAT
     internal static int CreateDocContext(ref FSCONTEXTINFO fscontextinfo, out IntPtr pfscontext)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!CreateDocContext");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!CreateDocContext");
         pfscontext = default;
         return default;
     }
@@ -3042,7 +3042,7 @@ internal delegate int GetCellFootnoteInfo(
 #if WPF_XPLAT
     internal static int DestroyDocContext(IntPtr pfscontext)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!DestroyDocContext");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!DestroyDocContext");
         return default;
     }
 #else
@@ -3054,7 +3054,7 @@ internal delegate int GetCellFootnoteInfo(
 #if WPF_XPLAT
     internal static int FsSetDebugFlags(IntPtr pfscontext, uint dwFlags)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!FsSetDebugFlags");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!FsSetDebugFlags");
         return default;
     }
 #else
@@ -3069,7 +3069,7 @@ internal delegate int GetCellFootnoteInfo(
     internal static int FsCreatePageFinite(IntPtr pfscontext, IntPtr pfsBRPageStart, IntPtr fsnmSectStart,
         out FSFMTR pfsfmtrOut, out IntPtr ppfsPageOut, out IntPtr ppfsBRPageOut)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsCreatePageFinite");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsCreatePageFinite");
         pfsfmtrOut = default;
         ppfsPageOut = default;
         ppfsBRPageOut = default;
@@ -3090,7 +3090,7 @@ internal delegate int GetCellFootnoteInfo(
     internal static int FsUpdateFinitePage(IntPtr pfscontext, IntPtr pfspage, IntPtr pfsBRPageStart,
         IntPtr fsnmSectStart, out FSFMTR pfsfmtrOut, out IntPtr ppfsBRPageOut)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsUpdateFinitePage");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsUpdateFinitePage");
         pfsfmtrOut = default;
         ppfsBRPageOut = default;
         return default;
@@ -3110,7 +3110,7 @@ internal delegate int GetCellFootnoteInfo(
     internal static int FsCreatePageBottomless(IntPtr pfscontext, IntPtr fsnmsect, out FSFMTRBL pfsfmtrbl,
         out IntPtr ppfspage)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsCreatePageBottomless");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsCreatePageBottomless");
         pfsfmtrbl = default;
         ppfspage = default;
         return default;
@@ -3128,7 +3128,7 @@ internal delegate int GetCellFootnoteInfo(
     internal static int FsUpdateBottomlessPage(IntPtr pfscontext, IntPtr pfspage, IntPtr fsnmsect,
         out FSFMTRBL pfsfmtrbl)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsUpdateBottomlessPage");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsUpdateBottomlessPage");
         pfsfmtrbl = default;
         return default;
     }
@@ -3144,7 +3144,7 @@ internal delegate int GetCellFootnoteInfo(
 #if WPF_XPLAT
     internal static int FsClearUpdateInfoInPage(IntPtr pfscontext, IntPtr pfspage)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsClearUpdateInfoInPage");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsClearUpdateInfoInPage");
         return default;
     }
 #else
@@ -3157,7 +3157,7 @@ internal delegate int GetCellFootnoteInfo(
 #if WPF_XPLAT
     internal static int FsDestroyPage(IntPtr pfscontext, IntPtr pfspage)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsDestroyPage");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsDestroyPage");
         return default;
     }
 #else
@@ -3171,7 +3171,7 @@ internal delegate int GetCellFootnoteInfo(
 #if WPF_XPLAT
 internal static int FsDuplicatePageBreakRecord(IntPtr pfscontext, IntPtr pfsbreakrecpage, out IntPtr ppfsbreakrecpage)
 {
-MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!FsDuplicatePageBreakRecord");
+MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!FsDuplicatePageBreakRecord");
 ppfsbreakrecpage = default;
 return default;
 }
@@ -3187,7 +3187,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
 #if WPF_XPLAT
     internal static int FsDestroyPageBreakRecord(IntPtr pfscontext, IntPtr pfsbreakrec)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsDestroyPageBreakRecord");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsDestroyPageBreakRecord");
         return default;
     }
 #else
@@ -3208,7 +3208,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
         out IntPtr pSubPage, out IntPtr pBRSubPageOut, out int dvrUsed, out FSBBOX fsBBox, out IntPtr pfsMcsClient,
         out int topSpace)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsCreateSubpageFinite");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsCreateSubpageFinite");
         fsfmtr = default;
         pSubPage = default;
         pBRSubPageOut = default;
@@ -3260,7 +3260,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
         int* rgSpanForHeightArea, int fINterrruptible, out FSFMTRBL pfsfmtr, out IntPtr ppSubPage, out int pdvrUsed,
         out FSBBOX pfsBBox, out IntPtr pfsMcsClient, out int pTopSpace, out int fPageBecomesUninterruptible)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsCreateSubpageBottomless");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsCreateSubpageBottomless");
         pfsfmtr = default;
         ppSubPage = default;
         pdvrUsed = default;
@@ -3307,7 +3307,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
         out int pdvrUsed, out FSBBOX pfsBBox, out IntPtr pfsMcsClient, out int pTopSpace,
         out int fPageBecomesUninterruptible)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsUpdateBottomlessSubpage");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsUpdateBottomlessSubpage");
         pfsfmtr = default;
         pdvrUsed = default;
         pfsBBox = default;
@@ -3349,7 +3349,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
     internal static int FsCompareSubpages(IntPtr pfsContext, IntPtr pfsSubpageOld, IntPtr pfsSubpageNew,
         out FSCOMPRESULT fsCompResult)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsCompareSubpages");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsCompareSubpages");
         fsCompResult = default;
         return default;
     }
@@ -3365,7 +3365,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
 #if WPF_XPLAT
     internal static int FsClearUpdateInfoInSubpage(IntPtr pfscontext, IntPtr pSubpage)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsClearUpdateInfoInSubpage");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsClearUpdateInfoInSubpage");
         return default;
     }
 #else
@@ -3378,7 +3378,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
 #if WPF_XPLAT
     internal static int FsDestroySubpage(IntPtr pfsContext, IntPtr pSubpage)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsDestroySubpage");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsDestroySubpage");
         return default;
     }
 #else
@@ -3392,7 +3392,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
     internal static int FsDuplicateSubpageBreakRecord(IntPtr pfsContext, IntPtr pBreakRecSubPageIn,
         out IntPtr ppBreakRecSubPageOut)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsDuplicateSubpageBreakRecord");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsDuplicateSubpageBreakRecord");
         ppBreakRecSubPageOut = default;
         return default;
     }
@@ -3407,7 +3407,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
 #if WPF_XPLAT
     internal static int FsDestroySubpageBreakRecord(IntPtr pfscontext, IntPtr pfsbreakrec)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsDestroySubpageBreakRecord");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsDestroySubpageBreakRecord");
         return default;
     }
 #else
@@ -3421,7 +3421,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
     internal static int FsGetSubpageColumnBalancingInfo(IntPtr pfsContext, IntPtr pSubpage, out uint fswdir,
         out int lLineNumber, out int lLineHeights, out int lMinimumLineHeight)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsGetSubpageColumnBalancingInfo");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsGetSubpageColumnBalancingInfo");
         fswdir = default;
         lLineNumber = default;
         lLineHeights = default;
@@ -3442,7 +3442,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
 #if WPF_XPLAT
     internal static int FsGetNumberSubpageFootnotes(IntPtr pfsContext, IntPtr pSubpage, out int cFootnotes)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsGetNumberSubpageFootnotes");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsGetNumberSubpageFootnotes");
         cFootnotes = default;
         return default;
     }
@@ -3458,7 +3458,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
     internal static int FsGetSubpageFootnoteInfo(IntPtr pfsContext, IntPtr pSubpage, int cArraySize, int indexStart,
         out uint fswdir, FSFTNINFO* rgFootnoteInfo, out int indexLim)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsGetSubpageFootnoteInfo");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsGetSubpageFootnoteInfo");
         fswdir = default;
         indexLim = default;
         return default;
@@ -3478,7 +3478,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
 #if WPF_XPLAT
     internal static int FsTransferDisplayInfoSubpage(IntPtr pfsContext, IntPtr pSubpageOld, IntPtr pfsSubpageNew)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsTransferDisplayInfoSubpage");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsTransferDisplayInfoSubpage");
         return default;
     }
 #else
@@ -3497,7 +3497,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
         out IntPtr ppfsSubtrack, out IntPtr pfsBRSubtrackOut, out int pdvrUsed, out FSBBOX pfsBBox,
         out IntPtr ppfsMcsClientOut, out FSKCLEAR pfsKClearOut, out int pTopSpace)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsFormatSubtrackFinite");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsFormatSubtrackFinite");
         pfsfmtr = default;
         ppfsSubtrack = default;
         pfsBRSubtrackOut = default;
@@ -3542,7 +3542,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
         int fCanBeInterruptedIn, out FSFMTRBL pfsfmtrbl, out IntPtr ppfsSubtrack, out int pdvrUsed, out FSBBOX pfsBBox,
         out IntPtr ppfsMcsClientOut, out FSKCLEAR pfsKClearOut, out int pTopSpace, out int pfCanBeInterruptedOut)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsFormatSubtrackBottomless");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsFormatSubtrackBottomless");
         pfsfmtrbl = default;
         ppfsSubtrack = default;
         pdvrUsed = default;
@@ -3584,7 +3584,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
         FSKCLEAR fsKClearIn, int fCanBeInterruptedIn, out FSFMTRBL pfsfmtrbl, out int pdvrUsed, out FSBBOX pfsBBox,
         out IntPtr ppfsMcsClientOut, out FSKCLEAR pfsKClearOut, out int pTopSpace, out int pfCanBeInterruptedOut)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsUpdateBottomlessSubtrack");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsUpdateBottomlessSubtrack");
         pfsfmtrbl = default;
         pdvrUsed = default;
         pfsBBox = default;
@@ -3623,7 +3623,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
     internal static int FsSynchronizeBottomlessSubtrack(IntPtr pfsContext, IntPtr pfsSubtrack, IntPtr pfsGeom,
         uint fswdir, int vrShift)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsSynchronizeBottomlessSubtrack");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsSynchronizeBottomlessSubtrack");
         return default;
     }
 #else
@@ -3640,7 +3640,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
     internal static int FsCompareSubtrack(IntPtr pfsContext, IntPtr pfsSubtrackOld, IntPtr pfsSubtrackNew, uint fswdir,
         out FSCOMPRESULT fsCompResult, out int dvrShifted)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsCompareSubtrack");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsCompareSubtrack");
         fsCompResult = default;
         dvrShifted = default;
         return default;
@@ -3659,7 +3659,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
 #if WPF_XPLAT
     internal static int FsClearUpdateInfoInSubtrack(IntPtr pfsContext, IntPtr pfsSubtrack)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsClearUpdateInfoInSubtrack");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsClearUpdateInfoInSubtrack");
         return default;
     }
 #else
@@ -3672,7 +3672,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
 #if WPF_XPLAT
     internal static int FsDestroySubtrack(IntPtr pfsContext, IntPtr pfsSubtrack)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsDestroySubtrack");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsDestroySubtrack");
         return default;
     }
 #else
@@ -3686,7 +3686,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
     internal static int FsDuplicateSubtrackBreakRecord(IntPtr pfsContext, IntPtr pfsBRSubtrackIn,
         out IntPtr ppfsBRSubtrackOut)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsDuplicateSubtrackBreakRecord");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsDuplicateSubtrackBreakRecord");
         ppfsBRSubtrackOut = default;
         return default;
     }
@@ -3701,7 +3701,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
 #if WPF_XPLAT
     internal static int FsDestroySubtrackBreakRecord(IntPtr pfscontext, IntPtr pfsbreakrec)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsDestroySubtrackBreakRecord");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsDestroySubtrackBreakRecord");
         return default;
     }
 #else
@@ -3715,7 +3715,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
     internal static int FsGetSubtrackColumnBalancingInfo(IntPtr pfscontext, IntPtr pfsSubtrack, uint fswdir,
         out int lLineNumber, out int lLineHeights, out int lMinimumLineHeight)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsGetSubtrackColumnBalancingInfo");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsGetSubtrackColumnBalancingInfo");
         lLineNumber = default;
         lLineHeights = default;
         lMinimumLineHeight = default;
@@ -3735,7 +3735,7 @@ out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
 #if WPF_XPLAT
     internal static int FsGetNumberSubtrackFootnotes(IntPtr pfscontext, IntPtr pfsSubtrack, out int cFootnotes)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsGetNumberSubtrackFootnotes");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsGetNumberSubtrackFootnotes");
         cFootnotes = default;
         return default;
     }
@@ -3776,7 +3776,7 @@ FSERR FSAPI FsShiftSubtrackVertical(
 #if WPF_XPLAT
     internal static int FsTransferDisplayInfoSubtrack(IntPtr pfscontext, IntPtr pfsSubtrackOld, IntPtr pfsSubtrackNew)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsTransferDisplayInfoSubtrack");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsTransferDisplayInfoSubtrack");
         return default;
     }
 #else
@@ -3791,7 +3791,7 @@ FSERR FSAPI FsShiftSubtrackVertical(
     internal static int FsQueryFloaterDetails(IntPtr pfsContext, IntPtr pfsfloater,
         out FSFLOATERDETAILS fsfloaterdetails)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryFloaterDetails");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryFloaterDetails");
         fsfloaterdetails = default;
         return default;
     }
@@ -3824,7 +3824,7 @@ FSERR FSAPI FsReleaseGeometry(
 #if WPF_XPLAT
 internal static int FsRegisterFloatObstacle(IntPtr pfsContext, IntPtr pfsGeom, uint fswdir, ref FSFLTOBSTINFO pfsFloaterObstInfo)
 {
-MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!FsRegisterFloatObstacle");
+MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!FsRegisterFloatObstacle");
 return default;
 }
 #else
@@ -3840,7 +3840,7 @@ ref FSFLTOBSTINFO pfsFloaterObstInfo);// IN:  float obstacle info
 #if WPF_XPLAT
 internal static int FsGetMaxNumberEmptySpaces(IntPtr pfsContext, IntPtr pGeom, uint fswdir, out int pMaxNumberEmptySpaces)
 {
-MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!FsGetMaxNumberEmptySpaces");
+MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!FsGetMaxNumberEmptySpaces");
 pMaxNumberEmptySpaces = default;
 return default;
 }
@@ -3856,7 +3856,7 @@ out int pMaxNumberEmptySpaces);     // OUT: maximum number of possible EmptySpac
 #if WPF_XPLAT
 internal static unsafe int FsGetEmptySpaces(IntPtr pfsContext, IntPtr pGeom, uint fswdir, ref FSRECT pfsRectToFill, int dvrMinHeight, int fIgnoreTightWrap, int lArraySize, out int pfFound, out int pdvrHardBottom, out int pdvrHardBottomForOverhang, out int pdvrSoftBottom, FSEMPTYSPACE* rgEmptySpace, out int plActualArraySize, out int pfClearLeft, out int pfClearRight, out int pfSuppressAutoclear)
 {
-MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!FsGetEmptySpaces");
+MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!FsGetEmptySpaces");
 pfFound = default;
 pdvrHardBottom = default;
 pdvrHardBottomForOverhang = default;
@@ -3892,7 +3892,7 @@ out int pfSuppressAutoclear);       // OUT: suppress autoclear?
 #if WPF_XPLAT
 internal static int FsGetNextTick(IntPtr pfsContext, IntPtr pGeom, uint fswdir, int vrCurrent, out int pfFound, out int pvrNext)
 {
-MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!FsGetNextTick");
+MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!FsGetNextTick");
 pfFound = default;
 pvrNext = default;
 return default;
@@ -3946,7 +3946,7 @@ FSERR FSAPI FsGetIntervals(
 #if WPF_XPLAT
     internal static int FsQueryPageDetails(IntPtr pfsContext, IntPtr pPage, out FSPAGEDETAILS pPageDetails)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryPageDetails");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryPageDetails");
         pPageDetails = default;
         return default;
     }
@@ -3983,7 +3983,7 @@ FSERR FSAPI FsQueryFootnoteColumnTrackList(
     internal static int FsQueryPageSectionList(IntPtr pfsContext, IntPtr pPage, int cArraySize,
         FSSECTIONDESCRIPTION* rgSectionDescription, out int cActualSize)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryPageSectionList");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryPageSectionList");
         cActualSize = default;
         return default;
     }
@@ -4000,7 +4000,7 @@ FSERR FSAPI FsQueryFootnoteColumnTrackList(
 #if WPF_XPLAT
     internal static int FsQuerySectionDetails(IntPtr pfsContext, IntPtr pSection, out FSSECTIONDETAILS pSectionDetails)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQuerySectionDetails");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQuerySectionDetails");
         pSectionDetails = default;
         return default;
     }
@@ -4016,7 +4016,7 @@ FSERR FSAPI FsQueryFootnoteColumnTrackList(
     internal static int FsQuerySectionBasicColumnList(IntPtr pfsContext, IntPtr pSection, int cArraySize,
         FSTRACKDESCRIPTION* rgColumnDescription, out int cActualSize)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQuerySectionBasicColumnList");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQuerySectionBasicColumnList");
         cActualSize = default;
         return default;
     }
@@ -4033,7 +4033,7 @@ FSERR FSAPI FsQueryFootnoteColumnTrackList(
 #if WPF_XPLAT
     internal static unsafe int FsQuerySegmentDefinedColumnSpanAreaList(IntPtr pfsContext, IntPtr pSection, int cArraySize, FSTRACKDESCRIPTION* rgColumnDescription, out int cActualSize)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!FsQuerySegmentDefinedColumnSpanAreaList");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!FsQuerySegmentDefinedColumnSpanAreaList");
         cActualSize = default;
         return default;
     }
@@ -4050,7 +4050,7 @@ FSERR FSAPI FsQueryFootnoteColumnTrackList(
 #if WPF_XPLAT
     internal static unsafe int FsQueryHeightDefinedColumnSpanAreaList(IntPtr pfsContext, IntPtr pSection, int cArraySize, FSTRACKDESCRIPTION* rgColumnDescription, out int cActualSize)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryHeightDefinedColumnSpanAreaList");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryHeightDefinedColumnSpanAreaList");
         cActualSize = default;
         return default;
     }
@@ -4099,7 +4099,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
 #if WPF_XPLAT
     internal static int FsQueryTrackDetails(IntPtr pfsContext, IntPtr pTrack, out FSTRACKDETAILS pTrackDetails)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryTrackDetails");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryTrackDetails");
         pTrackDetails = default;
         return default;
     }
@@ -4115,7 +4115,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsQueryTrackParaList(IntPtr pfsContext, IntPtr pTrack, int cParas,
         FSPARADESCRIPTION* rgParaDesc, out int cParaDesc)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryTrackParaList");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryTrackParaList");
         cParaDesc = default;
         return default;
     }
@@ -4132,7 +4132,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
 #if WPF_XPLAT
     internal static int FsQuerySubpageDetails(IntPtr pfsContext, IntPtr pSubPage, out FSSUBPAGEDETAILS pSubPageDetails)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQuerySubpageDetails");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQuerySubpageDetails");
         pSubPageDetails = default;
         return default;
     }
@@ -4148,7 +4148,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsQuerySubpageBasicColumnList(IntPtr pfsContext, IntPtr pSubPage, int cArraySize,
         FSTRACKDESCRIPTION* rgColumnDescription, out int cActualSize)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQuerySubpageBasicColumnList");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQuerySubpageBasicColumnList");
         cActualSize = default;
         return default;
     }
@@ -4166,7 +4166,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
 #if WPF_XPLAT
     internal static unsafe int FsQuerySubpageSegmentDefinedColumnSpanAreaList(IntPtr pfsContext, IntPtr pSubPage, int cArraySize, FSTRACKDESCRIPTION* rgColumnDescription, out int cActualSize)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!FsQuerySubpageSegmentDefinedColumnSpanAreaList");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!FsQuerySubpageSegmentDefinedColumnSpanAreaList");
         cActualSize = default;
         return default;
     }
@@ -4183,7 +4183,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
 #if WPF_XPLAT
     internal static unsafe int FsQuerySubpageHeightDefinedColumnSpanAreaList(IntPtr pfsContext, IntPtr pSubPage, int cArraySize, FSTRACKDESCRIPTION* rgColumnDescription, out int cActualSize)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!FsQuerySubpageHeightDefinedColumnSpanAreaList");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!FsQuerySubpageHeightDefinedColumnSpanAreaList");
         cActualSize = default;
         return default;
     }
@@ -4202,7 +4202,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsQuerySubtrackDetails(IntPtr pfsContext, IntPtr pSubTrack,
         out FSSUBTRACKDETAILS pSubTrackDetails)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQuerySubtrackDetails");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQuerySubtrackDetails");
         pSubTrackDetails = default;
         return default;
     }
@@ -4218,7 +4218,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsQuerySubtrackParaList(IntPtr pfsContext, IntPtr pSubTrack, int cParas,
         FSPARADESCRIPTION* rgParaDesc, out int cParaDesc)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQuerySubtrackParaList");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQuerySubtrackParaList");
         cParaDesc = default;
         return default;
     }
@@ -4235,7 +4235,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
 #if WPF_XPLAT
     internal static int FsQueryTextDetails(IntPtr pfsContext, IntPtr pPara, out FSTEXTDETAILS pTextDetails)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryTextDetails");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryTextDetails");
         pTextDetails = default;
         return default;
     }
@@ -4251,7 +4251,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsQueryLineListSingle(IntPtr pfsContext, IntPtr pPara, int cLines,
         FSLINEDESCRIPTIONSINGLE* rgLineDesc, out int cLineDesc)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryLineListSingle");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryLineListSingle");
         cLineDesc = default;
         return default;
     }
@@ -4269,7 +4269,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsQueryLineListComposite(IntPtr pfsContext, IntPtr pPara, int cElements,
         FSLINEDESCRIPTIONCOMPOSITE* rgLineDescription, out int cLineElements)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryLineListComposite");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryLineListComposite");
         cLineElements = default;
         return default;
     }
@@ -4287,7 +4287,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsQueryLineCompositeElementList(IntPtr pfsContext, IntPtr pLine, int cElements,
         FSLINEELEMENT* rgLineElement, out int cLineElements)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryLineCompositeElementList");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryLineCompositeElementList");
         cLineElements = default;
         return default;
     }
@@ -4304,7 +4304,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
 #if WPF_XPLAT
     internal static unsafe int FsQueryDcpLineVariantsFromCachedTextPara(IntPtr pfsContext, IntPtr pPara, int cLines, int* rgDcp, out int cLineActual)
     {
-        MS.Win32.XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryDcpLineVariantsFromCachedTextPara");
+        MS.Win32.VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryDcpLineVariantsFromCachedTextPara");
         cLineActual = default;
         return default;
     }
@@ -4323,7 +4323,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsQueryAttachedObjectList(IntPtr pfsContext, IntPtr pPara, int cAttachedObject,
         FSATTACHEDOBJECTDESCRIPTION* rgAttachedObjects, out int cAttachedObjectDesc)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryAttachedObjectList");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryAttachedObjectList");
         cAttachedObjectDesc = default;
         return default;
     }
@@ -4340,7 +4340,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
 #if WPF_XPLAT
     internal static int FsQueryFigureObjectDetails(IntPtr pfsContext, IntPtr pPara, out FSFIGUREDETAILS fsFigureDetails)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryFigureObjectDetails");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryFigureObjectDetails");
         fsFigureDetails = default;
         return default;
     }
@@ -4359,7 +4359,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsQueryTableObjDetails(IntPtr pfscontext, IntPtr pfstableobj,
         out FSTABLEOBJDETAILS pfstableobjdetails)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryTableObjDetails");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryTableObjDetails");
         pfstableobjdetails = default;
         return default;
     }
@@ -4377,7 +4377,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsQueryTableObjTableProperDetails(IntPtr pfscontext, IntPtr pfstableProper,
         out FSTABLEDETAILS pfstabledetailsProper)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryTableObjTableProperDetails");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryTableObjTableProperDetails");
         pfstabledetailsProper = default;
         return default;
     }
@@ -4393,7 +4393,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsQueryTableObjRowList(IntPtr pfscontext, IntPtr pfstableProper, int cRows,
         FSTABLEROWDESCRIPTION* rgtablerowdescr, out int pcRowsActual)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryTableObjRowList");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryTableObjRowList");
         pcRowsActual = default;
         return default;
     }
@@ -4411,7 +4411,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsQueryTableObjRowDetails(IntPtr pfscontext, IntPtr pfstablerow,
         out FSTABLEROWDETAILS ptableorowdetails)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryTableObjRowDetails");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryTableObjRowDetails");
         ptableorowdetails = default;
         return default;
     }
@@ -4427,7 +4427,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsQueryTableObjCellList(IntPtr pfscontext, IntPtr pfstablerow, int cCells, FSKUPDATE* rgfskupd,
         IntPtr* rgpfscell, FSTABLEKCELLMERGE* rgkcellmerge, out int pcCellsActual)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsQueryTableObjCellList");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsQueryTableObjCellList");
         pcCellsActual = default;
         return default;
     }
@@ -4472,7 +4472,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsTransformRectangle(uint fswdirIn, ref FSRECT rectPage, ref FSRECT rectTransform,
         uint fswdirOut, out FSRECT rectOut)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsTransformRectangle");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsTransformRectangle");
         rectOut = default;
         return default;
     }
@@ -4490,7 +4490,7 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
     internal static int FsTransformBbox(uint fswdirIn, ref FSRECT rectPage, ref FSBBOX bboxTransform, uint fswdirOut,
         out FSBBOX bboxOut)
     {
-        XplatWin32Trace.LogUnimplemented("presentationnative!FsTransformBbox");
+        VeloraWin32Trace.LogUnimplemented("presentationnative!FsTransformBbox");
         bboxOut = default;
         return default;
     }

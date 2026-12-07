@@ -315,7 +315,7 @@ public class GlyphTypeface : ITypefaceMetrics, ISupportInitialize
             if (_font == null)
             {
                 var em = DesignEmHeight;
-                return (double)(XplatFontMetrics.Ascent + XplatFontMetrics.Descent) / em;
+                return (double)(VeloraFontMetrics.Ascent + VeloraFontMetrics.Descent) / em;
             }
 #endif
             return (double)(_font.Metrics.Ascent + _font.Metrics.Descent) / _font.Metrics.DesignUnitsPerEm;
@@ -331,7 +331,7 @@ public class GlyphTypeface : ITypefaceMetrics, ISupportInitialize
             if (_font == null)
             {
                 var em = DesignEmHeight;
-                return (double)XplatFontMetrics.Ascent / em;
+                return (double)VeloraFontMetrics.Ascent / em;
             }
 #endif
             return (double)_font.Metrics.Ascent / _font.Metrics.DesignUnitsPerEm;
@@ -344,7 +344,7 @@ public class GlyphTypeface : ITypefaceMetrics, ISupportInitialize
         {
             CheckInitialized(); // This can only be called on fully initialized GlyphTypeface
 #if WPF_XPLAT
-            if (_font == null) return (double)XplatFontMetrics.CapHeight / DesignEmHeight;
+            if (_font == null) return (double)VeloraFontMetrics.CapHeight / DesignEmHeight;
 #endif
             return (double)_font.Metrics.CapHeight / _font.Metrics.DesignUnitsPerEm;
         }
@@ -356,7 +356,7 @@ public class GlyphTypeface : ITypefaceMetrics, ISupportInitialize
         {
             CheckInitialized(); // This can only be called on fully initialized GlyphTypeface
 #if WPF_XPLAT
-            if (_font == null) return (double)XplatFontMetrics.XHeight / DesignEmHeight;
+            if (_font == null) return (double)VeloraFontMetrics.XHeight / DesignEmHeight;
 #endif
             return (double)_font.Metrics.XHeight / _font.Metrics.DesignUnitsPerEm;
         }
@@ -534,7 +534,7 @@ public class GlyphTypeface : ITypefaceMetrics, ISupportInitialize
         {
             CheckInitialized(); // This can only be called on fully initialized GlyphTypeface
 #if WPF_XPLAT
-            if (_font == null) return XplatFontMetrics.UnitsPerEm > 0 ? XplatFontMetrics.UnitsPerEm : (ushort)1000;
+            if (_font == null) return VeloraFontMetrics.UnitsPerEm > 0 ? VeloraFontMetrics.UnitsPerEm : (ushort)1000;
 #endif
             return _font.Metrics.DesignUnitsPerEm;
         }
@@ -776,7 +776,7 @@ public class GlyphTypeface : ITypefaceMetrics, ISupportInitialize
         bool isSideways)
     {
 #if WPF_XPLAT
-        if (_font == null) return CreateXplatGlyphMetrics();
+        if (_font == null) return CreateVeloraGlyphMetrics();
 #endif
         GlyphMetrics glyphMetrics;
 
@@ -812,7 +812,7 @@ public class GlyphTypeface : ITypefaceMetrics, ISupportInitialize
 #if WPF_XPLAT
         if (_font == null)
         {
-            var fallback = CreateXplatGlyphMetrics();
+            var fallback = CreateVeloraGlyphMetrics();
             for (var i = 0; i < characterCount; i++) pGlyphMetrics[i] = fallback;
             return;
         }
@@ -1208,11 +1208,11 @@ public class GlyphTypeface : ITypefaceMetrics, ISupportInitialize
     }
 
 #if WPF_XPLAT
-    private GlyphMetrics CreateXplatGlyphMetrics()
+    private GlyphMetrics CreateVeloraGlyphMetrics()
     {
-        var em = XplatFontMetrics.UnitsPerEm > 0 ? XplatFontMetrics.UnitsPerEm : (ushort)1000;
-        var ascent = XplatFontMetrics.Ascent > 0 ? XplatFontMetrics.Ascent : em * 0.8f;
-        var descent = XplatFontMetrics.Descent >= 0 ? XplatFontMetrics.Descent : em * 0.2f;
+        var em = VeloraFontMetrics.UnitsPerEm > 0 ? VeloraFontMetrics.UnitsPerEm : (ushort)1000;
+        var ascent = VeloraFontMetrics.Ascent > 0 ? VeloraFontMetrics.Ascent : em * 0.8f;
+        var descent = VeloraFontMetrics.Descent >= 0 ? VeloraFontMetrics.Descent : em * 0.2f;
         return new GlyphMetrics
         {
             LeftSideBearing = 0,
@@ -1454,8 +1454,8 @@ public class GlyphTypeface : ITypefaceMetrics, ISupportInitialize
     }
 
 #if WPF_XPLAT
-    internal FontFaceId XplatFontFaceId { get; }
-    internal FontMetrics XplatFontMetrics { get; }
+    internal FontFaceId VeloraFontFaceId { get; }
+    internal FontMetrics VeloraFontMetrics { get; }
 
     internal GlyphTypeface(
         FontFaceId fontFaceId,
@@ -1463,8 +1463,8 @@ public class GlyphTypeface : ITypefaceMetrics, ISupportInitialize
         Uri typefaceSource = null,
         StyleSimulations styleSimulations = StyleSimulations.None)
     {
-        XplatFontFaceId = fontFaceId;
-        XplatFontMetrics = metrics;
+        VeloraFontFaceId = fontFaceId;
+        VeloraFontMetrics = metrics;
         _originalUri = typefaceSource ?? new Uri("xplat://font");
         _styleSimulations = styleSimulations;
         _initializationState = InitializationState.IsInitialized;

@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Ribbon;
 using System.Windows.Media;
-using System.Windows.Media.Xplat;
+using System.Windows.Media.Velora;
 using Wpf.Platform.Imaging;
 using Wpf.Platform.Rendering;
 using Wpf.Platform.Text;
@@ -64,7 +64,7 @@ public sealed class RibbonTests
         Assert.True(ribbon.DesiredSize.Height > 0);
 
         var backend = new RecordingRenderBackend();
-        var dl = XplatVisualRenderer.RenderToDisplayList(root, backend, new ColorF(1f, 1f, 1f, 1f));
+        var dl = VeloraVisualRenderer.RenderToDisplayList(root, backend, new ColorF(1f, 1f, 1f, 1f));
         Assert.NotEqual(default, dl);
         Assert.True(backend.TotalDrawCommands > 1, $"Expected > 1 draw commands from Ribbon hierarchy, got {backend.TotalDrawCommands}");
     }

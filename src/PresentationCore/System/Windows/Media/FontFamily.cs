@@ -121,10 +121,10 @@ public class FontFamily
         {
 #if WPF_XPLAT
             var gt = new Typeface(this, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal)
-                .XplatResolveGlyphTypeface();
-            if (gt != null && gt.XplatFontMetrics.UnitsPerEm > 0)
+                .VeloraResolveGlyphTypeface();
+            if (gt != null && gt.VeloraFontMetrics.UnitsPerEm > 0)
             {
-                var fm = gt.XplatFontMetrics;
+                var fm = gt.VeloraFontMetrics;
                 var total = (Math.Abs(fm.Ascent) + Math.Abs(fm.Descent) + Math.Max(0, fm.LineGap)) /
                             (double)fm.UnitsPerEm;
                 if (total > 0) return total;

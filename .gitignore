@@ -12,7 +12,8 @@ backend/crates/*/target/
 
 # Docs / Reference / Tooling
 docs/tasks/
-reference/
+reference/*
+!reference/native-reference/
 references/
 .codegraph/
 

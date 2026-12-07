@@ -15,7 +15,7 @@ internal sealed class Win32MouseDevice : MouseDevice
     internal override MouseButtonState GetButtonStateFromSystem(MouseButton mouseButton)
     {
 #if WPF_XPLAT
-        return IsActive ? GetXplatButtonState(mouseButton) : MouseButtonState.Released;
+        return IsActive ? GetVeloraButtonState(mouseButton) : MouseButtonState.Released;
 #else
         MouseButtonState mouseButtonState = MouseButtonState.Released;
 

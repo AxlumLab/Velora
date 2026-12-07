@@ -159,7 +159,7 @@ internal class NaturalLanguageHyphenator : TextLexicalService, IDisposable
 #if WPF_XPLAT
         internal static IntPtr NlCreateHyphenator()
         {
-            XplatWin32Trace.LogUnimplemented("presentationnative!NlCreateHyphenator");
+            VeloraWin32Trace.LogUnimplemented("presentationnative!NlCreateHyphenator");
             return default;
         }
 #else
@@ -170,7 +170,7 @@ internal class NaturalLanguageHyphenator : TextLexicalService, IDisposable
 #if WPF_XPLAT
         internal static void NlDestroyHyphenator(ref IntPtr hyphenator)
         {
-            XplatWin32Trace.LogUnimplemented("presentationnative!NlDestroyHyphenator");
+            VeloraWin32Trace.LogUnimplemented("presentationnative!NlDestroyHyphenator");
         }
 #else
         [DllImport(DllImport.PresentationNative, PreserveSig = true)]
@@ -181,7 +181,7 @@ internal class NaturalLanguageHyphenator : TextLexicalService, IDisposable
         internal static void NlHyphenate(IntPtr hyphenator, char[] inputText, int textLength, int localeID,
             byte[] hyphenBreaks, int numPositions)
         {
-            XplatWin32Trace.LogUnimplemented("presentationnative!NlHyphenate");
+            VeloraWin32Trace.LogUnimplemented("presentationnative!NlHyphenate");
         }
 #else
         [DllImport(DllImport.PresentationNative, PreserveSig = false)]

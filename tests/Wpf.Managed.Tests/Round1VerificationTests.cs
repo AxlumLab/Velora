@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Xplat;
+using System.Windows.Media.Velora;
 using Wpf.Platform;
 using Wpf.Platform.Clipboard;
 using Wpf.Platform.Dispatching;
@@ -54,7 +54,7 @@ public sealed class Round1VerificationTests
             dc.DrawGeometry(Brushes.Red, null, evenOddPath);
         }
 
-        XplatVisualRenderer.RenderToDisplayList(dv, renderBackend);
+        VeloraVisualRenderer.RenderToDisplayList(dv, renderBackend);
 
         Assert.Empty(builder.RectCalls);
         Assert.Equal(2, builder.InlinePathCalls.Count);
@@ -82,7 +82,7 @@ public sealed class Round1VerificationTests
             Canvas.SetTop(checkBox, 40);
             canvas.Children.Add(checkBox);
 
-            using var source = new XplatPresentationSource(
+            using var source = new VeloraPresentationSource(
                 new WindowCreateOptions("HiDPI", 400, 300),
                 windowBackend,
                 renderBackend);
@@ -124,7 +124,7 @@ public sealed class Round1VerificationTests
             var border = new Border { Width = 400, Height = 300, Background = Brushes.White };
             border.MouseWheel += (_, e) => deltas.Add(e.Delta);
 
-            using var source = new XplatPresentationSource(
+            using var source = new VeloraPresentationSource(
                 new WindowCreateOptions("Wheel", 400, 300),
                 windowBackend,
                 renderBackend);

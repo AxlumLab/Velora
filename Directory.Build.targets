@@ -161,4 +161,41 @@
               DestinationFiles="$(OutDir)$(_VeloraWin32ShimLibName)"
               SkipUnchangedFiles="true"/>
     </Target>
+    <Target Name="ExcludeVeloraBuildContracts" BeforeTargets="CoreCompile">
+        <ItemGroup>
+            <ReferencePathWithRefAssemblies Remove="@(ReferencePathWithRefAssemblies)"
+                Condition="'%(Filename)' == '$(AssemblyName)' and $([System.String]::Copy('%(Identity)').Contains('/BuildContracts/'))"/>
+            <ReferencePath Remove="@(ReferencePath)"
+                Condition="'%(Filename)' == '$(AssemblyName)' and $([System.String]::Copy('%(Identity)').Contains('/BuildContracts/'))"/>
+            <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)"
+                Condition="$([System.String]::Copy('%(Identity)').Contains('/BuildContracts/')) and '%(Filename)' != 'PresentationUI'"/>
+        </ItemGroup>
+    </Target>
+    <Target Name="UseVeloraPresentationUIImplementation" AfterTargets="ResolveReferences"
+            Condition="'$(MSBuildProjectName)' != 'PresentationUI' and !$([System.String]::Copy('$(MSBuildProjectDirectory)').Contains('/BuildContracts/'))">
+        <ItemGroup>
+            <_VeloraPresentationUIReference Include="@(ReferencePath)"
+                Condition="'%(Filename)' == 'PresentationUI'" />
+            <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)"
+                Condition="'%(Filename)' == 'PresentationUI' and $([System.String]::Copy('%(Identity)').Contains('/BuildContracts/'))" />
+            <ReferenceCopyLocalPaths Include="$(MSBuildThisFileDirectory)src/PresentationUI/bin/$(Configuration)/net10.0/PresentationUI.dll"
+                Condition="'@(_VeloraPresentationUIReference)' != '' and Exists('$(MSBuildThisFileDirectory)src/PresentationUI/bin/$(Configuration)/net10.0/PresentationUI.dll')">
+                <Private>true</Private>
+                <CopyLocal>true</CopyLocal>
+            </ReferenceCopyLocalPaths>
+        </ItemGroup>
+    </Target>
+    <Target Name="ResolveVeloraPresentationUIRuntime" BeforeTargets="ResolveAssemblyReferences"
+            DependsOnTargets="ResolveProjectReferences"
+            Condition="'$(MSBuildProjectName)' != 'PresentationUI' and !$([System.String]::Copy('$(MSBuildProjectDirectory)').Contains('/BuildContracts/'))">
+        <ItemGroup>
+            <_VeloraFrameworkReference Include="@(_ResolvedProjectReferencePaths)"
+                Condition="'%(Filename)' == 'PresentationFramework'"/>
+            <Reference Include="PresentationUI"
+                Condition="'@(_VeloraFrameworkReference)' != '' and Exists('$(MSBuildThisFileDirectory)src/PresentationUI/bin/$(Configuration)/net10.0/PresentationUI.dll')">
+                <HintPath>$(MSBuildThisFileDirectory)src/PresentationUI/bin/$(Configuration)/net10.0/PresentationUI.dll</HintPath>
+                <Private>true</Private>
+            </Reference>
+        </ItemGroup>
+    </Target>
 </Project>

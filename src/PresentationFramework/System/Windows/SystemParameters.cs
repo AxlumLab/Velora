@@ -4804,9 +4804,9 @@ public static partial class SystemParameters
 #if WPF_XPLAT
     static SystemParameters()
     {
-        InitializeXplatDefaults();
+        InitializeVeloraDefaults();
     }
 
-    static partial void InitializeXplatDefaults();
+    static partial void InitializeVeloraDefaults();
 #endif
 }

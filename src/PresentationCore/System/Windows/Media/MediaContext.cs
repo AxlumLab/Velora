@@ -1828,12 +1828,12 @@ internal partial class MediaContext : DispatcherObject, IDisposable, IClock
     {
         PostRender();
 #if WPF_XPLAT
-        XplatAnimationInvalidated?.Invoke();
+        VeloraAnimationInvalidated?.Invoke();
 #endif
     }
 
 #if WPF_XPLAT
-    internal static event Action? XplatAnimationInvalidated;
+    internal static event Action? VeloraAnimationInvalidated;
 
     private bool _xplatTicking;
 
@@ -1842,7 +1842,7 @@ internal partial class MediaContext : DispatcherObject, IDisposable, IClock
     /// (where MIL/UCE Channel is null so RenderMessageHandlerCore does not run).
     /// Returns the delay in milliseconds until the next animation tick, or null if idle.
     /// </summary>
-    internal int? XplatTickAnimations()
+    internal int? VeloraTickAnimations()
     {
         if (_isDisposed || _xplatTicking || TimeManager == null) return null;
 

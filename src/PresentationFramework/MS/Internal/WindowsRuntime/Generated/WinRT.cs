@@ -31,7 +31,7 @@ internal unsafe class Platform
 #if WPF_XPLAT
     public static int CoDecrementMTAUsage(IntPtr cookie)
     {
-        XplatWin32Trace.LogUnimplemented("api-ms-win-core-com-l1-1-0!CoDecrementMTAUsage");
+        VeloraWin32Trace.LogUnimplemented("api-ms-win-core-com-l1-1-0!CoDecrementMTAUsage");
         return default;
     }
 #else
@@ -42,7 +42,7 @@ internal unsafe class Platform
 #if WPF_XPLAT
     public static int CoIncrementMTAUsage(IntPtr* cookie)
     {
-        XplatWin32Trace.LogUnimplemented("api-ms-win-core-com-l1-1-0!CoIncrementMTAUsage");
+        VeloraWin32Trace.LogUnimplemented("api-ms-win-core-com-l1-1-0!CoIncrementMTAUsage");
         return default;
     }
 #else
@@ -53,7 +53,7 @@ internal unsafe class Platform
 #if WPF_XPLAT
     public static bool FreeLibrary(IntPtr moduleHandle)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!FreeLibrary");
+        VeloraWin32Trace.LogUnimplemented("kernel32!FreeLibrary");
         return default;
     }
 #else
@@ -65,7 +65,7 @@ internal unsafe class Platform
 #if WPF_XPLAT
     public static IntPtr GetProcAddress(IntPtr moduleHandle, string functionName)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!GetProcAddress");
+        VeloraWin32Trace.LogUnimplemented("kernel32!GetProcAddress");
         return default;
     }
 #else
@@ -83,7 +83,7 @@ internal unsafe class Platform
 #if WPF_XPLAT
     public static IntPtr LoadLibraryExW(string fileName, IntPtr fileHandle, uint flags)
     {
-        XplatWin32Trace.LogUnimplemented("kernel32!LoadLibraryExW");
+        VeloraWin32Trace.LogUnimplemented("kernel32!LoadLibraryExW");
         return default;
     }
 #else
@@ -94,7 +94,7 @@ internal unsafe class Platform
 #if WPF_XPLAT
     public static int RoGetActivationFactory(IntPtr runtimeClassId, ref Guid iid, IntPtr* factory)
     {
-        XplatWin32Trace.LogUnimplemented("api-ms-win-core-winrt-l1-1-0!RoGetActivationFactory");
+        VeloraWin32Trace.LogUnimplemented("api-ms-win-core-winrt-l1-1-0!RoGetActivationFactory");
         return default;
     }
 #else
@@ -105,7 +105,7 @@ internal unsafe class Platform
 #if WPF_XPLAT
     public static int WindowsCreateString(string sourceString, int length, IntPtr* hstring)
     {
-        XplatWin32Trace.LogUnimplemented("api-ms-win-core-winrt-string-l1-1-0!WindowsCreateString");
+        VeloraWin32Trace.LogUnimplemented("api-ms-win-core-winrt-string-l1-1-0!WindowsCreateString");
         return default;
     }
 #else
@@ -119,7 +119,7 @@ internal unsafe class Platform
     public static int WindowsCreateStringReference(char* sourceString, int length, IntPtr* hstring_header,
         IntPtr* hstring)
     {
-        XplatWin32Trace.LogUnimplemented("api-ms-win-core-winrt-string-l1-1-0!WindowsCreateStringReference");
+        VeloraWin32Trace.LogUnimplemented("api-ms-win-core-winrt-string-l1-1-0!WindowsCreateStringReference");
         return default;
     }
 #else
@@ -133,7 +133,7 @@ internal unsafe class Platform
 #if WPF_XPLAT
     public static int WindowsDeleteString(IntPtr hstring)
     {
-        XplatWin32Trace.LogUnimplemented("api-ms-win-core-winrt-string-l1-1-0!WindowsDeleteString");
+        VeloraWin32Trace.LogUnimplemented("api-ms-win-core-winrt-string-l1-1-0!WindowsDeleteString");
         return default;
     }
 #else
@@ -144,7 +144,7 @@ internal unsafe class Platform
 #if WPF_XPLAT
     public static int WindowsDuplicateString(IntPtr sourceString, IntPtr* hstring)
     {
-        XplatWin32Trace.LogUnimplemented("api-ms-win-core-winrt-string-l1-1-0!WindowsDuplicateString");
+        VeloraWin32Trace.LogUnimplemented("api-ms-win-core-winrt-string-l1-1-0!WindowsDuplicateString");
         return default;
     }
 #else
@@ -156,7 +156,7 @@ internal unsafe class Platform
 #if WPF_XPLAT
     public static char* WindowsGetStringRawBuffer(IntPtr hstring, uint* length)
     {
-        XplatWin32Trace.LogUnimplemented("api-ms-win-core-winrt-string-l1-1-0!WindowsGetStringRawBuffer");
+        VeloraWin32Trace.LogUnimplemented("api-ms-win-core-winrt-string-l1-1-0!WindowsGetStringRawBuffer");
         return default;
     }
 #else

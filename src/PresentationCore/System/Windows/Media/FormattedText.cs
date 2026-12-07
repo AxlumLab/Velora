@@ -1059,7 +1059,7 @@ public class FormattedText
             if (_metrics == null)
             {
 #if WPF_XPLAT
-                _metrics = XplatDrawAndCalculateMetrics(null, new Point(), false);
+                _metrics = VeloraDrawAndCalculateMetrics(null, new Point(), false);
 #else
                 // We need to obtain the metrics. DON'T compute black box metrics here because
                 // they probably won't be needed and computing them requires GlyphRun creation. 
@@ -1085,7 +1085,7 @@ public class FormattedText
             if (_metrics == null || double.IsNaN(_metrics.Extent))
             {
 #if WPF_XPLAT
-                _metrics = XplatDrawAndCalculateMetrics(null, new Point(), true);
+                _metrics = VeloraDrawAndCalculateMetrics(null, new Point(), true);
 #else
                 // We need to obtain the metrics, including black box metrics.
 
@@ -1242,7 +1242,7 @@ public class FormattedText
     )
     {
 #if WPF_XPLAT
-        _metrics = XplatDrawAndCalculateMetrics(dc, origin, true);
+        _metrics = VeloraDrawAndCalculateMetrics(dc, origin, true);
 #else
         Point lineOrigin = origin;
 
@@ -1274,7 +1274,7 @@ public class FormattedText
     }
 
 #if WPF_XPLAT
-    private CachedMetrics XplatDrawAndCalculateMetrics(DrawingContext dc, Point origin, bool getBlackBoxMetrics)
+    private CachedMetrics VeloraDrawAndCalculateMetrics(DrawingContext dc, Point origin, bool getBlackBoxMetrics)
     {
         var metrics = new CachedMetrics();
         if (string.IsNullOrEmpty(Text))
@@ -1289,8 +1289,8 @@ public class FormattedText
         var emSize = runProps != null && runProps.FontRenderingEmSize > 0 ? runProps.FontRenderingEmSize : 12.0;
         var foreground = runProps?.ForegroundBrush;
 
-        var glyphTypeface = typeface.XplatResolveGlyphTypeface();
-        var faceId = glyphTypeface?.XplatFontFaceId ?? default;
+        var glyphTypeface = typeface.VeloraResolveGlyphTypeface();
+        var faceId = glyphTypeface?.VeloraFontFaceId ?? default;
         PositionedGlyph[] shaped = [];
         var ascent = emSize * 0.8;
         var lineHeight = emSize * 1.2;
@@ -1298,7 +1298,7 @@ public class FormattedText
         if (WpfPlatform.IsInitialized && faceId.Value != 0)
         {
             var textBackend = WpfPlatform.Current.Text;
-            var fm = glyphTypeface.XplatFontMetrics;
+            var fm = glyphTypeface.VeloraFontMetrics;
             if (fm.UnitsPerEm > 0)
             {
                 var scale = emSize / fm.UnitsPerEm;
@@ -1371,8 +1371,8 @@ public class FormattedText
                     ? XmlLanguage.GetLanguage(_defaultParaProps.DefaultTextRunProperties.CultureInfo.IetfLanguageTag)
                     : null)
             {
-                XplatFontFaceId = faceId,
-                XplatPositionedGlyphs = shaped
+                VeloraFontFaceId = faceId,
+                VeloraPositionedGlyphs = shaped
             };
 
             dc.DrawGlyphRun(foreground, glyphRun);
