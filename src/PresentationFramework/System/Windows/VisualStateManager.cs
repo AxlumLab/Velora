@@ -181,35 +181,42 @@ public class VisualStateManager : DependencyObject
             // starting the steady state animations.
             transition.DynamicStoryboardCompleted = false;
 
-            // Hook up generated Storyboard's Completed event handler
-            dynamicTransition.Completed += delegate
+            // Removing a completed Clock can raise Completed again. A transition
+            // completion handler must be one-shot, including on that clock's copy
+            // of the timeline handlers, or it starts the state storyboard twice.
+            var dynamicCompleted = false;
+            EventHandler dynamicTransitionCompleted = null;
+            dynamicTransitionCompleted = delegate
             {
-                if (transition.Storyboard == null || transition.ExplicitStoryboardCompleted)
+                if (dynamicCompleted) return;
+                dynamicCompleted = true;
+                dynamicTransition.Completed -= dynamicTransitionCompleted;
+                transition.DynamicStoryboardCompleted = true;
+                if ((transition.Storyboard == null || transition.ExplicitStoryboardCompleted) &&
+                    ShouldRunStateStoryboard(control, stateGroupsRoot, state, group))
                 {
-                    if (ShouldRunStateStoryboard(control, stateGroupsRoot, state, group))
-                        group.StartNewThenStopOld(stateGroupsRoot, state.Storyboard);
-
+                    group.StartNewThenStopOld(stateGroupsRoot, state.Storyboard);
                     group.RaiseCurrentStateChanged(stateGroupsRoot, lastState, state, control);
                 }
-
-                transition.DynamicStoryboardCompleted = true;
             };
+            dynamicTransition.Completed += dynamicTransitionCompleted;
 
             if (transition.Storyboard != null && transition.ExplicitStoryboardCompleted)
             {
+                var explicitCompleted = false;
                 EventHandler transitionCompleted = null;
                 transitionCompleted = delegate
                 {
-                    if (transition.DynamicStoryboardCompleted)
-                    {
-                        if (ShouldRunStateStoryboard(control, stateGroupsRoot, state, group))
-                            group.StartNewThenStopOld(stateGroupsRoot, state.Storyboard);
-
-                        group.RaiseCurrentStateChanged(stateGroupsRoot, lastState, state, control);
-                    }
-
+                    if (explicitCompleted) return;
+                    explicitCompleted = true;
                     transition.Storyboard.Completed -= transitionCompleted;
                     transition.ExplicitStoryboardCompleted = true;
+                    if (transition.DynamicStoryboardCompleted &&
+                        ShouldRunStateStoryboard(control, stateGroupsRoot, state, group))
+                    {
+                        group.StartNewThenStopOld(stateGroupsRoot, state.Storyboard);
+                        group.RaiseCurrentStateChanged(stateGroupsRoot, lastState, state, control);
+                    }
                 };
 
                 // hook up explicit storyboard's Completed event handler

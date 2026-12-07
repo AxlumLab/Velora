@@ -15,9 +15,6 @@ namespace System.Windows.Controls.Ribbon
 namespace Microsoft.Windows.Controls.Ribbon
 #endif
 {
-    /// <summary>
-    ///   A class used for converting between RibbonControlLengths and strings/numbers.
-    /// </summary>
     public class RibbonControlLengthConverter : TypeConverter
     {
         #region Private Fields
@@ -38,9 +35,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Methods
 
-        /// <summary>
-        ///   Checks whether or not this class can convert from a given type.
-        /// </summary>
         public override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)
         {
             // We can only handle strings, integral and floating types.
@@ -63,17 +57,11 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///   Checks whether or not this class can convert to a given type.
-        /// </summary>
         public override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType)
         {
             return (destinationType == typeof(InstanceDescriptor) || destinationType == typeof(string));
         }
 
-        /// <summary>
-        ///   Attempts to convert to a RibbonControlLength from the given object.
-        /// </summary>
         public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
         {
             if (value != null)
@@ -109,9 +97,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             throw GetConvertFromException(value);
         }
 
-        /// <summary>
-        ///   Attempts to convert a RibbonControlLength instance to the given type.
-        /// </summary>
         public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
         {
             ArgumentNullException.ThrowIfNull(destinationType);
@@ -139,9 +124,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Internal Methods
 
-        /// <summary>
-        ///   Converts a RibbonControlLength instance to a String given the CultureInfo.
-        /// </summary>
         internal static string ToString(RibbonControlLength length, CultureInfo cultureInfo)
         {
             switch (length.RibbonControlLengthUnitType)
@@ -164,9 +146,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///   Parses a RibbonControlLength from a string given the CultureInfo.
-        /// </summary>
         internal static RibbonControlLength FromString(string s, CultureInfo cultureInfo)
         {
             string goodString = s.Trim().ToLowerInvariant();

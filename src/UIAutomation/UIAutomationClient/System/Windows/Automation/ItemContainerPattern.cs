@@ -8,9 +8,6 @@ using System.Globalization;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Represents Containers that maintains items and support item look up by propety value.
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class ItemContainerPattern: BasePattern
 #else
@@ -42,7 +39,6 @@ namespace System.Windows.Automation
 
         #region Public Constants and Readonly Fields
 
-        /// <summary>ItemContainer pattern</summary>
         public static readonly AutomationPattern Pattern = ItemContainerPatternIdentifiers.Pattern;
 
         #endregion Public Constants and Readonly Fields
@@ -56,30 +52,6 @@ namespace System.Windows.Automation
 
         #region Public Methods
 
-        /// <summary>
-        /// Find item by specified property/value. It will return
-        /// placeholder which depending upon it's virtualization state may
-        /// or may not have the information of the complete peer/Wrapper.
-        ///
-        /// Throws ArgumentException if the property requested is not one that the
-        /// container supports searching over. Supports Name property, AutomationId,
-        /// IsSelected and ControlType.
-        ///
-        /// This method is expected to be relatively slow, since it may need to
-        /// traverse multiple objects in order to find a matching one.
-        /// When used in a loop to return multiple items, no specific order is
-        /// defined so long as each item is returned only once (ie. loop should
-        /// terminate). This method is also item-centric, not UI-centric, so items
-        /// with multiple UI representations need only be returned once.
-        ///
-        /// A special propertyId of 0 means ‘match all items’. This can be used
-        /// with startAfter=NULL to get the first item, and then to get successive
-        /// items.
-        /// </summary>
-        /// <param name="startAfter">this represents the item after which the container wants to begin search</param>
-        /// <param name="property">corresponds to property for whose value it want to search over.</param>
-        /// <param name="value">value to be searched for, for specified property</param>
-        /// <returns>The first item which matches the searched criterion, if no item matches, it returns null  </returns>
         public AutomationElement FindItemByProperty(AutomationElement startAfter, AutomationProperty property, object value)
         {
            SafeNodeHandle hNode;

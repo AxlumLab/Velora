@@ -11,12 +11,6 @@ All rights reserved.
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <remarks>
-    /// Helper class to interpret public DEVMODEA and DEVMODEW fields packed in a byte array
-    /// This class only deals with DEVMODE fields relevant to printing
-    /// From http://msdn.microsoft.com/en-us/library/dd183565(VS.85).aspx
-    /// Note this class is not a DEVMODE per-se, It is a utility wrapper on byte [] which is the devmode
-    /// </remarks>
     internal class DevMode
     {
         public DevMode()
@@ -34,9 +28,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// DEVMODE bytes
-        /// </summary>
         public byte[] ByteData
         {
             get
@@ -63,9 +54,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// String that specifies the friendly name of the printer.
-        /// </summary>
         public string DeviceName
         {
             get { return ReadChars(dmDeviceNameByteOffset, CCHDEVICENAME); }
@@ -83,40 +71,24 @@ namespace MS.Internal.Printing.Configuration
             get { return ReadWORD(dmDriverVersionByteOffset); }
         }
 
-        /// <summary>
-        /// Specifies the size, in bytes, of the DEVMODE structure,
-        /// not including any private driver-specific data
-        /// that can follow the public members of the structure.
-        /// </summary>
         public ushort Size
         {
             get { return ReadWORD(dmSizeByteOffset); }
             private set { WriteWORD(dmSizeByteOffset, value); }
         }
 
-        /// <summary>
-        /// Contains the number of bytes of private driver-data that follow this structure.
-        /// If a device driver does not use device-specific information, set this member to zero.
-        /// </summary>
         public ushort DriverExtra
         {
             get { return ReadWORD(dmDriverExtraByteOffset); }
             set { WriteWORD(dmDriverExtraByteOffset, value); }
         }
 
-        /// <summary>
-        /// DWORD that specifies whether certain members of the DEVMODE structure have been initialized.
-        /// If a member is initialized, its corresponding bit is set, otherwise the bit is clear.
-        /// </summary>
         public DevModeFields Fields
         {
             get { return (DevModeFields)ReadDWORD(dmFieldsByteOffset); }
             set { WriteDWORD(dmFieldsByteOffset, (uint)value); }
         }
 
-        /// <summary>
-        /// Short integer that specifies the orientation of the paper for printer devices.
-        /// </summary>
         public DevModeOrientation Orientation
         {
             get { return (DevModeOrientation)ReadWORD(dmOrientationByteOffset); }
@@ -127,10 +99,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Short integer that specifies the size of the paper for printer devices.
-        /// </summary>
-        /// <remarks>See DevModePaperSizes for a list of standard paper sizes</remarks>
         public short PaperSize
         {
             get { return (short)ReadWORD(dmPaperSizeByteOffset); }
@@ -141,10 +109,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Overrides the length of the paper specified by the dmPaperSize member.
-        /// </summary>
-        /// <remarks>The unit is a tenth of a millimeter</remarks>
         public short PaperLength
         {
             get { return (short)ReadWORD(dmPaperLengthByteOffset); }
@@ -155,10 +119,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <su mmary>
-        /// Overrides the width of the paper specified by the dmPaperSize member.
-        /// </summary>
-        /// <remarks>The unit is a tenth of a millimeter</remarks>
         public short PaperWidth
         {
             get { return (short)ReadWORD(dmPaperWidthByteOffset); }
@@ -169,9 +129,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Specifies the factor by which the printed output is to be scaled by a factor of dmScale / 100.
-        /// </summary>
         public short Scale
         {
             get { return (short)ReadWORD(dmScaleByteOffset); }
@@ -182,9 +139,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Short integer that specifies the number of copies that you want to print if the device supports multiple-page copies.
-        /// </summary>
         public short Copies
         {
             get { return (short)ReadWORD(dmCopiesByteOffset); }
@@ -195,10 +149,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Specifies the paper source.
-        /// </summary>
-        /// <remarks>See DevModePaperSources for standard paper sources</remarks>
         public short DefaultSource
         {
             get { return (short)ReadWORD(dmDefaultSourceByteOffset); }
@@ -209,11 +159,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Specifies the printer resolution.
-        /// If a positive value is specified, it specifies the number of dots per inch (DPI) and is therefore device dependent.
-        /// </summary>
-        /// <remarks>See DevModeResolutions for standard resolutions</remarks>
         public short PrintQuality
         {
             get { return (short)ReadWORD(dmPrintQualityByteOffset); }
@@ -224,9 +169,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Short integer that specifies color or monochrome printing on color printers.
-        /// </summary>
         public DevModeColor Color
         {
             get { return (DevModeColor)ReadWORD(dmColorByteOffset); }
@@ -237,9 +179,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Selects duplex or double-sided printing for printers capable of duplex printing
-        /// </summary>
         public DevModeDuplex Duplex
         {
             get { return (DevModeDuplex)ReadWORD(dmDuplexByteOffset); }
@@ -250,10 +189,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Specifies the y-resolution, in dots per inch, of the printer.
-        /// If the printer initializes this member, the dmPrintQuality member specifies the x-resolution, in dots per inch, of the printer.
-        /// </summary>
         public short YResolution
         {
             get { return (short)ReadWORD(dmYResolutionByteOffset); }
@@ -264,9 +199,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Specifies how TrueType fonts should be printed.
-        /// </summary>
         public DevModeTrueTypeOption TTOption
         {
             get { return (DevModeTrueTypeOption)ReadWORD(dmTTOptionByteOffset); }
@@ -277,9 +209,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Specifies whether collation should be used when printing multiple copies.
-        /// </summary>
         public DevModeCollate Collate
         {
             get { return (DevModeCollate)ReadWORD(dmCollateByteOffset); }
@@ -290,9 +219,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// The name of the form to use
-        /// </summary>
         public string FormName
         {
             get { return ReadChars(dmFormNameByteOffset, CCHFORMNAME); }
@@ -303,9 +229,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Specifies where the NUP is done.
-        /// </summary>
         public DevModeNUp Nup
         {
             get { return (DevModeNUp)ReadDWORD(dmNupByteOffset); }
@@ -316,9 +239,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Windows 95/98/Me; Windows 2000/XP: Specifies how ICM is handled.
-        /// </summary>
         public DevModeICMMethod ICMMethod
         {
             get { return (DevModeICMMethod)ReadDWORD(dmICMMethodByteOffset); }
@@ -329,10 +249,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Windows 95/98/Me; Windows 2000/XP: Specifies which color matching method, or intent, should be used by default.
-        /// </summary>
-        /// <remarks>See DevModeICMIntents for standard values</remarks>
         public uint ICMIntent
         {
             get { return ReadDWORD(dmICMIntentByteOffset); }
@@ -343,10 +259,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Windows 95/98/Me; Windows 2000/XP: Specifies the type of media being printed on.
-        /// </summary>
-        /// <remarks>See DevModeMediaTypes for standard media types</remarks>
         public uint MediaType
         {
             get { return ReadDWORD(dmMediaTypeByteOffset); }
@@ -357,10 +269,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Windows 95/98/Me; Windows 2000/XP: Specifies how dithering is to be done.
-        /// </summary>
-        /// <remarks>See DevModeDitherTypes for standard media types</remarks>
         public uint DitherType
         {
             get { return ReadDWORD(dmDitherTypeByteOffset); }
@@ -410,11 +318,6 @@ namespace MS.Internal.Printing.Configuration
             return (this.Fields & fields) != 0x00;
         }
 
-        /// <summary>
-        /// Copies DevMode fields
-        /// </summary>
-        /// <param name="src">Source DevMode to copy from</param>
-        /// <param name="fields">Fields to copy</param>
         public void Copy(DevMode src, DevModeFields fields)
         {
             if (src == null)
@@ -443,13 +346,6 @@ namespace MS.Internal.Printing.Configuration
             Copy(DevModeFields.DM_DITHERTYPE, fields, src.DitherType, (uint value) => this.DitherType = value);
         }
 
-        /// <summary>
-        /// Creates a DEVMODEW with bytes copies from an IntPtr
-        /// </summary>
-        /// <param name="devModeWPointer">Pointer to Unicode DevMode</param>
-        /// <returns>DevMode</returns>
-        /// <secritynote>
-        /// </secritynote>
         public static DevMode FromIntPtr(IntPtr devModeWPointer)
         {
             if (devModeWPointer == IntPtr.Zero)
@@ -477,12 +373,6 @@ namespace MS.Internal.Printing.Configuration
             return false;
         }
 
-        /// <summary>
-        /// Tests to see if two DEVMODEs were obtained from or apply to the same device
-        /// </summary>
-        /// <param name="a">DEVMODE to compare</param>
-        /// <param name="b">DEVMODE to compare</param>
-        /// <returns>True if both DEVMODE were obtained or apply to the same device</returns>
         public static bool AreCompatible(DevMode a, DevMode b)
         {
             if (a == null || b == null)
@@ -572,12 +462,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Read at most charCount characters return the first null terminated string found in it.
-        /// </summary>
-        /// <param name="byteOffset">Offset to start reading from</param>
-        /// <param name="maxCharCount">Max number of characters to read</param>
-        /// <returns>First null terminated string read</returns>
         private string ReadChars(int byteOffset, int maxCharCount)
         {
             EnsureInitialized();
@@ -614,12 +498,6 @@ namespace MS.Internal.Printing.Configuration
             return result.ToString();
         }
 
-        /// <summary>
-        /// Write at most charCount characters.
-        /// </summary>
-        /// <param name="byteOffset">Offset to start writing to</param>
-        /// <param name="maxCharsToWrite">Number of characters to read</param>
-        /// <param name="value">String to write</param>
         private void WriteChars(int byteOffset, int maxCharsToWrite, string value)
         {
             EnsureInitialized();
@@ -694,11 +572,6 @@ namespace MS.Internal.Printing.Configuration
             return (CCHDEVICENAME + CCHFORMNAME) * BytesPerCharCode(isDevModeW);
         }
 
-        /// <summary>
-        /// Test whether the DEVMODE bytes has valid dmSize and dmDriverExtra fields is interpreted as a DEVMODEA or DEVMODEW
-        /// </summary>
-        /// <param name="isUnicode"></param>
-        /// <returns></returns>
         private bool HasValidSize(bool isDevModeW)
         {
             int byteDataLength = this.ByteData.Length;

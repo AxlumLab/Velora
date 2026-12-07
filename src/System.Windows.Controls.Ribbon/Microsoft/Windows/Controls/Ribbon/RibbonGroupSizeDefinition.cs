@@ -14,10 +14,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 {
     #endregion
 
-    /// <summary>
-    ///   The RibbonGroupSizeDefinition class is used to designate the sizes of Ribbon controls
-    ///   within a RibbonGroup, as well as the visual 'collapsed' state of the RibbonGroup.
-    /// </summary>
     [ContentProperty("ControlSizeDefinitions")]
     public class RibbonGroupSizeDefinition : RibbonGroupSizeDefinitionBase
     {
@@ -32,10 +28,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Properties
 
-        /// <summary>
-        ///     Gets or sets the ControlSizeDefinitions property. This ordered list of
-        ///     ControlSizeDefinitions is representative of a size configuration for the RibbonGroup.
-        /// </summary>
         public RibbonControlSizeDefinitionCollection ControlSizeDefinitions
         {
             get { return (RibbonControlSizeDefinitionCollection)GetValue(ControlSizeDefinitionsProperty); }

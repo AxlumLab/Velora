@@ -18,14 +18,6 @@ namespace MS.Internal.Documents.Application
     // Constructors
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Will construct a RightsManagementSuppressedStream backed by the
-    /// specified stream.
-    /// </summary>
-    /// <param name="targetOfProxy">The stream that is backing the proxy.
-    /// </param>
-    /// <param name="isWriteAllowed">Whether or not callers are allowed to
-    /// write to the stream</param>
     internal RightsManagementSuppressedStream(Stream targetOfProxy, bool isWriteAllowed)
         : base(targetOfProxy, true)
     {
@@ -39,9 +31,6 @@ namespace MS.Internal.Documents.Application
     // Stream Overrides
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="System.IO.Stream"/>
-    /// </summary>
     public override bool CanRead
     {
         get
@@ -50,9 +39,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream"/>
-    /// </summary>
     public override bool CanWrite
     {
         get
@@ -66,25 +52,16 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream"/>
-    /// </summary>
     public override void Close()
     {
         base.Close();
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream"/>
-    /// </summary>
     public override void Flush()
     {
         base.Flush();
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream"/>
-    /// </summary>
     public override long Length
     {
         get
@@ -93,9 +70,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream"/>
-    /// </summary>
     public override long Position
     {
         get
@@ -109,25 +83,16 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream"/>
-    /// </summary>
     public override int Read(byte[] buffer, int offset, int count)
     {
         return base.Read(buffer, offset, count);
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream"/>
-    /// </summary>
     public override long Seek(long offset, SeekOrigin origin)
     {
         return base.Seek(offset, origin);
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream"/>
-    /// </summary>
     public override void SetLength(long value)
     {
         ThrowIfReadOnly();
@@ -135,9 +100,6 @@ namespace MS.Internal.Documents.Application
         base.SetLength(value);
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream"/>
-    /// </summary>
     public override void Write(byte[] buffer, int offset, int count)
     {
         ThrowIfReadOnly();
@@ -152,9 +114,6 @@ namespace MS.Internal.Documents.Application
     // Private Methods
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Throws an appropriate exception if writing to the stream is not allowed.
-    /// </summary>
     private void ThrowIfReadOnly()
     {
         if (!AllowWrite)
@@ -171,10 +130,6 @@ namespace MS.Internal.Documents.Application
     // Private Properties
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Returns whether or not the current RM permission set allows writing to
-    /// the stream.
-    /// </summary>
     private bool AllowWrite
     {
         get
@@ -190,9 +145,6 @@ namespace MS.Internal.Documents.Application
     // Private Fields
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Whether or not the proxy should enforce that the stream is read-only.
-    /// </summary>
     private bool _allowWrite;
 
     #endregion Private Fields

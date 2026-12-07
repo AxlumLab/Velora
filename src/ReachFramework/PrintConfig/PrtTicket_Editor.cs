@@ -27,12 +27,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Verifies if the PrintTicket is well-formed
-        /// </summary>
-        /// <exception cref="FormatException">
-        /// The PrintTicket is not well-formed.
-        /// </exception>
         public static void CheckIsWellFormedPrintTicket(InternalPrintTicket pt)
         {
             XmlElement root = pt.XmlDoc.DocumentElement;
@@ -128,18 +122,6 @@ namespace MS.Internal.Printing.Configuration
             // until information of an individual feature/property subtree is requested.
         }
 
-        /// <summary>
-        /// For PrintTicket XML supplied by client, it may not have all the standard namespace declarations we will need
-        /// in future PrintTicket operations. This function will check and add any missing standard namespace declarations
-        /// to the PrintTicket XML root element.
-        /// </summary>
-        /// <remarks>
-        /// This function should be called after the PrintTicket XML has passed CheckIsWellFormedPrintTicket() validation,
-        /// so it's operating on a well-formed PrintTicket XML.
-        /// </remarks>
-        /// <exception cref="FormatException">
-        /// Unable to add standard namespace declaration at root element.
-        /// </exception>
         public static void CheckAndAddMissingStdNamespaces(InternalPrintTicket pt)
         {
             XmlElement root = pt.XmlDoc.DocumentElement;
@@ -191,12 +173,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Add namespace declaration for the specified namespace URI.
-        /// </summary>
-        /// <exception cref="FormatException">
-        /// Unable to add standard namespace declaration at root element.
-        /// </exception>
         public static string AddStdNamespaceDeclaration(XmlElement root, string prefix_header, string nsURI)
         {
             int limit = 1000; // hard-coded upper limit for namespace prefix string look up
@@ -225,10 +201,6 @@ namespace MS.Internal.Printing.Configuration
             return prefix;
         }
 
-        /// <summary>
-        /// Gets the feature XML element in the PrintTicket for the specified feature name.
-        /// Null is returned if the feature XML element can't be found.
-        /// </summary>
         public static XmlElement GetSchemaElementWithNameAttr(InternalPrintTicket pt,
                                                               XmlElement parent,
                                                               string schemaTag,
@@ -287,11 +259,6 @@ namespace MS.Internal.Printing.Configuration
             return elementMatched;
         }
 
-        /// <summary>
-        /// Removes all child schema element nodes that match the schemaTag name and the optional
-        /// name attribute value of the specified parent node. This should only be used before
-        /// writing a new schema element setting.
-        /// </summary>
         public static void RemoveAllSchemaElementsWithNameAttr(InternalPrintTicket pt,
                                                                XmlElement parent,
                                                                string schemaTag,
@@ -381,22 +348,11 @@ namespace MS.Internal.Printing.Configuration
 
         #region Private Methods
 
-        /// <summary>
-        /// Returns a new FormatException instance for not-well-formed PrintTicket XML.
-        /// </summary>
-        /// <param name="detailMsg">detailed message about the violation of well-formness</param>
-        /// <returns>the new FormatException instance</returns>
         private static FormatException NewPTFormatException(string detailMsg)
         {
             return InternalPrintTicket.NewPTFormatException(detailMsg);
         }
 
-        /// <summary>
-        /// Returns a new FormatException instance for not-well-formed PrintTicket XML.
-        /// </summary>
-        /// <param name="detailMsg">detailed message about the violation of well-formness</param>
-        /// <param name="innerException">the exception that causes the violation of well-formness</param>
-        /// <returns>the new FormatException instance</returns>
         private static FormatException NewPTFormatException(string detailMsg, Exception innerException)
         {
             return InternalPrintTicket.NewPTFormatException(detailMsg, innerException);

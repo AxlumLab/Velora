@@ -14,10 +14,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 {
     #endregion
 
-    /// <summary>
-    ///   A Ribbon specific Window class which allos the Ribbon to draw onto
-    ///   the non-client area to overdraw the application menu and contextual tab groups.
-    /// </summary>
     [TemplatePart(Name = RibbonWindow._clientAreaBorderTemplateName, Type = typeof(Border))]
     [TemplatePart(Name = RibbonWindow._iconTemplateName, Type = typeof(Image))]
     public class RibbonWindow : Window
@@ -38,10 +34,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         private static ICommand _showSystemMenuCommand = Microsoft.Windows.Shell.SystemCommands.ShowSystemMenuCommand;
 #endif
 
-        /// <summary>
-        ///     Static constructor.
-        ///     Initializes static members of the RibbonWindow class.
-        /// </summary>
         static RibbonWindow()
         {
             Type ownerType = typeof(RibbonWindow);
@@ -138,14 +130,8 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Private Data
 
-        /// <summary>
-        ///     The Window Icon.
-        /// </summary>
         private Image _icon;
 
-        /// <summary>
-        ///     The Border that hosts the client content of the RibbonWindow.  Also used to position the SystemMenu.
-        /// </summary>
         private Border _clientAreaBorder;
 
         private const string _iconTemplateName = "PART_Icon";
@@ -298,9 +284,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Internal Methods
 
-        /// <summary>
-        ///   This method allows Ribbon to propagate the WindowIconVisibility property to its containing RibbonWindow.
-        /// </summary>
         internal void ChangeIconVisibility(Visibility newVisibility)
         {
             _icon?.Visibility = newVisibility;
@@ -310,11 +293,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Private Methods
 
-        /// <summary>
-        ///   This handles the click events on the window icon.
-        /// </summary>
-        /// <param name="sender">Click event sender</param>
-        /// <param name="e">event args</param>
         private void IconMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
 #if RIBBON_IN_FRAMEWORK
@@ -361,15 +339,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 #endif
         }
 
-        /// <summary>
-        ///   This handles right-click events on the window icon.
-        ///
-        ///   For right-clicking, we want to display the system menu from the point of the mouse click
-        ///   instead of from the top-left corner of the client area like we do with left clicks. So,
-        ///   we pass the MouseButtonEventArgs to the SystemMenuExecuted handler.
-        /// </summary>
-        /// <param name="sender">Click event sender</param>
-        /// <param name="e">event args</param>
         private void IconMouseRightButtonDown(object sender, MouseButtonEventArgs e)
         {
 #if RIBBON_IN_FRAMEWORK

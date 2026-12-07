@@ -13,27 +13,8 @@ namespace MS.Internal.Documents
 {
     internal partial class PeoplePickerWrapper
     {
-        /// <summary>
-        /// NativeDirectoryServices contains managed wrappers
-        /// for native calls related to Directory Services query APIs
-        /// and helper methods necessary to make use of them.
-        /// </summary>
         internal static class UnsafeNativeMethods
         {
-            ///<summary>
-            /// Managed interface definition for the Active Directory ICommonQuery interface
-            /// defined in cmnquery.h as having the following method:
-            ///
-            ///  HRESULT OpenQueryWindow(
-            ///     HWND hwdnParent,
-            ///     LPOPENQUERYWINDOW* pQueryWnd,
-            ///     IDataObject** ppDataObj
-            ///  );
-            /// See also:
-            /// https://docs.microsoft.com/en-us/windows/desktop/api/cmnquery/nn-cmnquery-icommonquery
-            /// and
-            /// https://docs.microsoft.com/en-us/windows/desktop/api/cmnquery/nf-cmnquery-icommonquery-openquerywindow
-            /// </summary>
             [Guid("ab50dec0-6f1d-11d0-a1c4-00aa00c16e65")]
             [InterfaceTypeAttribute(ComInterfaceType.InterfaceIsIUnknown)]
             [ComImport]
@@ -47,25 +28,6 @@ namespace MS.Internal.Documents
                     );
             }
 
-            /// <summary>
-            /// Managed wrapper for the OPENQUERYWINDOW struct defined in
-            /// cmnquery.h as:
-            /// typedef struct {
-            ///     DWORD cbStruct;
-            ///     DWORD dwFlags;
-            ///     CLSID clsidHandler;
-            ///     LPVOID pHandlerParameters;
-            ///     CLSID clsidDefaultForm;
-            ///     IPersistQuery* pPersistQuery;
-            ///     union {
-            ///         void* pFormParameters;
-            ///         IPropertyBag* ppbFormParameters
-            ///     };
-            /// } OPENQUERYWINDOW;
-            ///
-            /// See also:
-            /// http://msdn.microsoft.com/library/default.asp?url=/library/en-us/ad/ad/openquerywindow.asp
-            /// </summary>
             [StructLayout(LayoutKind.Sequential)]
             internal struct OpenQueryWindowParams
             {
@@ -79,22 +41,6 @@ namespace MS.Internal.Documents
             }                                     // but because we do not use this field we leave this
             // as a single field to avoid 64-bit layout issues.
 
-            /// <summary>
-            /// Managed wrapper for the DSQUERYINITPARAMS struct defined in
-            /// dsquery.h as:
-            /// typedef struct {
-            ///     DWORD cbStruct;
-            ///     DWORD dwFlags;
-            ///     LPWSTR pDefaultScope;
-            ///     LPWSTR pDefaultSaveLocation;
-            ///     LPWSTR pUserName;
-            ///     LPWSTR pPassword;
-            ///     LPWSTR pServer
-            /// } DSQUERYINITPARAMS;
-            ///
-            /// See also:
-            /// http://msdn.microsoft.com/library/default.asp?url=/library/en-us/ad/ad/dsqueryinitparams.asp
-            /// </summary>
             [StructLayout(LayoutKind.Sequential)]
             internal struct QueryInitParams
             {
@@ -116,19 +62,6 @@ namespace MS.Internal.Documents
                 public String pServer;
             }
 
-            /// <summary>
-            /// Managed wrapper for the DSOBJECT struct defined in
-            /// dsclient.h as:
-            /// typedef struct {
-            ///     DWORD dwFlags;
-            ///     DWORD dwProviderFlags;
-            ///     DWORD offsetName;
-            ///     DWORD offsetClass;
-            /// } DSOBJECT;
-            ///
-            /// See also:
-            /// http://msdn.microsoft.com/library/default.asp?url=/library/en-us/ad/ad/dsobject.asp
-            /// </summary>
             [StructLayout(LayoutKind.Sequential)]
             internal struct DsObject
             {
@@ -138,18 +71,6 @@ namespace MS.Internal.Documents
                 public UInt32 offsetClass;
             }
 
-            /// <summary>
-            /// Managed wrapper for the DSOBJECTNAMES struct defined in
-            /// dsclient.h as:
-            /// typedef struct {
-            ///     CLSID clsidNamespace;
-            ///     UINT cItems;
-            ///     DSOBJECT aObjects[1];
-            /// } DSOBJECTNAMES;
-            ///
-            /// See also:
-            /// http://msdn.microsoft.com/library/default.asp?url=/library/en-us/ad/ad/dsobjectnames.asp
-            /// </summary>
             [StructLayout(LayoutKind.Sequential)]
             internal struct DsObjectNames
             {

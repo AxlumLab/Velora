@@ -15,14 +15,8 @@ using System.Windows.Media;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// This class implements a support service for serialization
-    /// of fonts to a Xps package.
-    /// </summary>
     internal class XpsFontSerializationService
     {
-        /// <summary>
-        /// </summary>
         public
         XpsFontSerializationService(
             BasePackagingPolicy packagingPolicy
@@ -60,15 +54,6 @@ namespace System.Windows.Xps.Serialization
             return _fontSubsetter.CommitFontSubsetsSignal(signal);
         }
 
-        /// <summary>
-        /// This method retieves a XpsFontSubsetter for
-        /// serializing a font to a Xps package.
-        /// This method assumes the font subsetter
-        /// has already been itialized.
-        /// </summary>
-        /// <returns>
-        /// A reference to a XpsFontSubsetter instance.
-        /// </returns>
         public
         XpsFontSubsetter
         FontSubsetter

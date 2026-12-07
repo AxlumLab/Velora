@@ -10,12 +10,6 @@ namespace Microsoft.Windows.Controls
 {
     internal static class TreeHelper
     {
-        /// <summary>
-        ///     Returns Visual parent of the given element.
-        ///     If includeContentElements is true then the
-        ///     logic considers the logical parent of the content
-        ///     element as visual parent.
-        /// </summary>
         private static DependencyObject GetVisualParent(DependencyObject element, bool includeContentElements)
         {
             if (includeContentElements)
@@ -29,10 +23,6 @@ namespace Microsoft.Windows.Controls
             return VisualTreeHelper.GetParent(element);
         }
 
-        /// <summary>
-        ///     Returns visual parent if possible else
-        ///     logical parent of the element.
-        /// </summary>
         public static DependencyObject GetParent(DependencyObject element)
         {
             DependencyObject parent = null;
@@ -47,9 +37,6 @@ namespace Microsoft.Windows.Controls
             return parent;
         }
 
-        /// <summary>
-        ///     Walks up the templated parent tree looking for a parent type.
-        /// </summary>
         public static T FindTemplatedAncestor<T>(FrameworkElement element) where T : FrameworkElement
         {
             while (element != null)
@@ -65,10 +52,6 @@ namespace Microsoft.Windows.Controls
             return null;
         }
 
-        /// <summary>
-        ///     Walks up the visual parent tree looking for a parent type.
-        ///     element can be a ContentElement.
-        /// </summary>
         public static T FindVisualAncestor<T>(DependencyObject element) where T : DependencyObject
         {
             // Allows element to be ContentElement
@@ -87,10 +70,6 @@ namespace Microsoft.Windows.Controls
             return null;
         }
 
-        /// <summary>
-        ///     Walks up the visual parent tree looking for a parent which satisfies a predicate
-        ///     element can be a ContentElement.
-        /// </summary>
         public static DependencyObject FindVisualAncestor(DependencyObject element,
             Predicate<DependencyObject> predicate)
         {
@@ -108,9 +87,6 @@ namespace Microsoft.Windows.Controls
             return null;
         }
 
-        /// <summary>
-        ///     Walks up the logical tree looking for a parent type
-        /// </summary>
         public static T FindLogicalAncestor<T>(DependencyObject element) where T : DependencyObject
         {
             while (element != null)
@@ -126,10 +102,6 @@ namespace Microsoft.Windows.Controls
             return null;
         }
 
-        /// <summary>
-        ///     Walks up the visual parent tree looking for a parent type. 
-        ///     If we are out of visual parents it switches over to the logical parent.
-        /// </summary>
         public static DependencyObject FindAncestor(DependencyObject element,
             Predicate<DependencyObject> predicate)
         {
@@ -144,10 +116,6 @@ namespace Microsoft.Windows.Controls
             return null;
         }
 
-        /// <summary>
-        ///     Walks up the visual / logical tree and finds the element
-        ///     which has neither visual parent nor logical parent.
-        /// </summary>
         public static DependencyObject FindRoot(DependencyObject element)
         {
             while (element != null)
@@ -162,11 +130,6 @@ namespace Microsoft.Windows.Controls
             return null;
         }
 
-        /// <summary>
-        ///     Walks up the visual tree and finds the element
-        ///     which has no visual parent.
-        ///     element can be a ContentElement.
-        /// </summary>
         public static DependencyObject FindVisualRoot(DependencyObject element)
         {
             // Allows element to be ContentElement
@@ -184,20 +147,11 @@ namespace Microsoft.Windows.Controls
             return null;
         }
 
-        /// <summary>
-        /// Walks up the visual tree and invalidates Measure till a parent of type PathEndType is found.
-        /// </summary>
-        /// <typeparam name="PathEndType">Invalidation ends when this type is found in the visual tree</typeparam>
-        /// <param name="pathStart">Invalidation starts from this child</param>
         public static void InvalidateMeasureForVisualAncestorPath<PathEndType>(DependencyObject pathStart) where PathEndType : DependencyObject
         {
             InvalidateMeasureForVisualAncestorPath<PathEndType>(pathStart, /*includePathEnd*/ true);
         }
 
-        /// <summary>
-        ///     Walks up the visual tree and invalidates Measure till a parent of type PathEndType is found.
-        ///     pathStart can be a ContentElement.
-        /// </summary>
         public static void InvalidateMeasureForVisualAncestorPath<PathEndType>(DependencyObject pathStart,
             bool includePathEnd) where PathEndType : DependencyObject
         {
@@ -221,9 +175,6 @@ namespace Microsoft.Windows.Controls
             }
         }
 
-        /// <summary>
-        ///     Walks up the visual tree and invalidates Measure till a parent satisfies the predicate.
-        /// </summary>
         public static void InvalidateMeasureForVisualAncestorPath(DependencyObject pathStart,
             Predicate<DependencyObject> predicate)
         {
@@ -243,11 +194,6 @@ namespace Microsoft.Windows.Controls
             }
         }
 
-        /// <summary>
-        ///     Returns true if ancestor is a visual ancestor of the descendant.
-        ///     descendant can be a ContentElement.
-        ///     Returns true if both ancestor and descendant are the same.
-        /// </summary>
         public static bool IsVisualAncestorOf(DependencyObject ancestor, DependencyObject descendant)
         {
             if (ancestor == null ||

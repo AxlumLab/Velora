@@ -8,11 +8,6 @@ using System.Windows.Media;
 
 namespace Microsoft.Windows.Themes
 {
-    /// <summary>
-    ///     A Border used to provide the default look of headers.
-    ///     When Background or BorderBrush are set, the rendering will
-    ///     revert back to the default Border implementation.
-    /// </summary>
     public partial class DataGridHeaderBorder
     {
         #region Theme Rendering
@@ -25,9 +20,6 @@ namespace Microsoft.Windows.Themes
             }
         }
 
-        /// <summary>
-        ///    DependencyProperty to assign the ThemeColor to use
-        /// </summary>
         public static readonly DependencyProperty ThemeColorProperty =
                 DependencyProperty.Register(
                         "ThemeColor",
@@ -38,9 +30,6 @@ namespace Microsoft.Windows.Themes
                                 OnThemeColorChanged),
                         new ValidateValueCallback(IsValidThemeColor));
 
-        /// <summary>
-        /// The color variation of the button.
-        /// </summary>
         public ThemeColor ThemeColor
         {
             get { return (ThemeColor)GetValue(ThemeColorProperty); }

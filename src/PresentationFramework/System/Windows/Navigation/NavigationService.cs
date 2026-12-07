@@ -1080,13 +1080,6 @@ public sealed class NavigationService : IContentContainer /*See comment above*/
         HandleNavigated(navState, !objectRefresh /*navigatedToNewContent*/);
     }
 
-    // <summary>
-    // Function that gets called each time number of bytes equal to
-    // bytesInterval is read
-    // </summary>
-    // <param name="sourceUri">Uri for which the progress event is being fired</param>
-    // <param name="bytesRead">Bytes Read</param>
-    // <param name="maxBytes">Max Bytes</param>
     void IContentContainer.OnNavigationProgress(Uri sourceUri, long bytesRead, long maxBytes)
     {
         if (IsDisposed) return;
@@ -2073,12 +2066,6 @@ public sealed class NavigationService : IContentContainer /*See comment above*/
     }
 
 
-    // <summary>
-    // Fire load completed on current NavigationService first.
-    // Remove the search entity from its ParentNavigationService's pendinglist,
-    // if the parent NavigationService's pendinglist reaches to Zero, Fire
-    // the loadcompleted event on the ParentNavigationService.
-    // </summary>
     private void HandleLoadCompleted(object navState)
     {
         // if this is this frame finishing we need to remember navState until all children fire
@@ -3287,9 +3274,6 @@ public sealed class NavigationService : IContentContainer /*See comment above*/
     }
 
 
-    // <summary>
-    // BPReady event
-    // </summary>
     internal event BPReadyEventHandler BPReady;
     internal event BPReadyEventHandler PreBPReady;
 
@@ -3428,23 +3412,14 @@ internal class RequestState
     internal Dispatcher CallbackDispatcher { get; }
 }
 
-// <summary>
-// EventArgs for BPReady events
-// </summary>
 internal class BPReadyEventArgs : CancelEventArgs
 {
-    // <summary>
-    // constructor
-    // </summary>
     internal BPReadyEventArgs(object content, Uri uri)
     {
         Content = content;
         Uri = uri;
     }
 
-    // <summary>
-    // property for Root
-    // </summary>
     internal object Content { get; }
 
     internal Uri Uri { get; }

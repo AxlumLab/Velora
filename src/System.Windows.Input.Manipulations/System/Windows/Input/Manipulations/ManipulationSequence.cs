@@ -8,18 +8,6 @@ using System.Globalization;
 
 namespace System.Windows.Input.Manipulations
 {
-    /// <summary>
-    /// Represents all states associated with a single "manipulation
-    /// sequence," defined as a sequence of events comprising a
-    /// manipulation start, deltas, and completed.
-    /// </summary>
-    /// <remarks>
-    /// The ManipulationProcessor2D creates a new instance of this
-    /// class each time a manipulation begins, and holds on to
-    /// a reference to it for the duration of the manipulation.
-    /// Event args emitted from the processor may also hold references
-    /// to it as needed.
-    /// </remarks>
     internal class ManipulationSequence
     {
         #region Statics
@@ -76,9 +64,6 @@ namespace System.Windows.Input.Manipulations
 
         #region Constructors
 
-        /// <summary>
-        /// Constructor.
-        /// </summary>
         public ManipulationSequence()
         {
         }
@@ -88,19 +73,10 @@ namespace System.Windows.Input.Manipulations
 
         #region Public Events
 
-        /// <summary>
-        /// Occurs when a new manipulation starts.
-        /// </summary>
         public event EventHandler<Manipulation2DStartedEventArgs> Started;
 
-        /// <summary>
-        /// Occurs when the manipulation origin changes or when translation, scaling, or rotation occur.
-        /// </summary>
         public event EventHandler<Manipulation2DDeltaEventArgs> Delta;
 
-        /// <summary>
-        /// Occurs when a manipulation completes.
-        /// </summary>
         public event EventHandler<Manipulation2DCompletedEventArgs> Completed;
 
         #endregion
@@ -108,12 +84,6 @@ namespace System.Windows.Input.Manipulations
 
         #region Public Methods
 
-        /// <summary>
-        /// Processes the specified manipulators as a single batch action.
-        /// </summary>
-        /// <param name="timestamp">The timestamp for the batch, in 100-nanosecond ticks.</param>
-        /// <param name="manipulators">The set of manipulators that are currently in scope.</param>
-        /// <param name="settings">manipulation settings</param>
         public void ProcessManipulators(
             Int64 timestamp,
             IEnumerable<Manipulator2D> manipulators,
@@ -131,12 +101,6 @@ namespace System.Windows.Input.Manipulations
             OnProcessManipulators(timestamp, manipulators, settings);
         }
 
-        /// <summary>
-        /// Forces the current manipulation to complete and raises the Completed event.
-        /// </summary>
-        /// <param name="timestamp">The timestamp to complete the manipulation, in 100-nanosecond ticks.</param>
-        /// <exception cref="ArgumentOutOfRangeException">The timestamp is less than the
-        /// previous timestamp for the current manipulation.</exception>
         public void CompleteManipulation(Int64 timestamp)
         {
             if (this.processorState != ProcessorState.Waiting)
@@ -157,10 +121,6 @@ namespace System.Windows.Input.Manipulations
 
         #region Private Methods
 
-        /// <summary>
-        /// Indicates whether there is pinned behavior or not, meaning that no translation
-        /// is allowed and there is a valid settings.Pivot point.
-        /// </summary>
         private static bool IsPinned(ISettings settings)
         {
             return !settings.SupportedManipulations.SupportsAny(Manipulations2D.Translate)
@@ -168,47 +128,27 @@ namespace System.Windows.Input.Manipulations
                 && settings.Pivot.HasPosition;
         }
 
-        /// <summary>
-        /// Gets the current rate of translational change along the x coordinate axis per timeslice.
-        /// </summary>
-        /// <returns>the rate of translational change along the x coordinate axis per timeslice</returns>
         private float GetVelocityX()
         {
             return GetVelocity(this.history, (item) => item.Position.X);
         }
 
-        /// <summary>
-        /// Gets the current rate of translational change along the y coordinate axis per timeslice.
-        /// </summary>
-        /// <returns>the rate of translational change along the y coordinate axis per timeslice</returns>
         private float GetVelocityY()
         {
             return GetVelocity(this.history, (item) => item.Position.Y);
         }
 
-        /// <summary>
-        /// Gets the current rate of scale change in coordinate values per timeslice.
-        /// </summary>
-        /// <returns>the rate of scale change in coordinate values per timeslice</returns>
         private float GetExpansionVelocity()
         {
             return GetVelocity(this.history, (item) => item.Expansion);
         }
 
-        /// <summary>
-        /// Gets the current rate of rotational change in radians clockwise per timeslice.
-        /// </summary>
-        /// <returns>the rate of rotational change in radians clockwise per timeslice</returns>
         private float GetAngularVelocity()
         {
             ManipulationState firstSample = this.history.Count > 0 ? this.history.Peek() : default(ManipulationState);
             return GetVelocity(this.history, (item) => AdjustOrientation(item.Orientation, firstSample.Orientation));
         }
 
-        /// <summary>
-        /// Get velocities for the processor.
-        /// </summary>
-        /// <returns></returns>
         private ManipulationVelocities2D GetVelocities()
         {
             return new ManipulationVelocities2D(
@@ -218,10 +158,6 @@ namespace System.Windows.Input.Manipulations
                 GetExpansionVelocity);
         }
 
-        /// <summary>
-        /// Gets the smoothed orientation.
-        /// </summary>
-        /// <returns></returns>
         private float GetSmoothOrientation()
         {
             if (this.smoothing.Count > 1)
@@ -234,10 +170,6 @@ namespace System.Windows.Input.Manipulations
             return this.cumulativeRotation;
         }
 
-        /// <summary>
-        /// Gets the smoothed orientation.
-        /// </summary>
-        /// <returns></returns>
         private float GetSmoothExpansion()
         {
             if (this.smoothing.Count > 1)
@@ -249,10 +181,6 @@ namespace System.Windows.Input.Manipulations
             return this.cumulativeExpansion;
         }
 
-        /// <summary>
-        /// Calculate smoothed scale.
-        /// </summary>
-        /// <returns></returns>
         private float GetSmoothScale()
         {
             float result = float.NaN;
@@ -277,16 +205,6 @@ namespace System.Windows.Input.Manipulations
         }
 
 
-        /// <summary>
-        /// Creates validated lists of added and removed manipulators and updates exiting
-        /// manipulators with changes, as appropriate.
-        /// </summary>
-        /// <param name="manipulators">the set of manipulators currently in scope (may be empty or null)</param>
-        /// <param name="timestamp">the timestamp to be used for the updates</param>
-        /// <param name="addedManipulatorList">the resulting list of added manipulators</param>
-        /// <param name="removedManipulatorIds">the resulting set of removed manipulator IDs</param>
-        /// <param name="currentManipulatorCount">the number of current manipulators</param>
-        /// <param name="updatedManipulatorCount">the number of updated manipulators</param>
         private void ExtractAndUpdateManipulators(
             IEnumerable<Manipulator2D> manipulators,
             Int64 timestamp,
@@ -338,12 +256,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Handles processing of manipulators.
-        /// </summary>
-        /// <param name="timestamp">the timestamp for the calculations</param>
-        /// <param name="manipulators">the set of manipulators currently in scope</param>
-        /// <param name="settings">manipulation settings</param>
         private void OnProcessManipulators(
             Int64 timestamp,
             IEnumerable<Manipulator2D> manipulators,
@@ -459,12 +371,6 @@ namespace System.Windows.Input.Manipulations
             RaiseEvents(previousTranslation, previousSmoothedScale, previousSmoothedExpansion, previousSmoothedRotation);
         }
 
-        /// <summary>
-        /// Modifies the manipulator collection and updates the composite position.
-        /// </summary>
-        /// <param name="timestamp">the timestamp for the changes</param>
-        /// <param name="addedManipulatorList">the list of added manipulators</param>
-        /// <param name="removedManipulatorIds">the list of removed manipulators</param>
         private void ProcessAddsAndRemoves(Int64 timestamp, List<ManipulatorState> addedManipulatorList, HashSet<int> removedManipulatorIds)
         {
             if (addedManipulatorList != null && addedManipulatorList.Count > 0)
@@ -491,13 +397,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Raises the appropriate event based on the current state.
-        /// </summary>
-        /// <param name="previousTranslation">cumulativeTranslation from the previous frame</param>
-        /// <param name="previousSmoothedScale">cumulativeScale from the previous frame</param>
-        /// <param name="previousSmoothedExpansion">cumulativeExpansion from the previous frame</param>
-        /// <param name="previousSmoothedRotation">cumulativeRotation from the previous frame</param>
         private void RaiseEvents(VectorF previousTranslation, float previousSmoothedScale, float previousSmoothedExpansion, float previousSmoothedRotation)
         {
             if (this.processorState == ProcessorState.Waiting)
@@ -545,9 +444,6 @@ namespace System.Windows.Input.Manipulations
         }
 
 
-        /// <summary>
-        /// Handles completion of manipulations.
-        /// </summary>
         private void OnCompleteManipulation(Int64 timestamp)
         {
             if (this.processorState == ProcessorState.Waiting)
@@ -593,10 +489,6 @@ namespace System.Windows.Input.Manipulations
 #endif
         }
 
-        /// <summary>
-        /// Adds a manipulator to the dictionary if it doesn't exist yet.
-        /// </summary>
-        /// <param name="initialState">the initial state of the manipulator to add</param>
         private void AddManipulator(ManipulatorState initialState)
         {
             if (this.manipulatorStates == null)
@@ -610,11 +502,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Removes a manipulator from the dictionary.
-        /// </summary>
-        /// <param name="manipulatorId">the key of the manipulator to remove</param>
-        /// <returns>true if the manipulator was removed, false otherwise</returns>
         private bool RemoveManipulator(int manipulatorId)
         {
             if (this.manipulatorStates != null)
@@ -624,11 +511,6 @@ namespace System.Windows.Input.Manipulations
             return false;
         }
 
-        /// <summary>
-        /// Calls InitializeManipulationState if the processor is
-        /// currently idle.
-        /// </summary>
-        /// <param name="timestamp">the time of the initialization</param>
         private void EnsureReadyToProcessManipulators(Int64 timestamp)
         {
             // If we were waiting idle, then initialize the state.
@@ -647,12 +529,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Calculates transformations and updates manipulation history,
-        /// cumulative transformations, and current manipulation state.
-        /// </summary>
-        /// <param name="timestamp">the time of the calculation</param>
-        /// <param name="settings">manipulation settings</param>
         private void CalculateTransforms(
             Int64 timestamp,
             ISettings settings)
@@ -772,14 +648,6 @@ namespace System.Windows.Input.Manipulations
             return value;
         }
 
-        /// <summary>
-        /// Updates the smoothed totals and get smooth deltas.
-        /// </summary>
-        /// <param name="timestamp"></param>
-        /// <param name="settings"></param>
-        /// <param name="smoothedScale"></param>
-        /// <param name="smoothedExpansion"></param>
-        /// <param name="smoothedRotation"></param>
         private void GetSmoothedDeltas(
             Int64 timestamp,
             ISettings settings,
@@ -926,14 +794,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Calculates the rotation of an implied object by the movement of the
-        /// manipulation around a settings.Pivot point.
-        /// </summary>
-        /// <param name="currentPosition">the new manipulation position</param>
-        /// <param name="previousPosition">the old manipulation position</param>
-        /// <param name="settings">manipulation settings</param>
-        /// <returns>the rotation, in radians</returns>
         private static float CalculateSingleManipulatorRotation(
             PointF currentPosition,
             PointF previousPosition,
@@ -960,10 +820,6 @@ namespace System.Windows.Input.Manipulations
             return angle * torqueFactor;
         }
 
-        /// <summary>
-        /// Initializes the manipulation state and cumulative values.
-        /// </summary>
-        /// <param name="timestamp">the time of the initialization</param>
         private void InitializeManipulationState(Int64 timestamp)
         {
             this.initialManipulationState = new ManipulationState(timestamp);
@@ -984,14 +840,6 @@ namespace System.Windows.Input.Manipulations
 #endif
         }
 
-        /// <summary>
-        /// Overwrites the currentManipulationState.
-        /// </summary>
-        /// <param name="position">the new position</param>
-        /// <param name="scale">the new scale</param>
-        /// <param name="expansion">the new expansion</param>
-        /// <param name="orientation">the new orientation</param>
-        /// <param name="timestamp">the time of the new values</param>
         private void OverwriteManipulationState(in PointF position, float scale, float expansion, float orientation, Int64 timestamp)
         {
             this.currentManipulationState = new ManipulationState(position, scale, expansion, orientation, timestamp);
@@ -1001,10 +849,6 @@ namespace System.Windows.Input.Manipulations
 #endif
         }
 
-        /// <summary>
-        /// Calculates the average point from all current manipulators.
-        /// </summary>
-        /// <returns>the average point</returns>
         private PointF GetAveragePoint()
         {
             Debug.Assert(this.manipulatorStates != null && this.manipulatorStates.Count > 0);
@@ -1021,11 +865,6 @@ namespace System.Windows.Input.Manipulations
             return result;
         }
 
-        /// <summary>
-        /// Sets a vector within the state for each manipulator's location from a common origin.
-        /// </summary>
-        /// <param name="referenceOrigin">the common point of reference</param>
-        /// <param name="settings">manipulation settings</param>
         private void SetVectorsFromPoint(in PointF referenceOrigin, ISettings settings)
         {
             Debug.Assert(this.manipulatorStates != null && this.manipulatorStates.Count > 0);
@@ -1042,12 +881,6 @@ namespace System.Windows.Input.Manipulations
         }
 
 
-        /// <summary>
-        /// Calculates the velocity for the specified manipulation. The result is in coordinate units per millisecond.
-        /// </summary>
-        /// <param name="queue">collection of samples.</param>
-        /// <param name="accessor">delegate to access property value to calculate.</param>
-        /// <returns></returns>
         private static float GetVelocity(Queue<ManipulationState> queue, PropertyAccessor accessor)
         {
             float result = CalculateWeightedMovingAverage(queue, accessor);
@@ -1059,12 +892,6 @@ namespace System.Windows.Input.Manipulations
 
 
 
-        /// <summary>
-        /// Calculates the weighted moving average for the specified manipulation.
-        /// </summary>
-        /// <param name="queue">collection of samples.</param>
-        /// <param name="accessor">delegate to access property value to calculate.</param>
-        /// <returns>the weighted moving average, could be 0 if the average cannot be determined</returns>
         private static float CalculateWeightedMovingAverage(Queue<ManipulationState> queue, PropertyAccessor accessor)
         {
             Debug.Assert(queue != null);
@@ -1116,17 +943,6 @@ namespace System.Windows.Input.Manipulations
         }
 
 
-        /// <summary>
-        /// Calculates average.
-        /// </summary>
-        /// <param name="queue"></param>
-        /// <param name="accessor"></param>
-        /// <param name="defaultValue">Default value when average cannot be calculated.
-        /// E.g. if parameter is Scale, the default value should be 1 and not 0.
-        /// Note: CalculateWeightedMovingAverage doesn't have this issue because it's used for velocity calculation.
-        /// Default value for velocity is always 0 even for scale change.
-        /// </param>
-        /// <returns></returns>
         private static float CalculateMovingAverage(Queue<ManipulationState> queue, PropertyAccessor accessor, float defaultValue)
         {
             Debug.Assert(queue != null);
@@ -1151,12 +967,6 @@ namespace System.Windows.Input.Manipulations
         }
 
 
-        /// <summary>
-        /// Adjusts orientation value.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <param name="baseValue"></param>
-        /// <returns></returns>
         private static float AdjustOrientation(float value, float baseValue)
         {
             // adjust value by +-360 to the closest to the given baseValue
@@ -1174,11 +984,6 @@ namespace System.Windows.Input.Manipulations
             return value;
         }
 
-        /// <summary>
-        /// Static helper method to create a ManipulatorState object from a Manipulator2D.
-        /// </summary>
-        /// <param name="manipulator">the Manipulator2D from which to create the state</param>
-        /// <returns>the new ManipulatorState object</returns>
         private static ManipulatorState CreateManipulatorState(Manipulator2D manipulator)
         {
             ManipulatorState state = new ManipulatorState(manipulator.Id)
@@ -1193,25 +998,12 @@ namespace System.Windows.Input.Manipulations
 
 
         #region Internal Classes
-        /// <summary>
-        /// Represents a read-only collection of settings that controls
-        /// how manipulations behave.
-        /// </summary>
         internal interface ISettings
         {
-            /// <summary>
-            /// Gets the supported manipulations.
-            /// </summary>
             Manipulations2D SupportedManipulations { get; }
 
-            /// <summary>
-            /// Gets the pivot (may be null).
-            /// </summary>
             ManipulationPivot2D Pivot { get; }
 
-            /// <summary>
-            /// Gets the minimum scale/rotate radius.
-            /// </summary>
             float MinimumScaleRotateRadius { get; }
         }
         #endregion Internal Classes
@@ -1219,12 +1011,6 @@ namespace System.Windows.Input.Manipulations
 
         #region Private Classes
 
-        /// <summary>
-        /// Internal queue to keep history of transformations to predict the next position.
-        /// This is used to calculate velocities.
-        /// Note: In comparison with the original Queue, this class pushes out the last item when
-        /// the queue reaches the Capacity limit.
-        /// </summary>
         private class HistoryQueue : Queue<ManipulationState>
         {
             // length of the history queue
@@ -1244,20 +1030,11 @@ namespace System.Windows.Input.Manipulations
             {
             }
 
-            /// <summary>
-            /// Enqueues a record.
-            /// </summary>
-            /// <param name="item"></param>
             public new void Enqueue(ManipulationState item)
             {
                 Enqueue(item, false/*stopMark*/);
             }
 
-            /// <summary>
-            /// Enqueues a record.
-            /// </summary>
-            /// <param name="item"></param>
-            /// <param name="stopMark"></param>
             public void Enqueue(ManipulationState item, bool stopMark)
             {
                 if (this.previousTimestamp != null && item.Timestamp - this.previousTimestamp.Value < ManipulationProcessor2D.TimestampTicksPerMillisecond)
@@ -1305,9 +1082,6 @@ namespace System.Windows.Input.Manipulations
                 previousTimestamp = item.Timestamp;
             }
 
-            /// <summary>
-            /// Clears the queue.
-            /// </summary>
             public new void Clear()
             {
                 base.Clear();
@@ -1316,9 +1090,6 @@ namespace System.Windows.Input.Manipulations
         }
 
 
-        /// <summary>
-        /// Queue to smooth transformations.
-        /// </summary>
         private class SmoothingQueue : Queue<ManipulationState>
         {
             // length of the  queue
@@ -1329,10 +1100,6 @@ namespace System.Windows.Input.Manipulations
             private Int64 maxTimestampDelta;
             private ManipulationState lastItem;
 
-            /// <summary>
-            /// Smoothing level between 0 and 1.
-            /// 0 - no smoothing, 1 - max smoothing.
-            /// </summary>
             public void SetSmoothingLevel(double smoothingLevel)
             {
                 // adjust level to 0..1 interval
@@ -1361,11 +1128,6 @@ namespace System.Windows.Input.Manipulations
                 }
             }
 
-            /// <summary>
-            /// Fills the whole queue with the given record.
-            /// </summary>
-            /// <param name="item"></param>
-            /// <param name="timestamp"></param>
             private void Fill(ManipulationState item, Int64 timestamp)
             {
                 // rough frame duration 15 msecs, convert it to timestamp units,
@@ -1380,9 +1142,6 @@ namespace System.Windows.Input.Manipulations
                 }
             }
 
-            /// <summary>
-            /// Enqueues an item and prepend extra samples to make value approximation smoother.
-            /// </summary>
             public new void Enqueue(ManipulationState item)
             {
                 // check history length, do nothing if history length is too short
@@ -1441,9 +1200,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// State of a manipulator.
-        /// </summary>
         private class ManipulatorState
         {
             private readonly int manipulatorId;
@@ -1452,18 +1208,11 @@ namespace System.Windows.Input.Manipulations
             private VectorF vectorFromManipulationOrigin;
             private VectorF vectorFromPivotPoint;
 
-            /// <summary>
-            /// Construct ManipulatorState.
-            /// </summary>
-            /// <param name="manipulatorId"></param>
             public ManipulatorState(int manipulatorId)
             {
                 this.manipulatorId = manipulatorId;
             }
 
-            /// <summary>
-            /// Gets Id.
-            /// </summary>
             public int Id
             {
                 get
@@ -1472,9 +1221,6 @@ namespace System.Windows.Input.Manipulations
                 }
             }
 
-            /// <summary>
-            /// Gets or sets initial Manipulator2D.
-            /// </summary>
             public Manipulator2D InitialManipulatorSnapshot
             {
                 get
@@ -1487,9 +1233,6 @@ namespace System.Windows.Input.Manipulations
                 }
             }
 
-            /// <summary>
-            /// Gets or sets the current manipulator.
-            /// </summary>
             public Manipulator2D CurrentManipulatorSnapshot
             {
                 get
@@ -1502,9 +1245,6 @@ namespace System.Windows.Input.Manipulations
                 }
             }
 
-            /// <summary>
-            /// Gets or sets a vector from the manipulation origin.
-            /// </summary>
             public VectorF VectorFromManipulationOrigin
             {
                 get
@@ -1517,9 +1257,6 @@ namespace System.Windows.Input.Manipulations
                 }
             }
 
-            /// <summary>
-            /// Gets or sets a vector from the settings.Pivot point.
-            /// </summary>
             public VectorF VectorFromPivotPoint
             {
                 get
@@ -1533,9 +1270,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Internal struct used to track the state of the composite manipulation.
-        /// </summary>
         private struct ManipulationState
         {
             public readonly PointF Position;
@@ -1565,20 +1299,12 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// State of the processor.
-        /// </summary>
         private enum ProcessorState
         {
             Waiting,                // waiting for an input
             Manipulating,           // manipulation is in progress
         }
 
-        /// <summary>
-        /// Delegate with a ManipulationState parameter.
-        /// </summary>
-        /// <param name="item"></param>
-        /// <returns></returns>
         private delegate float PropertyAccessor(ManipulationState item);
 
         #endregion Private Classes

@@ -19,9 +19,6 @@ using System.IO.Packaging;
 
 namespace System.Windows.Xps.Packaging
 {
-    /// <summary>
-    ///
-    /// </summary>
     public class XpsImage : XpsResource
     {
         #region Constructors

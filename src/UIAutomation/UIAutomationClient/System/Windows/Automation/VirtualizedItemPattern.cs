@@ -7,9 +7,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Represents items inside containers which can be virtualized, this pattern can be used to realize them.
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class VirtualizedItemPattern: BasePattern
 #else
@@ -41,7 +38,6 @@ namespace System.Windows.Automation
 
         #region Public Constants and Readonly Fields
 
-        /// <summary>VirtualizedItem pattern</summary>
         public static readonly AutomationPattern Pattern = VirtualizedItemPatternIdentifiers.Pattern;
 
         #endregion Public Constants and Readonly Fields
@@ -55,12 +51,6 @@ namespace System.Windows.Automation
 
         #region Public Methods
 
-        /// <summary>
-        /// Request that a placeholder element make itself fully available. Blocks
-        /// until element is available, which could take time.
-        /// Parent control may scroll as a side effect if the container needs to
-        /// bring the item into view in order to devirtualize it.
-        /// </summary>
        public void Realize()
         {
             UiaCoreApi.VirtualizedItemPattern_Realize(_hPattern);

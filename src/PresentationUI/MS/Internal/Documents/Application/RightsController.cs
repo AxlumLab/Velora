@@ -11,17 +11,6 @@ using System.Security.RightsManagement;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// Responsible for the lifecycle of the RightsDocument and the actions that can
-    /// be performed on it.
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
-    /// <remarks>
-    /// All IDocumentController methods are expected to throw if provided
-    /// a document that is not a RightsDocument.  Users of the IDocumentController
-    /// interface are expected to use the IChainOfResponsibiltyNode method before
-    /// calling into the IDocumentController methods to avoid runtime errors.
-    /// </remarks>
     internal class RightsController : IDocumentController, IDisposable
 {
     #region IDocumentController Members
@@ -29,9 +18,6 @@ namespace MS.Internal.Documents.Application
     // IDocumentController Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.EnableEdit(Document document)
     {
         RightsDocument doc = (RightsDocument)document; // see class remarks on why this is ok
@@ -97,9 +83,6 @@ namespace MS.Internal.Documents.Application
         return canEdit;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.Open(Document document)
     {
         RightsDocument doc = (RightsDocument)document; // see class remarks on why this is ok
@@ -185,9 +168,6 @@ namespace MS.Internal.Documents.Application
         return true;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.Rebind(Document document)
     {
         RightsDocument doc = (RightsDocument)document; // see class remarks on why this is ok
@@ -248,9 +228,6 @@ namespace MS.Internal.Documents.Application
         return true;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.SaveAsPreperation(Document document)
     {
         if (!DocumentRightsManagementManager.Current.HasPermissionToSave)
@@ -264,9 +241,6 @@ namespace MS.Internal.Documents.Application
         return ((IDocumentController)this).SavePreperation(document);
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.SaveCommit(Document document)
     {
         RightsDocument doc = (RightsDocument)document; // see class remarks on why this is ok
@@ -282,9 +256,6 @@ namespace MS.Internal.Documents.Application
         return true;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.SavePreperation(Document document)
     {
         bool handled = false;
@@ -399,9 +370,6 @@ namespace MS.Internal.Documents.Application
     // IChainOfResponsibiltyNode<Document> Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IChainOfResponsibiltyNode<T>"/>
-    /// </summary>
     bool IChainOfResponsibiltyNode<Document>.IsResponsible(Document subject)
     {
         return subject is RightsDocument;
@@ -414,9 +382,6 @@ namespace MS.Internal.Documents.Application
     // IDisposable Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Dispose
-    /// </summary>
     void IDisposable.Dispose()
     {
         IDisposable provider = _provider as IDisposable;
@@ -435,33 +400,11 @@ namespace MS.Internal.Documents.Application
     // Private Methods
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Opens an EncryptedPackageEnvelope on a given stream.
-    /// </summary>
-    /// <param name="ciphered">The encrypted stream</param>
-    /// <returns>An EncryptedPackageEnvelope on the stream</returns>
-    /// <remarks>
-    /// This function exists to centralize the asserts needed to use encrypted
-    /// package envelopes.
-    /// </remarks>
     private static EncryptedPackageEnvelope OpenEnvelopeOnStream(Stream ciphered)
     {
         return EncryptedPackageEnvelope.Open(ciphered);
     }
 
-    /// <summary>
-    /// Retrieves and creates a rights management suppressed stream around the
-    /// decrypted stream from a given encrypted package envelope. The stream
-    /// returned should not be handed out to untrusted code.
-    /// </summary>
-    /// <param name="envelope">The envelope to decrypt and suppress</param>
-    /// <param name="allowWrite">True if editing the suppressed stream should
-    /// be allowed</param>
-    /// <returns>The new demand-suppressed stream</returns>
-    /// <remarks>
-    /// This function exists to centralize the asserts needed to use encrypted
-    /// package envelopes.
-    /// </remarks>
     private static Stream DecryptEnvelopeAndSuppressStream(
         EncryptedPackageEnvelope envelope,
         bool allowWrite)
@@ -480,14 +423,6 @@ namespace MS.Internal.Documents.Application
             return clear;
     }
 
-    /// <summary>
-    /// Close the EncryptedPackageEnvelope passed in as an argument.
-    /// </summary>
-    /// <param name="envelope">The envelope to close</param>
-    /// <remarks>
-    /// This function exists to centralize the asserts needed to use encrypted
-    /// package envelopes.
-    /// </remarks>
     private static void CloseEnvelope(EncryptedPackageEnvelope envelope)
     {
         envelope.Close();

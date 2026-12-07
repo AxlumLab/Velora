@@ -30,23 +30,10 @@ using PackUriHelper = System.IO.Packaging.PackUriHelper;
 
 namespace System.Windows.Xps.Packaging
 {
-    /// <summary>
-    /// This class implements the functionality to read and write Xps
-    /// packages.
-    /// </summary>
     public class XpsDocument : XpsPartBase, INode, IDisposable
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a XpsDocument instance to read from and/or write to
-        /// the supplied Metro package with the default compression options
-        /// and no support for rights management, resource policies, or
-        /// interleaving policies.
-        /// </summary>
-        /// <param name="package">
-        /// The target Metro package for this Xps package.
-        /// </param>
         public
         XpsDocument(
             Package     package
@@ -56,17 +43,6 @@ namespace System.Windows.Xps.Packaging
         }
 
 
-        /// <summary>
-        /// Constructs a XpsDocument instance to read from and/or write to
-        /// the supplied Metro package with the supplied compression options
-        /// and rights management options.
-        /// </summary>
-        /// <param name="package">
-        /// The target Metro package for this Xps package.
-        /// </param>
-        /// <param name="compressionOption">
-        /// The compression option for this package.
-        /// </param>
         public
         XpsDocument(
             Package                     package,
@@ -76,20 +52,6 @@ namespace System.Windows.Xps.Packaging
         {
         }
 
-        /// <summary>
-        /// Constructs a XpsDocument instance to read from and/or write to
-        /// the supplied Metro package with the supplied compression options
-        /// and rights management options.
-        /// </summary>
-        /// <param name="package">
-        /// The target Metro package for this Xps package.
-        /// </param>
-        /// <param name="compressionOption">
-        /// The compression option for this package.
-        /// </param>
-        /// <param name="path">
-        /// path to xps package
-        /// </param>
          public
         XpsDocument(
             Package                     package,
@@ -109,18 +71,6 @@ namespace System.Windows.Xps.Packaging
             Initialize();
         }
 
-        /// <summary>
-        /// Constructs a XpsDocument instance to read from and/or write to
-        /// the supplied Metro package with the default compression options
-        /// and no support for rights management, resource policies, or
-        /// interleaving policies.
-        /// </summary>
-        /// <param name="path">
-        /// path to package
-        /// </param>
-        /// <param name="packageAccess">
-        /// mode to the package can be accessed (i.e. Read, Write, Read/Write )
-        /// </param>
          public
         XpsDocument(
             string      path,
@@ -129,20 +79,6 @@ namespace System.Windows.Xps.Packaging
          {
          }
 
-        /// <summary>
-        /// Constructs a XpsDocument instance to read from and/or write to
-        /// the supplied Metro package with the supplied compression options
-        /// and rights management options.
-        /// </summary>
-        /// <param name="path">
-        /// path to package
-        /// </param>
-        /// <param name="packageAccess">
-        /// mode to the package can be accessed (i.e. Read, Write, Read/Write )
-        /// </param>
-        /// <param name="compressionOption">
-        /// The compression option for this package.
-        /// </param>
         public
         XpsDocument(
             string                  path,
@@ -174,11 +110,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// This property determines whether this instance is
-        /// a writer (i.e. It can write to the package).
-        /// </summary>
-        /// <value>A boolean representing write capabilities.</value>
         public bool IsWriter
         {
             get
@@ -188,11 +119,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// This property determines whether this instance is
-        /// a reader (i.e. It can read from the package).
-        /// </summary>
-        /// <value>A boolean representing read capability.</value>
         public bool IsReader
         {
             get
@@ -202,12 +128,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// This method returns the root (starting part) of the Metro package as a DocumentSequenceReader.
-        /// </summary>
-        /// <returns>A DocumentSequenceReader representing the root.</returns>
-        /// <exception cref="SR.ReachPackaging_NotOpenForReading">Package not open for reading.</exception>
-        /// <exception cref="SR.ReachPackaging_InvalidStartingPart">Package starting part is not a valid root.</exception>
         public
         IXpsFixedDocumentSequenceReader
         FixedDocumentSequenceReader
@@ -226,12 +146,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// A list of reach sigantures associated with the pacakge
-        /// Given this list the user should be able to determine what
-        /// What parts have been signed and whether the signatures are valid
-        /// </summary>
-        /// <value>List of associated XpsSignatures</value>
         public ReadOnlyCollection<XpsDigitalSignature> Signatures
         {
             get
@@ -246,13 +160,6 @@ namespace System.Windows.Xps.Packaging
            }
         }
 
-        /// <summary>
-        /// This propertert returns a class accesing the
-        /// Core Document Properties Part
-        /// Just accessing the property does not create the part.
-        /// If the part does not exist it will be created when one of
-        /// CoreDocumentProperties properties has be modified and commited.
-        /// </summary>
         public
         PackageProperties
         CoreDocumentProperties
@@ -264,9 +171,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// thumbnail image associated with this package
-        /// </summary>
         public
         XpsThumbnail
         Thumbnail
@@ -285,9 +189,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Does the document meet the policy for signing
-        /// </summary>
         public
         bool
         IsSignable
@@ -338,21 +239,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public methods
 
-        /// <summary>
-        /// This method signs the supplied parts within the Metro package
-        /// using the supplied cerificate.  If no certificate is supplied,
-        /// UI is displayed to select a certificate.
-        /// </summary>
-        /// <param name="certificate">
-        /// The certificate to use in signing
-        /// </param>
-        /// <param name="embedCertificate">
-        /// Flag indicating wheter the certificate should be inbeded in the package
-        /// </param>
-        /// <param name="restrictions">
-        /// Flags indicating what dependent parts should be excluded from the signing
-        /// </param>
-        /// <exception cref="ArgumentNullException">certificate is null.</exception>
         public
         XpsDigitalSignature
         SignDigitally(
@@ -372,24 +258,6 @@ namespace System.Windows.Xps.Packaging
                  );
          }
 
-        /// <summary>
-        /// This method signs the supplied parts within the Metro package
-        /// using the supplied cerificate.  If no certificate is supplied,
-        /// UI is displayed to select a certificate.
-        /// </summary>
-        /// <param name="certificate">
-        /// The certificate to use in signing
-        /// </param>
-        /// <param name="embedCertificate">
-        /// Flag indicating wheter the certificate should be inbeded in the package
-        /// </param>
-        /// <param name="restrictions">
-        /// Flags indicating what dependent parts should be excluded from the signing
-        /// </param>
-        /// <param name="id">
-        /// Id to be assigned to the signature
-        /// </param>
-        /// <exception cref="ArgumentNullException">certificate is null.</exception>
         public
         XpsDigitalSignature
         SignDigitally(
@@ -410,27 +278,6 @@ namespace System.Windows.Xps.Packaging
                  );
         }
 
-        /// <summary>
-        /// This method signs the supplied parts within the Metro package
-        /// using the supplied cerificate.  If no certificate is supplied,
-        /// UI is displayed to select a certificate.
-        /// </summary>
-        /// <param name="certificate">
-        /// The certificate to use in signing
-        /// </param>
-        /// <param name="embedCertificate">
-        /// Flag indicating wheter the certificate should be inbeded in the package
-        /// </param>
-        /// <param name="restrictions">
-        /// Flags indicating what dependent parts should be excluded from the signing
-        /// </param>
-        /// <param name="id">
-        /// Id to be assigned to the signature
-        /// </param>
-        /// <param name="testIsSignable">
-        /// Flag indicating if IsSignable should be called before signing
-        /// </param>
-        /// <exception cref="ArgumentNullException">certificate is null.</exception>
         public
         XpsDigitalSignature
         SignDigitally(
@@ -452,13 +299,6 @@ namespace System.Windows.Xps.Packaging
                  );
         }
 
-        /// <summary>
-        /// Removes a Digital Signature
-        /// </summary>
-        /// <param name="signature">
-        /// The signature to be removed
-        /// </param>
-        /// <exception cref="ArgumentNullException">signature is null.</exception>
         public
         void
         RemoveSignature(
@@ -487,15 +327,6 @@ namespace System.Windows.Xps.Packaging
             EnsureSignatures();
 }
 
-        /// <summary>
-        /// This method adds a thumbnail to the current Xps package.
-        ///
-        /// There can only be one thumbnail attached to the pakcage.
-        ///  Calling this method when there
-        /// is already a starting part causes InvalidOperationException to be
-        /// thrown.
-        /// </summary>
-        /// <returns>Returns a XpsThumbnail instance.</returns>
         public
         XpsThumbnail
         AddThumbnail(
@@ -517,17 +348,6 @@ namespace System.Windows.Xps.Packaging
             return _thumbnail;
         }
 
-        /// <summary>
-        /// This method adds a document sequence to the current Xps package as
-        /// the root (starting part) of the package and returns an instance of
-        /// a writer interface for writing to the document sequence.
-        ///
-        /// There can only be one starting part.  Calling this method when there
-        /// is already a starting part causes InvalidOperationException to be
-        /// thrown.
-        /// </summary>
-        /// <returns>Returns a IXpsFixedDocumentSequenceWriter instance.</returns>
-        /// <exception cref="SR.ReachPackaging_AlreadyHasRootSequenceOrDocument">Package already has a root DocumentSequence.</exception>
         public
         IXpsFixedDocumentSequenceWriter
         AddFixedDocumentSequence(
@@ -563,16 +383,6 @@ namespace System.Windows.Xps.Packaging
             return ds;
         }
 
-        /// <summary>
-        /// This method returns the root (starting part) of the Metro package.
-        /// The return value can either be an instance of a document sequence or
-        /// a fixed document.
-        /// </summary>
-        /// <returns>A XpsPartBase representing the root.</returns>
-        /// <remarks>Method will be internal until reading/de-serialization is implemented.</remarks>
-        /// <exception cref="SR.ReachPackaging_PackageUriNull">XpsPakage Uri is null.  Use XpsDocument constructor that takes Uri parameter.</exception>
-        /// <exception cref="SR.ReachPackaging_InvalidStartingPart">Package starting part is not a valid root.</exception>
-        /// <exception cref="SR.ReachPackaging_NotAFixedDocumentSequence">Part Uri does not corresepond to  a Fixed Document Sequence.</exception>
         public
         FixedDocumentSequence
         GetFixedDocumentSequence(
@@ -633,11 +443,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// This method commits the changes of the package and closes it.
-        /// Further changes after a commit will cause an exception to be
-        /// thrown.
-        /// </summary>
         internal
         override
         void
@@ -651,9 +456,6 @@ namespace System.Windows.Xps.Packaging
             base.CommitInternal();
         }
 
-        /// <summary>
-        /// Writes the close elements for both the starting part and the package
-        /// </summary>
         public
         void
         Close(
@@ -666,9 +468,6 @@ namespace System.Windows.Xps.Packaging
 
         #region protected methods
 
-        ///<Summary>
-        /// Handles releasing XpsDocuments resources
-        ///</Summary>
         protected virtual void Dispose(bool disposing)
         {
             if (_disposed)
@@ -697,10 +496,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Private methods
 
-        /// <summary>
-        /// This method is a helper method used when constructing the
-        /// current instance.
-        /// </summary>
         private
         void
         Initialize(
@@ -918,10 +713,6 @@ namespace System.Windows.Xps.Packaging
                 _opcPackage = value;
             }
         }
-        /// <summary>
-        /// This is a pass thru to allow system printing access to method of the
-        /// same name in WindowsBase
-        /// </summary>
         internal static void SaveWithUI(IntPtr parent, Uri source, Uri target)
         {
             AttachmentService.SaveWithUI(parent, source, target );
@@ -996,10 +787,6 @@ namespace System.Windows.Xps.Packaging
 
         #endregion INode implementation
 
-        /// <summary>
-        /// Creates and returns the appropriate <c>PackageSerializationManager</c>.
-        /// </summary>
-        /// <returns><c>PackageSerializationManager</c></returns>
         internal
         PackageSerializationManager
         CreateSerializationManager(
@@ -1017,10 +804,6 @@ namespace System.Windows.Xps.Packaging
             return serializationManager;
         }
 
-        /// <summary>
-        /// Creates and returns the appropriate <c>MetroAsyncSerializationManager</c>.
-        /// </summary>
-        /// <returns><c>AsyncPackageSerializationManager</c></returns>
         internal
         PackageSerializationManager
         CreateAsyncSerializationManager(
@@ -1036,9 +819,6 @@ namespace System.Windows.Xps.Packaging
             return serializationManager;
         }
 
-        /// <summary>
-        /// Dispose a serializaiton manager
-        /// </summary>
         internal
         void
         DisposeSerializationManager(
@@ -1047,19 +827,6 @@ namespace System.Windows.Xps.Packaging
         }
 
 
-        /// <summary>
-        /// Creates an <c>XpsDocumentWriter</c> and initiates it against the <c>XpsDocument</c>
-        /// </summary>
-        /// <param name="xpsDocument">to initialize against</param>
-        /// <returns><c>XPSDocumentWriter</c></returns>
-        /// <remarks>XpsDocumentWriter checks XPS implementation limits as defined in Section 11.2 of XPS Specification and Reference Guide.
-        /// When violations are detected, XML comments will be inserted in the markup generated. Here are some examples:
-        ///    "XPSLimit:FloatRange"        for value outside of suggested range.
-        ///    "XPSLimit:PointCount"        for too many points in a geometry.
-        ///    "XPSLimit:GradientStopCount" for too many stops in gradient stop collection
-        ///    "XPSLimit:ResourceCount"     for too many resources in a resource dictionary
-        ///    "XPSLimit:ElementCount"      for too many elements in a FixedPage
-        /// </remarks>
         public
         static
         System.

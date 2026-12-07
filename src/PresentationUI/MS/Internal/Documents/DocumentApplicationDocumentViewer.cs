@@ -32,17 +32,11 @@ namespace MS.Internal.Documents
         //------------------------------------------------------
         #region Constructors
 
-        /// <summary>
-        /// Static constructor used to ensure commands are setup.
-        /// </summary>
         static DocumentApplicationDocumentViewer()
         {
             CreateCommandBindings();
         }
 
-        /// <summary>
-        /// Constructor for DocumentApplicationDocumentViewer
-        /// </summary>
         public DocumentApplicationDocumentViewer() : base()
         {
             System.Diagnostics.Debug.Assert(
@@ -66,9 +60,6 @@ namespace MS.Internal.Documents
         //
         //------------------------------------------------------
         #region Public Properties
-        /// <summary>
-        /// This command will give focus to the first control in our main toolbar.
-        /// </summary>
         public static RoutedUICommand FocusToolBar
         {
             get
@@ -77,9 +68,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// This command will issue the Sign Command to the DocumentSignatureManager
-        /// </summary>
         public static RoutedUICommand Sign
         {
             get
@@ -88,9 +76,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// This command will issue the RequestSigners Command to the DocumentSignatureManager
-        /// </summary>
         public static RoutedUICommand RequestSigners
         {
             get
@@ -99,9 +84,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// This command will issue the ShowSignatureSummary Command to the DocumentSignatureManager
-        /// </summary>
         public static RoutedUICommand ShowSignatureSummary
         {
             get
@@ -110,9 +92,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// This command will invoke the RM Permissions dialog.
-        /// </summary>
         public static RoutedUICommand ShowRMPermissions
         {
             get
@@ -121,9 +100,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// This command will invoke the RM Credentials manager.
-        /// </summary>
         public static RoutedUICommand ShowRMCredentialManager
         {
             get
@@ -132,9 +108,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// This command will invoke the RM publishing ui.
-        /// </summary>
         public static RoutedUICommand ShowRMPublishingUI
         {
             get
@@ -143,10 +116,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// The current DocumentApplicationState stored on the DocumentViewer.  Does not necessarily
-        /// mean the currently visible state.
-        /// </summary>
         public DocumentApplicationState StoredDocumentApplicationState
         {
             get
@@ -159,10 +128,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// The current RightManagementPolicy that is being enforced on the UI.
-        /// Used to safely deliver the RightsManagementPolicy to the CommandEnforcer.
-        /// </summary>
         public RightsManagementPolicy RightsManagementPolicy
         {
             get
@@ -171,10 +136,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Exposes XPSViewer's RootBrowserWindow as an IWin32Window for use in parenting Winforms
-        /// dialogs.
-        /// </summary>
         public MS.Internal.Documents.NativeDialogs.IWin32Window RootBrowserWindow
         {
             get
@@ -193,9 +154,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Exposes the singleton instance of DocumentApplicationDocumentViewer.
-        /// </summary>
         public static DocumentApplicationDocumentViewer Instance
         {
             get
@@ -213,11 +171,6 @@ namespace MS.Internal.Documents
         //------------------------------------------------------
         #region Public Methods
 
-        /// <summary>
-        /// Used to initialize the UI controls.
-        /// If multiple initializations are needed during navigation, etc, this method should be used.
-        /// </summary>
-        /// <param name="docSigManager">A reference to the DocumentSignatureManager</param>
         public void InitializeUI(DocumentSignatureManager docSigManager, DocumentRightsManagementManager rmManager)
         {
             ArgumentNullException.ThrowIfNull(docSigManager);
@@ -247,22 +200,6 @@ namespace MS.Internal.Documents
             Focus();
         }
 
-        /// <summary>
-        /// Called when the Template's tree has been generated.
-        /// </summary>
-        /// <remarks>
-        /// This method is commonly used to check the status of the visual
-        /// tree prior to rendering, so that elements of the tree can be
-        /// customized before they are shown.
-        /// If a style is changed that affects the visual tree, the
-        /// ApplyTemplate method will expand the new visual tree and return
-        /// true. Otherwise, it will return false.
-        /// When overriding this method, be sure to call the ApplyTemplate
-        /// method of the base class.
-        /// </remarks>
-        /// <returns>
-        /// True if the Visual Tree has been created
-        /// </returns>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -276,9 +213,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Handler for the Print command.
-        /// </summary>
         protected override void OnPrintCommand()
         {
             if ((RightsManagementPolicy & RightsManagementPolicy.AllowPrint) ==
@@ -293,9 +227,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Handler for the CancelPrint command.
-        /// </summary>
         protected override void OnCancelPrintCommand()
         {
 #if !DONOTREFPRINTINGASMMETA
@@ -303,11 +234,6 @@ namespace MS.Internal.Documents
 #endif // DONOTREFPRINTINGASMMETA
         }
 
-        /// <summary>
-        /// Called when WritingCompleted event raised by a DocumentWriter (during printing).
-        /// </summary>
-        /// <param name="sender">Sender of the event.</param>
-        /// <param name="e">Event arguments.</param>
         private void HandlePrintCompleted(object sender, WritingCompletedEventArgs e)
         {
 #if !DONOTREFPRINTINGASMMETA
@@ -322,11 +248,6 @@ namespace MS.Internal.Documents
 #endif // DONOTREFPRINTINGASMMETA
         }
 
-        /// <summary>
-        /// Called when WritingCancelled event raised by a DocumentWriter (during printing).
-        /// </summary>
-        /// <param name="sender">Sender of the event.</param>
-        /// <param name="e">Event arguments.</param>
         private void HandlePrintCancelled(object sender, WritingCancelledEventArgs e)
         {
 #if !DONOTREFPRINTINGASMMETA
@@ -340,10 +261,6 @@ namespace MS.Internal.Documents
             }
 #endif // DONOTREFPRINTINGASMMETA
         }
-        /// <summary>
-        /// This is a copy of DocumentViewerBase OnPrintCommand modified to
-        /// handle page ranges
-        /// </summary>
         private  void OnPrintCommandPageRangeOverride()
         {
 #if !DONOTREFPRINTINGASMMETA
@@ -413,13 +330,6 @@ namespace MS.Internal.Documents
 #endif // DONOTREFPRINTINGASMMETA
         }
 
-        /// <summary>
-        /// This method finds the URI to pages from the document
-        /// specified in the page range.  Deserializes a copy of the pages from
-        /// a package stored in the PreloadedPackages and generates a new
-        /// document with these pages.  This is serialized to the provided
-        /// document writer.
-        /// </summary>
         private
         void
         WritePageSelection(
@@ -520,9 +430,6 @@ namespace MS.Internal.Documents
             docWriter.WriteAsync(scalingDocument);
         }
 
-        /// <summary>
-        /// Called whenever a new document is assigned.
-        /// </summary>
         protected override void OnDocumentChanged()
         {
             base.OnDocumentChanged();
@@ -543,11 +450,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Called when ContextMenuOpening is raised on this element.
-        /// We use this opportunity to make sure the ScrollViewer's ContextMenu is invoked.
-        /// </summary>
-        /// <param name="e">Event arguments</param>
         protected override void OnContextMenuOpening(ContextMenuEventArgs e)
         {
             // Raise the ContextMenu command on the ScrollViewer if the ContextMenu
@@ -562,10 +464,6 @@ namespace MS.Internal.Documents
             base.OnContextMenuOpening(e);
         }
 
-        /// <summary>
-        /// Called when ContextMenuClosing is raised on this element.
-        /// </summary>
-        /// <param name="e">Event arguments</param>
         protected override void OnContextMenuClosing(ContextMenuEventArgs e)
         {
             //Reset our ContextMenu back to null.
@@ -573,11 +471,6 @@ namespace MS.Internal.Documents
             base.OnContextMenuOpening(e);
         }
 
-        /// <summary>
-        /// This is the method that responds to the KeyDown event.  It will reclaim the
-        /// focus when the user presses escape if one of our buttons is focused.
-        /// </summary>
-        /// <param name="e"></param>
         protected override void OnKeyDown(KeyEventArgs e)
         {
             if (e.Key == Key.Escape)
@@ -588,10 +481,6 @@ namespace MS.Internal.Documents
             base.OnKeyDown(e);
         }
 
-        /// <summary>
-        /// Returns the current UI state
-        /// </summary>
-        /// <returns>The current UI state</returns>
         public DocumentApplicationState GetCurrentState()
         {
             // Store the current state, so that on refresh the data is still available.
@@ -599,9 +488,6 @@ namespace MS.Internal.Documents
             return _state;
         }
 
-        /// <summary>
-        /// This will reset the current UI to match that of the StoredDocumentApplicationState
-        /// </summary>
         public void SetUIToStoredState()
         {
             // Must be positive
@@ -647,17 +533,8 @@ namespace MS.Internal.Documents
         //  Private Events
         //
         //------------------------------------------------------
-        /// <summary>
-        /// Called when a new custom JournalEntry should be made
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="args"></param>
         public delegate void JournalEntryHandler(object sender, DocumentApplicationJournalEntryEventArgs args);
 
-        /// <summary>
-        /// Fired whenever the current UI should have a custom journal entry added to the
-        /// NavWindow's back stack
-        /// </summary>
         public event JournalEntryHandler AddJournalEntry;
 
         //------------------------------------------------------
@@ -670,9 +547,6 @@ namespace MS.Internal.Documents
         //------------------------------------------------------
 
         #region Private Properties
-        /// <summary>
-        /// The ToolBar that contains all of the main controls.
-        /// </summary>
         private Grid ToolBar
         {
             get
@@ -686,9 +560,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// ZoomComboBox used for zoom value selection, and text zoom input
-        /// </summary>
         private ZoomComboBox ZoomComboBox
         {
             get
@@ -726,9 +597,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to move up a page
-        /// </summary>
         private Button PageUpButton
         {
             get
@@ -742,9 +610,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to display, and input page selection
-        /// </summary>
         private PageTextBox PageTextBox
         {
             get
@@ -782,9 +647,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to move down a page
-        /// </summary>
         private Button PageDownButton
         {
             get
@@ -798,9 +660,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to view document at 100%
-        /// </summary>
         private Button ActualSizeButton
         {
             get
@@ -814,9 +673,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to view document at page width
-        /// </summary>
         private Button PageWidthButton
         {
             get
@@ -830,9 +686,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to view document at 1 whole page at a time
-        /// </summary>
         private Button WholePageButton
         {
             get
@@ -847,9 +700,6 @@ namespace MS.Internal.Documents
         }
 
 
-        /// <summary>
-        /// Used to view document at 2 pages at a time
-        /// </summary>
         private Button TwoPageButton
         {
             get
@@ -863,9 +713,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to view document in a 'tiled' or 'thumbnail' view
-        /// </summary>
         private Button ThumbnailButton
         {
             get
@@ -879,9 +726,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to spawn RightsManagement dialogs
-        /// </summary>
         private Button RMButton
         {
             get
@@ -895,9 +739,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to spawn the Save As dialog
-        /// </summary>
         private Button SaveAsButton
         {
             get
@@ -911,9 +752,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Menu to hold the DigSig options
-        /// </summary>
         private MenuItem DigitalSignaturesMenuItem
         {
             get
@@ -927,9 +765,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to display DigSig and Permission information
-        /// </summary>
         private FrameworkElement InfoBar
         {
             get
@@ -943,9 +778,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to close the InfoBar
-        /// </summary>
         private Button InfoBarCloseButton
         {
             get
@@ -961,10 +793,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to display DigSig information and to launch the
-        /// summary dialog
-        /// </summary>
         private Button InfoBarDigSigButton
         {
             get
@@ -986,10 +814,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to display RM information and to launch the
-        /// a dialog with more information
-        /// </summary>
         private Button InfoBarRMButton
         {
             get
@@ -1011,9 +835,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets a reference to the FindToolBar and sets up default properties.
-        /// </summary>
         private FindToolBar FindToolBar
         {
             get
@@ -1036,9 +857,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets a reference to the ScrollViewer used to scroll the document content.
-        /// </summary>
         private ScrollViewer ScrollViewer
         {
             get
@@ -1051,9 +869,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// The current command enforcer.
-        /// </summary>
         private CommandEnforcer CommandEnforcer
         {
             get
@@ -1071,9 +886,6 @@ namespace MS.Internal.Documents
         //------------------------------------------------------
 
         #region Private Methods
-        /// <summary>
-        /// Used to setup the properties and behaviors of controls
-        /// </summary>
         private void SetupUIControls()
         {
             // Attach handler to RMButton
@@ -1137,10 +949,6 @@ namespace MS.Internal.Documents
             PageTextBox.Name = _pageTextBoxName;
         }
 
-        /// <summary>
-        /// Sets the TabIndex explicitly for all controls in the
-        /// UI where we would want the focus to stop.
-        /// </summary>
         private void SetupUITabIndices()
         {
             int tabIndex = 1;
@@ -1176,12 +984,6 @@ namespace MS.Internal.Documents
             ZoomComboBox.TabIndex                   = tabIndex++;
         }
 
-        /// <summary>
-        /// Verify that all UI controls exist.  Since the ZoomComboBox uses properties of ZoomInButton
-        /// to find the correct location to inject the control into the ToolBar, the ZoomInButton must
-        /// be validated prior to the ZoomComboBox.
-        /// </summary>
-        /// <returns></returns>
         private bool RequiredControlsExist()
         {
             return ((ToolBar != null) &&
@@ -1203,10 +1005,6 @@ namespace MS.Internal.Documents
                  );
         }
 
-        /// <summary>
-        /// Sets the visibility of the element passed in.
-        /// </summary>
-        /// <param name="uie">The element whose visibility will be changed</param>
         private void ChangeControlVisibility(UIElement uie)
         {
             if (uie != null)
@@ -1215,11 +1013,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Sets the visibility of the element passed in.
-        /// </summary>
-        /// <param name="uie">The element whose visibility will be changed</param>
-        /// <param name="visibility">True if uie should be set visible, false for collapsed</param>
         private void ChangeControlVisibility(UIElement uie, bool visibility)
         {
             if (uie != null)
@@ -1235,14 +1028,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Called when the user presses a key in the digital signatures menu or find toolbar
-        /// If the user presses Esc this replaces the normal handling to focus on the document.
-        /// This will only be done if the event was fired directly to the menu header and the
-        /// menu is not currently open.
-        /// </summary>
-        /// <param name="sender">The sender of the event</param>
-        /// <param name="e">Argument to the event</param>
         private void MenuPreviewKeyDown(object sender, KeyEventArgs e)
         {
             MenuItem menuItem = sender as MenuItem;
@@ -1255,12 +1040,6 @@ namespace MS.Internal.Documents
 
         }
 
-        /// <summary>
-        /// Called whenever the visibility of either the DigSig, or RM InfoBar buttons changes.
-        /// If both are collapsed, this will hide the entire InfoBar.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void OnInfoBarVisibilityChanged(object sender, EventArgs e)
         {
             if ((_digSigInfoBar.Visibility == Visibility.Collapsed) &&
@@ -1274,23 +1053,12 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// When the 'Close-Arrow' button is pressed, this will cause the InfoBar to Collapse
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void OnInfoBarCloseClicked(object sender, EventArgs e)
         {
             _digSigInfoBar.Visibility = Visibility.Collapsed;
             _rmInfoBar.Visibility = Visibility.Collapsed;
         }
 
-        /// <summary>
-        /// Called when any ApplicationCommand has been fired.  Will perform the
-        /// appropriate action depending on the control that was clicked.
-        /// </summary>
-        /// <param name="sender">The document which hosts the command</param>
-        /// <param name="e">Event arguments</param>
         private static void OnApplicationCommandExecute(object sender, ExecutedRoutedEventArgs e)
         {
             // Ensure parameters are valid, and DocumentManager is set.
@@ -1346,11 +1114,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Central handler for QueryEnabled events fired by Commands directed at DocumentViewer.
-        /// </summary>
-        /// <param name="target">The target of this Command, expected to be DocumentViewer</param>
-        /// <param name="args">The event arguments for this event.</param>
         private static void OnApplicationCommandQuery(object target, CanExecuteRoutedEventArgs e)
         {
 
@@ -1401,12 +1164,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Called when any NavigationCommand has been fired.  Will perform the
-        /// appropriate action depending on the control that was clicked.
-        /// </summary>
-        /// <param name="sender">The document which hosts the command</param>
-        /// <param name="e">Event arguments</param>
         private static void OnNavigationCommandExecute(object sender, ExecutedRoutedEventArgs e)
         {
             DocumentApplicationDocumentViewer dv = sender as DocumentApplicationDocumentViewer;
@@ -1427,12 +1184,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Central handler for QueryEnabled events fired by NavigationCommands directed
-        /// at DocumentViewer.
-        /// </summary>
-        /// <param name="sender">The document which hosts the command</param>
-        /// <param name="e">Event arguments</param>
         private static void OnNavigationCommandQuery(object sender, CanExecuteRoutedEventArgs e)
         {
             DocumentApplicationDocumentViewer dv = sender as DocumentApplicationDocumentViewer;
@@ -1451,12 +1202,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Called when any DigSig command has been fired.  Will perform the
-        /// appropriate action depending on the control that was clicked.
-        /// </summary>
-        /// <param name="sender">The document which hosts the command</param>
-        /// <param name="e">Event arguments</param>
         private static void OnDigSigExecute(object sender, ExecutedRoutedEventArgs e)
         {
             DocumentApplicationDocumentViewer dv = sender as DocumentApplicationDocumentViewer;
@@ -1481,11 +1226,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Called when any DigSig command is queried for an IsEnabled value.
-        /// </summary>
-        /// <param name="sender">The document which hosts the command</param>
-        /// <param name="e">Event arguments</param>
         private static void OnDigSigQuery(object sender, CanExecuteRoutedEventArgs e)
         {
             DocumentApplicationDocumentViewer dv = sender as DocumentApplicationDocumentViewer;
@@ -1521,19 +1261,11 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Will fire an AddJournalEntry event with the current state, when needed.
-        /// </summary>
         private void FireJournalEntryEvent()
         {
             AddJournalEntry(this, new DocumentApplicationJournalEntryEventArgs(GetCurrentState()));
         }
 
-        /// <summary>
-        /// Called if a document has finished paginating, to ensure the UI state is accurate.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="args"></param>
         private void OnPaginationCompleted(object sender, EventArgs args)
         {
             // this will change the current state to match the StoredState.
@@ -1542,12 +1274,6 @@ namespace MS.Internal.Documents
 
         #region Rights Management
 
-        /// <summary>
-        /// Called when any RM command has been fired.  Will perform the
-        /// appropriate action depending on the control that was clicked.
-        /// </summary>
-        /// <param name="sender">The document which hosts the command</param>
-        /// <param name="e">Event arguments</param>
         private static void OnRMExecute(object sender, ExecutedRoutedEventArgs e)
         {
             DocumentApplicationDocumentViewer dv = sender as DocumentApplicationDocumentViewer;
@@ -1580,11 +1306,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Called when any RM command is queried for an IsEnabled value.
-        /// </summary>
-        /// <param name="sender">The document which hosts the command</param>
-        /// <param name="e">Event arguments</param>
         private static void OnRMQuery(object sender, CanExecuteRoutedEventArgs e)
         {
             DocumentApplicationDocumentViewer dv = sender as DocumentApplicationDocumentViewer;
@@ -1619,11 +1340,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Handles the RMPolicyChanged event fired by the RMManager.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="args"></param>
         private void OnRMPolicyChanged(object sender, DocumentRightsManagementManager.RightsManagementPolicyEventArgs args)
         {
             ArgumentNullException.ThrowIfNull(args);
@@ -1633,11 +1349,6 @@ namespace MS.Internal.Documents
             CommandEnforcer.Enforce();
         }
 
-        /// <summary>
-        /// Used to be notified of possible RM status changes.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="args"></param>
         private void OnRMStatusChanged(object sender, DocumentRightsManagementManager.RightsManagementStatusEventArgs args)
         {
             if (args != null)
@@ -1657,11 +1368,6 @@ namespace MS.Internal.Documents
         #endregion Rights Management
 
         #region ZoomComboBox
-        /// <summary>
-        /// Called when ZoomComboBox loses focus.  Will reset the Text value.
-        /// </summary>
-        /// <param name="sender">The ZoomComboBox to change.</param>
-        /// <param name="e">Event args</param>
         private void OnZoomComboBoxLostFocus(object sender, KeyboardFocusChangedEventArgs e)
         {
             if (sender == ZoomComboBox)
@@ -1673,11 +1379,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Used to apply selection when selected from list.
-        /// </summary>
-        /// <param name="sender">The ZoomComboBox to change.</param>
-        /// <param name="e">Event args</param>
         private void OnZoomComboBoxSelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (sender == ZoomComboBox)
@@ -1725,11 +1426,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Called when a zoom value has been entered in the textbox.
-        /// </summary>
-        /// <param name="sender">The ZoomComboBox to change.</param>
-        /// <param name="e">Event args</param>
         private void OnZoomComboBoxValueEdited(object sender, EventArgs e)
         {
             double result;
@@ -1745,29 +1441,18 @@ namespace MS.Internal.Documents
             SetZoomComboBoxValue();
         }
 
-        /// <summary>
-        /// Called when a zoom value edit has been cancelled.
-        /// </summary>
-        /// <param name="sender">The ZoomComboBox to change.</param>
-        /// <param name="e">Event args</param>
         private void OnZoomComboBoxEditCancelled(object sender, EventArgs e)
         {
             // Editing has been cancelled, reset the text
             SetZoomComboBoxValue();
         }
 
-        /// <summary>
-        /// Used to reset the ZoomComboBox text to the current DocumentViewer zoom value.
-        /// </summary>
         private void SetZoomComboBoxValue()
         {
             // Set the current Zoom value on the ZoomComboBox
             ZoomComboBox.SetZoom(Zoom);
         }
 
-        /// <summary>
-        /// Fill the ZoomComboBox with items.
-        /// </summary>
         private void PopulateZoomComboBoxItems()
         {
             AddZoomComboBoxItem(
@@ -1814,12 +1499,6 @@ namespace MS.Internal.Documents
                 "Zoom25");
         }
 
-        /// <summary>
-        /// Wraps a ZoomComboBoxItem in a ComboBoxItem, sets the name (AutomationId) on the
-        /// ComboBoxItem, and places it into the ZoomComboBox.
-        /// </summary>
-        /// <param name="zoomItem">New Item to add.</param>
-        /// <param name="name">Desired AutomationId</param>
         private void AddZoomComboBoxItem(ZoomComboBoxItem zoomItem, String name)
         {
             // Create new ComboBox Item
@@ -1897,11 +1576,6 @@ namespace MS.Internal.Documents
         #endregion ZoomComboBox
 
         #region PageTextBox
-        /// <summary>
-        /// Called when PageTextBox loses focus.  Will reset the Text value.
-        /// </summary>
-        /// <param name="sender">The PageTextBox to change.</param>
-        /// <param name="e">Event args</param>
         private void OnPageTextBoxLostFocus(object sender, KeyboardFocusChangedEventArgs e)
         {
             if (sender == PageTextBox)
@@ -1913,11 +1587,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Called when a page value has been entered in the textbox.
-        /// </summary>
-        /// <param name="sender">The PageTextBox to change.</param>
-        /// <param name="e">Event args</param>
         private void OnPageTextBoxValueEdited(object sender, EventArgs e)
         {
             int pageNumber = ParsePageNumber(PageTextBox.Text);
@@ -1937,31 +1606,18 @@ namespace MS.Internal.Documents
             SetPageTextBoxValue();
         }
 
-        /// <summary>
-        /// Called when a page value edit has been cancelled.
-        /// </summary>
-        /// <param name="sender">The PageTextBox to change.</param>
-        /// <param name="e">Event args</param>
         private void OnPageTextBoxEditCancelled(object sender, EventArgs e)
         {
             // Editing has been cancelled, reset the text
             SetPageTextBoxValue();
         }
 
-        /// <summary>
-        /// Used to reset the PageTextBox text to the current DocumentViewer zoom value.
-        /// </summary>
         private void SetPageTextBoxValue()
         {
             // Set the current Page value on the PageTextBox
             PageTextBox.SetPageNumber(MasterPageNumber);
         }
 
-        /// <summary>
-        /// Parses a string for a page number.
-        /// </summary>
-        /// <param name="pageNumberString">A string representing an int pagenumber</param>
-        /// <returns>An int represented by the string, or -1 on a parse error</returns>
         public int ParsePageNumber(string pageNumberString)
         {
             CultureInfo culture = CultureInfo.CurrentCulture;
@@ -1988,9 +1644,6 @@ namespace MS.Internal.Documents
         #endregion PageTextBox
 
         #region Commands
-        /// <summary>
-        /// Set up our command bindings
-        /// </summary>
         private static void CreateCommandBindings()
         {
             // Setup the DigSig command bindings.
@@ -2086,15 +1739,6 @@ namespace MS.Internal.Documents
             BindCommand(NavigationCommands.LastPage, executeHandler, queryEnabledHandler);
         }
 
-        /// <summary>
-        /// Will instantiate a command, and do the necessary registrations with the DocumentViewer
-        /// </summary>
-        /// <param name="name">Command name</param>
-        /// <param name="header">UIHeader text for the command</param>
-        /// <param name="gestures">Input gestures to bind</param>
-        /// <param name="executeHandler">Delegate for Execute</param>
-        /// <param name="queryEnabledHandler">Delegate for QueryEnabled</param>
-        /// <returns>The new registered command.</returns>
         private static RoutedUICommand CreateAndBindCommand(string name, string header, InputGestureCollection gestures,
             ExecutedRoutedEventHandler executeHandler, CanExecuteRoutedEventHandler queryEnabledHandler)
         {
@@ -2106,12 +1750,6 @@ namespace MS.Internal.Documents
             return command;
         }
 
-        /// <summary>
-        /// Will register a command handler with the DocumentViewer
-        /// </summary>
-        /// <param name="command">Command to bind</param>
-        /// <param name="executeHandler">Delegate for Execute</param>
-        /// <param name="queryEnabledHandler">Delegate for QueryEnabled</param>
         private static void BindCommand(RoutedUICommand command, ExecutedRoutedEventHandler executeHandler,
             CanExecuteRoutedEventHandler queryEnabledHandler)
         {
@@ -2133,9 +1771,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Creates the CommandEnforcer and adds the necessary PolicyBindings to it.
-        /// </summary>
         private void CreateEnforcer()
         {
             CommandEnforcer enforcer = new CommandEnforcer(this);
@@ -2249,9 +1884,6 @@ namespace MS.Internal.Documents
         private const string _infoBarCloseButtonName                 = "PUIDocumentApplicationInfoBarCloseButton";
         private const string _contentHostName                        = "PART_ContentHost";
 
-        /// <summary>
-        /// An IWin32Window reference to the RootBrowserWindow hosting XPSViewer.
-        /// </summary>
         private MS.Internal.Documents.NativeDialogs.IWin32Window _rootBrowserWindow;
 
         #endregion Private Fields
@@ -2263,41 +1895,23 @@ namespace MS.Internal.Documents
         //------------------------------------------------------
 
         #region WrapperIWin32Window
-        /// <summary>
-        /// This class exists for the sole purpose of wrapping an IntPtr Window handle into
-        /// an IWin32Window object that our WinForms dialogs can use.
-        /// </summary>
         private class WrapperIWin32Window : MS.Internal.Documents.NativeDialogs.IWin32Window
         {
-            /// <summary>
-            /// Constructor for WrapperIWin32Window
-            /// </summary>
-            /// <param name="handle"></param>
             public WrapperIWin32Window(IntPtr handle)
             {
                 _handle = handle;
             }
 
-            /// <summary>
-            /// Returns the handle for this IWin32Window object
-            /// </summary>
-            /// <param name="handle"></param>
             IntPtr MS.Internal.Documents.NativeDialogs.IWin32Window.Handle
             {
                 get { return _handle; }
             }
 
-            /// <summary>
-            /// The window handle for this IWin32Window object
-            /// </summary>
             private IntPtr _handle;
         }
         #endregion WrapperIWin32Window
 
         #region ZoomComboBoxItem
-        /// <summary>
-        /// Used to determine what type of item was selected from a ZoomComboBox
-        /// </summary>
         private enum ZoomComboBoxItemType
         {
             Unknown = -1,
@@ -2307,17 +1921,8 @@ namespace MS.Internal.Documents
             Thumbnails,
         }
 
-        /// <summary>
-        /// Used as an item in a ZoomComboBox
-        /// </summary>
         private struct ZoomComboBoxItem
         {
-            /// <summary>
-            /// Constructor
-            /// </summary>
-            /// <param name="itemType">Type of item</param>
-            /// <param name="description">String representation</param>
-            /// <param name="parameter">Zoom value, or number of pages</param>
             public ZoomComboBoxItem(ZoomComboBoxItemType itemType, string description, double parameter)
             {
                 _type = itemType;
@@ -2325,9 +1930,6 @@ namespace MS.Internal.Documents
                 _parameter = parameter;
             }
 
-            /// <summary>
-            /// Type of ZoomComboBox item this refers to
-            /// </summary>
             public ZoomComboBoxItemType Type
             {
                 get
@@ -2336,10 +1938,6 @@ namespace MS.Internal.Documents
                 }
             }
 
-            /// <summary>
-            /// A double value which is used for as a zoom value or the number of adjacent
-            /// pages to display, depending on the Type defined.
-            /// </summary>
             public double Parameter
             {
                 get
@@ -2348,10 +1946,6 @@ namespace MS.Internal.Documents
                 }
             }
 
-            /// <summary>
-            /// Returns the description, to be displayed in the ComboBox
-            /// </summary>
-            /// <returns></returns>
             public override string ToString()
             {
                 return _description;
@@ -2365,25 +1959,14 @@ namespace MS.Internal.Documents
         #endregion ZoomComboBoxItem
 
         #region ScalingDocument
-        /// <summary>
-        /// Paginates any document source and scales to fit paper
-        /// </summary>
         private sealed class ScalingDocument : DocumentPaginator
         {
-            /// <summary>
-            /// Constructor for ScalingDocument
-            /// </summary>
-            /// <param name="document">Document to be printed</param>
-            /// <param name="ia">Imagable area of page</param>
             public ScalingDocument(IDocumentPaginatorSource document, PrintDocumentImageableArea ia)
             {
                 _documentPaginator = document.DocumentPaginator;
                 _ia = ia;
             }
 
-            /// <summary>
-            /// Returns a scaled DocumentPage
-            /// </summary>
             public override DocumentPage GetPage(int pageNumber)
             {
                 DocumentPage page = null;

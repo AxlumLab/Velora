@@ -18,9 +18,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    /// AutomationPeer that is a wrapper around RibbonGroup.Header object
-    /// </summary>
     public class RibbonGroupHeaderAutomationPeer : FrameworkElementAutomationPeer
     {
         public RibbonGroupHeaderAutomationPeer(FrameworkElement owner)

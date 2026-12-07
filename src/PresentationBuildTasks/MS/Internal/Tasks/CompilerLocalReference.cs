@@ -12,10 +12,6 @@ using Microsoft.Build.Tasks.Windows;
 
 namespace MS.Internal.Tasks
 {
-    // <summary>
-    // LocalReferenceFile
-    // This class keeps xaml file path and whether it is localizable.
-    // </summary>
     internal class LocalReferenceFile
     {
         private bool   _localizable;
@@ -125,14 +121,8 @@ namespace MS.Internal.Tasks
         }
     }
 
-    // <summary>
-    // CompilerLocalReference
-    // </summary>
     internal class CompilerLocalReference  
     {
-        // <summary>
-        // ctor of CompilerLocalReference
-        // </summary>
         internal CompilerLocalReference(string localCacheFile, ITaskFileService taskFileService)
         {
             _localCacheFile = localCacheFile;
@@ -140,10 +130,6 @@ namespace MS.Internal.Tasks
         }
 
 
-        // <summary>
-        // Detect whether the local cache file exists or not. 
-        // </summary>
-        // <returns></returns>
         internal bool CacheFileExists()
         {
             return _taskFileService.Exists(_localCacheFile);

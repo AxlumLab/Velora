@@ -29,18 +29,10 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion
 
-    /// <summary>
-    ///   A ComboBox which can host a RibbonGallery and RibbonMenuItems.
-    ///   RibbonComboBox displays selected Text only for first occurrence of a RibbonGallery.
-    /// </summary>
     public class RibbonComboBox : RibbonMenuButton
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonComboBox class.  Here we override the
-        ///   default style, a coerce callback, and allow tooltips to be shown for disabled controls.
-        /// </summary>
         static RibbonComboBox()
         {
             Type ownerType = typeof(RibbonComboBox);
@@ -68,18 +60,11 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region ComboBox Properties
 
-        /// <summary>
-        /// DependencyProperty for IsEditable
-        /// </summary>
         public static readonly DependencyProperty IsEditableProperty =
                 ComboBox.IsEditableProperty.AddOwner(typeof(RibbonComboBox),
                 new FrameworkPropertyMetadata(false,
                     new PropertyChangedCallback(OnIsEditableChanged)));
 
-        /// <summary>
-        ///     True if this ComboBox is editable.
-        /// </summary>
-        /// <value></value>
         public bool IsEditable
         {
             get { return (bool)GetValue(IsEditableProperty); }
@@ -92,9 +77,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             cb.Update();
         }
 
-        /// <summary>
-        ///     DependencyProperty for Text
-        /// </summary>
         public static readonly DependencyProperty TextProperty =
                 ComboBox.TextProperty.AddOwner(typeof(RibbonComboBox),
                         new FrameworkPropertyMetadata(
@@ -102,11 +84,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                                 FrameworkPropertyMetadataOptions.BindsTwoWayByDefault | FrameworkPropertyMetadataOptions.Journal,
                                 new PropertyChangedCallback(OnTextChanged)));
 
-        /// <summary>
-        ///     The text of the currently selected item.  When there is no SelectedItem and IsEditable is true
-        ///     this is the text entered in the text box.  When IsEditable is false, this value represent the string version of the selected item.
-        /// </summary>
-        /// <value></value>
         public string Text
         {
             get { return (string)GetValue(TextProperty); }
@@ -129,30 +106,18 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         }
 
-        /// <summary>
-        ///     DependencyProperty for the IsReadOnlyProperty
-        /// </summary>
         public static readonly DependencyProperty IsReadOnlyProperty =
                 TextBox.IsReadOnlyProperty.AddOwner(typeof(RibbonComboBox));
 
-        /// <summary>
-        ///     When the ComboBox is Editable, if the TextBox within it is read only.
-        /// </summary>
         public bool IsReadOnly
         {
             get { return (bool)GetValue(IsReadOnlyProperty); }
             set { SetValue(IsReadOnlyProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ShowKeyboardCues property.
-        /// </summary>
         public static readonly DependencyProperty ShowKeyboardCuesProperty =
             RibbonControlService.ShowKeyboardCuesProperty.AddOwner(typeof(RibbonComboBox));
 
-        /// <summary>
-        ///     This property is used to decide when to show the Keyboard FocusVisual.
-        /// </summary>
         public bool ShowKeyboardCues
         {
             get { return RibbonControlService.GetShowKeyboardCues(this); }
@@ -213,9 +178,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     DependencyProperty for TextBoxWidth property.
-        /// </summary>
         public static readonly DependencyProperty SelectionBoxWidthProperty =
             DependencyProperty.Register(
                     "SelectionBoxWidth",
@@ -224,9 +186,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                     new FrameworkPropertyMetadata(0.0d));
 
 
-        /// <summary>
-        ///   Gets or sets the width of the text box (excluding Image and Label).
-        /// </summary>
         public double SelectionBoxWidth
         {
             get { return (double)GetValue(SelectionBoxWidthProperty); }
@@ -242,14 +201,8 @@ namespace Microsoft.Windows.Controls.Ribbon
         // When the SelectedItem is a UIElement a VisualBrush is created and set to the Fill property
         // of a Rectangle. Then we set SelectionBoxItem to that rectangle.
         // For data items, SelectionBoxItem is set to a string.
-        /// <summary>
-        /// The DependencyProperty for the SelectionBoxItemProperty
-        /// </summary>
         public static readonly DependencyProperty SelectionBoxItemProperty = SelectionBoxItemPropertyKey.DependencyProperty;
 
-        /// <summary>
-        /// Used to display the selected item
-        /// </summary>
         public object SelectionBoxItem
         {
             get { return GetValue(SelectionBoxItemProperty); }
@@ -260,14 +213,8 @@ namespace Microsoft.Windows.Controls.Ribbon
             DependencyProperty.RegisterReadOnly("SelectionBoxItemTemplate", typeof(DataTemplate), typeof(RibbonComboBox),
                                                 new FrameworkPropertyMetadata((DataTemplate)null));
 
-        /// <summary>
-        /// The DependencyProperty for the SelectionBoxItemTemplate Property
-        /// </summary>
         public static readonly DependencyProperty SelectionBoxItemTemplateProperty = SelectionBoxItemTemplatePropertyKey.DependencyProperty;
 
-        /// <summary>
-        /// Used to get the item DataTemplate
-        /// </summary>
         public DataTemplate SelectionBoxItemTemplate
         {
             get { return (DataTemplate)GetValue(SelectionBoxItemTemplateProperty); }
@@ -278,14 +225,8 @@ namespace Microsoft.Windows.Controls.Ribbon
            DependencyProperty.RegisterReadOnly("SelectionBoxItemTemplateSelector", typeof(DataTemplateSelector), typeof(RibbonComboBox),
                                                new FrameworkPropertyMetadata((DataTemplateSelector)null));
 
-        /// <summary>
-        /// The DependencyProperty for the SelectionBoxItemTemplateSelector Property
-        /// </summary>
         public static readonly DependencyProperty SelectionBoxItemTemplateSelectorProperty = SelectionBoxItemTemplateSelectorPropertyKey.DependencyProperty;
 
-        /// <summary>
-        /// Used to get the ItemTemplateSelector
-        /// </summary>
         public DataTemplateSelector SelectionBoxItemTemplateSelector
         {
             get { return (DataTemplateSelector)GetValue(SelectionBoxItemTemplateSelectorProperty); }
@@ -296,32 +237,18 @@ namespace Microsoft.Windows.Controls.Ribbon
             DependencyProperty.RegisterReadOnly("SelectionBoxItemStringFormat", typeof(String), typeof(RibbonComboBox),
                                                 new FrameworkPropertyMetadata((String)null));
 
-        /// <summary>
-        /// The DependencyProperty for the SelectionBoxItemProperty
-        /// </summary>
         public static readonly DependencyProperty SelectionBoxItemStringFormatProperty = SelectionBoxItemStringFormatPropertyKey.DependencyProperty;
 
-        /// <summary>
-        /// Used to set the item DataStringFormat
-        /// </summary>
         public String SelectionBoxItemStringFormat
         {
             get { return (String)GetValue(SelectionBoxItemStringFormatProperty); }
             private set { SetValue(SelectionBoxItemStringFormatPropertyKey, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for StaysOpenOnEdit
-        /// </summary>
         public static readonly DependencyProperty StaysOpenOnEditProperty
             = ComboBox.StaysOpenOnEditProperty.AddOwner(typeof(RibbonComboBox),
                                           new FrameworkPropertyMetadata(false));
 
-        /// <summary>
-        ///     Determines whether the ComboBox will remain open when clicking on
-        ///     the text box when the drop down is open
-        /// </summary>
-        /// <value></value>
         public bool StaysOpenOnEdit
         {
             get
@@ -338,9 +265,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Selector Properties
 
-        /// <summary>
-        ///  The first item in the current selection, or null if the selection is empty.
-        /// </summary>
         private object SelectedItem
         {
             get { return _selectedItem; }
@@ -481,13 +405,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        /// This function updates the selected item in the "selection box".
-        /// This is called when selection changes or when the combobox
-        /// switches from editable to non-editable or vice versa.
-        /// This will also get called in ApplyTemplate in case selection
-        /// is set prior to the control being measured.
-        /// </summary>
         private void UpdateSelectionBoxItem()
         {
             // propagate the new selected item to the SelectionBoxItem property;
@@ -1322,9 +1239,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             UpdateFirstGallery();
         }
 
-        /// <summary>
-        /// Cache Container and item of first occurrence of a RibbonGallery
-        /// </summary>
         private void UpdateFirstGallery()
         {
             _firstGalleryItem = null;

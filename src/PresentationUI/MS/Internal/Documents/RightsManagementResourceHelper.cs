@@ -16,9 +16,6 @@ namespace MS.Internal.Documents
         //------------------------------------------------------
         // Constructors
         //------------------------------------------------------
-        /// <summary>
-        /// The constructor
-        /// </summary>
         private RightsManagementResourceHelper()
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
@@ -26,18 +23,11 @@ namespace MS.Internal.Documents
         //------------------------------------------------------
         // Internal Methods
         //------------------------------------------------------
-        /// <summary>
-        /// GetDocumentLevelResources.
-        /// </summary>
         internal static DocumentStatusResources GetDocumentLevelResources(RightsManagementStatus status)
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
         }
 
-        /// <summary>
-        /// GetCredentialManagementResources.
-        /// </summary>
-        /// <param name = "user">The user object from which to get resources</param>
         internal static string GetCredentialManagementResources(RightsManagementUser user)
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");

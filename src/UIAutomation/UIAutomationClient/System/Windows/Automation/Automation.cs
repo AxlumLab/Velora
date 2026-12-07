@@ -9,9 +9,6 @@ using MS.Win32;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Class containing client Automation methods that are not specific to a particular element
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal static class Automation
 #else
@@ -26,16 +23,13 @@ namespace System.Windows.Automation
 
         #region Public Constants and Readonly Fields
 
-        /// <summary>Condition that describes the Raw view of the UIAutomation tree</summary>
         public static readonly Condition RawViewCondition = Condition.TrueCondition;
 
-        /// <summary>Condition that describes the Control view of the UIAutomation tree</summary>
         public static readonly Condition ControlViewCondition = new NotCondition(
                                             new PropertyCondition( AutomationElement.IsControlElementProperty, false) );
         //
 
 
-        /// <summary>Condition that describes the Content view of the UIAutomation tree</summary>
         public static readonly Condition ContentViewCondition = new NotCondition( new OrCondition(
                                             new PropertyCondition( AutomationElement.IsControlElementProperty, false),
                                             new PropertyCondition( AutomationElement.IsContentElementProperty, false)));
@@ -53,26 +47,11 @@ namespace System.Windows.Automation
         #region Public Methods
 
         #region Element Comparisons
-        /// <summary>
-        /// Compares two elements, returning true if both refer to the same piece of UI.
-        /// </summary>
-        /// <param name="el1">element to compare</param>
-        /// <param name="el2">element to compare</param>
-        /// <returns>true if el1 and el2 refer to the same underlying UI</returns>
-        /// <remarks>Both el1 and el1 must be non-null</remarks>
         public static bool Compare(AutomationElement el1, AutomationElement el2)
         {
             return Misc.Compare(el1, el2);
         }
 
-        /// <summary>
-        /// Compares two integer arrays, returning true if they have the same contents
-        /// </summary>
-        /// <param name="runtimeId1">integer array to compare</param>
-        /// <param name="runtimeId2">integer array to compare</param>
-        /// <returns>true if runtimeId1 and runtimeId2 refer to the same underlying UI</returns>
-        /// <remarks>Both runtimeId1 and runtimeId2 must be non-null. Can be
-        /// used to compare RuntimeIds from elements.</remarks>
         public static bool Compare(int[] runtimeId1, int[] runtimeId2)
         {
             return Misc.Compare(runtimeId1, runtimeId2);
@@ -80,11 +59,6 @@ namespace System.Windows.Automation
         #endregion Element Comparisons
 
         #region Misc: Find, Property Names
-        /// <summary>
-        /// Get string describing specified property idenfier
-        /// </summary>
-        /// <param name="property">property to get string for</param>
-        /// <returns>Sting containing human-readable name of specified property</returns>
         public static string PropertyName( AutomationProperty property )
         {
             ArgumentNullException.ThrowIfNull(property);
@@ -93,11 +67,6 @@ namespace System.Windows.Automation
             return full.Substring(0, full.Length - 8); // Slice away "Property" suffix
         }
 
-        /// <summary>
-        /// Get string describing specified pattern idenfier
-        /// </summary>
-        /// <param name="pattern">pattern to get string for</param>
-        /// <returns>Sting containing human-readable name of specified pattern</returns>
         public static string PatternName( AutomationPattern pattern )
         {
             ArgumentNullException.ThrowIfNull(pattern);
@@ -108,13 +77,6 @@ namespace System.Windows.Automation
         #endregion Misc: Find, Property Names
 
         #region Events
-        /// <summary>
-        /// Called by a client to add a listener for pattern or custom events.
-        /// </summary>
-        /// <param name="eventId">A control pattern or custom event identifier.</param>
-        /// <param name="element">Element on which to listen for control pattern or custom events.</param>
-        /// <param name="scope">Specifies whether to listen to property changes events on the specified element, and/or its ancestors and children.</param>
-        /// <param name="eventHandler">Delegate to call when the specified event occurs.</param>
         public static void AddAutomationEventHandler(
             AutomationEvent eventId,
             AutomationElement element,
@@ -178,12 +140,6 @@ namespace System.Windows.Automation
         }
 
 
-        /// <summary>
-        /// Called by a client to remove a listener for pattern or custom events.
-        /// </summary>
-        /// <param name="eventId">a UIAccess or custom event identifier.</param>
-        /// <param name="element">Element to remove listener for</param>
-        /// <param name="eventHandler">The handler object that was passed to AddEventListener</param>
         public static void RemoveAutomationEventHandler(
             AutomationEvent eventId,
             AutomationElement element,
@@ -200,13 +156,6 @@ namespace System.Windows.Automation
             ClientEventManager.RemoveListener( eventId, element, eventHandler );
         }
 
-        /// <summary>
-        /// Called by a client to add a listener for property changed events.
-        /// </summary>
-        /// <param name="element">Element on which to listen for property changed events.</param>
-        /// <param name="scope">Specifies whether to listen to property changes events on the specified element, and/or its ancestors and children.</param>
-        /// <param name="eventHandler">Callback object to call when a specified property change occurs.</param>
-        /// <param name="properties">Params array of properties to listen for changes in.</param>
         public static void AddAutomationPropertyChangedEventHandler(
             AutomationElement element,            // reference element for listening to the event
             TreeScope scope,                   // scope to listen to
@@ -235,11 +184,6 @@ namespace System.Windows.Automation
             ClientEventManager.AddListener(element, eventHandler, l);
         }
 
-        /// <summary>
-        /// Called by a client to remove a listener for property changed events.
-        /// </summary>
-        /// <param name="element">Element to remove listener for</param>
-        /// <param name="eventHandler">The handler object that was passed to AutomationPropertyChangedEventHandler</param>
         public static void RemoveAutomationPropertyChangedEventHandler(
             AutomationElement element,            // reference element being listened to
             AutomationPropertyChangedEventHandler eventHandler     // callback object (used as cookie here)
@@ -252,12 +196,6 @@ namespace System.Windows.Automation
             ClientEventManager.RemoveListener(AutomationElement.AutomationPropertyChangedEvent, element, eventHandler);
         }
 
-        /// <summary>
-        /// Called by a client to add a listener for structure change events.
-        /// </summary>
-        /// <param name="element">Element on which to listen for structure change events.</param>
-        /// <param name="scope">Specifies whether to listen to property changes events on the specified element, and/or its ancestors and children.</param>
-        /// <param name="eventHandler">Delegate to call when a structure change event occurs.</param>
         public static void AddStructureChangedEventHandler(AutomationElement element, TreeScope scope, StructureChangedEventHandler eventHandler)
         {
             ArgumentNullException.ThrowIfNull(element);
@@ -269,11 +207,6 @@ namespace System.Windows.Automation
             ClientEventManager.AddListener(element, eventHandler, l);
         }
 
-        /// <summary>
-        /// Called by a client to remove a listener for structure change events.
-        /// </summary>
-        /// <param name="element">Element to remove listener for</param>
-        /// <param name="eventHandler">The handler object that was passed to AddStructureChangedListener</param>
         public static void RemoveStructureChangedEventHandler(AutomationElement element, StructureChangedEventHandler eventHandler)
         {
             ArgumentNullException.ThrowIfNull(element);
@@ -283,10 +216,6 @@ namespace System.Windows.Automation
             ClientEventManager.RemoveListener(AutomationElement.StructureChangedEvent, element, eventHandler);
         }
 
-        /// <summary>
-        /// Called by a client to add a listener for focus changed events.
-        /// </summary>
-        /// <param name="eventHandler">Delegate to call when a focus change event occurs.</param>
         public static void AddAutomationFocusChangedEventHandler(
             AutomationFocusChangedEventHandler eventHandler
             )
@@ -301,10 +230,6 @@ namespace System.Windows.Automation
             ClientEventManager.AddFocusListener(eventHandler, l);
         }
 
-        /// <summary>
-        /// Called by a client to remove a listener for focus changed events.
-        /// </summary>
-        /// <param name="eventHandler">The handler object that was passed to AddAutomationFocusChangedListener</param>
         public static void RemoveAutomationFocusChangedEventHandler(
             AutomationFocusChangedEventHandler eventHandler
             )
@@ -315,9 +240,6 @@ namespace System.Windows.Automation
             ClientEventManager.RemoveFocusListener(eventHandler);
         }
 
-        /// <summary>
-        /// Called by a client to remove all listeners that the client has added.
-        /// </summary>
         public static void RemoveAllEventHandlers()
         {
             // Remove the client-side listener for for this event

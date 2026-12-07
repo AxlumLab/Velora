@@ -31,11 +31,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 {
     #endregion
 
-    /// <summary>
-    ///   A RibbonGroup represents a logical group of controls as they appear on
-    ///   a RibbonTab.  These groups resize independently of one another to layout
-    ///   their controls in the largest available space.
-    /// </summary>
     [TemplatePart(Name = RibbonGroup.CollapsedDropDownButtonTemplatePartName, Type = typeof(RibbonToggleButton))]
     [TemplatePart(Name = RibbonGroup.HeaderContentPresenterTemplatePartName, Type = typeof(ContentPresenter))]
     [TemplatePart(Name = RibbonGroup.HotBackgroundBorderTemplatePartName, Type = typeof(Border))]
@@ -48,10 +43,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonGroup class.
-        ///   This overrides the default style.
-        /// </summary>
         static RibbonGroup()
         {
             Type ownerType = typeof(RibbonGroup);
@@ -80,9 +71,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             EventManager.RegisterClassHandler(ownerType, KeyTipService.KeyTipAccessedEvent, new KeyTipAccessedEventHandler(OnKeyTipAccessedThunk));
         }
 
-        /// <summary>
-        ///   Creates an instance of the RibbonGroup class.
-        /// </summary>
         public RibbonGroup()
         {
             RibbonGroupSizeDefinitionBaseCollection collection = new RibbonGroupSizeDefinitionBaseCollection();
@@ -213,19 +201,12 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Properties
 
-        /// <summary>
-        ///     Gets a value indicating whether or not the RibbonGroup is displayed in a "Collapsed"
-        ///     state. In this state the RibbonGroup looks like a drop-down button.
-        /// </summary>
         public bool IsCollapsed
         {
             get { return (bool)GetValue(IsCollapsedProperty); }
             internal set { SetValue(IsCollapsedPropertyKey, value); }
         }
 
-        /// <summary>
-        ///   Key for the IsCollapsed DependencyProperty.
-        /// </summary>
         private static readonly DependencyPropertyKey IsCollapsedPropertyKey =
                     DependencyProperty.RegisterReadOnly(
                             "IsCollapsed",
@@ -251,17 +232,10 @@ namespace Microsoft.Windows.Controls.Ribbon
             return baseValue;
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for IsCollapsedProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty IsCollapsedProperty =
                 IsCollapsedPropertyKey.DependencyProperty;
 
 
-        /// <summary>
-        ///     Gets or sets the GroupSizeDefinitions property.  This is a collection of RibbonGroupSizeDefinitions which describe
-        ///     how the controls in the RibbonGroup should be sized for different size variations of the RibbonGroup itself.
-        /// </summary>
         public RibbonGroupSizeDefinitionBaseCollection GroupSizeDefinitions
         {
             get { return (RibbonGroupSizeDefinitionBaseCollection)GetValue(GroupSizeDefinitionsProperty); }
@@ -280,120 +254,72 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region RibbonControlService Properties
 
-        /// <summary>
-        ///     DependencyProperty for SmallImageSource property.
-        /// </summary>
         public static readonly DependencyProperty SmallImageSourceProperty =
             RibbonControlService.SmallImageSourceProperty.AddOwner(typeof(RibbonGroup));
 
-        /// <summary>
-        ///     ImageSource property which is normally a 16X16 icon.
-        /// </summary>
         public ImageSource SmallImageSource
         {
             get { return RibbonControlService.GetSmallImageSource(this); }
             set { RibbonControlService.SetSmallImageSource(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for LargeImageSource property.
-        /// </summary>
         public static readonly DependencyProperty LargeImageSourceProperty =
             RibbonControlService.LargeImageSourceProperty.AddOwner(typeof(RibbonGroup));
 
-        /// <summary>
-        ///     ImageSource property which is normally a 32X32 icon.
-        /// </summary>
         public ImageSource LargeImageSource
         {
             get { return RibbonControlService.GetLargeImageSource(this); }
             set { RibbonControlService.SetLargeImageSource(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipTitle property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipTitleProperty =
             RibbonControlService.ToolTipTitleProperty.AddOwner(typeof(RibbonGroup), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Title text for the tooltip of the control.
-        /// </summary>
         public string ToolTipTitle
         {
             get { return RibbonControlService.GetToolTipTitle(this); }
             set { RibbonControlService.SetToolTipTitle(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipDescription property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipDescriptionProperty =
             RibbonControlService.ToolTipDescriptionProperty.AddOwner(typeof(RibbonGroup), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Description text for the tooltip of the control.
-        /// </summary>
         public string ToolTipDescription
         {
             get { return RibbonControlService.GetToolTipDescription(this); }
             set { RibbonControlService.SetToolTipDescription(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipImageSource property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipImageSourceProperty =
             RibbonControlService.ToolTipImageSourceProperty.AddOwner(typeof(RibbonGroup), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Image source for the tooltip of the control.
-        /// </summary>
         public ImageSource ToolTipImageSource
         {
             get { return RibbonControlService.GetToolTipImageSource(this); }
             set { RibbonControlService.SetToolTipImageSource(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipFooterTitle property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipFooterTitleProperty =
             RibbonControlService.ToolTipFooterTitleProperty.AddOwner(typeof(RibbonGroup), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Title text for the footer of tooltip of the control.
-        /// </summary>
         public string ToolTipFooterTitle
         {
             get { return RibbonControlService.GetToolTipFooterTitle(this); }
             set { RibbonControlService.SetToolTipFooterTitle(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipFooterDescription property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipFooterDescriptionProperty =
             RibbonControlService.ToolTipFooterDescriptionProperty.AddOwner(typeof(RibbonGroup), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Description text for the footer of the tooltip of the control.
-        /// </summary>
         public string ToolTipFooterDescription
         {
             get { return RibbonControlService.GetToolTipFooterDescription(this); }
             set { RibbonControlService.SetToolTipFooterDescription(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipFooterImageSource property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipFooterImageSourceProperty =
             RibbonControlService.ToolTipFooterImageSourceProperty.AddOwner(typeof(RibbonGroup), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Image source for the footer of the tooltip of the control.
-        /// </summary>
         public ImageSource ToolTipFooterImageSource
         {
             get { return RibbonControlService.GetToolTipFooterImageSource(this); }
@@ -404,59 +330,35 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Visual States
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonGroup));
 
-        /// <summary>
-        ///     This property is used to access visual style brushes defined on the Ribbon class.
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for MouseOverBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty MouseOverBorderBrushProperty =
             RibbonControlService.MouseOverBorderBrushProperty.AddOwner(typeof(RibbonGroup));
 
-        /// <summary>
-        ///     Outer border brush used in a "hover" state of the RibbonButton.
-        /// </summary>
         public Brush MouseOverBorderBrush
         {
             get { return RibbonControlService.GetMouseOverBorderBrush(this); }
             set { RibbonControlService.SetMouseOverBorderBrush(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for MouseOverBackground property.
-        /// </summary>
         public static readonly DependencyProperty MouseOverBackgroundProperty =
             RibbonControlService.MouseOverBackgroundProperty.AddOwner(typeof(RibbonGroup));
 
-        /// <summary>
-        ///     Control background brush used in a "hover" state of the RibbonButton.
-        /// </summary>
         public Brush MouseOverBackground
         {
             get { return RibbonControlService.GetMouseOverBackground(this); }
             set { RibbonControlService.SetMouseOverBackground(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for IsInQuickAccessToolBar property.
-        /// </summary>
         public static readonly DependencyProperty IsInQuickAccessToolBarProperty =
             RibbonControlService.IsInQuickAccessToolBarProperty.AddOwner(typeof(RibbonGroup));
 
-        /// <summary>
-        ///     This property indicates whether the control is part of a QuickAccessToolBar.
-        /// </summary>
         public bool IsInQuickAccessToolBar
         {
             get { return RibbonControlService.GetIsInQuickAccessToolBar(this); }
@@ -467,9 +369,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Private Properties
 
-        /// <summary>
-        ///  Gets the first visual child
-        /// </summary>
         private FrameworkElement VisualChild
         {
             get
@@ -478,10 +377,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///   Gets or sets the GroupSizeDefinitionsInternal property.  This property supplies default
-        ///   values for the GroupSizeDefinitions property if no other value has been assigned.
-        /// </summary>
         private RibbonGroupSizeDefinitionBaseCollection GroupSizeDefinitionsInternal
         {
             get
@@ -708,34 +603,22 @@ namespace Microsoft.Windows.Controls.Ribbon
             return new RibbonGroupAutomationPeer(this);
         }
 
-        /// <summary>
-        ///     Generates RibbonControl as container
-        /// </summary>
         protected override DependencyObject GetContainerForItemOverride()
         {
             return new RibbonControl();
         }
 
-        /// <summary>
-        ///     An item is its own container if it is RibbonControl
-        /// </summary>
         protected override bool IsItemItsOwnContainerOverride(object item)
         {
             return (item is RibbonControl);
         }
 
-        /// <summary>
-        ///     Prepare container after generation
-        /// </summary>
         protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
         {
             base.PrepareContainerForItemOverride(element, item);
             PrepareContainerSize(element);
         }
 
-        /// <summary>
-        ///     Clear container before detach
-        /// </summary>
         protected override void ClearContainerForItemOverride(DependencyObject element, object item)
         {
             // We need to make sure we clear ControlSizeDefinition here. This is especially 
@@ -748,9 +631,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             base.ClearContainerForItemOverride(element, item);
         }
 
-        /// <summary>
-        ///     Gets called when items collection changes.
-        /// </summary>
         protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
         {
             base.OnItemsChanged(e);
@@ -771,10 +651,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Internal Methods
 
-        /// <summary>
-        ///     Applies appropriate GroupSizeDefinitionBase whenever
-        ///     the container for group gets prepared.
-        /// </summary>
         internal void PrepareRibbonGroup()
         {
             UpdateGroupSizeDefinitionsAsync();
@@ -786,11 +662,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             GroupPrepared = false;
         }
 
-        /// <summary>
-        ///     Called whenever the RibbonGroup should try to increase its size.  Moves the size
-        ///     definition index counter to the next largest group size definition and applies it.
-        /// </summary>
-        /// <returns>Returns true if the resize was successful, false otherwise.</returns>
         internal bool IncreaseGroupSize(bool update)
         {
             if (_sizeDefinitionIndex > 0 && this.GroupSizeDefinitions.Count > 0)
@@ -805,11 +676,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return false;
         }
 
-        /// <summary>
-        ///     Called whenever the RibbonGroup should try to decrease its size.  Moves the size
-        ///     definition index counter to the next smallest group size definition and applies it.
-        /// </summary>
-        /// <returns>Returns true if the resize was successful, false otherwise.</returns>
         internal bool DecreaseGroupSize()
         {
             if (_sizeDefinitionIndex >= 0 && _sizeDefinitionIndex < this.GroupSizeDefinitions.Count - 1)
@@ -825,10 +691,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Private Methods
 
-        /// <summary>
-        /// Constructs the largest group size definition intelligently based on the image sizes
-        /// that have been set on the underlying controls.
-        /// </summary>
         private RibbonGroupSizeDefinition GetLargeGroupSizeDefinition()
         {
             if (Items.Count == 0)
@@ -878,10 +740,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return largeGroupSizeDefinition;
         }
 
-        /// <summary>
-        /// Constructs a smaller group size definition by decreasing the size of 3 consecutive
-        /// controls with the same size, starting the search backwards from repeatStartIndex.
-        /// </summary>
         private static RibbonGroupSizeDefinition ReduceGroupSizeDefinition(RibbonGroupSizeDefinition groupSizeDefinition, ref int repeatStartIndex)
         {
             RibbonControlSizeDefinition lastControlSize = groupSizeDefinition.ControlSizeDefinitions[repeatStartIndex];
@@ -955,11 +813,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return reduced;
         }
 
-        /// <summary>
-        /// Updates group size definitions asynchronously to give our child controls time to get
-        /// inserted into the visual tree. We do this because our group size definition generation
-        /// depends on querying properties on these controls.
-        /// </summary>
         internal void UpdateGroupSizeDefinitionsAsync()
         {
             if (!GroupSizeUpdatePending)
@@ -1001,13 +854,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             RibbonHelper.SetContentAsToolTip(ribbonGroup, ribbonGroup.VisualChild, ribbonGroup.Header, (ribbonGroup.IsCollapsed && !ribbonGroup.IsDropDownOpen));
         }
 
-        /// <summary>
-        ///     Coerces the GroupSizeDefinitions DependencyProperty to either use its non-null developer assigned value,
-        ///     or the default internal GroupSizeDefinitions property value.
-        /// </summary>
-        /// <param name="d">The RibbonGroup whose GroupSizeDefinitions property changed.</param>
-        /// <param name="baseValue">The new value of the GroupSizeDefinitions property, prior to any coercion attempt.</param>
-        /// <returns>The coerced value of the GroupSizeDefinitions property.</returns>
         private static object CoerceGroupSizeDefinitions(DependencyObject d, object baseValue)
         {
             RibbonGroup group = (RibbonGroup)d;
@@ -1045,9 +891,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return returnValue;
         }
 
-        /// <summary>
-        ///     Prepares a child control by applying appropriate size definition
-        /// </summary>
         private void PrepareContainerSize(DependencyObject element)
         {
             int index = ItemContainerGenerator.IndexFromContainer(element);
@@ -1089,9 +932,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Applies the RibbonGroupSizeDefinitionBase.
-        /// </summary>
         private void ApplyGroupSizeDefinitionBase(RibbonGroupSizeDefinitionBase definition)
         {
             if (definition == null)
@@ -1153,11 +993,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return remeasure;
         }
 
-        /// <summary>
-        ///     Helper method which searches for
-        ///     appropriate control size definition collection
-        ///     in case of collapsed group.
-        /// </summary>
         private RibbonControlSizeDefinitionCollection GetControlDefinitionsForCollapsedGroup(RibbonGroupSizeDefinition groupSizeDefinition)
         {
             Debug.Assert(groupSizeDefinition != null && groupSizeDefinition.IsCollapsed);
@@ -1184,9 +1019,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return null;
         }
 
-        /// <summary>
-        ///     Logic to apply ControlSizeDefinitions from RibbonGroupSizeDefinition
-        /// </summary>
         private void ApplyGroupSizeDefinition(RibbonGroupSizeDefinition groupSizeDefinition)
         {
             RibbonControlSizeDefinitionCollection controlSizeDefinitions = groupSizeDefinition.ControlSizeDefinitions;
@@ -1220,10 +1052,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Logic to apply RibbonGroupTemplateSizeDefinition.
-        /// </summary>
-        /// <param name="grouptemplateSizeDefinition"></param>
         private void ApplyGroupTemplateSizeDefinition(RibbonGroupTemplateSizeDefinition grouptemplateSizeDefinition)
         {
             DataTemplate contentTemplate = grouptemplateSizeDefinition.ContentTemplate;
@@ -1260,10 +1088,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     property changed callback to update ownership and event handlers
-        ///     when GroupSizeDefinitions change.
-        /// </summary>
         private static void OnGroupSizeDefinitionsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             RibbonGroup ribbonGroup = (RibbonGroup)d;
@@ -1497,32 +1321,20 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region QAT
 
-        /// <summary>
-        ///   DependencyProperty for QuickAccessToolBarId property.
-        /// </summary>
         public static readonly DependencyProperty QuickAccessToolBarIdProperty =
             RibbonControlService.QuickAccessToolBarIdProperty.AddOwner(typeof(RibbonGroup));
 
-        /// <summary>
-        ///   This property is used as a unique identifier to link a control in the Ribbon with its counterpart in the QAT.
-        /// </summary>
         public object QuickAccessToolBarId
         {
             get { return RibbonControlService.GetQuickAccessToolBarId(this); }
             set { RibbonControlService.SetQuickAccessToolBarId(this, value); }
         }
 
-        /// <summary>
-        ///   DependencyProperty for CanAddToQuickAccessToolBarDirectly property.
-        /// </summary>
         public static readonly DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty =
             RibbonControlService.CanAddToQuickAccessToolBarDirectlyProperty.AddOwner(typeof(RibbonGroup),
             new FrameworkPropertyMetadata(true));
 
 
-        /// <summary>
-        ///   Property determining whether a control can be added to the RibbonQuickAccessToolBar directly.
-        /// </summary>
         public bool CanAddToQuickAccessToolBarDirectly
         {
             get { return RibbonControlService.GetCanAddToQuickAccessToolBarDirectly(this); }
@@ -1604,15 +1416,9 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region KeyTips
 
-        /// <summary>
-        ///     DependencyProperty for KeyTip property.
-        /// </summary>
         public static readonly DependencyProperty KeyTipProperty =
             KeyTipService.KeyTipProperty.AddOwner(typeof(RibbonGroup));
 
-        /// <summary>
-        ///     KeyTip string for the control.
-        /// </summary>
         public string KeyTip
         {
             get { return KeyTipService.GetKeyTip(this); }

@@ -12,14 +12,8 @@ using MS.Utility;
 
 namespace MS.Internal
 {
-    // <summary>
-    // CompilerWrapper
-    // </summary>
     internal class CompilerWrapper : MarshalByRefObject
     {
-        // <summary>
-        // ctor
-        // </summary>
         internal CompilerWrapper()
         {
             _mc = new MarkupCompiler();
@@ -27,52 +21,31 @@ namespace MS.Internal
             _nErrors = 0;
         }
 
-        // <summary>
-        // The valid source file extension for the passed language.
-        // Normally a language supports more valid source file extensions.
-        // User could choose one of them in project file.
-        // If this property is not set, we will take use of the default one for the language.
-        // </summary>
         internal string LanguageSourceExtension
         {
             set { _mc.LanguageSourceExtension = value; }
         }
 
-        //<summary>
-        // OutputPath : Generated code files, Baml fles will be put in this directory.
-        //</summary>
         internal string OutputPath
         {
             set { _mc.TargetPath = value; }
         }
 
-        // <summary>
-        // The version of the assembly
-        // </summary>
         internal string AssemblyVersion
         {
             set { _mc.AssemblyVersion = value; }
         }
 
-        // <summary>
-        // The key token of the assembly
-        // </summary>
         internal string AssemblyPublicKeyToken
         {
             set { _mc.AssemblyPublicKeyToken = value; }
         }
 
-        //<summary>
-        // ApplicationMarkup
-        //</summary>
         internal FileUnit ApplicationMarkup
         {
             set { _applicationMarkup = value; }
         }
 
-        // <summary>
-        // Loose file content list
-        // </summary>
         internal string[] ContentFiles
         {
             set { _mc.ContentList = value; }
@@ -83,26 +56,16 @@ namespace MS.Internal
             set { _mc.SplashImage = value; }
         }
 
-        // <summary>
-        // Assembly References.
-        // </summary>
-        // <value></value>
         internal ArrayList References
         {
             set { _mc.ReferenceAssemblyList = value; }
         }
 
-        //<summary>
-        //If true code for supporting hosting in Browser is generated
-        //</summary>
         internal bool HostInBrowser
         {
             set { _mc.HostInBrowser = value; }
         }
 
-        //<summary>
-        // Generated debugging information in the BAML file.
-        //</summary>
         internal bool XamlDebuggingInformation
         {
             set { _mc.XamlDebuggingInformation = value; }
@@ -113,30 +76,17 @@ namespace MS.Internal
             set => _mc.ChecksumAlgorithm = value;
         }
 
-        // <summary>
-        // Controls how to generate localization information for each xaml file.
-        // Valid values: None, CommentsOnly, All.
-        //
-        // </summary>
         internal int LocalizationDirectivesToLocFile
         {
             set { _localizationDirectivesToLocFile = value; }
         }
 
-        // <summary>
-        // Keep the application definition file if it contains local types which are implemented
-        // in current target assembly.
-        // </summary>
         internal string LocalXamlApplication
         {
             get { return _mc.LocalXamlApplication; }
         }
 
 
-        // <summary>
-        // Keep the page markup files if they contain local types which are implemented
-        // in current target assembly.
-        // </summary>
         internal string[] LocalXamlPages
         {
             get { return _mc.LocalXamlPages; }
@@ -161,9 +111,6 @@ namespace MS.Internal
             get { return MarkupCompiler.HasInternals; }
         }
 
-        // <summary>
-        // TaskLoggingHelper
-        // </summary>
         internal TaskLoggingHelper TaskLogger
         {
             set
@@ -188,15 +135,6 @@ namespace MS.Internal
             set { _mc.SupportCustomOutputPaths = value; }
         }
 
-        // <summary>
-        // Start the compilation.
-        // </summary>
-        // <param name="assemblyName"></param>
-        // <param name="language"></param>
-        // <param name="rootNamespace"></param>
-        // <param name="fileList"></param>
-        // <param name="isSecondPass"></param>
-        // <returns></returns>
         internal bool DoCompilation(string assemblyName, string language, string rootNamespace, FileUnit[] fileList, bool isSecondPass)
         {
             bool ret = true;
@@ -252,11 +190,6 @@ namespace MS.Internal
 
 
 
-        // <summary>
-        // Event handler for the Compiler Errors
-        // </summary>
-        // <param name="sender"></param>
-        // <param name="e"></param>
         private void OnCompilerError(Object sender, MarkupErrorEventArgs e)
         {
             _nErrors++;

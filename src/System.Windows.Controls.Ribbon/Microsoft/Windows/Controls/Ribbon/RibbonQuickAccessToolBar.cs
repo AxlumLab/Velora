@@ -27,9 +27,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion
 
-    /// <summary>
-    ///   Implements the Ribbon's QuickAccessToolbar.
-    /// </summary>
     [TemplatePart(Name = MainPanelTemplatePartName, Type = typeof(RibbonQuickAccessToolBarPanel))]
     [TemplatePart(Name = OverflowPanelTemplatePartName, Type = typeof(RibbonQuickAccessToolBarOverflowPanel))]
     [TemplatePart(Name = OverflowPopupTemplatePartName, Type = typeof(Popup))]
@@ -92,9 +89,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonQuickAccessToolBar class.
-        /// </summary>
         static RibbonQuickAccessToolBar()
         {
             Type ownerType = typeof(RibbonQuickAccessToolBar);
@@ -122,23 +116,14 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Properties
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonQuickAccessToolBar));
 
-        /// <summary>
-        ///     This property is used to access visual style brushes defined on the Ribbon class.
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
         }
 
-        /// <summary>
-        ///   Gets or sets a value indicating whether or not the overflow popup is currently open.
-        /// </summary>
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool IsOverflowOpen
         {
@@ -146,9 +131,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             set { SetValue(IsOverflowOpenProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for IsOverflowOpen.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty IsOverflowOpenProperty = DependencyProperty.Register(
             "IsOverflowOpen",
             typeof(bool),
@@ -199,18 +181,12 @@ namespace Microsoft.Windows.Controls.Ribbon
             return baseValue;
         }
 
-        /// <summary>
-        ///   Gets a value indicating whether we have overflow items.
-        /// </summary>
         public bool HasOverflowItems
         {
             get { return (bool)GetValue(HasOverflowItemsProperty); }
             internal set { SetValue(HasOverflowItemsPropertyKey, value); }
         }
         
-        /// <summary>
-        ///   The DependencyPropertyKey needed to set read-only HasOverflowItems property.
-        /// </summary>
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         private static readonly DependencyPropertyKey HasOverflowItemsPropertyKey =
                 DependencyProperty.RegisterReadOnly(
@@ -219,9 +195,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                         typeof(RibbonQuickAccessToolBar),
                         new FrameworkPropertyMetadata(false, new PropertyChangedCallback(OnHasOverflowItemsChanged)));
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for HasOverflowItems.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty HasOverflowItemsProperty =
                 HasOverflowItemsPropertyKey.DependencyProperty;
 
@@ -236,10 +209,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region IsOverflowItem
 
-        /// <summary>
-        ///     The key needed set a read-only property.
-        /// Attached property to indicate if the item is placed in the overflow panel
-        /// </summary>
         internal static readonly DependencyPropertyKey IsOverflowItemPropertyKey =
                 DependencyProperty.RegisterAttachedReadOnly(
                         "IsOverflowItem",
@@ -247,29 +216,14 @@ namespace Microsoft.Windows.Controls.Ribbon
                         typeof(RibbonQuickAccessToolBar),
                         new FrameworkPropertyMetadata(false));
 
-        /// <summary>
-        ///     The DependencyProperty for the IsOverflowItem property.
-        ///     Flags:              None
-        ///     Default Value:      false
-        /// </summary>
         public static readonly DependencyProperty IsOverflowItemProperty =
                 IsOverflowItemPropertyKey.DependencyProperty;
 
-        /// <summary>
-        /// Writes the attached property IsOverflowItem to the given element.
-        /// </summary>
-        /// <param name="element">The element to which to write the attached property.</param>
-        /// <param name="value">The property value to set</param>
         internal static void SetIsOverflowItem(DependencyObject element, object value)
         {
             element.SetValue(IsOverflowItemPropertyKey, value);
         }
 
-        /// <summary>
-        /// Reads the attached property IsOverflowItem from the given element.
-        /// </summary>
-        /// <param name="element">The element from which to read the attached property.</param>
-        /// <returns>The property's value.</returns>
         public static bool GetIsOverflowItem(DependencyObject element)
         {
             ArgumentNullException.ThrowIfNull(element);
@@ -280,9 +234,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Methods
 
-        /// <summary>
-        ///   Invoked when the QuickAccessToolbar's template is applied.
-        /// </summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -320,10 +271,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             toolBarPanel?.InvalidateMeasure();
         }
 
-        /// <summary>
-        ///   Invoked when the QuickAccessToolbar's items collection changes.
-        /// </summary>
-        /// <param name="e">The event data.</param>
         protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
         {
             InvalidateLayout();

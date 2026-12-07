@@ -6,16 +6,9 @@ using System.Windows.Documents;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    ///
-    /// </summary>
     internal class ReachDocumentReferenceCollectionSerializer :
                    ReachSerializer
     {
-        /// <summary>
-        /// Creates new serializer for a DocumentReferenceCollection
-        /// </summary>
-        /// <param name="manager">serialization manager for this seriaizer</param>
         public
         ReachDocumentReferenceCollectionSerializer(
             PackageSerializationManager manager
@@ -25,9 +18,6 @@ namespace System.Windows.Xps.Serialization
 
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -48,10 +38,6 @@ namespace System.Windows.Xps.Serialization
             SerializeDocumentReferences(serializableObjectContext);
         }
 
-        /// <summary>
-        /// This is being called to serialize the DocumentReference items
-        /// contained within the colleciton
-        /// </summary>
         private
         void
         SerializeDocumentReferences(
@@ -72,9 +58,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        ///     Called to serialize a single DocumentReference
-        /// </summary>
         private
         void
         SerializeDocumentReference(

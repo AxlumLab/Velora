@@ -9,16 +9,10 @@ using System.Windows.Markup;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    ///
-    /// </summary>
     internal class DocumentPaginatorSerializerAsync :
                    ReachSerializerAsync
     {
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         DocumentPaginatorSerializerAsync(
             PackageSerializationManager manager
@@ -88,9 +82,6 @@ namespace System.Windows.Xps.Serialization
 
 
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -202,9 +193,6 @@ namespace System.Windows.Xps.Serialization
             ((IXpsSerializationManager)SerializationManager).OnXPSSerializationProgressChanged(progressEvent);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         XmlWriter

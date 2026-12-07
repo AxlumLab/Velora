@@ -19,9 +19,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents an orientation option.
-    /// </summary>
     internal class OrientationOption: PrintCapabilityOption
     {
         #region Constructors
@@ -35,9 +32,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the page orientation's value.
-        /// </summary>
         public PageOrientation Value
         {
             get
@@ -50,10 +44,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the orientation to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this orientation.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -68,9 +58,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page orientation capability.
-    /// </summary>
     internal class PageOrientationCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -83,9 +70,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents orientations supported by the device.
-        /// </summary>
         public Collection<OrientationOption> Orientations
         {
             get
@@ -201,16 +185,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page orientation setting.
-    /// </summary>
     internal class PageOrientationSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new page orientation setting object.
-        /// </summary>
         internal PageOrientationSetting(InternalPrintTicket ownerPrintTicket)
             : base(ownerPrintTicket)
         {
@@ -229,15 +207,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the value of the page orientation setting.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="PageOrientation"/>.
-        /// </exception>
         public PageOrientation Value
         {
             get
@@ -260,10 +229,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page orientation setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this page orientation setting.</returns>
         public override string ToString()
         {
             return Value.ToString();

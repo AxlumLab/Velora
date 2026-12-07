@@ -29,10 +29,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion
 
-    /// <summary>
-    ///   RibbonGalleryCategory inherits from HeaderedItemsControl as it has Header and contains RibbonGalleryItems
-    /// </summary>
-
     [StyleTypedProperty(Property = "ItemContainerStyle", StyleTargetType = typeof(RibbonGalleryItem))]
     [TemplatePart(Name = ItemsHostName, Type = typeof(ItemsPresenter))]
     [TemplatePart(Name = HeaderPresenterName, Type = typeof(ContentPresenter))]
@@ -40,9 +36,6 @@ namespace Microsoft.Windows.Controls.Ribbon
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonGalleryCategory class.  
-        /// </summary>
         static RibbonGalleryCategory()
         {
             Type ownerType = typeof(RibbonGalleryCategory);
@@ -56,9 +49,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 #endif
         }
 
-        /// <summary>
-        ///   Initializes an instance of the RibbonGalleryCategory class.
-        /// </summary>
         public RibbonGalleryCategory()
         {
             this.ItemContainerGenerator.StatusChanged += new EventHandler(OnItemContainerGeneratorStatusChanged);
@@ -78,11 +68,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return new RibbonGalleryItem();
         }
 
-        /// <summary>
-        ///   Called when the container is being attached to the parent ItemsControl
-        /// </summary>
-        /// <param name="element"></param>
-        /// <param name="item"></param>
         protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
         {
             RibbonGalleryItem galleryItem = (RibbonGalleryItem)element;
@@ -125,11 +110,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             base.PrepareContainerForItemOverride(element, item);
         }
 
-        /// <summary>
-        ///   Called when the container is being detached from the parent ItemsControl
-        /// </summary>
-        /// <param name="element"></param>
-        /// <param name="item"></param>
         protected override void ClearContainerForItemOverride(DependencyObject element, object item)
         {
             RibbonGalleryItem galleryItem = (RibbonGalleryItem)element;
@@ -276,24 +256,12 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Layout
 
-        /// <summary>
-        /// MinColumnCount is the property defined on RibbonGallery. RibbonGalleryCategory Adds
-        /// itself Owner to this property.
-        /// It's used by RibbonGalleryItemsPanel during Measure/Arrange which is default panel for RibbonGalleryCategory
-        /// Default is 0
-        /// </summary>
         public int MinColumnCount
         {
             get { return (int)GetValue(MinColumnCountProperty); }
             set { SetValue(MinColumnCountProperty, value); }
         }
 
-        /// <summary>
-        /// MinColumnCount is the property defined on RibbonGallery. RibbonGalleryCategory Adds
-        /// itself Owner to this property.
-        /// It's used by RibbonGalleryItemsPanel during Measure/Arrange which is default panel for RibbonGalleryCategory
-        /// Default is 0
-        /// </summary>
         public static readonly DependencyProperty MinColumnCountProperty = RibbonGallery.MinColumnCountProperty.AddOwner(typeof(RibbonGalleryCategory), new FrameworkPropertyMetadata(1, FrameworkPropertyMetadataOptions.AffectsMeasure, new PropertyChangedCallback(OnNotifyPropertyChanged), new CoerceValueCallback(CoerceMinColumnCount)));
 
         // Coerce MinColumnCount to retrieve the value defined on parent Gallery if it's not set here locally.
@@ -308,24 +276,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                 RibbonGallery.MinColumnCountProperty);
         }
 
-        /// <summary>
-        /// MaxColumnCount is the property defined on RibbonGallery. RibbonGalleryCategory Adds
-        /// itself Owner to this property.
-        /// It's used by RibbonGalleryItemsPanel during Measure/Arrange which is default panel for RibbonGalleryCategory
-        /// Default is int.MaxValue
-        /// </summary>
         public int MaxColumnCount
         {
             get { return (int)GetValue(MaxColumnCountProperty); }
             set { SetValue(MaxColumnCountProperty, value); }
         }
 
-        /// <summary>
-        /// MaxColumnCount is the property defined on RibbonGallery. RibbonGalleryCategory Adds
-        /// itself Owner to this property.
-        /// It's used by RibbonGalleryItemsPanel during Measure/Arrange which is default panel for RibbonGalleryCategory
-        /// Default is int.MaxValue
-        /// </summary>
         public static readonly DependencyProperty MaxColumnCountProperty = RibbonGallery.MaxColumnCountProperty.AddOwner(typeof(RibbonGalleryCategory), new FrameworkPropertyMetadata(int.MaxValue, FrameworkPropertyMetadataOptions.AffectsMeasure, new PropertyChangedCallback(OnNotifyPropertyChanged), new CoerceValueCallback(CoerceMaxColumnCount)));
 
         // Coerce Max   ColumnCount to retrieve the value defined on parent Gallery if it's not set here locally.
@@ -346,10 +302,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         }
 
 
-        /// <summary>
-        /// When ColumnsStretchToFill is true, RibbonGalleryItems are stretched during layout to occupy all the width available. 
-        /// ColumnsStretchToFill is honored only when IsSharedColumnSizeScope is true.
-        /// </summary>
         public bool ColumnsStretchToFill
         {
             get { return (bool)GetValue(ColumnsStretchToFillProperty); }
@@ -359,22 +311,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         public static readonly DependencyProperty ColumnsStretchToFillProperty = RibbonGallery.ColumnsStretchToFillProperty.AddOwner(typeof(RibbonGalleryCategory),
                                                                                                         new FrameworkPropertyMetadata(false, new PropertyChangedCallback(OnNotifyPropertyChanged)));
 
-        /// <summary>
-        ///   IsSharedColumnSizeScope: defined on RibbonGallery. RibbonGalleryCategory also adds itself owner to it.
-        ///   It's a boolean property where True means that I (the control on which the property is set) am the Scope for 
-        ///   uniform layout of items. The truth table for this could be defined by:
-        ///     gallery     category    Scope
-        ///     -------     --------    --------  
-        ///     T           T           category
-        ///     T           F           gallery
-        ///     F           T           category
-        ///     F           F           gallery*
-        ///         * The most correct thing for the F - F combination would be to have no shared size scope at all.  This would
-        ///           require us to make non-trivial changes to our measure and arrange algorithms for our panels, and since we
-        ///           don't envision a desired user scenario for this we simplify things and treat the F - F combo as gallery scope.
-        ///           
-        ///   We want the default scope to be Gallery scope; hence the default value on Gallery is True and on Category it's false. 
-        /// </summary>
         public bool IsSharedColumnSizeScope 
         {
             get { return (bool)GetValue(IsSharedColumnSizeScopeProperty); }
@@ -529,9 +465,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region CollectionChange
 
-        /// <summary>
-        ///     This method is invoked when the Items property changes.
-        /// </summary>
         protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
         {
             switch (e.Action)
@@ -605,9 +538,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region CategoryHeader
 
-        /// <summary>
-        ///     Indicates whether this RibbonGalleryCategory's header visibility state.
-        /// </summary>
         public static readonly DependencyProperty HeaderVisibilityProperty = 
                     DependencyProperty.Register(
                         "HeaderVisibility",
@@ -619,9 +549,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                         new FrameworkPropertyMetadata(Visibility.Visible));
 #endif
 
-        /// <summary>
-        ///     Indicates whether this RibbonGalleryCategory's header visibility state.
-        /// </summary>
         public Visibility HeaderVisibility 
         {
             get { return (Visibility)GetValue(HeaderVisibilityProperty); }

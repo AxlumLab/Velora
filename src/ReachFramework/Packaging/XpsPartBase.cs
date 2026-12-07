@@ -15,19 +15,10 @@
 --*/
 namespace System.Windows.Xps.Packaging
 {
-    /// <summary>
-    ///
-    /// </summary>
     public abstract class XpsPartBase
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs the base XpsPartBase instance.
-        /// </summary>
-        /// <param name="xpsManager">
-        /// The xps manager controlling this xps object.
-        /// </param>
         internal
         XpsPartBase(
             XpsManager    xpsManager
@@ -42,9 +33,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// Gets or sets the Uri of the current Xps part.
-        /// </summary>
         public Uri Uri
         {
             get
@@ -61,9 +49,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public methods
 
-        /// <summary>
-        /// Closes the XpsPartBase.
-        /// </summary>
         internal
         virtual
         void
@@ -80,10 +65,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Internal properties
 
-        /// <summary>
-        /// Gets a reference to the current Xps manager for
-        /// this package.
-        /// </summary>
         internal XpsManager CurrentXpsManager
         {
             get

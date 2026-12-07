@@ -12,9 +12,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Class containing methods for configuring UIAutomation.
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal static class ClientSettings
 #else
@@ -31,12 +28,6 @@ namespace System.Windows.Automation
 
         #region Proxies / Client-side providers
 
-        /// <summary>
-        /// Load client-side providers from specified assembly
-        /// </summary>
-        /// <param name="assemblyName">
-        /// Specifies the assembly to load client-side providers from.
-        /// </param>
         public static void RegisterClientSideProviderAssembly(AssemblyName assemblyName)
         {
             ArgumentNullException.ThrowIfNull(assemblyName);
@@ -44,10 +35,6 @@ namespace System.Windows.Automation
             ProxyManager.RegisterProxyAssembly( assemblyName );
         }
 
-        /// <summary>
-        /// Register client-side providers to use on HWND-based controls.
-        /// </summary>
-        /// <param name="clientSideProviderDescription">Array of ClientSideProviderDescription structs that specify window class names and factory delegate</param>
         public static void RegisterClientSideProviders(ClientSideProviderDescription[] clientSideProviderDescription)
         {
             ArgumentNullException.ThrowIfNull(clientSideProviderDescription);

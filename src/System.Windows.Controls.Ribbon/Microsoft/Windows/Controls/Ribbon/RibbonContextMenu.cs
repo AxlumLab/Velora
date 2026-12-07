@@ -28,17 +28,11 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion
 
-    /// <summary>
-    ///   ContextMenu for Ribbon controls.
-    /// </summary>
     [StyleTypedProperty(Property = "ItemContainerStyle", StyleTargetType = typeof(RibbonMenuItem))]
     public class RibbonContextMenu : ContextMenu
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonContextMenu class.
-        /// </summary>
         static RibbonContextMenu()
         {
             Type ownerType = typeof(RibbonContextMenu);
@@ -117,11 +111,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Tries to restore focus to the first focusable element across 
-        ///     the ancestor chain of ContextMenuOriginalSource. Should
-        ///     be called only when Ribbon is supposed to retain the focus.
-        /// </summary>
         private void RestoreFocusToRibbon()
         {
             DependencyObject current = GetDismissPopupSource();
@@ -580,32 +569,20 @@ namespace Microsoft.Windows.Controls.Ribbon
         }
 
 #if !RIBBON_IN_FRAMEWORK
-        /// <summary>
-        ///     DependencyProperty for ItemContainerTemplateSelector property.
-        /// </summary>
         public static readonly DependencyProperty ItemContainerTemplateSelectorProperty =
             RibbonMenuButton.ItemContainerTemplateSelectorProperty.AddOwner(
                 typeof(RibbonContextMenu),
                 new FrameworkPropertyMetadata(new DefaultItemContainerTemplateSelector()));
 
-        /// <summary>
-        ///     DataTemplateSelector property which provides the DataTemplate to be used to create an instance of the ItemContainer.
-        /// </summary>
         public ItemContainerTemplateSelector ItemContainerTemplateSelector
         {
             get { return (ItemContainerTemplateSelector)GetValue(ItemContainerTemplateSelectorProperty); }
             set { SetValue(ItemContainerTemplateSelectorProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for UsesItemContainerTemplate property.
-        /// </summary>
         public static readonly DependencyProperty UsesItemContainerTemplateProperty =
             RibbonMenuButton.UsesItemContainerTemplateProperty.AddOwner(typeof(RibbonContextMenu));
 
-        /// <summary>
-        ///     UsesItemContainerTemplate property which says whether the ItemContainerTemplateSelector property is to be used.
-        /// </summary>
         public bool UsesItemContainerTemplate
         {
             get { return (bool)GetValue(UsesItemContainerTemplateProperty); }
@@ -615,9 +592,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         public static readonly DependencyProperty HasGalleryProperty = RibbonMenuButton.HasGalleryPropertyKey.DependencyProperty.AddOwner(typeof(RibbonContextMenu));
 
-        /// <summary>
-        /// Indicates that there is atleast one RibbonGallery in Items collection.
-        /// </summary>
         public bool HasGallery
         {
             get { return (bool)GetValue(HasGalleryProperty); }

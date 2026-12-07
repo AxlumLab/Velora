@@ -9,24 +9,6 @@ using System.Windows.TrustUI;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// An XpsDocument stream represents the stream data for the document
-    /// regardless of implementation of the backing streams.  It has logical
-    /// operations that allow elevating from Read to SafeWrite and editing in place.
-    /// </summary>
-    /// <remarks>
-    /// Responsibility:
-    /// The class must hide the location and implemenation complexity of
-    /// performing simple logical operations needed by the system.
-    ///
-    /// Design Comments:
-    /// The need for this is primarly driven from two factors:
-    ///
-    ///  - Package which does not allow use to discard changes
-    ///
-    ///  - RightsManagement where key changes make it impossible to edit a
-    ///    document in place
-    /// </remarks>
     internal sealed class DocumentStream : StreamProxy, IDisposable
 {
     #region Constructors
@@ -34,14 +16,6 @@ namespace MS.Internal.Documents.Application
     // Constructors
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Constructs an DocumentStream.
-    /// </summary>
-    /// <param name="xpsFileToken">The file to manage.</param>
-    /// <param name="mode">The mode to open the file in.</param>
-    /// <param name="access">The access to open the file with.</param>
-    /// <param name="original">If a temporary file; the file we are based on.
-    /// </param>
     private DocumentStream(
         CriticalFileToken xpsFileToken,
         Stream dataSource,
@@ -58,17 +32,6 @@ namespace MS.Internal.Documents.Application
     // StreamProxy Overrides
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Will close the document stream and clean up any temporary
-    /// files.
-    /// </summary>
-    /// <remarks>
-    /// We are overriding StreamProxy's implementation which calls
-    /// Close on the target of the proxy (FileStream), which means
-    /// our Dispose(boolean) would not get called.  This way the
-    /// 'this' in Stream.Close will refer to 'DocumentStream'
-    /// not target's (FileStream) and we will get called.
-    /// </remarks>
     public override void Close()
     {
         this.Dispose();
@@ -80,14 +43,6 @@ namespace MS.Internal.Documents.Application
     // Internal Methods
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Will create an XpsDocument by copying this one to a target file and
-    /// returning a stream corresponding to the new file.
-    /// </summary>
-    /// <exception cref="System.ArgumentNullException"/>
-    /// <exception cref="System.IO.InvalidDataException"/>
-    /// <param name="copiesToken">The token for the target file.</param>
-    /// <returns>An DocumentStream.</returns>
     internal DocumentStream Copy(CriticalFileToken copiesToken)
     {
         DocumentStream result;
@@ -203,19 +158,6 @@ namespace MS.Internal.Documents.Application
         return result;
     }
 
-    /// <summary>
-    /// Will create an DocumentStream backed by a tempoary file.
-    /// </summary>
-    /// <remarks>
-    /// We prefer to create the temporary file in the same location as the
-    /// source to inherit the folders attributes and security.
-    ///
-    /// If we can not we will use a system generated file.
-    /// </remarks>
-    /// <param name="copyoriginal">When true we will copy the source file if
-    /// possible.  You must check for a non-zero result on the returning stream
-    /// to determin success.</param>
-    /// <returns>An DocumentStream.</returns>
     internal DocumentStream CreateTemporary(bool copyOriginal)
     {
         CriticalFileToken tempToken = null;
@@ -301,12 +243,6 @@ namespace MS.Internal.Documents.Application
         return result;
     }
 
-    /// <summary>
-    /// Checks if there is a read-only file at the path stored in the given
-    /// CriticalFileToken.
-    /// </summary>
-    /// <param name="fileToken">A token containing the path of the file</param>
-    /// <returns>True if a file exists and is read-only</returns>
     internal static bool IsReadOnly(CriticalFileToken fileToken)
     {
         string path = fileToken.Location.LocalPath;
@@ -320,30 +256,12 @@ namespace MS.Internal.Documents.Application
         return ((attributes & FileAttributes.ReadOnly) == FileAttributes.ReadOnly);
     }
 
-    /// <summary>
-    /// Will open an XpsDocument and return this stream.
-    /// </summary>
-    /// <exception cref="System.ArgumentNullException"/>
-    /// <exception cref="System.IO.InvalidDataException"/>
-    /// <param name="document">The document to open.</param>
-    /// <param name="writeable">When true will open the file writeable.
-    /// Default is read-only.</param>
-    /// <returns>An DocumentStream.</returns>
     internal static DocumentStream Open(
         FileDocument document, bool writeable)
     {
         return Open(document.SourceToken, writeable);
     }
 
-    /// <summary>
-    /// Will open an XpsDocument and return this stream.
-    /// </summary>
-    /// <exception cref="System.ArgumentNullException"/>
-    /// <exception cref="System.IO.InvalidDataException"/>
-    /// <param name="xpsFileToken">The token for the file to open.</param>
-    /// <param name="writeable">When true will open the file writeable.
-    /// Default is read-only.</param>
-    /// <returns>An DocumentStream.</returns>
     internal static DocumentStream Open(CriticalFileToken xpsFileToken, bool writeable)
     {
         ThrowIfInvalidXpsFileForOpen(xpsFileToken.Location);
@@ -370,12 +288,6 @@ namespace MS.Internal.Documents.Application
             xpsFileToken, dataSource, null);
     }
 
-    /// <summary>
-    /// Will open an create a DocumentStream using the provided stream.
-    /// </summary>
-    /// <exception cref="System.ArgumentNullException"/>
-    /// <param name="existing">The existing stream to use.</param>
-    /// <returns>An DocumentStream.</returns>
     internal static DocumentStream Open(Stream existing)
     {
         ArgumentNullException.ThrowIfNull(existing);
@@ -390,12 +302,6 @@ namespace MS.Internal.Documents.Application
             null, existing, null);
     }
 
-    /// <summary>
-    /// Will re-open the file writeable and update the underlying stream.
-    /// </summary>
-    /// <returns>
-    /// True if the operation succeeded.
-    /// </returns>
     internal bool ReOpenWriteable()
     {
         if ((_xpsFileToken == null) || (!_xpsFileToken.Location.IsFile))
@@ -477,23 +383,6 @@ namespace MS.Internal.Documents.Application
         return success;
     }
 
-    /// <summary>
-    /// Will swap the temporary file with the original file.
-    /// </summary>
-    /// <exception cref="System.ArgumentNullException"/>
-    /// <exception cref="System.InvalidDataException"/>
-    /// <exception cref="System.InvalidOperationException"/>
-    /// <returns>False if the operation failed.</returns>
-    /// <remarks>
-    /// This method is inplace to work around issues with re-publishing
-    /// XpsDocuments into the same file.  The intended use for the method is
-    /// to logically allow in place editing for the user.
-    ///
-    /// After use this object is unusable and should be disposed as the
-    /// temporary file is gone; it has become the original. In the event of an
-    /// error while swapping the file, the file no longer becomes the original,
-    /// but this object still becomes unusable.
-    /// </remarks>
     internal bool SwapWithOriginal()
     {
         bool success = false;
@@ -629,9 +518,6 @@ namespace MS.Internal.Documents.Application
     // Internal Properties
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// When true will delete the file on close.
-    /// </summary>
     internal bool DeleteOnClose
     {
         get { return _deleteOnClose; }
@@ -645,9 +531,6 @@ namespace MS.Internal.Documents.Application
     // IDisposable Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// IDisposable implementation
-    /// </summary>
     void IDisposable.Dispose()
     {
         Dispose(true);
@@ -710,15 +593,6 @@ namespace MS.Internal.Documents.Application
     // Private Methods
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Will create a temporary file.
-    /// </summary>
-    /// <exception cref="System.ArgumentNullException"/>
-    /// <exception cref="System.IO.InvalidDataException"/>
-    /// <param name="inSameFolder">When true will attempt to use the same folder
-    /// as the orginal file.</param>
-    /// <param name="temporary">The stream for the temporary file.</param>
-    /// <param name="tempToken">The file token for the temporary file.</param>
     private void MakeTempFile(
         bool inSameFolder,
         out FileStream temporary,
@@ -793,11 +667,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// Will create temporary file name based on this file.
-    /// </summary>
-    /// <param name="generation"></param>
-    /// <returns></returns>
     private Uri MakeTemporaryFileName(bool inSameFolder, int generation)
     {
         string path, file;
@@ -827,20 +696,6 @@ namespace MS.Internal.Documents.Application
         return new Uri(temp);
     }
 
-    /// <summary>
-    /// Will safely move the temp file to the comparee file.
-    /// </summary>
-    /// <remarks>
-    /// Design is simple Source needs to be moved to Target ensuring
-    /// no data loss on errror.
-    ///
-    /// If Source exists rename it (creating Backup)
-    /// Move Source to Target
-    /// If error occurs Move Backup to Source (resore from Backup)
-    /// If all was good (delete Backup)
-    ///
-    /// This design incures trival I/O costs by using moves.
-    /// </remarks>
     private void RobustFileMove()
     {
         string sourceFile = _xpsFileToken.Location.LocalPath;
@@ -941,13 +796,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// Will throw if location is not a XpsDocument file.
-    /// </summary>
-    /// <exception cref="System.ArgumentNullException"/>
-    /// <exception cref="System.InvalidOperationException"/>
-    /// <exception cref="System.InvalidDataException"/>
-    /// <param name="location"></param>
     private static void ThrowIfInvalidXpsFileForSave(Uri location)
     {
         ThrowIfInvalidXpsFileForOpen(location);
@@ -960,11 +808,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// Will throw if location is not a valid file.
-    /// </summary>
-    /// <exception cref="System.ArgumentNullException"/>
-    /// <exception cref="System.InvalidOperationException"/>
     private static void ThrowIfInvalidXpsFileForOpen(Uri location)
     {
         ArgumentNullException.ThrowIfNull(location);
@@ -986,18 +829,8 @@ namespace MS.Internal.Documents.Application
 
         private bool _deleteOnClose;
 
-        /// <summary>
-        /// If not null, this file is a temporary file based on this one.
-        /// </summary>
-        /// <remarks>
-        /// Temporary files should be deleted on disposed, the value of this field
-        /// is used for that decision.
-        /// </remarks>
         private DocumentStream _original;
 
-        /// <summary>
-        /// The file we are managing.
-        /// </summary>
         private CriticalFileToken _xpsFileToken;
     #endregion
 }

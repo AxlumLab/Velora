@@ -8,8 +8,5 @@ namespace System.Windows.Controls.Ribbon
 namespace Microsoft.Windows.Controls.Ribbon
 #endif
 {
-    /// <summary>
-    ///     Event handler type for RibbonQuickAccessToolBarCloneEvent.
-    /// </summary>
     public delegate void RibbonQuickAccessToolBarCloneEventHandler(object sender, RibbonQuickAccessToolBarCloneEventArgs e);
 }

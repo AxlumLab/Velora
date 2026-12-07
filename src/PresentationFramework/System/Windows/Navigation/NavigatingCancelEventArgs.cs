@@ -17,10 +17,6 @@ namespace System.Windows.Navigation;
 public class NavigatingCancelEventArgs : CancelEventArgs
 {
     // Internal constructor
-    // <param name="uri">URI of the markup page being navigated to.</param>
-    // <param name="content">Root of the element tree being navigated to.</param>
-    // <param name="navigationMode">Enum {New, Back, Forward, Refresh}</param>
-    // <param name="Naviagtor">navigator that raised this event</param>
     internal NavigatingCancelEventArgs(
         Uri uri, object content, CustomContentState customContentState,
         object extraData, NavigationMode navigationMode,

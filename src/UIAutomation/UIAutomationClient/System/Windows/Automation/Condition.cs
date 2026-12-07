@@ -80,9 +80,6 @@ namespace System.Windows.Automation
 
 
 
-    /// <summary>
-    /// Base type for conditions used by LogicalElementSearcher.
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal abstract class Condition
 #else
@@ -112,9 +109,7 @@ namespace System.Windows.Automation
 
         #region Public readonly fields & constants
 
-        /// <summary>Condition object that always evaluates to true</summary>
         public static readonly Condition TrueCondition = new BoolCondition(true);
-        /// <summary>Condition object that always evaluates to false</summary>
         public static readonly Condition FalseCondition = new BoolCondition(false);
 
         #endregion Public readonly fields & constants

@@ -7,9 +7,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Class representing containers that manage selection.
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class SelectionItemPattern: BasePattern
 #else
@@ -42,29 +39,13 @@ namespace System.Windows.Automation
 
         #region Public Constants and Readonly Fields
 
-        /// <summary>SelectionItem pattern</summary>
         public static readonly AutomationPattern Pattern = SelectionItemPatternIdentifiers.Pattern;
 
-        /// <summary>Indicates the element is currently selected.</summary>
         public static readonly AutomationProperty IsSelectedProperty = SelectionItemPatternIdentifiers.IsSelectedProperty;
-        /// <summary>Indicates the element is currently selected.</summary>
         public static readonly AutomationProperty SelectionContainerProperty = SelectionItemPatternIdentifiers.SelectionContainerProperty;
 
-        /// <summary>
-        /// Event ID: ElementAddedToSelection - indicates an element was added to the selection.
-        /// sourceElement  refers to the element that was added to the selection.
-        /// </summary>
         public static readonly AutomationEvent ElementAddedToSelectionEvent = SelectionItemPatternIdentifiers.ElementAddedToSelectionEvent;
-        /// <summary>
-        /// Event ID: ElementRemovedFromSelection - indicates an element was removed from the selection.
-        /// sourceElement refers to the element that was removed from the selection.
-        /// </summary>
         public static readonly AutomationEvent ElementRemovedFromSelectionEvent = SelectionItemPatternIdentifiers.ElementRemovedFromSelectionEvent;
-        /// <summary>
-        /// Event ID: ElementSelected - indicates an element was selected in a selection container, deselecting
-        /// any previously selected elements in that container.
-        /// sourceElement refers to the selected element
-        /// </summary>
         public static readonly AutomationEvent ElementSelectedEvent = SelectionItemPatternIdentifiers.ElementSelectedEvent;
 
         #endregion Public Constants and Readonly Fields
@@ -78,25 +59,15 @@ namespace System.Windows.Automation
 
         #region Public Methods
 
-        /// <summary>
-        /// Sets the current element as the selection
-        /// This clears the selection from other elements in the container
-        /// </summary>
         public void Select()
         {
             UiaCoreApi.SelectionItemPattern_Select(_hPattern);
         }
-        /// <summary>
-        /// Adds current element to selection
-        /// </summary>
         public void AddToSelection()
         {
             UiaCoreApi.SelectionItemPattern_AddToSelection(_hPattern);
         }
 
-        /// <summary>
-        /// Removes current element from selection
-        /// </summary>
         public void RemoveFromSelection()
         {
             UiaCoreApi.SelectionItemPattern_RemoveFromSelection(_hPattern);
@@ -112,21 +83,6 @@ namespace System.Windows.Automation
         //------------------------------------------------------
 
         #region Public Properties
-        /// <summary>
-        /// This member allows access to previously requested
-        /// cached properties for this element. The returned object
-        /// has accessors for each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// Cached property values must have been previously requested
-        /// using a CacheRequest. If you try to access a cached
-        /// property that was not previously requested, an InvalidOperation
-        /// Exception will be thrown.
-        ///
-        /// To get the value of a property at the current point in time,
-        /// access the property via the Current accessor instead of
-        /// Cached.
-        /// </remarks>
         public SelectionItemPatternInformation Cached
         {
             get
@@ -136,22 +92,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// This member allows access to current property values
-        /// for this element. The returned object has accessors for
-        /// each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// This pattern must be from an AutomationElement with a
-        /// Full reference in order to get current values. If the
-        /// AutomationElement was obtained using AutomationElementMode.None,
-        /// then it contains only cached data, and attempting to get
-        /// the current value of any property will throw an InvalidOperationException.
-        ///
-        /// To get the cached value of a property that was previously
-        /// specified using a CacheRequest, access the property via the
-        /// Cached accessor instead of Current.
-        /// </remarks>
         public SelectionItemPatternInformation Current
         {
             get
@@ -203,11 +143,6 @@ namespace System.Windows.Automation
 
         #region Nested Classes
 
-        /// <summary>
-        /// This class provides access to either Cached or Current
-        /// properties on a pattern via the pattern's .Cached or
-        /// .Current accessors.
-        /// </summary>
         public struct SelectionItemPatternInformation
         {
             //------------------------------------------------------
@@ -235,10 +170,6 @@ namespace System.Windows.Automation
 
             #region Public Properties
 
-            /// <summary>
-            /// Check whether an element is selected
-            /// </summary>
-            /// <returns>returns true if the element is selected</returns>
             public bool IsSelected
             {
                 get
@@ -247,10 +178,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            /// <summary>
-            /// The logical element that supports the SelectionPattern for this Item
-            /// </summary>
-            /// <returns>returns an AutomationElement</returns>
             public AutomationElement SelectionContainer
             {
                 get

@@ -21,9 +21,6 @@ namespace MS.Internal.Documents
         //
         //------------------------------------------------------
         #region Constructors
-        /// <summary>
-        /// Constructor for FindToolBar
-        /// </summary>
         public FindToolBar()
         {
             InitializeComponent();
@@ -37,23 +34,11 @@ namespace MS.Internal.Documents
         //------------------------------------------------------
         #region Public Properties
 
-        /// <summary>
-        /// The text string to search for.  This reflects what is being
-        /// displayed in the "Find What" TextBox.
-        /// </summary>
-        /// <value></value>
         public string SearchText
         {
             get { return FindTextBox.Text; }
         }
 
-        /// <summary>
-        /// Specifies the direction of the search.
-        /// If true, then the search will be in an upwardly direction
-        /// from the current position.
-        /// Otherwise it will continue downward.
-        /// </summary>
-        /// <value></value>
         public bool SearchUp
         {
             get
@@ -70,56 +55,30 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Specifies whether the search should be case sensitive.
-        /// </summary>
-        /// <value></value>
         public bool MatchCase
         {
             get { return OptionsCaseMenuItem.IsChecked; }
         }
 
-        /// <summary>
-        /// Specifies whether the search should only consider whole word
-        /// matches.
-        /// </summary>
-        /// <value></value>
         public bool MatchWholeWord
         {
             get { return OptionsWholeWordMenuItem.IsChecked; }
         }
-        /// <summary>
-        /// Specifies whether the search should match diacritics.
-        /// </summary>
-        /// <value></value>
         public bool MatchDiacritic
         {
             get { return OptionsDiacriticMenuItem.IsChecked; }
         }
 
-        /// <summary>
-        /// Specifies whether the search should match kashida.
-        /// </summary>
-        /// <value></value>
         public bool MatchKashida
         {
             get { return OptionsKashidaMenuItem.IsChecked; }
         }
 
-        /// <summary>
-        /// Specifies whether the search should match alef hamza.
-        /// </summary>
-        /// <value></value>
         public bool MatchAlefHamza
         {
             get { return OptionsAlefHamzaMenuItem.IsChecked; }
         }
 
-        /// <summary>
-        /// Specified by the parent application, if a document is available
-        /// to be searched.
-        /// </summary>
-        /// <value></value>
         public bool DocumentLoaded
         {
             set
@@ -132,10 +91,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Only if a document has been loaded will the
-        /// Find functionality be enabled.
-        /// </summary>
         public bool FindEnabled
         {
             get
@@ -152,10 +107,6 @@ namespace MS.Internal.Documents
         //------------------------------------------------------
         #region Public Events
 
-        /// <summary>
-        /// The FindClicked event is fired when the "Find Next" button in the
-        /// Dialog is clicked.
-        /// </summary>
         public event EventHandler FindClicked;
 
         #endregion Public Events
@@ -167,10 +118,6 @@ namespace MS.Internal.Documents
         //------------------------------------------------------
         #region Public Methods
 
-        /// <summary>
-        /// GoToTextBox gives the Find TextBox focus and selects all
-        /// of the Text inside.
-        /// </summary>
         public void GoToTextBox()
         {
             // Fire a dispatcher job to focus the TextBox.  This is done to support times when the
@@ -191,24 +138,12 @@ namespace MS.Internal.Documents
         //------------------------------------------------------
         #region Private Methods
 
-        /// <summary>
-        /// Called to give the FindTextBox focus using a dispatcher.
-        /// </summary>
-        /// <param name="param">Not used.</param>
-        /// <returns>null</returns>
         private object OnGoToTextBox(object param)
         {
             FindTextBox.Focus();
             return null;
         }
 
-        /// <summary>
-        /// Handles the TextChanged event for the FindTextBox.
-        /// Determines if the FindNext and FindPrevious buttons should
-        /// be enabled or not.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void OnFindTextBoxChanged(object sender, TextChangedEventArgs e)
         {
             // If there is Text in the TextBox, then hide our label.
@@ -226,12 +161,6 @@ namespace MS.Internal.Documents
             UpdateButtonState();
         }
 
-        /// <summary>
-        /// This will watch for the Return key being pressed and invoke
-        /// a Find action if it has.
-        /// </summary>
-        /// <param name="sender">A reference to the sender of the event.</param>
-        /// <param name="e">Arguments to the event, used for the key reference.</param>
         private void OnFindTextBoxPreviewKeyDown(object sender, KeyEventArgs e)
         {
             // If the find action is enabled and
@@ -248,12 +177,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Updates the enabled state for the FindNext and FindPrevious
-        /// buttons.  Only enable the buttons if there is
-        /// is at least one character in the FindTextBox, and a
-        /// document has been loaded.
-        /// </summary>
         private void UpdateButtonState()
         {
             FindNextButton?.IsEnabled = FindEnabled;
@@ -261,13 +184,6 @@ namespace MS.Internal.Documents
             FindPreviousButton?.IsEnabled = FindEnabled;
         }
 
-        /// <summary>
-        /// Handles the Click event for the "Find Next" button.
-        /// Fires off our dialog's FindClicked event so that DocumentViewer knows when the
-        /// button has been clicked.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void OnFindNextClick(object sender, EventArgs e)
         {
             // Mark our Search Up bool as false.
@@ -277,13 +193,6 @@ namespace MS.Internal.Documents
            OnFindClick();
         }
 
-        /// <summary>
-        /// Handles the Click event for the "Find Previous" button.
-        /// Fires off our dialog's FindClicked event so that DocumentViewer knows when the
-        /// button has been clicked.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void OnFindPreviousClick(object sender, EventArgs e)
         {
             // Mark our Search Up bool as true.
@@ -293,13 +202,6 @@ namespace MS.Internal.Documents
            OnFindClick();
         }
 
-        /// <summary>
-        /// Handles the Click event for the "Find Next" and "Find Previous" button.
-        /// Fires off our dialog's FindClicked event so that DocumentViewer knows when the
-        /// button has been clicked.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void OnFindClick()
         {
             //Fire our FindClicked event.

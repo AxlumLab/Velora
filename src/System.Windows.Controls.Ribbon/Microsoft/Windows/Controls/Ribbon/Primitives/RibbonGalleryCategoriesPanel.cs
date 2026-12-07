@@ -214,13 +214,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 
         #region Protected Methods
 
-        /// <summary>
-        /// In normal(Star) pass this panel behaves like a StackPanel but during Auto(non Star) pass
-        /// It returns minimum Width and Height required to represent the children. There is another
-        /// mode wherein it provides laying out mechanism for InRibbonGallery in INRibbon mode.
-        /// </summary>
-        /// <param name="availableSize"></param>
-        /// <returns></returns>
         protected override Size MeasureOverride(Size availableSize)
         {
             RibbonGallery gallery = this.Gallery;
@@ -416,18 +409,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return desiredSize;
         }
 
-        /// <summary>
-        /// General RibbonGalleryCategoriesPanel layout behavior is to grow unbounded in the "vertical" direction (Size To Content).
-        /// Children in this dimension are encouraged to be as large as they like.  In the other dimension,
-        /// RibbonGalleryCategoriesPanel will assume the maximum size of its children.
-        /// </summary>
-        /// <remarks>
-        /// When scrolling, RibbonGalleryCategoriesPanel will not grow in layout size but effectively add the children on a z-plane which
-        /// will probably be clipped by some parent (typically a ScrollContentPresenter) to Stack's size.
-        /// </remarks>
-        /// <param name="constraint">Constraint</param>
-        /// <returns>Desired size</returns>
-
         private Size RealMeasureOverride(Size constraint)
         {
             UIElementCollection children = InternalChildren;
@@ -495,10 +476,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             VerifyScrollingData(viewport, extent, offset);
         }
 
-        /// <summary>
-        /// Content arrangement.
-        /// </summary>
-        /// <param name="finalSize">Arrange size</param>
         protected override Size ArrangeOverride(Size finalSize)
         {
             RibbonGallery gallery = this.Gallery;
@@ -641,73 +618,46 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 
         #region IScrollInfo Methods
 
-        /// <summary>
-        /// Scroll content by one line to the top.
-        /// </summary>
         public void LineUp()
         {
             SetVerticalOffset(VerticalOffset - internalScrollDelta);
         }
 
-        /// <summary>
-        /// Scroll content by one line to the bottom.
-        /// </summary>
         public void LineDown()
         {
             SetVerticalOffset(VerticalOffset + internalScrollDelta);
         }
 
-        /// <summary>
-        /// Scroll content by one line to the left.
-        /// </summary>
         public void LineLeft()
         {
             SetHorizontalOffset(HorizontalOffset - _scrollLineDelta);
         }
 
-        /// <summary>
-        /// Scroll content by one line to the right.
-        /// </summary>
         public void LineRight()
         {
             SetHorizontalOffset(HorizontalOffset + _scrollLineDelta);
         }
 
-        /// <summary>
-        /// Scroll content by one page to the top.
-        /// </summary>
         public void PageUp()
         {
             SetVerticalOffset(VerticalOffset - ViewportHeight);
         }
 
-        /// <summary>
-        /// Scroll content by one page to the bottom.
-        /// </summary>
         public void PageDown()
         {
             SetVerticalOffset(VerticalOffset + ViewportHeight);
         }
 
-        /// <summary>
-        /// Scroll content by one page to the left.
-        /// </summary>
         public void PageLeft()
         {
             SetHorizontalOffset(HorizontalOffset - ViewportWidth);
         }
 
-        /// <summary>
-        /// Scroll content by one page to the right.
-        /// </summary>
         public void PageRight()
         {
             SetHorizontalOffset(HorizontalOffset + ViewportWidth);
         }
 
-        /// <summary>
-        /// Scroll content by SystemParameters.WheelScrollLines lines to the top.
-        /// </summary>
         public void MouseWheelUp()
         {
             if (CanMouseWheelVerticallyScroll)
@@ -720,9 +670,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        /// Scroll content by SystemParameters.WheelScrollLines lines to the bottom.
-        /// </summary>
         public void MouseWheelDown()
         {
             if (CanMouseWheelVerticallyScroll)
@@ -735,25 +682,16 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        /// Scroll content a little to the left.
-        /// </summary>
         public void MouseWheelLeft()
         {
             SetHorizontalOffset(HorizontalOffset - 3.0 * _scrollLineDelta);
         }
 
-        /// <summary>
-        /// Scroll content a little to the right.
-        /// </summary>
         public void MouseWheelRight()
         {
             SetHorizontalOffset(HorizontalOffset + 3.0 * _scrollLineDelta);
         }
 
-        /// <summary>
-        /// Set the HorizontalOffset to the passed value.
-        /// </summary>
         public void SetHorizontalOffset(double offset)
         {
             EnsureScrollData();
@@ -765,9 +703,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        /// Set the VerticalOffset to the passed value.
-        /// </summary>
         public void SetVerticalOffset(double offset)
         {
             EnsureScrollData();
@@ -779,17 +714,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        /// RibbonGalleryCategoriesPanel implementation of <seealso cref="IScrollInfo.MakeVisible" />.
-        /// </summary>
-        /// <param name="visual">The Visual that should become visible</param>
-        /// <param name="rectangle">A rectangle representing in the visual's coordinate space to make visible.</param>
-        /// <returns>
-        /// A rectangle in the IScrollInfo's coordinate space that has been made visible.
-        /// Other ancestors to in turn make this new rectangle visible.
-        /// The rectangle should generally be a transformed version of the input rectangle.  In some cases, like
-        /// when the input rectangle cannot entirely fit in the viewport, the return value might be smaller.
-        /// </returns>
         public Rect MakeVisible(Visual visual, Rect rectangle)
         {
             // We can only work on visuals that are us or children.
@@ -844,9 +768,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 
         #region IScrollInfo Properties
 
-        /// <summary>
-        /// For RibbonGalleryCategoriesPanel it is always false.
-        /// </summary>
         [DefaultValue(false)]
         public bool CanHorizontallyScroll
         {
@@ -865,9 +786,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        /// For RibbonGalleryCategoriesPanel it is always true.
-        /// </summary>
         [DefaultValue(true)]
         public bool CanVerticallyScroll
         {
@@ -886,9 +804,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        /// ExtentWidth contains the horizontal size of the scrolled content element in 1/96"
-        /// </summary>
         public double ExtentWidth
         {
             get
@@ -898,9 +813,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        /// ExtentHeight contains the vertical size of the scrolled content element in 1/96"
-        /// </summary>
         public double ExtentHeight
         {
             get
@@ -910,9 +822,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        /// ViewportWidth contains the horizontal size of content's visible range in 1/96"
-        /// </summary>
         public double ViewportWidth
         {
             get
@@ -922,9 +831,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        /// ViewportHeight contains the vertical size of content's visible range in 1/96"
-        /// </summary>
         public double ViewportHeight
         {
             get
@@ -934,9 +840,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        /// HorizontalOffset is the horizontal offset of the scrolled content in 1/96".
-        /// </summary>
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public double HorizontalOffset
         {
@@ -947,9 +850,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        /// VerticalOffset is the vertical offset of the scrolled content in 1/96".
-        /// </summary>
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public double VerticalOffset
         {
@@ -960,10 +860,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        /// ScrollOwner is the container that controls any scrollbars, headers, etc... that are dependant
-        /// on this IScrollInfo's properties.
-        /// </summary>
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public ScrollViewer ScrollOwner
         {

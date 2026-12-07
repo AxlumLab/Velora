@@ -7,7 +7,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    ///<summary>wrapper class for MultipleView pattern </summary>
 #if (INTERNAL_COMPILE)
     internal class MultipleViewPattern: BasePattern
 #else
@@ -40,13 +39,10 @@ namespace System.Windows.Automation
 
         #region Public Constants and Readonly Fields
 
-        /// <summary>MultipleView pattern</summary>
         public static readonly AutomationPattern Pattern = MultipleViewPatternIdentifiers.Pattern;
 
-        /// <summary>Property ID: CurrentView - The view ID corresponding to the control's current state. This ID is control-specific.</summary>
         public static readonly AutomationProperty CurrentViewProperty = MultipleViewPatternIdentifiers.CurrentViewProperty;
 
-        /// <summary>Property ID: SupportedViews - Returns an array of ints representing the full set of views available in this control.</summary>
         public static readonly AutomationProperty SupportedViewsProperty = MultipleViewPatternIdentifiers.SupportedViewsProperty;
 
         #endregion Public Constants and Readonly Fields
@@ -60,22 +56,11 @@ namespace System.Windows.Automation
 
         #region Public Methods
 
-        /// <summary>
-        /// The string view name string must be suitable for use by TTS, Braille, etc.
-        /// </summary>
-        /// <param name="viewId">
-        /// The view ID corresponding to the control's current state. This ID is control-specific and can should
-        /// be the same across instances.
-        /// </param>
-        /// <returns>Return a localized, human readable string in the application's current UI language.</returns>
         public string GetViewName( int viewId )
         {
             return UiaCoreApi.MultipleViewPattern_GetViewName(_hPattern, viewId);
         }
 
-        /// <summary>
-        /// Change the current view using an ID returned from GetSupportedViews()
-        /// </summary>
         public void SetCurrentView( int viewId )
         {
             UiaCoreApi.MultipleViewPattern_SetCurrentView(_hPattern, viewId);
@@ -90,21 +75,6 @@ namespace System.Windows.Automation
         //------------------------------------------------------
 
         #region Public Properties
-        /// <summary>
-        /// This member allows access to previously requested
-        /// cached properties for this element. The returned object
-        /// has accessors for each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// Cached property values must have been previously requested
-        /// using a CacheRequest. If you try to access a cached
-        /// property that was not previously requested, an InvalidOperation
-        /// Exception will be thrown.
-        ///
-        /// To get the value of a property at the current point in time,
-        /// access the property via the Current accessor instead of
-        /// Cached.
-        /// </remarks>
         public MultipleViewPatternInformation Cached
         {
             get
@@ -114,22 +84,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// This member allows access to current property values
-        /// for this element. The returned object has accessors for
-        /// each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// This pattern must be from an AutomationElement with a
-        /// Full reference in order to get current values. If the
-        /// AutomationElement was obtained using AutomationElementMode.None,
-        /// then it contains only cached data, and attempting to get
-        /// the current value of any property will throw an InvalidOperationException.
-        ///
-        /// To get the cached value of a property that was previously
-        /// specified using a CacheRequest, access the property via the
-        /// Cached accessor instead of Current.
-        /// </remarks>
         public MultipleViewPatternInformation Current
         {
             get
@@ -180,11 +134,6 @@ namespace System.Windows.Automation
 
         #region Nested Classes
 
-        /// <summary>
-        /// This class provides access to either Cached or Current
-        /// properties on a pattern via the pattern's .Cached or
-        /// .Current accessors.
-        /// </summary>
         public struct MultipleViewPatternInformation
         {
             //------------------------------------------------------
@@ -212,7 +161,6 @@ namespace System.Windows.Automation
 
             #region Public Properties
 
-            /// <summary>The view ID corresponding to the control's current state. This ID is control-specific</summary>
             public int CurrentView
             {
                 get
@@ -221,7 +169,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            /// <summary>Returns an array of ints representing the full set of views available in this control.</summary>
             public int [] GetSupportedViews()
             {
                 return (int [])_el.GetPatternPropertyValue(SupportedViewsProperty, _useCache);

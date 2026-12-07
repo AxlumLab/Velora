@@ -11,9 +11,6 @@ using System.IO.Packaging;                  // For Package
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// Singleton wrapper class for the DocumentPropertiesDialog.
-    /// </summary>
     internal sealed class DocumentProperties
     {
         //------------------------------------------------------
@@ -23,10 +20,6 @@ namespace MS.Internal.Documents.Application
         //------------------------------------------------------
         #region Constructors
 
-        /// <summary>
-        /// Constructs the DocumentProperties class.
-        /// </summary>
-        /// <param name="uri"></param>
         private DocumentProperties(Uri uri)
         {
             ArgumentNullException.ThrowIfNull(uri);
@@ -41,9 +34,6 @@ namespace MS.Internal.Documents.Application
         //
         //------------------------------------------------------
         #region Internal Properties
-        /// <summary>
-        /// Current package CoreProperties
-        /// </summary>
         internal PackageProperties CoreProperties
         {
             get
@@ -62,9 +52,6 @@ namespace MS.Internal.Documents.Application
                 }
             }
         }
-        /// <summary>
-        /// Gets the current singleton instance of DocumentProperties.
-        /// </summary>
         internal static DocumentProperties Current
         {
             get
@@ -72,9 +59,6 @@ namespace MS.Internal.Documents.Application
                 return _current;
             }
         }
-        /// <summary>
-        /// Image representing an XPS Document
-        /// </summary>
         internal Image Image
         {
             get
@@ -86,9 +70,6 @@ namespace MS.Internal.Documents.Application
                 _image = value;
             }
         }
-        /// <summary>
-        /// Filename of the package.
-        /// </summary>
         internal string Filename
         {
             get
@@ -101,9 +82,6 @@ namespace MS.Internal.Documents.Application
                 return _filename;
             }
         }
-        /// <summary>
-        /// Size of the package.
-        /// </summary>
         internal long FileSize
         {
             get
@@ -118,9 +96,6 @@ namespace MS.Internal.Documents.Application
                 return fileSize;
             }
         }
-        /// <summary>
-        /// Date package was created.
-        /// </summary>
         internal DateTime? FileCreated
         {
             get
@@ -135,9 +110,6 @@ namespace MS.Internal.Documents.Application
                 return fileCreated;
             }
         }
-        /// <summary>
-        /// Date package was last modified.
-        /// </summary>
         internal DateTime? FileModified
         {
             get
@@ -152,9 +124,6 @@ namespace MS.Internal.Documents.Application
                 return fileModified;
             }
         }
-        /// <summary>
-        /// Date package was last accessed.
-        /// </summary>
         internal DateTime? FileAccessed
         {
             get
@@ -179,15 +148,6 @@ namespace MS.Internal.Documents.Application
         //------------------------------------------------------
         #region Internal Methods
 
-        /// <summary>
-        /// This method copies members from one PackageProperties object to another.
-        /// </summary>
-        /// <remarks>
-        /// This design is very fragile as if new properties are added by PackageProperties
-        /// we will quietly lose data.  An improved implementation would be to have
-        /// PackageProperties implement this behavior or have a KeyValue pair exposed
-        /// that we would iterate through and copy.
-        /// </remarks>
         internal static void Copy(PackageProperties source, PackageProperties target)
         {
             target.Category = source.Category;
@@ -208,11 +168,6 @@ namespace MS.Internal.Documents.Application
             target.Version = source.Version;
         }
 
-        /// <summary>
-        /// Constructs and Initializes the static 'Current' DocumentProperties object which
-        /// is the singleton instance.
-        /// </summary>
-        /// <param name="uri">The URI for the package.</param>
         internal static void InitializeCurrentDocumentProperties(Uri uri)
         {
             // Ensure that DocumentProperties has not been constructed yet, and initialize a
@@ -237,16 +192,6 @@ namespace MS.Internal.Documents.Application
             _rmProperties = properties;
         }
 
-        /// <summary>
-        /// Confirms whether the XPS properties exactly match the RM properties
-        /// for purposes of determining whether the OPC properties have been changed
-        /// in violation of signing policy.
-        /// </summary>
-        /// <returns>
-        /// This will return true if the properties match
-        /// or there are no RM properties in the package,
-        /// otherwise it will return false.
-        /// </returns>
         internal bool VerifyPropertiesUnchanged()
         {
             if (_xpsProperties == null )
@@ -279,9 +224,6 @@ namespace MS.Internal.Documents.Application
 
         }
 
-        /// <summary>
-        /// ShowDialog:  Displays the DocumentProperties dialog.
-        /// </summary>
         internal void ShowDialog()
         {
             // Setup the dialog data once and cache it for future calls.
@@ -324,9 +266,6 @@ namespace MS.Internal.Documents.Application
         //
         //------------------------------------------------------
         #region Private Methods
-        /// <summary>
-        /// AcquireData:  Setup the URI related data for the dialog.
-        /// </summary>
         private void AcquireData()
         {
             // Ensure URI exists.
@@ -360,21 +299,6 @@ namespace MS.Internal.Documents.Application
         //------------------------------------------------------
         #region Private Properties
 
-        /// <summary>
-        /// True if the stored FileInfo is valid and can be used to determine
-        /// file properties.
-        /// </summary>
-        /// <remarks>
-        /// If the file has become completely inaccessible (i.e. the drive has
-        /// been disconnected, the UNC path is unreachable, etc.), according to
-        /// MSDN the Refresh call should throw an ArgumentException or
-        /// IOException. In reality it doesn't appear to ever throw. Instead,
-        /// if Refresh fails, any future calls to _fileInfo.Exists return
-        /// false. Accessing any of the file information properties at that
-        /// point throws an exception. As a result, if _fileInfo.Refresh()
-        /// fails, we can leave _fileInfo as is and simply check
-        /// _fileInfo.Exists before accessing it.
-        /// </remarks>
         private bool IsFileInfoValid
         {
             get
@@ -397,14 +321,8 @@ namespace MS.Internal.Documents.Application
         private static DocumentProperties       _current = null;
         private Uri _uri;
 
-        /// <summary>
-        /// The properties in the XpsPackage (OPC).
-        /// </summary>
         private PackageProperties _xpsProperties = null;
 
-        /// <summary>
-        /// The properties for RightsManaged encrypted packages (OLE).
-        /// </summary>
         private PackageProperties _rmProperties = null;
 
         private bool _isDataAcquired;

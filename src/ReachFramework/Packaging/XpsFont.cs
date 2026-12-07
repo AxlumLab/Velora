@@ -16,9 +16,6 @@ using System.IO.Packaging;
 
 namespace System.Windows.Xps.Packaging
 {
-    /// <summary>
-    ///
-    /// </summary>
     public class XpsFont : XpsResource
     {
         #region Constructors
@@ -37,9 +34,6 @@ namespace System.Windows.Xps.Packaging
         #endregion Constructors
 
         #region Public Properties
-        /// <summary>
-        /// Is true when font is obfuscated
-        /// </summary>
         public
         bool
         IsObfuscated
@@ -49,9 +43,6 @@ namespace System.Windows.Xps.Packaging
                 return _isObfuscated;
             }
         }
-        /// <summary>
-        /// Is true when font is obfuscated
-        /// </summary>
         public
         bool
         IsRestricted
@@ -71,17 +62,6 @@ namespace System.Windows.Xps.Packaging
         private bool _isObfuscated;
         private bool _isResticted;
         #endregion
-        /// <summary>
-        /// Obfuscate font data
-        /// in accordence with 6.2.7.3	Embedded Font Obfuscation
-        /// of the metro spec
-        /// </summary>
-        /// <param name="fontData">
-        ///  Data to obfuscate
-        /// </param>
-        /// <param name="guid">
-        /// Guid to be used in XORing the header
-        /// </param>
         public
         static
         void

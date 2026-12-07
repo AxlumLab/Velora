@@ -18,9 +18,6 @@ namespace System.Printing
 {
     internal abstract class  PrinterHResult
     {
-        ///<summary>
-        ///
-        ///</summary>
         public static
         int
         HResultFromWin32(
@@ -32,9 +29,6 @@ namespace System.Printing
                        (int)((win32ErrorCode & unchecked((int)0x80000000)) | ((int)Facility.Win32 << 16) | unchecked((int)0x80000000));
         }
 
-        ///<summary>
-        ///
-        ///</summary>
         public static
         int
         HResultCode(
@@ -44,9 +38,6 @@ namespace System.Printing
             return ((errorCode) & 0xFFFF);
         }
 
-        ///<summary>
-        ///
-        ///</summary>
         public static
         Facility
         HResultFacility(
@@ -68,21 +59,10 @@ namespace System.Printing
         };
     }
 
-    /// <summary>
-    /// Print System exception object.
-    /// </summary>
-    /// <ExternalAPI/>
     [System.Serializable]
     public class PrintSystemException : SystemException
     {
 
-        /// <summary>
-        /// PrintSystemException constructor.
-        /// </summary>
-        /// <remarks>
-        /// Default message: Print System exception.
-        /// Default error code: ERROR_INVALID_PRINTER_NAME.
-        /// </remarks>
         public
         PrintSystemException(
             ) : base(GetMessageFromResource("PrintSystemException.Generic"))
@@ -90,15 +70,6 @@ namespace System.Printing
             base.HResult = PrinterHResult.HResultFromWin32((int)PrinterHResult.Error.PrintSystemGenericError);
         }
 
-        /// <summary>
-        /// PrintSystemException constructor.
-        /// </summary>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
-        /// <remarks>
-        /// Default error code: ERROR_INVALID_PRINTER_NAME.
-        /// </remarks>
         public
         PrintSystemException(
             String             message
@@ -108,18 +79,6 @@ namespace System.Printing
             base.HResult = PrinterHResult.HResultFromWin32((int)PrinterHResult.Error.PrintSystemGenericError);
         }
 
-        /// <summary>
-        /// PrintSystemException constructor.
-        /// </summary>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
-        /// <param name="innerException">
-        /// The exception instance that caused the current exception.
-        /// </param>
-        /// <remarks>
-        /// Default error code: ERROR_INVALID_PRINTER_NAME.
-        /// </remarks>
         public
         PrintSystemException(
             String             message,
@@ -131,14 +90,6 @@ namespace System.Printing
             base.HResult = PrinterHResult.HResultFromWin32((int)PrinterHResult.Error.PrintSystemGenericError);
         }
 
-        /// <summary>
-        /// Sets the SerializationInfo with information about the exception.
-        /// </summary>
-        /// <remarks>
-        /// Inherited from Exception.
-        /// </remarks>
-        /// <param name="info"> Holds the serialized object data about the exception being thrown. </param>
-        /// <param name="context"> The contextual information about the source or destination. </param>
 #pragma warning disable CS0672 // Member overrides obsolete member
 #pragma warning disable SYSLIB0051 // Type or member is obsolete
         public override
@@ -153,9 +104,6 @@ namespace System.Printing
 #pragma warning restore SYSLIB0051 // Type or member is obsolete
 #pragma warning restore CS0672 // Member overrides obsolete member
 
-        ///<summary>
-        ///
-        ///</summary>
         public
         PrintSystemException(
             int        errorCode,
@@ -165,9 +113,6 @@ namespace System.Printing
             base.HResult = errorCode;
         }
 
-        ///<summary>
-        ///
-        ///</summary>
         public
         PrintSystemException(
             int        errorCode,
@@ -178,9 +123,6 @@ namespace System.Printing
             base.HResult = errorCode;
         }
 
-        ///<summary>
-        ///
-        ///</summary>
         public
         PrintSystemException(
             int        errorCode,
@@ -192,11 +134,6 @@ namespace System.Printing
             base.HResult = errorCode;
         }
 
-        /// <summary>
-        /// Initializes a new instance of the PrintQueueException class with serialized data.
-        /// </summary>
-        /// <param name="info"> The object that holds the serialized object data. </param>
-        /// <param name="context"> The contextual information about the source or destination. </param>
 #pragma warning disable SYSLIB0051 // Type or member is obsolete
         protected
         PrintSystemException(
@@ -207,10 +144,6 @@ namespace System.Printing
         }
 #pragma warning restore SYSLIB0051 // Type or member is obsolete
 
-        /// <summary>
-        /// Loads the resource string for a given resource key.
-        /// </summary>
-        /// <param name="resourceKey"> Resource key. </param>
         private static
         String
         GetMessageFromResource(
@@ -221,12 +154,6 @@ namespace System.Printing
                                                   System.Threading.Thread.CurrentThread.CurrentUICulture);
         }
 
-        /// <summary>
-        /// Loads the resource string for a Win32 error and
-        /// formats an error message given a resource key.
-        /// </summary>
-        /// <param name="errorCode"> Win32 error code. </param>
-        /// <param name="resourceKey"> Resource key. </param>
         private static
         String
         GetMessageFromResource(
@@ -256,9 +183,6 @@ namespace System.Printing
             return exceptionMessage;
         }
 
-        ///<summary>
-        ///
-        ///</summary>
         private static
         String
         GetFormattedWin32Error(
@@ -290,9 +214,6 @@ namespace System.Printing
             return win32ErrorMessage.ToString();
         }
 
-        ///<summary>
-        ///
-        ///</summary>
         static
         PrintSystemException(
             )
@@ -301,9 +222,6 @@ namespace System.Printing
                                                                         (typeof(PrintSystemException)).Assembly);
         }
 
-        ///<summary>
-        ///
-        ///</summary>
         private static System.Resources.ResourceManager     printResourceManager;
 
         private const int  defaultWin32ErrorMessageLength = 256;
@@ -311,22 +229,9 @@ namespace System.Printing
         private const int  FormatMessageFromSystem = unchecked((int)0x00001000);
     };
 
-    /// <summary>
-    /// PrintQueueException exception object.
-    /// Exceptions of type PrintQueueException are thrown when operating on a
-    /// <c>PrintQueue</c> object.
-    /// </summary>
-    /// <ExternalAPI/>
     [System.Serializable]
     public class PrintQueueException : PrintSystemException
     {
-        /// <summary>
-        /// PrintQueueException constructor.
-        /// </summary>
-        /// <remarks>
-        /// Default message: An exception occurred while creating the PrintQueue object. Win32 error: {0}
-        /// Default error code: ERROR_INVALID_PRINTER_NAME.
-        /// </remarks>
         public
         PrintQueueException(
             ): base("PrintSystemException.PrintQueue.Generic")
@@ -334,15 +239,6 @@ namespace System.Printing
         {   this.printerName = null;
         }
 
-        /// <summary>
-        /// PrintQueueException constructor.
-        /// </summary>
-        /// <remarks>
-        /// Default error code: ERROR_INVALID_PRINTER_NAME.
-        /// </remarks>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
         public
         PrintQueueException(
             String             message
@@ -351,18 +247,6 @@ namespace System.Printing
             this.printerName = null;
         }
 
-        /// <summary>
-        /// PrintQueueException constructor.
-        /// </summary>
-        /// <remarks>
-        /// Default error code: ERROR_INVALID_PRINTER_NAME.
-        /// </remarks>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
-        /// <param name="innerException">
-        /// The exception instance that caused the current exception.
-        /// </param>
         public
         PrintQueueException(
             String             message,
@@ -373,10 +257,6 @@ namespace System.Printing
                 this.printerName = null;
             }
 
-        /// <value>
-        /// Printer name property. The name represents the name identifier of
-        /// the PrintQueue object that was running the code when the exception was thrown.
-        /// </value>
         public
         String PrinterName
         {
@@ -386,14 +266,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Sets the SerializationInfo with information about the exception.
-        /// </summary>
-        /// <remarks>
-        /// Inherited from Exception.
-        /// </remarks>
-        /// <param name="info"> Holds the serialized object data about the exception being thrown. </param>
-        /// <param name="context"> The contextual information about the source or destination. </param>
 #pragma warning disable CS0672 // Member overrides obsolete member
 #pragma warning disable SYSLIB0051 // Type or member is obsolete
         public override
@@ -408,9 +280,6 @@ namespace System.Printing
         }
 #pragma warning restore SYSLIB0051 // Type or member is obsolete
 #pragma warning restore CS0672 // Member overrides obsolete member
-        ///<summary>
-        ///
-        ///</summary>
         public
         PrintQueueException(
             int        errorCode,
@@ -422,9 +291,6 @@ namespace System.Printing
             base.HResult     = errorCode;
         }
 
-        ///<summary>
-        ///
-        ///</summary>
         public
         PrintQueueException(
             int        errorCode,
@@ -437,9 +303,6 @@ namespace System.Printing
             base.HResult     = errorCode;
         }
 
-        ///<summary>
-        ///
-        ///</summary>
         public
         PrintQueueException(
             int                errorCode,
@@ -454,11 +317,6 @@ namespace System.Printing
             base.HResult     = errorCode;
         }
 
-        /// <summary>
-        /// Initializes a new instance of the PrintQueueException class with serialized data.
-        /// </summary>
-        /// <param name="info"> The object that holds the serialized object data. </param>
-        /// <param name="context"> The contextual information about the source or destination. </param>
         protected
         PrintQueueException(
             System.Runtime.Serialization.SerializationInfo  info,
@@ -472,24 +330,9 @@ namespace System.Printing
 
     };
 
-    /// <summary>
-    /// PrintServerException constructor.
-    /// Exceptions of type PrintServerException are thrown when operating on a
-    /// <c>PrintServer</c> object.
-    /// </summary>
-    /// <remarks>
-    /// Default error code: ERROR_INVALID_PRINTER_NAME.
-    /// </remarks>
     [System.Serializable]
     public class PrintServerException : PrintSystemException
     {
-        /// <summary>
-        /// PrintQueueException constructor.
-        /// </summary>
-        /// <remarks>
-        /// Default message: An exception occurred while creating the PrintServer object. Win32 error is: {0}
-        /// Default error code: ERROR_INVALID_PRINTER_NAME.
-        /// </remarks>
         public
         PrintServerException(
             ): base ("PrintSystemException.PrintServer.Generic")
@@ -498,15 +341,6 @@ namespace System.Printing
             this.serverName = null;
         }
 
-        /// <summary>
-        /// PrintServerException constructor.
-        /// </summary>
-        /// <remarks>
-        /// Default error code: ERROR_INVALID_PRINTER_NAME.
-        /// </remarks>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
         public
         PrintServerException(
             String             message
@@ -515,18 +349,6 @@ namespace System.Printing
             this.serverName = null;
         }
 
-        /// <summary>
-        /// PrintServerException constructor.
-        /// </summary>
-        /// <remarks>
-        /// Default error code: ERROR_INVALID_PRINTER_NAME.
-        /// </remarks>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
-        /// <param name="innerException">
-        /// The exception instance that caused the current exception.
-        /// </param>
         public
         PrintServerException(
             String             message,
@@ -537,10 +359,6 @@ namespace System.Printing
             this.serverName = null;
         }
 
-        /// <value>
-        /// Server name property. The name represents the name identifier of
-        /// the PrintServer object that was running the code when the exception was thrown.
-        /// </value>
         public
         String ServerName
         {
@@ -550,14 +368,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Sets the SerializationInfo with information about the exception.
-        /// </summary>
-        /// <remarks>
-        /// Inherited from Exception.
-        /// </remarks>
-        /// <param name="info"> Holds the serialized object data about the exception being thrown. </param>
-        /// <param name="context"> The contextual information about the source or destination. </param>
 #pragma warning disable CS0672 // Member overrides obsolete member
 #pragma warning disable SYSLIB0051 // Type or member is obsolete
         public override
@@ -573,9 +383,6 @@ namespace System.Printing
         }
 #pragma warning restore SYSLIB0051 // Type or member is obsolete
 #pragma warning restore CS0672 // Member overrides obsolete member
-        ///<summary>
-        ///
-        ///</summary>
         public
         PrintServerException(
             int        errorCode,
@@ -587,9 +394,6 @@ namespace System.Printing
             base.HResult    = errorCode;
         }
 
-        ///<summary>
-        ///
-        ///</summary>
         public
         PrintServerException(
             int                errorCode,
@@ -604,11 +408,6 @@ namespace System.Printing
             base.HResult    = errorCode;
         }
 
-        /// <summary>
-        /// Initializes a new instance of the PrintServerException class with serialized data.
-        /// </summary>
-        /// <param name="info"> The object that holds the serialized object data. </param>
-        /// <param name="context"> The contextual information about the source or destination. </param>
         protected
         PrintServerException(
             System.Runtime.Serialization.SerializationInfo  info,
@@ -622,25 +421,10 @@ namespace System.Printing
 
     };
 
-    /// <summary>
-    /// PrintCommitAttributesException constructor.
-    /// Exceptions of type PrintCommitAttributesException are thrown
-    /// when Commit method of any of the Print System objects that implement the method.
-    /// </summary>
-    /// <remarks>
-    /// Default error code: ERROR_INVALID_PRINTER_NAME.
-    /// </remarks>
     [System.Serializable]
     public class PrintCommitAttributesException : PrintSystemException
     {
 
-        /// <summary>
-        /// PrintCommitAttributesException constructor.
-        /// </summary>
-        /// <remarks>
-        /// Default message: Print System exception.
-        /// Default error code: ERROR_INVALID_PRINTER_NAME.
-        /// </remarks>
         public
         PrintCommitAttributesException(
             ): base("PrintSystemException.CommitPrintSystemAttributesException")
@@ -650,15 +434,6 @@ namespace System.Printing
             printObjectName    = null;
         }
 
-        /// <summary>
-        /// PrintCommitAttributesException constructor.
-        /// </summary>
-        /// <remarks>
-        /// Default error code: ERROR_INVALID_PRINTER_NAME.
-        /// </remarks>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
         public
         PrintCommitAttributesException(
             String    message
@@ -669,12 +444,6 @@ namespace System.Printing
             failedAttributes   = new Collection<String>();
         }
 
-        /// <summary>
-        /// PrintCommitAttributesException constructor.
-        /// </summary>
-        /// <remarks>
-        /// Default error code: ERROR_INVALID_PRINTER_NAME.
-        /// </remarks>
         public
         PrintCommitAttributesException(
             String                 message,
@@ -687,10 +456,6 @@ namespace System.Printing
             failedAttributes   = new Collection<String>();
         }
 
-        /// <value>
-        /// PrintSystemObject name property. The name represents the name identifier of
-        /// the PrintSystemObject object that was running the code when the exception was thrown.
-        /// </value>
         public
         String
         PrintObjectName
@@ -701,14 +466,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Sets the SerializationInfo with information about the exception.
-        /// </summary>
-        /// <remarks>
-        /// Inherited from Exception.
-        /// </remarks>
-        /// <param name="info"> Holds the serialized object data about the exception being thrown. </param>
-        /// <param name="context"> The contextual information about the source or destination. </param>
 #pragma warning disable CS0672 // Member overrides obsolete member
 #pragma warning disable SYSLIB0051 // Type or member is obsolete
         public override
@@ -729,9 +486,6 @@ namespace System.Printing
         }
 #pragma warning restore SYSLIB0051 // Type or member is obsolete
 #pragma warning restore CS0672 // Member overrides obsolete member
-        ///<summary>
-        ///
-        ///</summary>
         public
         PrintCommitAttributesException(
             int                 errorCode,
@@ -745,9 +499,6 @@ namespace System.Printing
             this.printObjectName    = null;
         }
 
-        ///<summary>
-        ///
-        ///</summary>
         public
         PrintCommitAttributesException(
             int                 errorCode,
@@ -762,9 +513,6 @@ namespace System.Printing
             this.printObjectName    = null;
         }
 
-        ///<summary>
-        ///
-        ///</summary>
         public
         Collection<String> CommittedAttributesCollection
         {
@@ -774,9 +522,6 @@ namespace System.Printing
             }
         }
 
-        ///<summary>
-        ///
-        ///</summary>
         public
         Collection<String> FailedAttributesCollection
         {
@@ -786,11 +531,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Initializes a new instance of the PrintCommitAttributesException class with serialized data.
-        /// </summary>
-        /// <param name="info"> The object that holds the serialized object data. </param>
-        /// <param name="context"> The contextual information about the source or destination. </param>
         protected
         PrintCommitAttributesException(
             System.Runtime.Serialization.SerializationInfo      info,
@@ -809,18 +549,9 @@ namespace System.Printing
         private String              printObjectName;
     };
 
-    /// <summary>
-    /// PrintJobException exception object.
-    /// Exceptions of type PrintJobException submitting a print job to a PrintQueue
-    /// <c>PrintQueue</c> object.
-    /// </summary>
-    /// <ExternalAPI/>
     [System.Serializable]
     public class PrintJobException : PrintSystemException
     {
-        /// <summary>
-        /// PrintJobException constructor.
-        /// </summary>
         public
         PrintJobException(
             )
@@ -830,12 +561,6 @@ namespace System.Printing
             this.jobContainer   = null;
         }
 
-        /// <summary>
-        /// PrintJobException constructor.
-        /// </summary>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
         public
         PrintJobException(
             String             message
@@ -846,15 +571,6 @@ namespace System.Printing
             this.jobContainer   = null;
         }
 
-        /// <summary>
-        /// PrintJobException constructor.
-        /// </summary>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
-        /// <param name="innerException">
-        /// The exception instance that caused the current exception.
-        /// </param>
         public
         PrintJobException(
             String             message,
@@ -867,9 +583,6 @@ namespace System.Printing
             this.jobContainer   = null;
         }
 
-        /// <value>
-        /// Job identifier
-        /// </value>
         public
         int
         JobId
@@ -880,9 +593,6 @@ namespace System.Printing
             }
         }
 
-        /// <value>
-        /// Job name
-        /// </value>
         public
         String
         JobName
@@ -893,9 +603,6 @@ namespace System.Printing
             }
         }
 
-        /// <value>
-        /// Printer name
-        /// </value>
         public
         String
         PrintQueueName
@@ -906,14 +613,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Sets the SerializationInfo with information about the exception.
-        /// </summary>
-        /// <remarks>
-        /// Inherited from Exception.
-        /// </remarks>
-        /// <param name="info"> Holds the serialized object data about the exception being thrown. </param>
-        /// <param name="context"> The contextual information about the source or destination. </param>
 #pragma warning disable CS0672 // Member overrides obsolete member
 #pragma warning disable SYSLIB0051 // Type or member is obsolete
         public override
@@ -928,15 +627,6 @@ namespace System.Printing
         }
 #pragma warning restore SYSLIB0051 // Type or member is obsolete
 #pragma warning restore CS0672 // Member overrides obsolete member
-        /// <summary>
-        /// PrintJobException constructor.
-        /// </summary>
-        /// <param name="errorCode">
-        /// HRESULT error code
-        /// </param>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
         public
         PrintJobException(
             int errorCode,
@@ -948,24 +638,6 @@ namespace System.Printing
             this.jobContainer = null;
         }
 
-        /// <summary>
-        /// PrintJobException constructor.
-        /// </summary>
-        /// <param name="errorCode">
-        /// HRESULT error code
-        /// </param>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
-        /// <param name="jobId">
-        /// Job identifier
-        /// </param>
-        /// <param name="jobName">
-        /// Job name
-        /// </param>
-        /// <param name="printQueueName">
-        /// Printer name
-        /// </param>
         public
         PrintJobException(
             int              errorCode,
@@ -980,27 +652,6 @@ namespace System.Printing
             this.jobId = jobId;
         }
 
-        /// <summary>
-        /// PrintJobException constructor.
-        /// </summary>
-        /// <param name="errorCode">
-        /// HRESULT error code
-        /// </param>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
-        /// <param name="jobId">
-        /// Job identifier
-        /// </param>
-        /// <param name="jobName">
-        /// Job name
-        /// </param>
-        /// <param name="printQueueName">
-        /// Printer name
-        /// </param>
-        /// <param name="innerException">
-        /// The exception instance that caused the current exception.
-        /// </param>
         public
         PrintJobException(
             int              errorCode,
@@ -1016,18 +667,6 @@ namespace System.Printing
             this.jobId = jobId;
         }
 
-        /// <summary>
-        /// PrintJobException constructor.
-        /// </summary>
-        /// <param name="errorCode">
-        /// HRESULT error code
-        /// </param>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
-        /// <param name="innerException">
-        /// The exception instance that caused the current exception.
-        /// </param>
         public
         PrintJobException(
             int                errorCode,
@@ -1040,11 +679,6 @@ namespace System.Printing
             this.jobContainer   = null;
         }
 
-        /// <summary>
-        /// Initializes a new instance of the PrintSystemException class with serialized data.
-        /// </summary>
-        /// <param name="info"> The object that holds the serialized object data. </param>
-        /// <param name="context"> The contextual information about the source or destination. </param>
         protected
         PrintJobException(
             System.Runtime.Serialization.SerializationInfo  info,
@@ -1059,34 +693,15 @@ namespace System.Printing
         private String jobContainer;
     };
 
-    /// <summary>
-    /// PrintingCanceledException exception object.
-    /// Exceptions of type PrintingCanceledException are thrown when the user cancels
-    /// a printing operation.
-    /// </summary>
-    /// <ExternalAPI/>
     [System.Serializable]
     public class PrintingCanceledException : PrintJobException
     {
-        /// <summary>
-        /// PrintingCanceledException constructor.
-        /// </summary>
-        /// <remarks>
-        /// Default message: Printing has been cancelled. Win32 error is {0}
-        /// Default error code: ERROR_CANCELLED.
-        /// </remarks>
         public
         PrintingCanceledException(
             ) : base(PrinterHResult.HResultFromWin32((int)PrinterHResult.Error.PrintingCancelledGenericError), "PrintSystemException.PrintingCancelled.Generic")
         {
         }
 
-        /// <summary>
-        /// PrintingCanceledException constructor.
-        /// </summary>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
         public
         PrintingCanceledException(
             String message
@@ -1094,15 +709,6 @@ namespace System.Printing
         {
         }
 
-        /// <summary>
-        /// PrintingCanceledException constructor.
-        /// </summary>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
-        /// <param name="innerException">
-        /// The exception instance that caused the current exception.
-        /// </param>
         public
         PrintingCanceledException(
             String message,
@@ -1112,15 +718,6 @@ namespace System.Printing
         {
         }
 
-        /// <summary>
-        /// PrintingCanceledException constructor.
-        /// </summary>
-        /// <param name="errorCode">
-        /// HRESULT error code
-        /// </param>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
         public
         PrintingCanceledException(
             int errorCode,
@@ -1129,18 +726,6 @@ namespace System.Printing
         {
         }
 
-        /// <summary>
-        /// PrintingCanceledException constructor.
-        /// </summary>
-        /// <param name="errorCode">
-        /// HRESULT error code
-        /// </param>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
-        /// <param name="innerException">
-        /// The exception instance that caused the current exception.
-        /// </param>
         public
         PrintingCanceledException(
             int errorCode,
@@ -1150,24 +735,6 @@ namespace System.Printing
         {
         }
 
-        /// <summary>
-        /// PrintingCanceledException constructor.
-        /// </summary>
-        /// <param name="errorCode">
-        /// HRESULT error code
-        /// </param>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
-        /// <param name="printQueueName">
-        /// Printer name
-        /// </param>
-        /// <param name="jobName">
-        /// Job name
-        /// </param>
-        /// <param name="jobId">
-        /// Job identifier
-        /// </param>
         public
         PrintingCanceledException(
             int errorCode,
@@ -1179,27 +746,6 @@ namespace System.Printing
         {
         }
 
-        /// <summary>
-        /// PrintingCanceledException constructor.
-        /// </summary>
-        /// <param name="errorCode">
-        /// HRESULT error code
-        /// </param>
-        /// <param name="message">
-        /// Message that describes the current exception. Must be localized.
-        /// </param>
-        /// <param name="printQueueName">
-        /// Printer name
-        /// </param>
-        /// <param name="jobName">
-        /// Job name
-        /// </param>
-        /// <param name="jobId">
-        /// Job identifier
-        /// </param>
-        /// <param name="innerException">
-        /// The exception instance that caused the current exception.
-        /// </param>
         public
         PrintingCanceledException(
             int         errorCode,
@@ -1213,11 +759,6 @@ namespace System.Printing
         {
         }
 
-        /// <summary>
-        /// Initializes a new instance of the PrintingCanceledException class with serialized data.
-        /// </summary>
-        /// <param name="info"> The object that holds the serialized object data. </param>
-        /// <param name="context"> The contextual information about the source or destination. </param>
         protected
         PrintingCanceledException(
             System.Runtime.Serialization.SerializationInfo  info,
@@ -1227,46 +768,22 @@ namespace System.Printing
         }
     };
 
-    /// <summary>
-    /// Print System exception object.
-    /// </summary>
-    /// <ExternalAPI/>
     [System.Serializable]
     public class PrintingNotSupportedException : PrintSystemException
     {
-        /// <summary>
-        /// PrintingNotSupportedException constructor.
-        /// </summary>
         public PrintingNotSupportedException()
         {
         }
 
-        /// <summary>
-        /// PrintingNotSupportedException constructor.
-        /// </summary>
-        /// <param name="message">
-        /// Message that describes the current exception.
-        /// </param>
         public PrintingNotSupportedException(String message) : base("PrintSystemException.Generic")
         {
         }
 
-        /// <summary>
-        /// PrintingNotSupportedException constructor.
-        /// </summary>
-        /// <param name="innerException">
-        /// The exception instance that caused the current exception.
-        /// </param>
         public PrintingNotSupportedException(string message, Exception innerException)
             : base("PrintSystemException.Generic", innerException)
         {
         }
 
-        /// <summary>
-        /// Initializes a new instance of the PrintQueueException class with serialized data.
-        /// </summary>
-        /// <param name="info"> The object that holds the serialized object data. </param>
-        /// <param name="context"> The contextual information about the source or destination. </param>
 #pragma warning disable SYSLIB0051 // Type or member is obsolete
         protected PrintingNotSupportedException(
             System.Runtime.Serialization.SerializationInfo info,
@@ -1277,14 +794,6 @@ namespace System.Printing
         }
 #pragma warning restore SYSLIB0051 // Type or member is obsolete
 
-        /// <summary>
-        /// Sets the SerializationInfo with information about the exception.
-        /// </summary>
-        /// <remarks>
-        /// Inherited from Exception.
-        /// </remarks>
-        /// <param name="info"> Holds the serialized object data about the exception being thrown. </param>
-        /// <param name="context"> The contextual information about the source or destination. </param>
 #pragma warning disable CS0672 // Member overrides obsolete member
 #pragma warning disable SYSLIB0051 // Type or member is obsolete
         public override void GetObjectData(

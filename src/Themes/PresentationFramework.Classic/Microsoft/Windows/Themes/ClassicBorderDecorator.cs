@@ -12,109 +12,44 @@ using System;
 namespace Microsoft.Windows.Themes
 {
 
-    /// <summary>
-    /// Specifies the type of Border to draw
-    /// </summary>
     public enum ClassicBorderStyle
     {
-        /// <summary>
-        /// No Classic Border
-        /// </summary>
         None,
 
-        /// <summary>
-        /// Normal Button Style 
-        /// </summary>
         Raised,
 
-        /// <summary>
-        /// Pressed Button Style 
-        /// </summary>
         RaisedPressed,
 
-        /// <summary>
-        /// Focused or Defaulted Button Style 
-        /// </summary>
         RaisedFocused,
 
-        /// <summary>
-        /// ListBox, TextBox, CheckBox, etc... Style
-        /// </summary>
         Sunken,
 
-        /// <summary>
-        /// GroupBox Style
-        /// </summary>
         Etched,   
 
-        /// <summary>
-        /// Separator Style (Horizontal)
-        /// </summary>
         HorizontalLine,
 
-        /// <summary>
-        /// Separator Style (Vertical)
-        /// </summary>
         VerticalLine,
 
-        /// <summary>
-        /// Right Tab Style
-        /// </summary>
         TabRight,
 
-        /// <summary>
-        /// Top Tab Style
-        /// </summary>
         TabTop,
 
-        /// <summary>
-        /// Left Tab Style
-        /// </summary>
         TabLeft,
 
-        /// <summary>
-        /// Bottom Tab Style
-        /// </summary>
         TabBottom,
 
-        /// <summary>
-        /// Top-level MenuItems or ToolBar buttons in a hover state
-        /// </summary>
         ThinRaised,
 
-        /// <summary>
-        /// Top-level MenuItems or ToolBars buttons in a pressed state
-        /// </summary>
         ThinPressed,
 
-        /// <summary>
-        /// ScrollBar Button Style
-        /// </summary>
         AltRaised,
 
-        /// <summary>
-        /// Pressed ScrollBar Button Style
-        /// </summary>
         AltPressed,
 
-        /// <summary>
-        /// RadioButton Style
-        /// </summary>
         RadioButton,
 
         //If you add any new Styles, update ClassicBorderDecorator.IsValidBorderStyle
     }
-
-    /// <summary>
-    /// The ClassicBorderDecorator element
-    /// This element is a theme-specific type that is used as an optimization
-    /// for a common complex rendering used in Classic
-    /// 
-    /// To acheive the Classic look, specify ClassicBorderBrush as the BorderBrush
-    /// Any other brush will remove the Classic look and render a border of BorderThickness
-    /// (Tabs always render in the Classic look)
-    /// </summary>
-    /// <ExternalAPI/>
 
     public sealed class ClassicBorderDecorator : Decorator
     {
@@ -125,9 +60,6 @@ namespace Microsoft.Windows.Themes
         {
             SnapsToDevicePixelsProperty.OverrideMetadata(typeof(ClassicBorderDecorator), new FrameworkPropertyMetadata(true));
         }
-        /// <summary>
-        /// Instantiates a new instance of a ClassicBorderDecorator
-        /// </summary>
         public ClassicBorderDecorator()
         {            
         }
@@ -136,9 +68,6 @@ namespace Microsoft.Windows.Themes
 
         #region Dynamic Properties
 
-        /// <summary>
-        /// DependencyProperty for <see cref="Background" /> property.
-        /// </summary>
         public static readonly DependencyProperty BackgroundProperty =
                 Panel.BackgroundProperty.AddOwner(typeof(ClassicBorderDecorator),
                         new FrameworkPropertyMetadata(
@@ -146,9 +75,6 @@ namespace Microsoft.Windows.Themes
                                 FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Journal,
                                 new PropertyChangedCallback(BorderBrushesChanged)));
 
-        /// <summary>
-        /// The Background property defines the brush used to fill the border region.
-        /// </summary>
         public Brush Background
         {
             get { return (Brush) GetValue(BackgroundProperty); }
@@ -200,13 +126,6 @@ namespace Microsoft.Windows.Themes
                 this.Saturation = saturation;
             }
         }
-        /// <summary>
-        /// Converts a color from RGB to HLS color space.
-        /// If hue is undefined (because color is achromatic), it defaults to zero.
-        /// If saturation is undefined (because lightness is zero or one), it defaults to zero.
-        /// </summary>
-        /// <param name="rgbColor">The input color.</param>
-        /// <returns>An HLS color corresponding to the input RGB color.</returns>
         private static HlsColor RgbToHls(RgbColor rgbColor)
         {
             bool isHueDefined;
@@ -214,18 +133,6 @@ namespace Microsoft.Windows.Themes
             return RgbToHls(rgbColor, out isHueDefined, out isSaturationDefined);
         }
 
-        /// <summary>
-        /// Converts an RGB color to an HSB color, with output flags to indicate whether or not hue and/or saturation 
-        /// are defined after the conversion.
-        /// </summary>
-        /// <param name="rgbColor">An RGB color to convert to HSB color space.</param>
-        /// <param name="isHueDefined">True if input color lies off the R=G=B line in the RGB cube, false if it lies on this line.</param>
-        /// <param name="isSaturationDefined">True if input color isn't at either HLS cone tip, false if it is.</param>
-        /// <returns>
-        /// An HLS color corresponding to the input RGB color.
-        /// If isHueDefined comes out false, then the resulting hue defaults to 0.
-        /// If isSaturationDefined comes out false, then the resulting saturation defaults to 0.
-        /// </returns>
         private static HlsColor RgbToHls(RgbColor rgbColor, out bool isHueDefined, out bool isSaturationDefined)
         {
             Debug.Assert(rgbColor.Red >= 0 && rgbColor.Red <= 1, "Red must be between 0 and 1.");
@@ -301,11 +208,6 @@ namespace Microsoft.Windows.Themes
             return new HlsColor(rgbColor.Alpha, hue, lightness, saturation);
         }
 
-        /// <summary>
-        /// Converts a color from HLS to RGB color space.
-        /// </summary>
-        /// <param name="hlsColor">The input color.</param>
-        /// <returns>An RGB color corresponding to the input color.</returns>
         private static RgbColor HlsToRgb(HlsColor hlsColor)
         {
             Debug.Assert(hlsColor.Lightness >= 0 && hlsColor.Lightness <= 1, "Lightness must be between 0 and 1.");
@@ -451,9 +353,6 @@ namespace Microsoft.Windows.Themes
             decorator.VisualYSnappingGuidelines = null;
         }
 
-        /// <summary>
-        /// DependencyProperty for <see cref="BorderStyle" /> property.
-        /// </summary>
         public static readonly DependencyProperty BorderStyleProperty =
                     DependencyProperty.Register(
                             "BorderStyle",
@@ -465,9 +364,6 @@ namespace Microsoft.Windows.Themes
                                     new PropertyChangedCallback(BorderBrushesChanged)),  //Sunken reverts highlight colors to system defaults
                             new ValidateValueCallback(IsValidBorderStyle));
 
-        /// <summary>
-        /// The BorderStyle property defines the style used to draw the border
-        /// </summary>
         public ClassicBorderStyle BorderStyle
         {
             get { return (ClassicBorderStyle) GetValue(BorderStyleProperty); }
@@ -498,10 +394,6 @@ namespace Microsoft.Windows.Themes
         }
 
 
-        /// <summary>
-        /// This is a dummy brush used to tell ClassicBorderDecorator to draw the border according to the BorderStyle
-        /// If BorderBrush is not set to ClassicBorderBrush, a flat style is drawn
-        /// </summary>
         private static Brush _classicBorderBrush;
         private static readonly object _brushLock = new object();
 
@@ -525,9 +417,6 @@ namespace Microsoft.Windows.Themes
             }
         }
 
-        /// <summary>
-        /// DependencyProperty for <see cref="BorderBrush" /> property.
-        /// </summary>
         public static readonly DependencyProperty BorderBrushProperty =
                 DependencyProperty.Register(
                         "BorderBrush", 
@@ -537,9 +426,6 @@ namespace Microsoft.Windows.Themes
                                 ClassicBorderBrush,
                                 FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Journal));
 
-        /// <summary>
-        /// The BorderBrush property defines the brush used to draw the border
-        /// </summary>
         public Brush BorderBrush
         {
             get { return (Brush) GetValue(BorderBrushProperty); }
@@ -549,9 +435,6 @@ namespace Microsoft.Windows.Themes
 
         
         
-        /// <summary>
-        /// DependencyProperty for <see cref="BorderThickness" /> property.
-        /// </summary>
         public static readonly DependencyProperty BorderThicknessProperty =
                 DependencyProperty.Register(
                         "BorderThickness", 
@@ -573,9 +456,6 @@ namespace Microsoft.Windows.Themes
                           
         }
 
-        /// <summary>
-        /// The BorderThickness property defines the thickness used to draw the border
-        /// </summary>
         public Thickness BorderThickness
         {
             get { return (Thickness) GetValue(BorderThicknessProperty); }
@@ -602,10 +482,6 @@ namespace Microsoft.Windows.Themes
                             Math.Max(0.0, rt.Height - thick.Top - thick.Bottom));
         }
 
-        /// <summary>
-        /// Returns the thickness of the classic border for each of the styles
-        /// used for Measure and Arrange
-        /// </summary>
         private double GetClassicBorderThickness()
         {
             //(don't draw classic border if BorderBrush is not the ClassicBorderBrush)
@@ -641,14 +517,6 @@ namespace Microsoft.Windows.Themes
             return 0.0;
         }
 
-        /// <summary>
-        /// Updates DesiredSize of the ClassicBorderDecorator.  Called by parent UIElement.  This is the first pass of layout.
-        /// </summary>
-        /// <remarks>
-        /// ClassicBorderDecorator basically inflates the desired size of its child by its style's thickness and BorderThickness
-        /// </remarks>
-        /// <param name="availableSize">Available size is an "upper limit" that the return value should not exceed.</param>
-        /// <returns>The ClassicBorderDecorator's desired size.</returns>
         protected override Size MeasureOverride(Size availableSize)
         {
             Size borderSize = HelperCollapseThickness(BorderThickness);
@@ -693,14 +561,6 @@ namespace Microsoft.Windows.Themes
             return desired;
         }
 
-        /// <summary>
-        /// ClassicBorderDecorator computes the position of its single child inside child's Margin and calls Arrange
-        /// on the child.
-        /// </summary>
-        /// <remarks>
-        /// ClassicBorderDecorator basically inflates the desired size of its child by its style's thickness and BorderThickness on all sides
-        /// </remarks>
-        /// <param name="finalSize">Size the ContentPresenter will assume.</param>
         protected override Size ArrangeOverride(Size finalSize)
         {
             UIElement child = Child;
@@ -742,9 +602,6 @@ namespace Microsoft.Windows.Themes
             return new Thickness(t.Left * s, t.Top * s, t.Right * s, t.Bottom * s);
         }
 
-        /// <summary>
-        /// Render callback.  
-        /// </summary>
         protected override void OnRender(DrawingContext drawingContext)
         {
             Brush borderBrush = BorderBrush;

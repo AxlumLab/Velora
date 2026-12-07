@@ -10,11 +10,6 @@ using System.Windows.TrustUI;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// Responsible for the lifecycle of the PackageDocument and the actions that can
-    /// be performed on it.
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     internal class PackageController : IDocumentController
 {
     #region IDocumentController Members
@@ -22,9 +17,6 @@ namespace MS.Internal.Documents.Application
     // IDocumentController Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.EnableEdit(Document document)
     {
         PackageDocument doc = (PackageDocument)document;
@@ -37,9 +29,6 @@ namespace MS.Internal.Documents.Application
         return true;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.Open(Document document)
     {
         PackageDocument doc = (PackageDocument)document;
@@ -72,9 +61,6 @@ namespace MS.Internal.Documents.Application
         return true;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.Rebind(Document document)
     {
         PackageDocument doc = (PackageDocument)document;
@@ -90,18 +76,11 @@ namespace MS.Internal.Documents.Application
         return true;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.SaveAsPreperation(Document document)
     {
         return ((IDocumentController)this).SavePreperation(document);
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// <exception cref="System.InvalidOperationException"/>
-    /// </summary>
     bool IDocumentController.SaveCommit(Document document)
     {
         PackageDocument doc = (PackageDocument)document;
@@ -146,17 +125,6 @@ namespace MS.Internal.Documents.Application
         return true;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
-    /// <remarks>
-    /// This method severely breaks encapsulating the chain, however it does
-    /// so because the requirement breaks encapsulation and the original design
-    /// of the class only consider streams not properties.  The requirement is
-    /// that as we transition to/from a protected document we copy properties
-    /// between the layers.  It was least risk to compromise the design here
-    /// then extend it.
-    /// </remarks>
     bool IDocumentController.SavePreperation(Document document)
     {
         // we don't have to check packageDoc for because we are only responsible
@@ -210,9 +178,6 @@ namespace MS.Internal.Documents.Application
     // IChainOfResponsibiltyNode<Document> Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IChainOfResponsibiltyNode<T>"/>
-    /// </summary>
     bool IChainOfResponsibiltyNode<Document>.IsResponsible(Document subject)
     {
         return subject is PackageDocument;

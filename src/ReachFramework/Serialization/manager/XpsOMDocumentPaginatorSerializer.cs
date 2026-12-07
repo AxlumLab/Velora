@@ -7,10 +7,6 @@ using System.Windows.Markup;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Class defining common functionality required to
-    /// serialize a Document Paginator.
-    /// </summary>
     internal class XpsOMDocumentPaginatorSerializer :
                    ReachSerializer
     {
@@ -60,9 +56,6 @@ namespace System.Windows.Xps.Serialization
             return serializableObjectContext;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void

@@ -20,16 +20,10 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    ///   An automation peer class which automates RibbonApplicationMenu control.
-    /// </summary>
     public class RibbonApplicationMenuAutomationPeer : RibbonMenuButtonAutomationPeer
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initialize Automation Peer for RibbonApplicationMenu
-        /// </summary>
         public RibbonApplicationMenuAutomationPeer(RibbonApplicationMenu owner)
             : base(owner)
         {
@@ -39,11 +33,6 @@ namespace Microsoft.Windows.Automation.Peers
 
         #region AutomationPeer overrides
 
-        /// <summary>
-        ///  Creates peers for AuxiliaryPaneContent and FooterPanecontent and add them to the 
-        ///  collection of children peers.
-        /// </summary>
-        /// <returns></returns>
         protected override List<AutomationPeer> GetChildrenCore()
         {
             List<AutomationPeer> children = base.GetChildrenCore();

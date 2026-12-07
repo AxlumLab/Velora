@@ -35,9 +35,6 @@ namespace System.Windows.Reach.Serialization
     internal class ReachTokenContext :
                    System.ComponentModel.ITypeDescriptorContext
     {
-        /// <summary>
-        ///     Constructor for ReachTokenContext
-        /// </summary>
         public
         ReachTokenContext(
             PackageSerializationManager   serializationManager,
@@ -56,9 +53,6 @@ namespace System.Windows.Reach.Serialization
                                         null;
         }
 
-        /// <summary>
-        ///     Constructor for ReachTokenContext
-        /// </summary>
         public
         ReachTokenContext(
             PackageSerializationManager   serializationManager,
@@ -76,18 +70,12 @@ namespace System.Windows.Reach.Serialization
             this.dependencyProperty   = null;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         void
         OnComponentChanged()
         {
         }
 
-        // <summary>
-        //
-        // </summary>
         public
         bool
         OnComponentChanging()
@@ -96,9 +84,6 @@ namespace System.Windows.Reach.Serialization
         }
 
 
-        // <summary>
-        //
-        // </summary>
         public
         object
         GetService(
@@ -117,9 +102,6 @@ namespace System.Windows.Reach.Serialization
             return serviceObject;
         }
 
-        // <summary>
-        //
-        // </summary>
         public
         System.ComponentModel.IContainer
         Container
@@ -130,9 +112,6 @@ namespace System.Windows.Reach.Serialization
             }
         }
 
-        // <summary>
-        //
-        // </summary>
         public
         object
         Instance
@@ -144,9 +123,6 @@ namespace System.Windows.Reach.Serialization
         }
 
 
-        // <summary>
-        //
-        // </summary>
         public
         PropertyInfo
         PropertyInfo
@@ -158,9 +134,6 @@ namespace System.Windows.Reach.Serialization
         }
 
 
-        // <summary>
-        //
-        // </summary>
         public
         DependencyProperty
         DependencyProperty
@@ -171,9 +144,6 @@ namespace System.Windows.Reach.Serialization
           }
         }
 
-        // <summary>
-        //
-        // </summary>
         public
         object
         TargetObject
@@ -184,9 +154,6 @@ namespace System.Windows.Reach.Serialization
             }
         }
 
-        // <summary>
-        //
-        // </summary>
         public
         PropertyDescriptor
         PropertyDescriptor

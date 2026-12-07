@@ -20,10 +20,6 @@ namespace System.Windows.Navigation;
 public class NavigationProgressEventArgs : EventArgs
 {
     // Internal constructor
-    // <param name="uri">URI of the markup page to navigate to.</param>
-    // <param name="bytesRead">The number of bytes that have already been downloaded.</param>
-    // <param name="maxBytes">The maximum number of bytes to be downloaded.</param>
-    // <param name="Navigator">navigator that raised this event</param>
     internal NavigationProgressEventArgs(Uri uri, long bytesRead, long maxBytes, object Navigator)
     {
         Uri = uri;

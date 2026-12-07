@@ -17,18 +17,10 @@ using System.Windows.Xps.Serialization;
 
 namespace System.Windows.Xps.Packaging
 {
-    /// <summary>
-    ///
-    /// </summary>
     internal class XpsResourcePolicy : IServiceProvider
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs an instance of a XpsResourcePolicy used to
-        /// determine how Xps resources are shared/stores/converted
-        /// when being added to the Xps package.
-        /// </summary>
         public
         XpsResourcePolicy(
             XpsResourceSharing sharingMode
@@ -51,9 +43,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// Gets the current sharing mode for this resource policy.
-        /// </summary>
         public XpsResourceSharing ResourceSharingMode
         {
             get
@@ -66,12 +55,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public methods
 
-        /// <summary>
-        /// This method registers a resource service with this resource
-        /// policy for use by the packaging and serialization APIs.
-        /// </summary>
-        /// <exception cref="ArgumentNullException">service or serviceType is null..</exception>
-        /// <exception cref="XpsPackagingException">serviceType has already been registered..</exception>
         public
         void
         RegisterService(
@@ -135,16 +118,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Protected methods
 
-        /// <summary>
-        /// Retrieves a service interface given the
-        /// specified service type.
-        /// </summary>
-        /// <param name="serviceType">
-        /// Service type to retrieve.
-        /// </param>
-        /// <returns>
-        /// A instance of the service interface.
-        /// </returns>
         internal
         object
         GetService(
@@ -312,18 +285,9 @@ namespace System.Windows.Xps.Packaging
         #endregion Private data
     }
 
-    /// <summary>
-    ///
-    /// </summary>
     public enum XpsResourceSharing
     {
-        /// <summary>
-        ///
-        /// </summary>
         ShareResources = 0,
-        /// <summary>
-        ///
-        /// </summary>
         NoResourceSharing = 1
     }
 }

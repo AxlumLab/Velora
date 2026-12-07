@@ -11,9 +11,6 @@ using System.Windows.Xps.Packaging;
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// DigitalSignatureProvider is used to connect DRP to Xps dig sig
-    /// </summary>
     internal class DigitalSignatureProvider : IDigitalSignatureProvider
     {
         #region Constructors
@@ -23,11 +20,6 @@ namespace MS.Internal.Documents
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// The constructor
-        /// </summary>
-        /// <param name="package">The package whose signatures this provider
-        /// will manipulate</param>
         public DigitalSignatureProvider(Package package)
         {
             ArgumentNullException.ThrowIfNull(package);
@@ -54,9 +46,6 @@ namespace MS.Internal.Documents
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// See IDigitalSignatureProvider
-        /// </summary>
         bool IDigitalSignatureProvider.IsSigned
         {
             get
@@ -65,9 +54,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// See IDigitalSignatureProvider
-        /// </summary>
         bool IDigitalSignatureProvider.IsSignable
         {
             get
@@ -82,9 +68,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// See IDigitalSignatureProvider
-        /// </summary>
         bool IDigitalSignatureProvider.HasRequests
         {
             get
@@ -104,9 +87,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// See IDigitalSignatureProvider
-        /// </summary>
         void IDigitalSignatureProvider.SignDocument(DigitalSignature digitalSignature)
         {
             AssertIsSignable();
@@ -166,9 +146,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// See IDigitalSignatureProvider
-        /// </summary>
         Guid IDigitalSignatureProvider.AddRequestSignature(DigitalSignature digitalSignature)
         {
             AssertIsSignable();
@@ -202,9 +179,6 @@ namespace MS.Internal.Documents
             return guidID;
         }
 
-        /// <summary>
-        /// See IDigitalSignatureProvider
-        /// </summary>
         void IDigitalSignatureProvider.RemoveRequestSignature(Guid spotId)
         {
             AssertIsSignable();
@@ -237,9 +211,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// See IDigitalSignatureProvider
-        /// </summary>
         void IDigitalSignatureProvider.UnsignDocument(Guid id)
         {
             AssertIsSignable();
@@ -281,9 +252,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// See IDigitalSignatureProvider
-        /// </summary>
         void IDigitalSignatureProvider.VerifySignatures()
         {
             // If we haven't yet retrieved signatures from the package, do so
@@ -305,9 +273,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// See IDigitalSignatureProvider
-        /// </summary>
         IList<X509Certificate2> IDigitalSignatureProvider.GetAllCertificates()
         {
             List<X509Certificate2> certificateList = new List<X509Certificate2>();
@@ -325,9 +290,6 @@ namespace MS.Internal.Documents
             return certificateList;
         }
 
-        /// <summary>
-        /// See IDigitalSignatureProvider
-        /// </summary>
         IDictionary<X509Certificate2, CertificatePriorityStatus> IDigitalSignatureProvider.GetCertificateStatus(
             IList<X509Certificate2> certificates)
         {
@@ -344,9 +306,6 @@ namespace MS.Internal.Documents
             return certificateStatusTable;
         }
 
-        /// <summary>
-        /// Returns a Read Only collection of our Digital Signatures.
-        /// </summary>
         ReadOnlyCollection<DigitalSignature> IDigitalSignatureProvider.Signatures
         {
             get
@@ -376,10 +335,6 @@ namespace MS.Internal.Documents
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// Returns a list of all the DigitalSignature objects from the package.
-        /// </summary>
-        /// <returns>A list of DigitalSignature objects</returns>
         private IList<DigitalSignature> GetSignaturesFromPackage()
         {
             IList<DigitalSignature> signatureList = new List<DigitalSignature>();
@@ -480,12 +435,6 @@ namespace MS.Internal.Documents
             return signatureList;
         }
 
-        /// <summary>
-        /// Maps an XpsDigitalSignature to our DigitalSignature.
-        /// </summary>
-        /// <param name="xpsDigitalSignature">The signature to convert</param>
-        /// <returns>A DigitalSignature that corresponds to the signature
-        /// passed in as a parameter</returns>
         private static DigitalSignature ConvertXpsDigitalSignature(XpsDigitalSignature xpsDigitalSignature)
         {
             DigitalSignature digitalSignature = new DigitalSignature
@@ -529,13 +478,6 @@ namespace MS.Internal.Documents
             return digitalSignature;
         }
 
-        /// <summary>
-        /// Maps an XpsSignatureDefinition to our DigitalSignature.
-        /// </summary>
-        /// <param name="signatureDefinition">The signature definition to
-        /// convert</param>
-        /// <returns>A DigitalSignature representing a requested signature with
-        /// signature status NotSigned</returns>
         private static DigitalSignature ConvertXpsSignatureDefinition(XpsSignatureDefinition signatureDefinition)
         {
             //Create new DigSig.  This is a request and will have the status NotSigned.
@@ -554,13 +496,6 @@ namespace MS.Internal.Documents
             return digitalSignature;
         }
 
-        /// <summary>
-        /// Verifies a given XPS digital signature.
-        /// </summary>
-        /// <remarks>This computes and checks the hashes of all the package
-        /// parts, so it may take a long time to complete.</remarks>
-        /// <param name="xpsSignature">The XPS signature to verify</param>
-        /// <returns>The status of the signature</returns>
         private static SignatureStatus VerifyXpsDigitalSignature(XpsDigitalSignature xpsDigitalSignature)
         {
             SignatureStatus status = SignatureStatus.Unknown;
@@ -590,9 +525,6 @@ namespace MS.Internal.Documents
             return status;
         }
 
-        /// <summary>
-        /// Gets the CertificateStatus for a specific certificate.
-        /// </summary>
         private static CertificatePriorityStatus GetCertificateStatus(X509Certificate2 certificate)
         {
             //Default status is the most severe error:  Corrupted
@@ -645,12 +577,6 @@ namespace MS.Internal.Documents
             return certificatePriorityStatus;
         }
 
-        /// <summary>
-        /// Returns a signature definition in the document that matches a GUID.
-        /// </summary>
-        /// <param name="id">The GUID to match</param>
-        /// <returns>The corresponding signature definition, if one exists.
-        /// </returns>
         private XpsSignatureDefinition FindSignatureDefinition(Guid id)
         {
             XpsSignatureDefinition definition = null;
@@ -671,10 +597,6 @@ namespace MS.Internal.Documents
             return definition;
         }
 
-        /// <summary>
-        /// Sanity check that the content is signable, and that the check for this
-        /// has been done prior to calling Signing-related methods.
-        /// </summary>
         private void AssertIsSignable()
         {
             // We assert that _isSignableCacheValid is true here --
@@ -696,9 +618,6 @@ namespace MS.Internal.Documents
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// Gets or sets the XPS document from which to read signatures.
-        /// </summary>
         private XpsDocument XpsDocument
         {
             get
@@ -712,10 +631,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets or sets the fixed document to which to write signature
-        /// definitions.
-        /// </summary>
         private IXpsFixedDocumentReader FixedDocument
         {
             get
@@ -729,9 +644,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets or sets the fixed document sequence
-        /// </summary>
         private IXpsFixedDocumentSequenceReader FixedDocumentSequence
         {
             get
@@ -745,9 +657,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets or sets the list of all the signatures in the package.
-        /// </summary>
         private IList<DigitalSignature> DigitalSignatureList
         {
             get
@@ -769,31 +678,14 @@ namespace MS.Internal.Documents
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// The XPS document from which to read signatures.
-        /// </summary>
         private XpsDocument _xpsDocument;
 
-        /// <summary>
-        /// The fixed document sequence to which to write signature definitions.
-        /// </summary>
         private IXpsFixedDocumentSequenceReader _fixedDocumentSequence;
 
-        /// <summary>
-        /// The fixed document to which to write signature definitions.
-        /// </summary>
         private IXpsFixedDocumentReader _fixedDocument;
 
-        /// <summary>
-        /// A list of all the signatures in the package.
-        /// </summary>
         private IList<DigitalSignature> _digitalSignatureList;
 
-        /// <summary>
-        /// A cached read-only version of the signature list. This is a wrapper
-        /// around _digitalSignatureList that is intended to be passed out by
-        /// the Signatures property.
-        /// </summary>
         private ReadOnlyCollection<DigitalSignature> _readOnlySignatureList;
 
         //Contains all known flags that don't convert to Corrupted.
@@ -847,9 +739,6 @@ namespace MS.Internal.Documents
         private const X509ChainStatusFlags _x509ExpiredFlags =
                                                     X509ChainStatusFlags.NotTimeValid;
 
-        /// <summary>
-        /// Cached value for the IsSignable property
-        /// </summary>
         private bool _isSignableCache;
         private bool _isSignableCacheValid;
 

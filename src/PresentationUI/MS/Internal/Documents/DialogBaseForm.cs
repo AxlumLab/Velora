@@ -8,9 +8,6 @@ using System.Windows.TrustUI;
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// DialogBaseForm is the base class for all DRP dialogs
-    /// </summary>
     internal class DialogBaseForm : Form
     {
         //------------------------------------------------------
@@ -18,9 +15,6 @@ namespace MS.Internal.Documents
         //  Constructors
         //
         //------------------------------------------------------
-        /// <summary>
-        /// The constructor
-        /// </summary>
         public DialogBaseForm()
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
@@ -30,25 +24,16 @@ namespace MS.Internal.Documents
         //  Protected Methods
         //
         //------------------------------------------------------
-        /// <summary>
-        /// InitializeComponent.
-        /// </summary>
         protected virtual void InitializeComponent()
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
         }
 
-        /// <summary>
-        /// ApplyStyle.
-        /// </summary>
         protected virtual void ApplyStyle()
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
         }
 
-        /// <summary>
-        /// ApplyResources.
-        /// </summary>
         protected virtual void ApplyResources()
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");

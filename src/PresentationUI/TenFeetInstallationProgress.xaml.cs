@@ -11,9 +11,6 @@ using System.Windows.Interop;
 
 namespace Microsoft.Internal.DeploymentUI
 {
-    /// <summary>
-    /// Interaction logic for TenFeetInstallationProgress.xaml
-    /// </summary>
     internal partial class TenFeetInstallationProgress : IProgressPage
     {
         public TenFeetInstallationProgress()
@@ -35,9 +32,6 @@ namespace Microsoft.Internal.DeploymentUI
                         new CanExecuteRoutedEventHandler(OnCanStop)));
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public DispatcherOperationCallback RefreshCallback
         {
             set
@@ -50,9 +44,6 @@ namespace Microsoft.Internal.DeploymentUI
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public DispatcherOperationCallback StopCallback
         {
             set
@@ -65,9 +56,6 @@ namespace Microsoft.Internal.DeploymentUI
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public Uri DeploymentPath
         {
             set
@@ -83,9 +71,6 @@ namespace Microsoft.Internal.DeploymentUI
 
 
 
-        /// <summary>
-        ///
-        /// </summary>
         public string ApplicationName
         {
             set
@@ -99,9 +84,6 @@ namespace Microsoft.Internal.DeploymentUI
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public string PublisherName
         {
             set

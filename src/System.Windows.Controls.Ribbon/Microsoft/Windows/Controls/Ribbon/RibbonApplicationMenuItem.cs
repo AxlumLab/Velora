@@ -17,19 +17,11 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion
 
-    /// <summary>
-    ///   Implements a MenuItem in the Ribbon's ApplicationMenu.
-    /// </summary>
     [StyleTypedProperty(Property = "ItemContainerStyle", StyleTargetType = typeof(RibbonApplicationMenuItem))]
     public class RibbonApplicationMenuItem : RibbonMenuItem
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonApplicationMenuItem class.  This also
-        ///   overrides the default style, the Command PropertyChangedCallback, and the default
-        ///   RibbonControlSizeDefintion for a MenuItem.
-        /// </summary>
         static RibbonApplicationMenuItem()
         {
             Type ownerType = typeof(RibbonApplicationMenuItem);
@@ -94,11 +86,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///  Called when the container is being attached to the parent ItemsControl
-        /// </summary>
-        /// <param name="element"></param>
-        /// <param name="item"></param>
         protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
         {
             base.PrepareContainerForItemOverride(element, item);
@@ -109,17 +96,11 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Popup Placement
 
-        /// <summary>
-        ///   Gets the parent ItemsControl for this MenuItem.
-        /// </summary>
         private ItemsControl ParentItemsControl
         {
             get { return ItemsControl.ItemsControlFromItemContainer(this); }
         }
 
-        /// <summary>
-        ///   Invoked whenever the control's template is applied.
-        /// </summary>
         public override void OnApplyTemplate()
         {
             if (Level == RibbonApplicationMenuItemLevel.Top)
@@ -179,28 +160,18 @@ namespace Microsoft.Windows.Controls.Ribbon
             return baseValue;
         }
 
-        /// <summary>
-        ///   Gets/Sets RibbonApplicationMenuItemLevel property which indicates on which level this item is displayed.
-        ///   This property will define visual appearance of the menu item.
-        /// </summary>
         public RibbonApplicationMenuItemLevel Level
         {
             get { return (RibbonApplicationMenuItemLevel)GetValue(LevelPropertyKey.DependencyProperty); }
             internal set { SetValue(LevelPropertyKey, value); }
         }
 
-        /// <summary>
-        /// DependencyPropertyKey for read only DependencyProperty Level.
-        /// </summary>
         private static readonly DependencyPropertyKey LevelPropertyKey =
                 DependencyProperty.RegisterReadOnly("Level",
                     typeof(RibbonApplicationMenuItemLevel),
                     typeof(RibbonApplicationMenuItem),
                     new FrameworkPropertyMetadata(RibbonApplicationMenuItemLevel.Top));
 
-        /// <summary>
-        ///  Using a DependencyProperty as the backing store for Level to enable binding.
-        /// </summary>
         public static readonly DependencyProperty LevelProperty = 
                 LevelPropertyKey.DependencyProperty;
 

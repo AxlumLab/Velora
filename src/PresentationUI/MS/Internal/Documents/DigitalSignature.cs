@@ -11,10 +11,6 @@ using System.Windows.Xps.Packaging; // for XpsDigitalSignature
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// The DigitalSignature class represents a digital signature or signature
-    /// request.
-    /// </summary>
     internal sealed class DigitalSignature
     {
         #region Constructor
@@ -27,9 +23,6 @@ namespace MS.Internal.Documents
 
         #region Internal properties
 
-        /// <summary>
-        /// Gets or sets the status of signature (Valid, Invalid, NotSigned ...)
-        /// </summary>
         internal SignatureStatus SignatureState
         {
             get
@@ -43,9 +36,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets or sets the friendly name of the signer (obtained from the cert.
-        /// </summary>
         internal string SubjectName
         {
             get
@@ -59,9 +49,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets or sets the intent (from the Signature Definition)
-        /// </summary>
         internal string Reason
         {
             get
@@ -75,9 +62,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets or sets when this signature was applied (not a trusted time)
-        /// </summary>
         internal DateTime? SignedOn
         {
             get
@@ -106,9 +90,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets or sets the restriction on document properties
-        /// </summary>
         internal bool IsDocumentPropertiesRestricted
         {
             get
@@ -122,9 +103,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets or sets whether adding signatures will invalidate this signature
-        /// </summary>
         internal bool IsAddingSignaturesRestricted
         {
             get
@@ -138,9 +116,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets or sets the Signature ID
-        /// </summary>
         internal Guid? GuidID
         {
             get
@@ -154,9 +129,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets or sets the X.509 Certificate
-        /// </summary>
         internal X509Certificate2 Certificate
         {
             get
@@ -170,10 +142,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets or sets the XpsDigitalSignature associated with this signature.
-        /// This value is expected to be left null for signature requests.
-        /// </summary>
         internal XpsDigitalSignature XpsDigitalSignature
         {
             get
@@ -191,51 +159,24 @@ namespace MS.Internal.Documents
 
         #region Private data
 
-        /// <summary>
-        /// Status of signature (Valid, Invalid, NotSigned ...)
-        /// </summary>
         private SignatureStatus _signatureState;
 
-        /// <summary>
-        /// Friendly name of the signer (obtained from the certificate)
-        /// </summary>
         private string _subjectName;
 
-        /// <summary>
-        /// Intent:  From the Signature Definition
-        /// </summary>
         private string _reason;
 
-        /// <summary>
-        /// When this signature was applied (not a trusted time)
-        /// </summary>
         private DateTime? _signedOn;
 
-        /// <summary>
-        /// Location field (what signer type into signature definition)
-        /// </summary>
         private string _location;
 
-        /// <summary>
-        /// Whether or not document properties changes are restricted by this signature
-        /// </summary>
         private bool _isDocumentPropertiesRestricted;
 
-        /// <summary>
-        /// Whether or not adding signatures will invalidate this signature
-        /// </summary>
         private bool _isAddingSignaturesRestricted;
 
-        /// <summary>
-        /// SignatureID
-        /// </summary>
         private Guid? _guidID;
 
         private X509Certificate2 _x509Certificate2;
 
-        /// <summary>
-        /// The XpsDigitalSignature associated with this signature
-        /// </summary>
         private XpsDigitalSignature _xpsDigitalSignature;
 
         #endregion Private data

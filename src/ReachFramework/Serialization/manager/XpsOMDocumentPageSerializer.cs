@@ -10,10 +10,6 @@ using System.Windows.Media;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Class defining common functionality required to
-    /// serialize a Document Page.
-    /// </summary>
     internal class XpsOMDocumentPageSerializer :
                    ReachSerializer
     {
@@ -42,9 +38,6 @@ namespace System.Windows.Xps.Serialization
             base.SerializeObject(serializedObject);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -74,9 +67,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -228,9 +218,6 @@ namespace System.Windows.Xps.Serialization
             writer.WriteAttributeString(name, TypeDescriptor.GetConverter(value).ConvertToInvariantString(value));
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         XmlWriter

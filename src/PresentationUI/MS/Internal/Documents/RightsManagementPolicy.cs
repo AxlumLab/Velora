@@ -7,10 +7,6 @@ using System;
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// This is the external representation of what actions should be allowed
-    /// by Rights Management.
-    /// </summary>
     [Flags]
     internal enum RightsManagementPolicy : int
     {

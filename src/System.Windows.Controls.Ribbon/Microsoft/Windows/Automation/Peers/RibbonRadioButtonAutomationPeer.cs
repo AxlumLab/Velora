@@ -19,17 +19,11 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    ///   An automation peer class which automates RibbonRadioButton control.
-    /// </summary>
     public class RibbonRadioButtonAutomationPeer : RadioButtonAutomationPeer
     {
 
         #region Constructors
 
-        /// <summary>
-        ///   Initialize Automation Peer for RibbonRadioButton
-        /// </summary>
         public RibbonRadioButtonAutomationPeer(RibbonRadioButton owner): base(owner)
         {
         }
@@ -38,9 +32,6 @@ namespace Microsoft.Windows.Automation.Peers
 
         #region AutomationPeer overrides
 
-        /// <summary>
-        ///   Get KeyTip of owner control
-        /// </summary>
         protected override string GetAccessKeyCore()
         {
             string accessKey = ((RibbonRadioButton)Owner).KeyTip;
@@ -51,17 +42,11 @@ namespace Microsoft.Windows.Automation.Peers
             return accessKey;
         }
 
-        /// <summary>
-        ///   Return class name for automation clients to display
-        /// </summary> 
         protected override string GetClassNameCore()
         {
             return "RibbonRadioButton";
         }
 
-        /// <summary>
-        ///   Returns name for automation clients to display
-        /// </summary>
         protected override string GetNameCore()
         {
             string name = base.GetNameCore();
@@ -73,9 +58,6 @@ namespace Microsoft.Windows.Automation.Peers
             return name;
         }
 
-        /// <summary>
-        ///   Returns help text 
-        /// </summary>
         protected override string GetHelpTextCore()
         {
             string helpText = base.GetHelpTextCore();

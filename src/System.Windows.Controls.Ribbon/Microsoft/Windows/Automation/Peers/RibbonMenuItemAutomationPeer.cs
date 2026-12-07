@@ -19,17 +19,11 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    ///   An automation peer class which automates RibbonMenuItem control.
-    /// </summary>
     public class RibbonMenuItemAutomationPeer : ItemsControlAutomationPeer
     {
 
         #region Constructors
 
-        /// <summary>
-        ///   Initialize Automation Peer for RibbonMenuItem
-        /// </summary>
         public RibbonMenuItemAutomationPeer(RibbonMenuItem owner)
             : base(owner)
         {
@@ -39,9 +33,6 @@ namespace Microsoft.Windows.Automation.Peers
 
         #region AutomationPeer overrides
 
-        /// <summary>
-        ///   Get KeyTip of the owner control.
-        /// </summary>
         protected override string GetAccessKeyCore()
         {
             string accessKey = ((RibbonMenuItem)Owner).KeyTip;
@@ -52,17 +43,11 @@ namespace Microsoft.Windows.Automation.Peers
             return accessKey;
         }
 
-        /// <summary>
-        ///   Return class name for automation clients to display
-        /// </summary> 
         protected override string GetClassNameCore()
         {
             return Owner.GetType().Name;
         }
 
-        /// <summary>
-        ///   Returns help text 
-        /// </summary>
         protected override string GetHelpTextCore()
         {
             string helpText = base.GetHelpTextCore();

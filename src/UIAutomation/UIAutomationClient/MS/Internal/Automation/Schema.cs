@@ -12,9 +12,6 @@ using System.Diagnostics;
 
 namespace MS.Internal.Automation
 {
-    /// <summary>
-    /// Information about automation properties and patterns
-    /// </summary>
     internal sealed class Schema
     {
         //------------------------------------------------------

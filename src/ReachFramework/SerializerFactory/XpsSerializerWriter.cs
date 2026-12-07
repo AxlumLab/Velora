@@ -19,9 +19,6 @@ using System.Windows.Xps.Packaging;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// XpsSerializerWriter is a concrete implementation for a plug-in SerializerWriter. It punts everything to XpsDocumentWriter
-    /// </summary>
     internal class XpsSerializerWriter : SerializerWriter
     {
         #region Constructors
@@ -30,9 +27,6 @@ namespace System.Windows.Xps.Serialization
         {
         }
 
-        /// <summary>
-        /// creates a XpsSerializerWriter
-        /// </summary>
         public XpsSerializerWriter(Stream stream)
             : base()
         {
@@ -50,9 +44,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <summary>
-        /// Write a single Visual and close stream
-        /// </summary>
         public override void Write(Visual visual)
         {
             CheckDisposed();
@@ -62,9 +53,6 @@ namespace System.Windows.Xps.Serialization
             FinalizeWriter();
         }
 
-        /// <summary>
-        /// Write a single Visual and close stream
-        /// </summary>
         public override void Write(Visual visual, PrintTicket printTicket)
         {
             CheckDisposed();
@@ -74,9 +62,6 @@ namespace System.Windows.Xps.Serialization
             FinalizeWriter();
         }
 
-        /// <summary>
-        /// Async Write a single Visual and close stream
-        /// </summary>
         public override void WriteAsync(Visual visual)
         {
             CheckDisposed();
@@ -84,9 +69,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(visual);
         }
 
-        /// <summary>
-        /// Async Write a single Visual and close stream
-        /// </summary>
         public override void WriteAsync(Visual visual, PrintTicket printTicket)
         {
             CheckDisposed();
@@ -94,9 +76,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(visual, printTicket);
         }
 
-        /// <summary>
-        /// Async Write a single Visual and close stream
-        /// </summary>
         public override void WriteAsync(Visual visual, object userState)
         {
             CheckDisposed();
@@ -104,9 +83,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(visual, userState);
         }
 
-        /// <summary>
-        /// Async Write a single Visual and close stream
-        /// </summary>
         public override void WriteAsync(Visual visual, PrintTicket printTicket, object userState)
         {
             CheckDisposed();
@@ -114,9 +90,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(visual, printTicket, userState);
         }
 
-        /// <summary>
-        /// Write a single DocumentPaginator and close stream
-        /// </summary>
         public override void Write(DocumentPaginator paginator)
         {
             CheckDisposed();
@@ -126,9 +99,6 @@ namespace System.Windows.Xps.Serialization
             FinalizeWriter();
         }
 
-        /// <summary>
-        /// Write a single DocumentPaginator and close stream
-        /// </summary>
         public override void Write(DocumentPaginator paginator, PrintTicket printTicket)
         {
             CheckDisposed();
@@ -138,9 +108,6 @@ namespace System.Windows.Xps.Serialization
             FinalizeWriter();
         }
 
-        /// <summary>
-        /// Async Write a single DocumentPaginator and close stream
-        /// </summary>
         public override void WriteAsync(DocumentPaginator paginator)
         {
             CheckDisposed();
@@ -148,9 +115,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(paginator);
         }
 
-        /// <summary>
-        /// Async Write a single DocumentPaginator and close stream
-        /// </summary>
         public override void WriteAsync(DocumentPaginator paginator, PrintTicket printTicket)
         {
             CheckDisposed();
@@ -158,9 +122,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(paginator, printTicket);
         }
 
-        /// <summary>
-        /// Async Write a single DocumentPaginator and close stream
-        /// </summary>
         public override void WriteAsync(DocumentPaginator paginator, object userState)
         {
             CheckDisposed();
@@ -168,9 +129,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(paginator, userState);
         }
 
-        /// <summary>
-        /// Async Write a single DocumentPaginator and close stream
-        /// </summary>
         public override void WriteAsync(DocumentPaginator paginator, PrintTicket printTicket, object userState)
         {
             CheckDisposed();
@@ -178,9 +136,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(paginator, printTicket, userState);
         }
 
-        /// <summary>
-        /// Write a single FixedPage and close stream
-        /// </summary>
         public override void Write(FixedPage fixedPage)
         {
             CheckDisposed();
@@ -190,9 +145,6 @@ namespace System.Windows.Xps.Serialization
             FinalizeWriter();
         }
 
-        /// <summary>
-        /// Write a single FixedPage and close stream
-        /// </summary>
         public override void Write(FixedPage fixedPage, PrintTicket printTicket)
         {
             CheckDisposed();
@@ -202,9 +154,6 @@ namespace System.Windows.Xps.Serialization
             FinalizeWriter();
         }
 
-        /// <summary>
-        /// Async Write a single FixedPage and close stream
-        /// </summary>
         public override void WriteAsync(FixedPage fixedPage)
         {
             CheckDisposed();
@@ -212,9 +161,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(fixedPage);
         }
 
-        /// <summary>
-        /// Async Write a single FixedPage and close stream
-        /// </summary>
         public override void WriteAsync(FixedPage fixedPage, PrintTicket printTicket)
         {
             CheckDisposed();
@@ -222,9 +168,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(fixedPage, printTicket);
         }
 
-        /// <summary>
-        /// Async Write a single FixedPage and close stream
-        /// </summary>
         public override void WriteAsync(FixedPage fixedPage, object Async)
         {
             CheckDisposed();
@@ -232,9 +175,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(fixedPage, Async);
         }
 
-        /// <summary>
-        /// Async Write a single FixedPage and close stream
-        /// </summary>
         public override void WriteAsync(FixedPage fixedPage, PrintTicket printTicket, object Async)
         {
             CheckDisposed();
@@ -242,9 +182,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(fixedPage, printTicket, Async);
         }
 
-        /// <summary>
-        /// Write a single FixedDocument and close stream
-        /// </summary>
         public override void Write(FixedDocument fixedDocument)
         {
             CheckDisposed();
@@ -254,9 +191,6 @@ namespace System.Windows.Xps.Serialization
             FinalizeWriter();
         }
 
-        /// <summary>
-        /// Write a single FixedDocument and close stream
-        /// </summary>
         public override void Write(FixedDocument fixedDocument, PrintTicket printTicket)
         {
             CheckDisposed();
@@ -266,9 +200,6 @@ namespace System.Windows.Xps.Serialization
             FinalizeWriter();
         }
 
-        /// <summary>
-        /// Async Write a single FixedDocument and close stream
-        /// </summary>
         public override void WriteAsync(FixedDocument fixedDocument)
         {
             CheckDisposed();
@@ -276,9 +207,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(fixedDocument);
         }
 
-        /// <summary>
-        /// Async Write a single FixedDocument and close stream
-        /// </summary>
         public override void WriteAsync(FixedDocument fixedDocument, PrintTicket printTicket)
         {
             CheckDisposed();
@@ -286,9 +214,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(fixedDocument, printTicket);
         }
 
-        /// <summary>
-        /// Async Write a single FixedDocument and close stream
-        /// </summary>
         public override void WriteAsync(FixedDocument fixedDocument, object userState)
         {
             CheckDisposed();
@@ -296,9 +221,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(fixedDocument, userState);
         }
 
-        /// <summary>
-        /// Async Write a single FixedDocument and close stream
-        /// </summary>
         public override void WriteAsync(FixedDocument fixedDocument, PrintTicket printTicket, object userState)
         {
             CheckDisposed();
@@ -306,9 +228,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(fixedDocument, printTicket, userState);
         }
 
-        /// <summary>
-        /// Write a single FixedDocumentSequence and close stream
-        /// </summary>
         public override void Write(FixedDocumentSequence fixedDocumentSequence)
         {
             CheckDisposed();
@@ -318,9 +237,6 @@ namespace System.Windows.Xps.Serialization
             FinalizeWriter();
         }
 
-        /// <summary>
-        /// Write a single FixedDocumentSequence and close stream
-        /// </summary>
         public override void Write(FixedDocumentSequence fixedDocumentSequence, PrintTicket printTicket)
         {
             CheckDisposed();
@@ -330,9 +246,6 @@ namespace System.Windows.Xps.Serialization
             FinalizeWriter();
         }
 
-        /// <summary>
-        /// Async Write a single FixedDocumentSequence and close stream
-        /// </summary>
         public override void WriteAsync(FixedDocumentSequence fixedDocumentSequence)
         {
             CheckDisposed();
@@ -340,9 +253,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(fixedDocumentSequence);
         }
 
-        /// <summary>
-        /// Async Write a single FixedDocumentSequence and close stream
-        /// </summary>
         public override void WriteAsync(FixedDocumentSequence fixedDocumentSequence, PrintTicket printTicket)
         {
             CheckDisposed();
@@ -350,9 +260,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(fixedDocumentSequence, printTicket);
         }
 
-        /// <summary>
-        /// Async Write a single FixedDocumentSequence and close stream
-        /// </summary>
         public override void WriteAsync(FixedDocumentSequence fixedDocumentSequence, object userState)
         {
             CheckDisposed();
@@ -360,9 +267,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(fixedDocumentSequence, userState);
         }
 
-        /// <summary>
-        /// Async Write a single FixedDocumentSequence and close stream
-        /// </summary>
         public override void WriteAsync(FixedDocumentSequence fixedDocumentSequence, PrintTicket printTicket, object userState)
         {
             CheckDisposed();
@@ -370,9 +274,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.WriteAsync(fixedDocumentSequence, printTicket, userState);
         }
 
-        /// <summary>
-        /// Cancel Asynchronous Write
-        /// </summary>
         public override void CancelAsync()
         {
             CheckDisposed();
@@ -380,9 +281,6 @@ namespace System.Windows.Xps.Serialization
             _xpsDocumentWriter.CancelAsync();
         }
 
-        /// <summary>
-        /// Create a SerializerWriterCollator to gobble up multiple Visuals
-        /// </summary>
         public override SerializerWriterCollator CreateVisualsCollator()
         {
             CheckDisposed();
@@ -397,9 +295,6 @@ namespace System.Windows.Xps.Serialization
             return collator;
         }
 
-        /// <summary>
-        /// Create a SerializerWriterCollator to gobble up multiple Visuals
-        /// </summary>
         public override SerializerWriterCollator CreateVisualsCollator(PrintTicket documentSequencePT, PrintTicket documentPT)
         {
             CheckDisposed();
@@ -414,24 +309,12 @@ namespace System.Windows.Xps.Serialization
             return collator;
         }
 
-        /// <summary>
-        /// This event will be invoked if the writer wants a PrintTicker
-        /// </summary>
         public override event WritingPrintTicketRequiredEventHandler WritingPrintTicketRequired;
 
-        /// <summary>
-        /// This event will be invoked if the writer progress changes
-        /// </summary>
         public override event WritingProgressChangedEventHandler WritingProgressChanged;
 
-        /// <summary>
-        /// This event will be invoked if the writer is done
-        /// </summary>
         public override event WritingCompletedEventHandler WritingCompleted;
 
-        /// <summary>
-        /// This event will be invoked if the writer is done
-        /// </summary>
         public override event WritingCancelledEventHandler WritingCancelled;
 
         #endregion

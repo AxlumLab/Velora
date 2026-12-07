@@ -51,15 +51,9 @@ namespace System.Windows.Xps.Serialization
         }
     }
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcFixedDocumentSerializer :
                  ReachSerializer
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcFixedDocumentSerializer(
             PackageSerializationManager   manager
@@ -69,9 +63,6 @@ namespace System.Windows.Xps.Serialization
             ArgumentNullException.ThrowIfNull(manager);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         void
@@ -97,13 +88,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serialization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void
@@ -118,15 +102,9 @@ namespace System.Windows.Xps.Serialization
         }
     };
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcFixedPageSerializer :
                  ReachSerializer
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcFixedPageSerializer(
             PackageSerializationManager   manager
@@ -136,9 +114,6 @@ namespace System.Windows.Xps.Serialization
             ArgumentNullException.ThrowIfNull(manager);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         void
@@ -175,13 +150,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serialization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void
@@ -197,15 +165,9 @@ namespace System.Windows.Xps.Serialization
     };
 
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcReachVisualSerializer :
                  ReachSerializer
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcReachVisualSerializer(
             PackageSerializationManager   manager
@@ -215,9 +177,6 @@ namespace System.Windows.Xps.Serialization
             ArgumentNullException.ThrowIfNull(manager);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         void
@@ -236,9 +195,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -253,13 +209,6 @@ namespace System.Windows.Xps.Serialization
             //
         }
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serialization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void
@@ -276,15 +225,9 @@ namespace System.Windows.Xps.Serialization
 
 
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcDocumentPageSerializer :
                  ReachSerializer
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcDocumentPageSerializer(
             PackageSerializationManager   manager
@@ -295,9 +238,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         void
@@ -329,13 +269,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serialization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void
@@ -350,15 +283,9 @@ namespace System.Windows.Xps.Serialization
         }
     };
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcDocumentPaginatorSerializer :
                  ReachSerializer
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcDocumentPaginatorSerializer(
             PackageSerializationManager manager
@@ -369,9 +296,6 @@ namespace System.Windows.Xps.Serialization
 
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         void
@@ -411,13 +335,6 @@ namespace System.Windows.Xps.Serialization
             ngcManager.EndDocument();
         }
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serialization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void
@@ -433,15 +350,9 @@ namespace System.Windows.Xps.Serialization
 
     };
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcDocumentSequenceSerializer :
                  ReachSerializer
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcDocumentSequenceSerializer(
             PackageSerializationManager manager
@@ -452,9 +363,6 @@ namespace System.Windows.Xps.Serialization
 
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         void
@@ -499,13 +407,6 @@ namespace System.Windows.Xps.Serialization
             ngcManager.OnNGCSerializationProgressChagned(e);
         }
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serialization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void
@@ -521,15 +422,9 @@ namespace System.Windows.Xps.Serialization
 
      };
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcDocumentReferenceCollectionSerializer :
                  ReachSerializer
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcDocumentReferenceCollectionSerializer(
             PackageSerializationManager manager
@@ -539,9 +434,6 @@ namespace System.Windows.Xps.Serialization
 
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         void
@@ -552,10 +444,6 @@ namespace System.Windows.Xps.Serialization
             SerializeDocumentReferences( serializedObject );
         }
 
-        /// <summary>
-        /// This is being called to serialize the Document Reference items
-        /// contained within the colleciton
-        /// </summary>
         private
         void
         SerializeDocumentReferences(
@@ -582,9 +470,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        ///     Called to serialize a single DocumentReferenceElement
-        /// </summary>
         private
         void
         SerializeDocumentReference(
@@ -610,13 +495,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serialization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void
@@ -631,22 +509,11 @@ namespace System.Windows.Xps.Serialization
         }
     };
 
-    /// <summary>
-    /// Class defining common functionality required to
-    /// serialize a PageContentCollectionSerializer.
-    /// </summary>
     internal class NGCReachPageContentCollectionSerializer :
                    ReachSerializer
     {
         #region Constructor
 
-        /// <summary>
-        /// Constructor for class ReachPageContentCollectionSerializer
-        /// </summary>
-        /// <param name="manager">
-        /// The serialization manager, the services of which are
-        /// used later in the serialization process of the type.
-        /// </param>
         public
         NGCReachPageContentCollectionSerializer(
             PackageSerializationManager manager
@@ -659,9 +526,6 @@ namespace System.Windows.Xps.Serialization
         #endregion Constructor
 
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         void
@@ -684,13 +548,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Private Methods
 
-        /// <summary>
-        /// This is being called to serialize the Page Content items
-        /// contained within the collection
-        /// </summary>
-        /// <param name="enumerableObject">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         private
         void
         SerializePageContents(
@@ -711,12 +568,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// Called to serialize a single PageContent
-        /// </summary>
-        /// <param name="pageContent">
-        /// The PageContent to be serialized.
-        /// </param>
         private
         void
         SerializePageContent(
@@ -741,13 +592,6 @@ namespace System.Windows.Xps.Serialization
 
         #endregion Private Methods
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serialization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void
@@ -762,22 +606,11 @@ namespace System.Windows.Xps.Serialization
         }
     };
 
-    /// <summary>
-    /// Class defining common functionality required to
-    /// serialize a ReachPageContentSerializer.
-    /// </summary>
     internal class NGCReachPageContentSerializer :
                    ReachSerializer
     {
         #region Constructor
 
-        /// <summary>
-        /// Constructor for class ReachPageContentSerializer
-        /// </summary>
-        /// <param name="manager">
-        /// The serialization manager, the services of which are
-        /// used later in the serialization process of the type.
-        /// </param>
         public
         NGCReachPageContentSerializer(
             PackageSerializationManager   manager
@@ -788,9 +621,6 @@ namespace System.Windows.Xps.Serialization
         }
 
         #endregion Constructor
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         void
@@ -825,13 +655,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serialization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void
@@ -846,22 +669,11 @@ namespace System.Windows.Xps.Serialization
         }
     }
 
-    /// <summary>
-    /// Class defining common functionality required to
-    /// serialize a UIElementCollection.
-    /// </summary>
     internal class NGCReachUIElementCollectionSerializer :
                    ReachSerializer
     {
         #region Constructor
 
-        /// <summary>
-        /// Constructor for class ReachUIElementCollectionSerializer
-        /// </summary>
-        /// <param name="manager">
-        /// The serialization manager, the services of which are
-        /// used later in the serialization process of the type.
-        /// </param>
         public
         NGCReachUIElementCollectionSerializer(
             PackageSerializationManager manager
@@ -875,12 +687,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <summary>
-        /// The main method that is called to serialize a UIElementCollection.
-        /// </summary>
-        /// <param name="serializedObject">
-        /// Instance of object to be serialized.
-        /// </param>
         public
         override
         void
@@ -905,10 +711,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Private Methods
 
-        /// <summary>
-        /// This is being called to serialize the Page Content items
-        /// contained within the collection
-        /// </summary>
         private
         void
         SerializeUIElements(
@@ -931,9 +733,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// Called to serialize a single UIElement
-        /// </summary>
         private
         void
         SerializeUIElement(
@@ -959,13 +758,6 @@ namespace System.Windows.Xps.Serialization
 
         #endregion Private Methods
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serialization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void

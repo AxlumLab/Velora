@@ -26,21 +26,11 @@ using PackageRelationship = System.IO.Packaging.PackageRelationship;
 
 namespace System.Windows.Xps.Packaging
 {
-    /// <summary>
-    /// This class implements all the functionality necessary to
-    /// directly manipulate a Metro package for the purpose of
-    /// creating and reading Xps packages.
-    /// </summary>
     internal class XpsManager : IDisposable
     {
         #region Constructors
 
 
-        /// <summary>
-        /// This internal constructor exists so that XpsOMPackagingPolicy can create an empty
-        /// instance that does not own or manage any actual package, but that still provides
-        /// functionality to generate the Uris for each Xps part
-        /// </summary>
         internal
         XpsManager()
         {
@@ -54,17 +44,6 @@ namespace System.Windows.Xps.Packaging
             _cachedParts = new Dictionary<Uri, PackagePart>(11);
         }
 
-        /// <summary>
-        /// Internal Constructor to create and initialize the
-        /// XpsManager class.
-        /// </summary>
-        /// <param name="metroPackage">
-        /// The Metro package to operate on.
-        /// </param>
-        /// <param name="compressionOption">
-        /// The compression options used when creating new parts
-        /// in the Metro package.
-        /// </param>
         internal
         XpsManager(
             Package                     metroPackage,
@@ -84,20 +63,6 @@ namespace System.Windows.Xps.Packaging
         }
 
 
-        /// <summary>
-        /// Internal Constructor to create and initialize the
-        /// XpsManager class.
-        /// </summary>
-        /// <param name="path">
-        /// Path to package to operate on.
-        /// </param>
-        /// <param name="packageAccess">
-        /// mode to the package can be accessed (i.e. Read, Write, Read/Write )
-        /// </param>
-        /// <param name="compressionOption">
-        /// The compression options used when creating new parts
-        /// in the Metro package.
-        /// </param>
         internal
         XpsManager(
             string                      path,
@@ -174,13 +139,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// Gets or sets the Starting Part for the Metro package.
-        /// You can only set the Starting Part once.  Subsequence
-        /// attempts to set the Starting Part once it has a root will
-        /// cause an InvalidOperationException to be thrown.
-        /// </summary>
-        /// <value>A Metro Part representing the root.</value>
         public PackagePart StartingPart
         {
             get
@@ -205,10 +163,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Gets the XpsDocument that owns the XpsManager
-        /// </summary>
-        /// <value>A boolean flag.</value>
         public
         XpsDocument
         XpsDocument
@@ -224,10 +178,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Gets a flag specifying whether this package is writable.
-        /// </summary>
-        /// <value>A boolean flag.</value>
         public bool IsWriter
         {
             get
@@ -241,10 +191,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Gets a flag specifying whether this package is readable.
-        /// </summary>
-        /// <value>A boolean flag.</value>
         public bool IsReader
         {
             get
@@ -278,10 +224,6 @@ namespace System.Windows.Xps.Packaging
         #endregion Public properties
 
         #region Public methods
-        /// <summary>
-        /// Generate a unique Part for the content type and add it to the package.
-        /// Adding to any relationships or selector/sequence markup is not done.
-        /// </summary>
         public
         PackagePart
         GeneratePart(
@@ -323,16 +265,6 @@ namespace System.Windows.Xps.Packaging
             return metroPart;
         }
 
-        /// <summary>
-        /// Generate a unique Part for the content type and add it to the package.
-        /// Adding to any relationships or selector/sequence markup is not done.
-        /// </summary>
-        /// <param name="contentType">
-        /// The content type of the Part that will be created in the Metro package.
-        /// </param>
-        /// <returns>
-        /// Returns the newly created Metro Part.
-        /// </returns>
         public
         PackagePart
         GenerateUniquePart(
@@ -373,13 +305,6 @@ namespace System.Windows.Xps.Packaging
             return printTicket;
         }
 
-        /// <summary>
-        /// Generate a unique obfusated Font Part add it to the package.
-        /// Adding to any relationships or selector/sequence markup is not done.
-        /// </summary>
-        /// <returns>
-        /// Returns the newly created Metro Part.
-        /// </returns>
         public
         PackagePart
         GenerateObfuscatedFontPart(
@@ -409,20 +334,6 @@ namespace System.Windows.Xps.Packaging
             return metroPart;
         }
 
-        /// <summary>
-        /// This method writes a print ticket part and its contents to the
-        /// Metro package and adds a relationship associate the print ticket
-        /// part with the specified Metro part.
-        /// </summary>
-        /// <param name="relatedPart">
-        /// The Xps part that will be associated with this print ticket.
-        /// </param>
-        /// <param name="metroPart">
-        /// The Metro part that will be associated with this print ticket.
-        /// </param>
-        /// <param name="printTicket">
-        /// The print ticket data to be saved to the print ticket part.
-        /// </param>
         public
         void
         WritePrintTicket(
@@ -468,17 +379,6 @@ namespace System.Windows.Xps.Packaging
             partDataStream.Close();
         }
 
-        /// <summary>
-        /// This method writes an empty print ticket part  and adds a relationship
-        /// associate the print ticket part with the specified Metro part. It only
-        /// does so when the document is streaming.
-        /// </summary>
-        /// <param name="relatedPart">
-        /// The Xps part that will be associated with this print ticket.
-        /// </param>
-        /// <param name="metroPart">
-        /// The Metro part that will be associated with this print ticket.
-        /// </param>
         public
         void
         WriteEmptyPrintTicket(
@@ -512,16 +412,6 @@ namespace System.Windows.Xps.Packaging
             }
          }
 
-        /// <summary>
-        /// This method retrieves a part from the package.
-        /// </summary>
-        /// <param name="uri">
-        /// The URI of the part to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns a Metro Part for the specified URI if one exists.
-        /// Otherwise, throws an exception.
-        /// </returns>
         public
         PackagePart
         GetPart(
@@ -747,20 +637,6 @@ namespace System.Windows.Xps.Packaging
             return thumbnail;
         }
 
-        /// <summary>
-        /// This method will add the DocumentPropertiesPart
-        /// to the dependent collection based on the restrictions.
-        /// If the properties do not exist then a blank property part will be
-        /// created so that it can be modified at a later time with
-        /// affeting the relationship part.
-        /// </summary>
-        /// <param name="dependents">
-        /// A dictionary of URIs to be signed.
-        /// </param>
-        /// <param name="restrictions">
-        /// Flags indicating what parts are to be added to the signatures.
-        /// Thus defining what changes are restricted after signing.
-        /// </param>
         public
         void
         CollectPropertiesForSigning(
@@ -788,17 +664,6 @@ namespace System.Windows.Xps.Packaging
             return SigOriginRelUri;
         }
 
-        /// <summary>
-        /// This method will add the Signiture Origin
-        /// to the dependent collection based on the restrictions.
-        /// </summary>
-        /// <param name="selectorList">
-        /// A dictionary of URIs to be signed.
-        /// </param>
-        /// <param name="restrictions">
-        /// Flags indicating what parts are to be added to the signatures.
-        /// Thus defining what changes are restricted after signing.
-        /// </param>
         public
         void
         CollectSignitureOriginForSigning(
@@ -818,27 +683,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// This method signs the Parts specified in the collection
-        /// of URIs with the specified certificate.
-        /// </summary>
-        /// <param name="partList">
-        /// A collection of URI to package parts to be signed.
-        /// </param>
-        /// <param name="certificate">
-        /// The certificate used for signing.  If this is null then
-        /// a UI is shown to select the certificate.
-        /// </param>
-        /// <param name="embedCertificate">
-        /// Flag indicating whether to embed the certificate.
-        /// The certificate will be embeded in its own part
-        /// </param>
-        /// <param name="relationshipSelectors">
-        /// list of relationshipSelectors to be signed
-        /// </param>
-        /// <param name="id">
-        /// Id assigned to signature
-        /// </param>
         public
         PackageDigitalSignature
         Sign(
@@ -873,9 +717,6 @@ namespace System.Windows.Xps.Packaging
             return signature;
         }
 
-        /// <summary>
-        /// Writes the close elements for both the starting part and the package
-        /// </summary>
         public
         void
         Close(
@@ -905,10 +746,6 @@ namespace System.Windows.Xps.Packaging
 
         #endregion Public methods
 
-        /// <summary>
-        /// This method is used to create unique Uri for document structure.
-        /// The output is "/Document/_docNumber/Structure/DocStructure.struct"
-        /// </summary>
         internal
         Uri
         CreateStructureUri
@@ -927,10 +764,6 @@ namespace System.Windows.Xps.Packaging
                            UriKind.Relative);
       }
 
-        /// <summary>
-        /// This method is used to create unique Uri for document structure.
-        /// The output is "/Document/_docNumber/Structure/DocStructure.struct"
-        /// </summary>\
         internal
         Uri
         CreateFragmentUri
@@ -951,19 +784,6 @@ namespace System.Windows.Xps.Packaging
       }
         #region Private methods
 
-        /// <summary>
-        /// This method is used to initialize a newly created
-        /// XpsManager.
-        /// </summary>
-        /// <param name="metroPackage">
-        /// The Metro package to associate with this manager.
-        /// </param>
-        /// <param name="compressionOption">
-        /// The compression options for newly created parts.
-        /// </param>
-        /// <param name="streaming">
-        /// Flag indicating that file will written foward only streaming.
-        /// </param>
         private
         void
         Initialize(
@@ -984,18 +804,6 @@ namespace System.Windows.Xps.Packaging
             _cachedParts = new Dictionary<Uri, PackagePart>(11);
         }
 
-        /// <summary>
-        /// Generates a unique Uri for a print ticket
-        /// Placing it in the proper diretory and following
-        /// the naming pattern by which part it associated with
-        /// PT associated with the entire job (i.e. DocSeq.)
-        /// go in a /MetaData directory
-        /// The rest go in /Documents/n/MetaData where
-        /// n in document it is associated with
-        /// document level print tickets are call Document_PT
-        /// page level print tickets are called Pagen_PT where
-        /// n is the page number
-        /// </summary>
         private
         Uri
         GeneratePrintTicketUri(
@@ -1024,11 +832,6 @@ namespace System.Windows.Xps.Packaging
             return PackUriHelper.CreatePartUri(new Uri(uniqueUri, UriKind.Relative));
        }
 
-        /// <summary>
-        /// Generates a unique Uri for a print ticket
-        /// Based on ContentType using the content type counters set
-        /// in GenerateUniqueUri
-        /// </summary>
         internal
         Uri
         GeneratePrintTicketUri(
@@ -1062,16 +865,6 @@ namespace System.Windows.Xps.Packaging
         }
 
 
-        /// <summary>
-        /// Generates a unique Uri based on the content-type
-        /// supplied.
-        /// </summary>
-        /// <param name="contentType">
-        /// Content-type of part to be added.
-        /// </param>
-        /// <returns>
-        /// A Uri that is unique to the package.
-        /// </returns>
         internal
         Uri
         GenerateUniqueUri(
@@ -1157,18 +950,6 @@ namespace System.Windows.Xps.Packaging
             return PackUriHelper.CreatePartUri(new Uri(uniqueUri, UriKind.Relative));
         }
 
-        /// <summary>
-        /// Retrieves the content counter key for the given
-        /// content-type.  This counter key is stored in a
-        /// cache and is used as a key into a hashtable for
-        /// keeping track of part Uri naming.
-        /// </summary>
-        /// <param name="contentType">
-        /// Content-type of key to retrieve.
-        /// </param>
-        /// <returns>
-        /// A string containing the counter key.
-        /// </returns>
         private
         string
         GetContentCounterKey(
@@ -1340,16 +1121,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Private static methods
 
-        /// <summary>
-        /// Parses the content-type and determines the extension
-        /// that should be used for the given content.
-        /// </summary>
-        /// <param name="contentType">
-        /// Content-Type for content.
-        /// </param>
-        /// <returns>
-        /// A string containing the extension.
-        /// </returns>
         private
         static
         string
@@ -1388,15 +1159,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Internal static methods
 
-        /// <summary>
-        /// Gets the starting part of the package.
-        /// </summary>
-        /// <param name="package">
-        /// The package to find the starting part on.
-        /// </param>
-        /// <returns>
-        /// PackagingPart instance of starting part.
-        /// </returns>
         internal
         static
         PackagePart
@@ -1432,15 +1194,6 @@ namespace System.Windows.Xps.Packaging
             return startingPart;
         }
 
-        /// <summary>
-        /// Sets/Replaces the starting part for a given package.
-        /// </summary>
-        /// <param name="package">
-        /// Package to set the starting part for.
-        /// </param>
-        /// <param name="startingPart">
-        /// Part to set as starting part on the package.
-        /// </param>
         internal
         static
         void
@@ -1482,20 +1235,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public static methods
 
-        /// <summary>
-        /// This method generates a relative URI path based on the base URI
-        /// and the absolute URI.
-        /// </summary>
-        /// <param name="baseUri">
-        /// The base uri for the part.
-        /// </param>
-        /// <param name="fileUri">
-        /// The absolute path URI to be converted to relative.
-        /// </param>
-        /// <returns>
-        /// Returns a relative URI for the supplied file URI using the
-        /// supplied base URI.
-        /// </returns>
         public
         static
         string

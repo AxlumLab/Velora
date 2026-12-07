@@ -8,11 +8,6 @@ using System.Windows.Media;
 
 namespace Microsoft.Windows.Themes
 {
-    /// <summary>
-    ///     A Border used to provide the default look of headers.
-    ///     When Background or BorderBrush are set, the rendering will
-    ///     revert back to the default Border implementation.
-    /// </summary>
     public partial class DataGridHeaderBorder
     {
         #region Theme Rendering

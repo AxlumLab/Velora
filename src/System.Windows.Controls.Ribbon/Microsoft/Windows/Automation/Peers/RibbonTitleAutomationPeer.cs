@@ -13,9 +13,6 @@ namespace System.Windows.Automation.Peers
 namespace Microsoft.Windows.Automation.Peers
 #endif
 {
-    /// <summary>
-    /// AutomationPeer that is a wrapper around Ribbon.Title object
-    /// </summary>
     public class RibbonTitleAutomationPeer : FrameworkElementAutomationPeer
     {
         public RibbonTitleAutomationPeer(FrameworkElement owner)

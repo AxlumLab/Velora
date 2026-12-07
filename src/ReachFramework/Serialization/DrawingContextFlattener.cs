@@ -14,23 +14,10 @@ using MS.Internal;
 namespace System.Windows.Xps.Serialization
 {
     #region internal class DrawingContextFlattener
-    /// <summary>
-    /// DrawingContext flattening filter
-    /// 1) Convert animation to static value
-    /// 2) Rasterize video/3D to bitmap
-    /// 3) Convert shapes to Geometry
-    /// 4) Convert VisualBrush to DrawingBrush
-    /// 5) Convert DrawingImage to ImageBrush
-    /// 6) Flatten DrawDrawing
-    /// </summary>
     internal class DrawingContextFlattener
     {
         #region Constants
 
-        /// <summary>
-        /// Percentage to inflate rasterization clip rectangle to prevent prematurely clipping
-        /// Visuals at page edges.
-        /// </summary>
         private const double RasterizationClipInflate = 0.2;
 
         #endregion
@@ -127,9 +114,6 @@ namespace System.Windows.Xps.Serialization
             _fullClip.Add(clip);
         }
 
-        /// <summary>
-        /// Pop the most recent Push operation
-        /// </summary>
         public void Pop()
         {
             _dc.Pop();
@@ -142,9 +126,6 @@ namespace System.Windows.Xps.Serialization
             _fullClip.RemoveAt(lastIndex);
         }
 
-        /// <summary>
-        /// Transformation representing all pushed transformations.
-        /// </summary>
         public Matrix Transform
         {
             get
@@ -160,9 +141,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Intersection of all pushed clipping in world space.
-        /// </summary>
         public Geometry Clip
         {
             get
@@ -183,29 +161,12 @@ namespace System.Windows.Xps.Serialization
         #region Public Methods
 
 #if DEBUG
-        /// <summary>
-        /// Add comment to output, as debugging aid or add extra information like document structure
-        /// </summary>
-        /// <param name="str"></param>
         public void Comment(String str)
         {
             _dc.Comment(str);
         }
 #endif
 
-        /// <summary>
-        /// Simplifies brush so we don't have to handle as many cases.
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <param name="bounds">Brush fill bounds; must not be empty if VisualBrush</param>
-        /// <returns></returns>
-        /// <remarks>
-        /// Cases simplified:
-        /// - A lot of empty brush cases. See BrushProxy.IsEmpty.
-        /// - GradientBrush where gradient colors are similar enough to be SolidColorBrush.
-        /// - Reduce VisualBrush to DrawingBrush.
-        /// - Reduce ImageBrush with DrawingImage to DrawingBrush.
-        /// </remarks>
         private Brush ReduceBrush(Brush brush, Rect bounds)
         {
             return BrushProxy.ReduceBrush(brush, bounds, Transform, _pageSize, _treeWalkProgress);
@@ -235,9 +196,6 @@ namespace System.Windows.Xps.Serialization
             return pen;
         }
 
-        /// <summary>
-        /// Draw a Geometry with the provided Brush and/or Pen.
-        /// </summary>
         public void DrawGeometry(Brush brush, Pen pen, Geometry geometry)
         {
             if (geometry != null)
@@ -271,9 +229,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Draw an Image into the region specified by the Rect.
-        /// </summary>
         public void DrawImage(ImageSource image, Rect rectangle)
         {
             if (image != null)
@@ -306,12 +261,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Clip visual bounds to rasterization clip rectangle.
-        /// </summary>
-        /// <param name="visualBounds"></param>
-        /// <param name="visualToWorldTransform"></param>
-        /// <returns></returns>
         private Rect PerformRasterizationClip(Rect visualBounds, Matrix visualToWorldTransform)
         {
             if (! _pageSize.IsEmpty)
@@ -329,21 +278,6 @@ namespace System.Windows.Xps.Serialization
             return visualBounds;
         }
 
-        /// <summary>
-        /// Rasterizes Visual and its descendents with optional bitmap effect. Also handles Visual opacity.
-        /// </summary>
-        /// <param name="visual"></param>
-        /// <param name="nameAttr">Preserve Visual name attribute</param>
-        /// <param name="navigateUri">Preserve FixedPage.NavigateUri</param>
-        /// <param name="edgeMode">Preserve RenderOptions.EdgeMode</param>
-        /// <param name="visualTransform">Visual.Transform</param>
-        /// <param name="visualToWorldTransform">Full transform from Visual to world space, including visual transform prepended</param>
-        /// <param name="inheritedTransformHint">
-        /// Transformation above VisualTreeFlattener instance. This is needed if we're reducing VisualBrush to
-        /// DrawingBrush to increase rasterization fidelity if brush is small, but will eventually fill large region.
-        /// </param>
-        /// <param name="clip">Clip in world space</param>
-        /// <param name="effect">Optional bitmap effect</param>
         public void DrawRasterizedVisual(
             Visual visual,
             string nameAttr,
@@ -438,9 +372,6 @@ namespace System.Windows.Xps.Serialization
             _dc.Pop();
         }
 
-        /// <summary>
-        /// Draw a GlyphRun.
-        /// </summary>
         public void DrawGlyphRun(Brush foreground, GlyphRun glyphRun)
         {
             if (glyphRun != null)
@@ -862,10 +793,6 @@ namespace System.Windows.Xps.Serialization
         }
     };
 
-    /// <summary>
-    /// IMetroDrawingContext implementation to convert VisualBrush to DrawingBrush to
-    /// reduce the number of Brush types we need to handle.
-    /// </summary>
     internal class DrawingFlattenDrawingContext : IMetroDrawingContext
     {
         #region Public Properties

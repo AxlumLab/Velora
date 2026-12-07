@@ -7,11 +7,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Allows clients to quickly determine if an item they discover is part
-    /// of a grid and, if so, where the item is in the grid in terms of row/column coordinates
-    /// and spans.
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class GridItemPattern: BasePattern
 #else
@@ -44,22 +39,16 @@ namespace System.Windows.Automation
 
         #region Public Constants and Readonly Fields
 
-        /// <summary>GridItem pattern</summary>
         public static readonly AutomationPattern Pattern = GridItemPatternIdentifiers.Pattern;
 
-        /// <summary>RowCount</summary>
         public static readonly AutomationProperty RowProperty = GridItemPatternIdentifiers.RowProperty;
 
-        /// <summary>ColumnCount</summary>
         public static readonly AutomationProperty ColumnProperty = GridItemPatternIdentifiers.ColumnProperty;
 
-        /// <summary>RowSpan</summary>
         public static readonly AutomationProperty RowSpanProperty = GridItemPatternIdentifiers.RowSpanProperty;
 
-        /// <summary>ColumnSpan</summary>
         public static readonly AutomationProperty ColumnSpanProperty = GridItemPatternIdentifiers.ColumnSpanProperty;
 
-        /// <summary>The logical element that supports the GripPattern for this Item</summary>
         public static readonly AutomationProperty ContainingGridProperty = GridItemPatternIdentifiers.ContainingGridProperty;
 
         #endregion Public Constants and Readonly Fields
@@ -84,21 +73,6 @@ namespace System.Windows.Automation
         //------------------------------------------------------
 
         #region Public Properties
-        /// <summary>
-        /// This member allows access to previously requested
-        /// cached properties for this element. The returned object
-        /// has accessors for each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// Cached property values must have been previously requested
-        /// using a CacheRequest. If you try to access a cached
-        /// property that was not previously requested, an InvalidOperation
-        /// Exception will be thrown.
-        ///
-        /// To get the value of a property at the current point in time,
-        /// access the property via the Current accessor instead of
-        /// Cached.
-        /// </remarks>
         public GridItemPatternInformation Cached
         {
             get
@@ -108,22 +82,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// This member allows access to current property values
-        /// for this element. The returned object has accessors for
-        /// each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// This pattern must be from an AutomationElement with a
-        /// Full reference in order to get current values. If the
-        /// AutomationElement was obtained using AutomationElementMode.None,
-        /// then it contains only cached data, and attempting to get
-        /// the current value of any property will throw an InvalidOperationException.
-        ///
-        /// To get the cached value of a property that was previously
-        /// specified using a CacheRequest, access the property via the
-        /// Cached accessor instead of Current.
-        /// </remarks>
         public GridItemPatternInformation Current
         {
             get
@@ -175,11 +133,6 @@ namespace System.Windows.Automation
 
         #region Nested Classes
 
-        /// <summary>
-        /// This class provides access to either Cached or Current
-        /// properties on a pattern via the pattern's .Cached or
-        /// .Current accessors.
-        /// </summary>
         public struct GridItemPatternInformation
         {
             //------------------------------------------------------
@@ -207,9 +160,6 @@ namespace System.Windows.Automation
 
             #region Public Properties
 
-            /// <summary>
-            /// the row number of the element.  This is zero based.
-            /// </summary>
             public int Row
             {
                 get
@@ -218,9 +168,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            /// <summary>
-            /// the column number of the element.  This is zero based.
-            /// </summary>
             public int Column
             {
                 get
@@ -229,10 +176,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            /// <summary>
-            /// count of how many rows the element spans
-            /// -- non merged cells should always return 1
-            /// </summary>
             public int RowSpan
             {
                 get
@@ -241,10 +184,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            /// <summary>
-            /// count of how many columns the element spans
-            /// -- non merged cells should always return 1
-            ///</summary>
             public int ColumnSpan
             {
                 get
@@ -253,9 +192,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            /// <summary>
-            /// The logical element that supports the GripPattern for this Item
-            ///</summary>
             public AutomationElement ContainingGrid
             {
                 get

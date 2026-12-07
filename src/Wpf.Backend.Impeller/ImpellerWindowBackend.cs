@@ -156,9 +156,15 @@ internal sealed class ImpellerWindowBackend : IWindowBackend, IDisposable
         var backend = FromUserData(userData);
         if (backend is null || !backend.TryGetSink(userData, windowId, out var sink)) return;
 
-        sink.OnResized(
-            new WindowId(windowId),
+        var window = new WindowId(windowId);
+        if (metrics.PhysicalWidth <= 0 || metrics.PhysicalHeight <= 0)
+        {
+            sink.OnRenderabilityChanged(window, false);
+            return;
+        }
+        sink.OnResized(window,
             new WindowMetrics(metrics.PhysicalWidth, metrics.PhysicalHeight, metrics.DpiScaleX, metrics.DpiScaleY));
+        sink.OnRenderabilityChanged(window, true);
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]

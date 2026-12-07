@@ -13,10 +13,6 @@ using System.Windows.Markup;
 
 namespace MS.Internal.AppModel;
 
-// <summary>
-// BamlStream is stream wrapper, It contains a raw baml stream and 
-// the assembly which hosts the baml stream.
-// </summary>
 internal class BamlStream : Stream, IStreamInfo
 {
     private readonly Assembly _assembly;
@@ -30,29 +26,14 @@ internal class BamlStream : Stream, IStreamInfo
     }
 
 
-    // <summary>
-    // Overridden CanRead Property
-    // </summary>
     public override bool CanRead => _stream.CanRead;
 
-    // <summary>
-    // Overridden CanSeek Property
-    // </summary>
     public override bool CanSeek => _stream.CanSeek;
 
-    // <summary>
-    // Overridden CanWrite Property
-    // </summary>
     public override bool CanWrite => _stream.CanWrite;
 
-    // <summary>
-    // Overridden Length Property
-    // </summary>
     public override long Length => _stream.Length;
 
-    // <summary>
-    // Overridden Position Property
-    // </summary>
     public override long Position
     {
         get => _stream.Position;
@@ -66,9 +47,6 @@ internal class BamlStream : Stream, IStreamInfo
     Assembly IStreamInfo.Assembly => _assembly;
 
 
-    // <summary>
-    // Overridden BeginRead method
-    // </summary>
     public override IAsyncResult BeginRead(
         byte[] buffer,
         int offset,
@@ -80,9 +58,6 @@ internal class BamlStream : Stream, IStreamInfo
         return _stream.BeginRead(buffer, offset, count, callback, state);
     }
 
-    // <summary>
-    // Overridden BeginWrite method
-    // </summary>
     public override IAsyncResult BeginWrite(
         byte[] buffer,
         int offset,
@@ -94,17 +69,11 @@ internal class BamlStream : Stream, IStreamInfo
         return _stream.BeginWrite(buffer, offset, count, callback, state);
     }
 
-    // <summary>
-    // Overridden Close method
-    // </summary>
     public override void Close()
     {
         _stream.Close();
     }
 
-    // <summary>
-    // Overridden EndRead method
-    // </summary>
     public override int EndRead(
         IAsyncResult asyncResult
     )
@@ -112,9 +81,6 @@ internal class BamlStream : Stream, IStreamInfo
         return _stream.EndRead(asyncResult);
     }
 
-    // <summary>
-    // Overridden EndWrite method
-    // </summary>
     public override void EndWrite(
         IAsyncResult asyncResult
     )
@@ -122,9 +88,6 @@ internal class BamlStream : Stream, IStreamInfo
         _stream.EndWrite(asyncResult);
     }
 
-    // <summary>
-    // Overridden Equals method
-    // </summary>
     public override bool Equals(
         object obj
     )
@@ -132,25 +95,16 @@ internal class BamlStream : Stream, IStreamInfo
         return _stream.Equals(obj);
     }
 
-    // <summary>
-    // Overridden Flush method
-    // </summary>
     public override void Flush()
     {
         _stream.Flush();
     }
 
-    // <summary>
-    // Overridden GetHashCode method
-    // </summary>
     public override int GetHashCode()
     {
         return _stream.GetHashCode();
     }
 
-    // <summary>
-    // Overridden Read method
-    // </summary>
     public override int Read(
         byte[] buffer,
         int offset,
@@ -160,17 +114,11 @@ internal class BamlStream : Stream, IStreamInfo
         return _stream.Read(buffer, offset, count);
     }
 
-    // <summary>
-    // Overridden ReadByte method
-    // </summary>
     public override int ReadByte()
     {
         return _stream.ReadByte();
     }
 
-    // <summary>
-    // Overridden Seek method
-    // </summary>
     public override long Seek(
         long offset,
         SeekOrigin origin
@@ -179,9 +127,6 @@ internal class BamlStream : Stream, IStreamInfo
         return _stream.Seek(offset, origin);
     }
 
-    // <summary>
-    // Overridden SetLength method
-    // </summary>
     public override void SetLength(
         long value
     )
@@ -189,17 +134,11 @@ internal class BamlStream : Stream, IStreamInfo
         _stream.SetLength(value);
     }
 
-    // <summary>
-    // Overridden ToString method
-    // </summary>
     public override string ToString()
     {
         return _stream.ToString();
     }
 
-    // <summary>
-    // Overridden Write method
-    // </summary>
     public override void Write(
         byte[] buffer,
         int offset,
@@ -209,9 +148,6 @@ internal class BamlStream : Stream, IStreamInfo
         _stream.Write(buffer, offset, count);
     }
 
-    // <summary>
-    // Overridden WriteByte method
-    // </summary>
     public override void WriteByte(
         byte value
     )

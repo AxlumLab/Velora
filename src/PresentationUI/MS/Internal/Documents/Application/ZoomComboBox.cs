@@ -13,9 +13,6 @@ using System.Windows.TrustUI;       // For string resources
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// A derived ComboBox with some extra functionality for the Zoom behaviours of DocumentApplicationUI.
-    /// </summary>
     internal sealed class ZoomComboBox : ComboBox
     {
         //------------------------------------------------------
@@ -25,9 +22,6 @@ namespace MS.Internal.Documents.Application
         //------------------------------------------------------
 
         #region Constructors
-        /// <summary>
-        /// Static ZoomComboBox constructor
-        /// </summary>
         static ZoomComboBox()
         {
             // Override this ComboBox property so that any zoom values that are found in the TextBox
@@ -35,9 +29,6 @@ namespace MS.Internal.Documents.Application
             IsTextSearchEnabledProperty.OverrideMetadata(typeof(ZoomComboBox), new FrameworkPropertyMetadata(false));
         }
 
-        /// <summary>
-        /// Default ZoomComboBox constructor.
-        /// </summary>
         internal ZoomComboBox()
         {
             // Set any ComboBox properties.
@@ -55,9 +46,6 @@ namespace MS.Internal.Documents.Application
         //------------------------------------------------------
 
         #region Public Properties
-        /// <summary>
-        /// A reference to the TextBox contained within the ZoomComboBox.
-        /// </summary>
         public TextBox TextBox
         {
             get
@@ -76,12 +64,6 @@ namespace MS.Internal.Documents.Application
                             FrameworkPropertyMetadataOptions.None, //MetaData flags
                             new PropertyChangedCallback(OnZoomChanged)));  //changed callback
 
-        /// <summary>
-        /// Process returns true if selection events generated from the ZoomComboBox
-        /// should be used to update the actual zoom.  This is usually not the case
-        /// since we want to ignore the user going through the combobox with the
-        /// arrow keys until they actually apply the selection.
-        /// </summary>
         public bool ProcessSelections
         {
             get
@@ -99,10 +81,6 @@ namespace MS.Internal.Documents.Application
         //------------------------------------------------------
 
         #region Public Methods
-        /// <summary>
-        /// OnApplyTemplate is called when the ComboBox's Template is applied,
-        /// at this point we can get the TextBox from the Template.
-        /// </summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -121,9 +99,6 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// Sets the current Zoom value being displayed in the ComboBox's TextBox.
-        /// </summary>
         public void SetZoom(double zoom)
         {
             string zoomString;
@@ -148,15 +123,8 @@ namespace MS.Internal.Documents.Application
         //------------------------------------------------------
 
         #region Internal Events
-        /// <summary>
-        /// This event will be fired anytime a user was editing the TextBox but applied
-        /// the new value (ie pressed enter, or tab).
-        /// </summary>
         internal event EventHandler ZoomValueEdited;
 
-        /// <summary>
-        /// This will fire a ZoomValueEdited event if required.
-        /// </summary>
         internal void OnZoomValueEdited()
         {
             // Check if the TextBox is being edited
@@ -170,15 +138,8 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// This event will be fired anytime a user was editing the TextBox but chose not to apply
-        /// the new value (ie change of focus, or escape pressed).
-        /// </summary>
         internal event EventHandler ZoomValueEditCancelled;
 
-        /// <summary>
-        /// This will fire a ZoomValueEditCancelled event if required.
-        /// </summary>
         internal void OnZoomValueEditCancelled()
         {
             // Check if the TextBox is being edited
@@ -199,11 +160,6 @@ namespace MS.Internal.Documents.Application
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// This will be fired anytime a selection has been made from the list
-        /// or a new value has been entered into the TextBox
-        /// </summary>
-        /// <param name="e">Event args.</param>
         protected override void OnSelectionChanged(SelectionChangedEventArgs e)
         {
             // Only process selections when responding to a mouse click
@@ -223,29 +179,16 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// Clears the current selection whenever the dropdown is opened.
-        /// </summary>
-        /// <param name="e"></param>
         protected override void OnDropDownOpened(EventArgs e)
         {
             SelectedIndex = -1;
         }
 
-        /// <summary>
-        /// Creates AutomationPeer (<see cref="UIElement.OnCreateAutomationPeer"/>)
-        /// </summary>
         protected override AutomationPeer OnCreateAutomationPeer()
         {
             return new ZoomComboBoxBoxAutomationPeer(this);
         }
 
-        /// <summary>
-        /// This will check incoming key presses for 'enter', 'escape', and 'tab' and take the
-        /// appropriate action.
-        /// </summary>
-        /// <param name="sender">A reference to the sender of the event.</param>
-        /// <param name="e">Arguments to the event, used for the key reference.</param>
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             // This will check for the use of 'enter', 'escape' and 'tab' and take the appropriate action
@@ -319,34 +262,16 @@ namespace MS.Internal.Documents.Application
         //------------------------------------------------------
 
         #region Private Methods
-        /// <summary>
-        /// When the left mouse button is released, the resulting selection (if any) should
-        /// be processed.
-        /// </summary>
-        /// <param name="sender">A reference to the sender of the event (not used)</param>
-        /// <param name="e">Arguments to the event, used for the input text (not used)</param>
         private void OnPreviewMouseLeftButtonUp(object sender, EventArgs e)
         {
             _processSelections = true;
         }
 
-        /// <summary>
-        /// When the left mouse button press bubbles back up, we're done with it, so we
-        /// won't process further selections.
-        /// </summary>
-        /// <param name="sender">A reference to the sender of the event (not used)</param>
-        /// <param name="e">Arguments to the event, used for the input text (not used)</param>
         private void OnMouseLeftButtonUp(object sender, EventArgs e)
         {
             _processSelections = false;
         }
 
-        /// <summary>
-        /// This will check the characters that have been entered into the TextBox, and restrict it
-        /// to only the valid set.
-        /// </summary>
-        /// <param name="sender">A reference to the sender of the event.</param>
-        /// <param name="e">Arguments to the event, used for the input text.</param>
         private void OnPreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             // This will limit which characters are allowed to be entered into the TextBox
@@ -366,12 +291,6 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// This will validate incoming strings pasted into the textbox, only pasting
-        /// valid (all digit) strings.
-        /// </summary>
-        /// <param name="sender">A reference to the sender of the event.</param>
-        /// <param name="e">Arguments to the event, used to determine the input.</param>
         private void OnPaste(object sender, DataObjectPastingEventArgs e)
         {
             // Validate the parameters, return if data is null.
@@ -397,11 +316,6 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// Checks if the given string contains valid characters for this control.  Used for pasting
-        /// and UI Automation.
-        /// </summary>
-        /// <param name="value">The string to test.</param>
         private bool IsValidInputString(string incomingString)
         {
             if (String.IsNullOrEmpty(incomingString))
@@ -420,10 +334,6 @@ namespace MS.Internal.Documents.Application
             return true;
         }
 
-        /// <summary>
-        /// Returns true if the character is valid for input to this control.
-        /// </summary>
-        /// <param name="c">The character to test.</param>
         private bool IsValidInputChar(char c)
         {
             // After discussing this with localization this is an approved method for
@@ -436,11 +346,6 @@ namespace MS.Internal.Documents.Application
             return (Char.IsDigit(c)) || (c == ',') || (c == '.') || (c == '%');
         }
 
-        /// <summary>
-        /// Callback for the Zoom DependencyProperty.
-        /// </summary>
-        /// <param name="d">The ZoomComboBox to update</param>
-        /// <param name="e">The associated arguments.</param>
         private static void OnZoomChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             ZoomComboBox zoomComboBox = (ZoomComboBox)d;
@@ -448,12 +353,6 @@ namespace MS.Internal.Documents.Application
             zoomComboBox.SetZoom((double)e.NewValue);
         }
 
-        /// <summary>
-        /// Converts a double Zoom value to a corresponding string (with % sign)
-        /// </summary>
-        /// <param name="zoomValue">The zoom value to convert</param>
-        /// <param name="zoomString">The converted string value</param>
-        /// <returns></returns>
         private static bool ZoomValueToString(double zoomValue, out string zoomString)
         {
             // Check that value is a valid double.
@@ -475,9 +374,6 @@ namespace MS.Internal.Documents.Application
             return false;
         }
 
-        /// <summary>
-        /// Set the default ComboBox properties
-        /// </summary>
         private void SetDefaults()
         {
             ToolTip = SR.ZoomComboBoxToolTip;
@@ -487,9 +383,6 @@ namespace MS.Internal.Documents.Application
             IsTextSearchEnabled = false;
         }
 
-        /// <summary>
-        /// Attach any needed ComboBox event handlers.
-        /// </summary>
         private void SetHandlers()
         {
             PreviewTextInput += OnPreviewTextInput;
@@ -500,30 +393,17 @@ namespace MS.Internal.Documents.Application
         #endregion Private Methods
 
         #region Nested Classes
-        /// <summary>
-        /// AutomationPeer associated with ZoomComboBox
-        /// </summary>
         private class ZoomComboBoxBoxAutomationPeer : ComboBoxAutomationPeer, IValueProvider
         {
-            /// <summary>
-            /// Constructor
-            /// </summary>
-            /// <param name="owner">Owner of the AutomationPeer.</param>
             public ZoomComboBoxBoxAutomationPeer(ZoomComboBox owner)
                 : base(owner)
             { }
 
-            /// <summary>
-            /// <see cref="AutomationPeer.GetClassNameCore"/>
-            /// </summary>
             protected override string GetClassNameCore()
             {
                 return "ZoomComboBox";
             }
 
-            /// <summary>
-            /// <see cref="AutomationPeer.GetPattern"/>
-            /// </summary>
             public override object GetPattern(PatternInterface patternInterface)
             {
                 if (patternInterface == PatternInterface.Value)

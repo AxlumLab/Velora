@@ -9,9 +9,6 @@ namespace System.Windows.Controls.Ribbon.Primitives
 namespace Microsoft.Windows.Controls.Ribbon.Primitives
 #endif
 {
-    /// <summary>
-    ///   Used in the RibbonQuickAccessToolBar template as the items host for overflow items.  Not meant to be used separately from RibbonQuickAccessToolBar.
-    /// </summary>
     public class RibbonQuickAccessToolBarOverflowPanel : Panel
     {
         protected override Size MeasureOverride(Size availableSize)

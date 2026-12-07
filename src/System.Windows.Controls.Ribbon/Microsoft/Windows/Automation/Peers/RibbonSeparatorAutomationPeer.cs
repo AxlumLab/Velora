@@ -20,28 +20,16 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    ///   An automation peer class which automates the RibbonSeparator control.
-    /// </summary>
     public class RibbonSeparatorAutomationPeer : SeparatorAutomationPeer
     {
-        /// <summary>
-        ///   Initializes automation peer for RibbonSeparator.
-        /// </summary>
         public RibbonSeparatorAutomationPeer(RibbonSeparator owner) : base(owner)
         { }
 
-        /// <summary>
-        ///   Return class name for automation clients to display
-        /// </summary> 
         protected override string GetClassNameCore()
         {
             return Owner.GetType().Name;
         }
 
-        /// <summary>
-        ///   Returns name for automation clients to display
-        /// </summary>
         protected override string GetNameCore()
         {
             string name = base.GetNameCore();

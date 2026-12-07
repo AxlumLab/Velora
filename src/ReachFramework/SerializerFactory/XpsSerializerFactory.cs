@@ -14,15 +14,9 @@ using System.Windows.Documents.Serialization;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// SerializerFactory is the factory class for the SerializerWriter that wraps an XPSDocumentSerializer
-    /// </summary>
     public sealed class XpsSerializerFactory : ISerializerFactory
     {
         #region Constructors
-        /// <summary>
-        /// creates a SerializerFactory
-        /// </summary>
         public XpsSerializerFactory()
         {
         }
@@ -30,16 +24,10 @@ namespace System.Windows.Xps.Serialization
         #endregion
 
         #region ISerializerFactory Implementation
-        /// <summary>
-        /// Create a SerializerWriter on the passed in stream
-        /// </summary>
         public SerializerWriter CreateSerializerWriter(Stream stream)
         {
             return new XpsSerializerWriter(stream);
         }
-        /// <summary>
-        /// Return the DisplayName of the serializer.
-        /// </summary>
         public string DisplayName
         {
             get
@@ -47,9 +35,6 @@ namespace System.Windows.Xps.Serialization
                 return SR.XpsSerializerFactory_DisplayName;
             }
         }
-        /// <summary>
-        /// Return the ManufacturerName of the serializer.
-        /// </summary>
         public string ManufacturerName
         {
             get
@@ -57,9 +42,6 @@ namespace System.Windows.Xps.Serialization
                 return SR.XpsSerializerFactory_ManufacturerName;
             }
         }
-        /// <summary>
-        /// Return the ManufacturerWebsite of the serializer.
-        /// </summary>
         public Uri ManufacturerWebsite
         {
             get
@@ -67,9 +49,6 @@ namespace System.Windows.Xps.Serialization
                 return new Uri(SR.XpsSerializerFactory_ManufacturerWebsite);
             }
         }
-        /// <summary>
-        /// Return the DefaultFileExtension of the serializer.
-        /// </summary>
         public string DefaultFileExtension
         {
             get

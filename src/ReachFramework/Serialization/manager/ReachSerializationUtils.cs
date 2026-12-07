@@ -1026,9 +1026,6 @@ namespace System.Windows.Xps.Serialization
                 return _serializationManager;
             }
         }
-        /// <summary>
-        ///
-        /// </summary>
         private
         XmlWriter
         XmlWriter
@@ -1039,9 +1036,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         private
         XmlWriter
         LinkXmlWriter
@@ -1058,9 +1052,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         private
         IList<String>
         LinkTargetList

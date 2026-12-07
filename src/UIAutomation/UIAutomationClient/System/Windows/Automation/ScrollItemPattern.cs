@@ -7,9 +7,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Represents UI elements in a scrollable area that can be scrolled to.
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class ScrollItemPattern: BasePattern
 #else
@@ -41,7 +38,6 @@ namespace System.Windows.Automation
 
         #region Public Constants and Readonly Fields
 
-        /// <summary>Scroll pattern</summary>
         public static readonly AutomationPattern Pattern = ScrollItemPatternIdentifiers.Pattern;
 
         #endregion Public Constants and Readonly Fields
@@ -55,11 +51,6 @@ namespace System.Windows.Automation
 
         #region Public Methods
 
-        /// <summary>
-        /// Scrolls the windows containing this automation element to make this element visible.
-        /// InvalidOperationException should be thrown if item becomes unable to be scrolled. Makes
-        /// no guarantees about where the item will be in the scrolled window.
-        /// </summary>
        public void ScrollIntoView()
         {
             UiaCoreApi.ScrollItemPattern_ScrollIntoView(_hPattern);

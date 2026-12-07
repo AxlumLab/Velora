@@ -20,13 +20,6 @@ using MS.Internal.Documents.Application;
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// RightsManagementManager is a internal Avalon class used to expose the RM Document API .
-    /// </summary>
-    /// <remarks>
-    /// This class serves as the controller that is between the UI and the facade for
-    /// the RM APIs.
-    /// </remarks>
     internal sealed class DocumentRightsManagementManager
     {
         #region Constructors
@@ -34,9 +27,6 @@ namespace MS.Internal.Documents
         // Constructors
         //------------------------------------------------------
 
-        /// <summary>
-        /// A constructor that takes the RM provider to use
-        /// </summary>
         private DocumentRightsManagementManager(IRightsManagementProvider rmProvider)
         {
             ArgumentNullException.ThrowIfNull(rmProvider);
@@ -58,10 +48,6 @@ namespace MS.Internal.Documents
         // Internal Methods
         //------------------------------------------------------
 
-        /// <summary>
-        /// Initializes a new singleton instance of the DocumentRightsManagementManager
-        /// </summary>
-        /// <param name="rmProvider">The provider underlying the manager</param>
         internal static void Initialize(IRightsManagementProvider rmProvider)
         {
              Trace.SafeWrite(Trace.Rights, "Initializing RightsManagementManager");
@@ -76,12 +62,6 @@ namespace MS.Internal.Documents
              }
         }
 
-        /// <summary>
-        /// Decrypts the encrypted document using the appropriate credentials.
-        /// Returns null if the document is not actually encrypted or the
-        /// encrypted document could not be decrypted.
-        /// </summary>
-        /// <returns>A decrypted stream containing an XPS document.</returns>
         internal Stream DecryptPackage()
         {
             // If the RM client is not installed, prompt the user to install it.
@@ -134,11 +114,6 @@ namespace MS.Internal.Documents
             return returnPackage;
         }
 
-        /// <summary>
-        /// Forces an Evaluate which will result in RMPolicy event being fired.  This is
-        /// only valid after a decrypted Package is available (i.e. either the protected
-        /// package has been decrypted, or the package was never protected).
-        /// </summary>
         internal void Evaluate()
         {
             RightsManagementStatus calcRMStatus = RightsManagementStatus.Unprotected;
@@ -181,14 +156,6 @@ namespace MS.Internal.Documents
             OnRMPolicyChange(calcRMPolicy);
         }
 
-        /// <summary>
-        /// Sets the EncryptedPackageEnvelope on the provider to a new value
-        /// and invalidates the saved publish and use licenses if necessary.
-        /// The package passed can be null to indicate that the new package is
-        /// not protected.
-        /// </summary>
-        /// <param name="newPackage">The new encrypted package (possibly null)
-        /// </param>
         internal void SetEncryptedPackage(EncryptedPackageEnvelope newPackage)
         {
             bool publishLicenseChanged = true;
@@ -235,20 +202,11 @@ namespace MS.Internal.Documents
             Evaluate();
         }
 
-        /// <summary>
-        /// Displays the Credential Management UI.
-        /// </summary>
         internal void ShowCredentialManagementUI()
         {
             ShowCredentialManagementUI(false);
         }
 
-        /// <summary>
-        /// Displays the Credential Management UI.
-        /// </summary>
-        /// <param name="decrypting">Whether the dialog is being shown in the
-        /// process of decrypting the document for the first time</param>
-        /// <returns>The result of the credential management dialog</returns>
         internal DialogResult ShowCredentialManagementUI(bool decrypting)
         {
             DialogResult result = DialogResult.Cancel;
@@ -298,9 +256,6 @@ namespace MS.Internal.Documents
         }
 
 
-        /// <summary>
-        /// ShowEnrollment:  Displays the RM enrollment.
-        /// </summary>
         internal void ShowEnrollment()
         {
             DialogResult result = DialogResult.Cancel;
@@ -337,11 +292,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Enroll.
-        /// </summary>
-        /// <param name="accountType">The account type to enroll</param>
-        /// <returns>Whether or not enrollment succeeded</returns>
         internal bool Enroll(EnrollmentAccountType accountType)
         {
             bool rtn = false;
@@ -375,9 +325,6 @@ namespace MS.Internal.Documents
             return rtn;
         }
 
-        /// <summary>
-        /// Launches the My Permissions UI.
-        /// </summary>
         internal void ShowPermissions()
         {
             RightsManagementLicense rmLicense = GetUseLicense();
@@ -403,9 +350,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Displays the publishing UI.
-        /// </summary>
         internal void ShowPublishing()
         {
             if (!ChooseCredentials(false))
@@ -548,9 +492,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Get User account from credentialManagementResources and sets as default.
-        /// </summary>
         internal void OnCredentialManagementSetDefault(string defaultAccount)
         {
             //Get user from user name
@@ -563,9 +504,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Removes user from available user list.
-        /// </summary>
         internal void OnCredentialManagementRemove(string accountName)
         {
             //Get user from hash
@@ -604,9 +542,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Calls the Enrollment and refreshes the listbox.
-        /// </summary>
         internal void OnCredentialManagementShowEnrollment()
         {
             ShowEnrollment();
@@ -617,11 +552,6 @@ namespace MS.Internal.Documents
                 GetDefaultCredentialManagementResource());
         }
 
-        /// <summary>
-        /// Prompts the user to see if he or she would like to install the RM Client.
-        /// If the user so chooses, we will then start a top-level navigation to
-        /// the external install location for the RM Client.
-        /// </summary>
         internal void PromptToInstallRM()
         {
             // Notify the user that RM is not installed, and ask
@@ -640,9 +570,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets a List of CredentialManagmentResources.
-        /// </summary>
         internal IList<string> GetCredentialManagementResourceList()
         {
             _userMap.Clear();
@@ -667,9 +594,6 @@ namespace MS.Internal.Documents
             return accountList;
         }
 
-        /// <summary>
-        /// Gets default CredentialManagmentResources.
-        /// </summary>
         internal string GetDefaultCredentialManagementResource()
         {
             string userAccount = null;
@@ -691,9 +615,6 @@ namespace MS.Internal.Documents
         // Internal Properties
         //------------------------------------------------------
 
-        /// <summary>
-        /// Gets the current singleton instance of the DocumentRightsManagementManager
-        /// </summary>
         internal static DocumentRightsManagementManager Current
         {
             get
@@ -702,9 +623,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets the current publish license associated with the document.
-        /// </summary>
         internal PublishLicense PublishLicense
         {
             // Commented out since not used, but left to show that a set only property
@@ -720,9 +638,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets whether or not the user has permission to save the document.
-        /// </summary>
         internal bool HasPermissionToSave
         {
             get
@@ -733,9 +648,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets whether or not the user has permission to edit the document.
-        /// </summary>
         internal bool HasPermissionToEdit
         {
             get
@@ -746,15 +658,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Returns true if we find the RM Client is installed on the machine.
-        /// </summary>
-        /// <remarks>
-        /// We only make the actual check if RM is installed
-        /// once per application instance. Is this okay? Or should we keep
-        /// checking to see if this gets installed over the course of the
-        /// application?
-        /// </remarks>
         internal bool IsRMInstalled
         {
             get
@@ -805,9 +708,6 @@ namespace MS.Internal.Documents
         // Private Methods
         //------------------------------------------------------
 
-        /// <summary>
-        /// Saves the use license back into the package.
-        /// </summary>
         private void SaveUseLicense()
         {
             //This action should occur after other work has been completed.
@@ -843,11 +743,6 @@ namespace MS.Internal.Documents
                 }, null /* DispatcherOperation argument, none specified */);
         }
 
-        /// <summary>
-        /// Determines if the RM client is installed by looking for
-        /// MSDRM.DLL in the user's system folder.
-        /// </summary>
-        /// <returns>Whether RM Client DLL, msdrm.dll, was found</returns>
         private bool IsRMClientInstalled()
         {
             bool foundRMClient = false;
@@ -864,14 +759,6 @@ namespace MS.Internal.Documents
             return foundRMClient;
         }
 
-        /// <summary>
-        /// Attempts to automatically choose the credentials to use to access
-        /// the RM-protected document or add RM protection to an existing
-        /// document.
-        /// </summary>
-        /// <param name="decrypting">Whether or not we are choosing credentials
-        /// to decrypt or encrypt a document</param>
-        /// <returns>Whether or not credentials were successfully chosen</returns>
         private bool ChooseCredentials(bool decrypting)
         {
             bool foundCredentials = false;
@@ -1008,12 +895,6 @@ namespace MS.Internal.Documents
             return foundCredentials;
         }
 
-        /// <summary>
-        /// Retrieves the use license for the document and returns the rights granted to
-        /// the current user.  Returns null if the user does not have rights to the
-        /// document.
-        /// </summary>
-        /// <returns>The rights granted to the user.</returns>
         private RightsManagementLicense GetUseLicense()
         {
             if (_rmProvider.IsProtected &&
@@ -1057,16 +938,6 @@ namespace MS.Internal.Documents
             return _rmProvider.CurrentUseLicense;
         }
 
-        /// <summary>
-        /// Checks if the grants listed in the licenses passed in as an argument are
-        /// different from the ones already granted on the document.
-        /// </summary>
-        /// <param name="newGrants">A list of new grants to compare with the existing
-        /// set</param>
-        /// <exception cref="System.Security.RightsManagement.RightsManagementException">
-        /// Can be thrown by the RM APIs when there is an error when getting
-        /// all existing access rights on the document</exception>
-        /// <returns>Whether or not the new grants are different</returns>
         private bool HasPublishLicenseChanged(IList<RightsManagementLicense> newGrants)
         {
             // If the desired state is that the document will not be protected (i.e. no
@@ -1131,9 +1002,6 @@ namespace MS.Internal.Documents
             return false;
         }
 
-        /// <summary>
-        /// The thread operation that enrolls a new Rights Management user.
-        /// </summary>
         private void RMEnrollThreadProc(Object stateInfo)
         {
             Trace.SafeWrite(Trace.Rights, "Enrollment thread started.");
@@ -1176,11 +1044,6 @@ namespace MS.Internal.Documents
             Trace.SafeWrite(Trace.Rights, "Enrollment thread ended.");
         }
 
-        /// <summary>
-        /// Creates an appropriate EventArgs and sends the RMStatusChange event.
-        /// </summary>
-        /// <param name="newStatus">The RM status to put in the EventArgs
-        /// </param>
         private void OnRMStatusChange(RightsManagementStatus newStatus)
         {
             Trace.SafeWrite(Trace.Rights, "RightsManagementStatus changed.");
@@ -1191,10 +1054,6 @@ namespace MS.Internal.Documents
             RaiseRMStatusChange(args);
         }
 
-        /// <summary>
-        /// Raises an RMStatusChange event with the given arguments.
-        /// </summary>
-        /// <param name="args">The event arguments</param>
         private void RaiseRMStatusChange(RightsManagementStatusEventArgs args)
         {
             if (RMStatusChange != null)
@@ -1203,11 +1062,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Creates an appropriate EventArgs and sends the RMPolicyChange event.
-        /// </summary>
-        /// <param name="newPolicy">The RM policy to put in the EventArgs
-        /// </param>
         private void OnRMPolicyChange(RightsManagementPolicy newPolicy)
         {
             Trace.SafeWrite(Trace.Rights, "RightsManagementPolicy changed.");
@@ -1216,10 +1070,6 @@ namespace MS.Internal.Documents
             RaiseRMPolicyChange(args);
         }
 
-        /// <summary>
-        /// Raises an RMPolicyChange event with the given arguments.
-        /// </summary>
-        /// <param name="args">The event arguments</param>
         private void RaiseRMPolicyChange(RightsManagementPolicyEventArgs args)
         {
             if (RMPolicyChange != null)
@@ -1228,9 +1078,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Fires the event that indicates that the publish license has changed.
-        /// </summary>
         private void OnPublishLicenseChange()
         {
             Trace.SafeWrite(Trace.Rights, "Publish License changed.");
@@ -1238,10 +1085,6 @@ namespace MS.Internal.Documents
             RaisePublishLicenseChange(null);
         }
 
-        /// <summary>
-        /// Raises the PublishLicenseChange with the given arguments.
-        /// </summary>
-        /// <param name="args">The event arguments</param>
         private void RaisePublishLicenseChange(EventArgs args)
         {
             if (PublishLicenseChange != null)
@@ -1250,16 +1093,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Using the provided list of licenses, attempt to setup a signed
-        /// publish license for the document.
-        /// </summary>
-        /// <param name="licenses">The licenses to process.</param>
-        /// <param name="exitDialog">True if an error has occurred that should
-        /// exit the RMPublishing dialog</param>
-        /// <param name="publishLicenseChanged">True if the grants passed in
-        /// are different from the ones in the document</param>
-        /// <returns>True on success, false on failure.</returns>
         private bool ProcessRMLicenses(
             IList<RightsManagementLicense> licenses,
             out bool exitDialog,
@@ -1329,14 +1162,6 @@ namespace MS.Internal.Documents
             return true;
         }
 
-        /// <summary>
-        /// Using the provided template filename, attempt to load the template from
-        /// disk and setup a signed publish license from it.
-        /// </summary>
-        /// <param name="templateFilename">The template file to load.</param>
-        /// <param name="exitDialog">Used to determine if the RMPublishing
-        /// dialog should exit.</param>
-        /// <returns>True on success, false on failure.</returns>
         private bool ProcessRMTemplate(Uri templateFilename, out bool exitDialog)
         {
             string template = string.Empty;
@@ -1411,12 +1236,6 @@ namespace MS.Internal.Documents
             return true;
         }
 
-        /// <summary>
-        /// Open a template file and attempt to load it into _template.
-        /// </summary>
-        /// <param name="templateFilename">The filename (with path) to load.</param>
-        /// <returns>The text string read from the file if successful, otherwise
-        /// string.Empty</returns>
         private string GetTemplateFromFile(Uri templateFilename)
         {
             // Set the default value, this value will remain if any of the file
@@ -1445,9 +1264,6 @@ namespace MS.Internal.Documents
         // Private Properties
         //------------------------------------------------------
 
-        /// <summary>
-        /// Setup as a clr property to transparently use CriticalDataForSet.
-        /// </summary>
         private IRightsManagementProvider _rmProvider
         {
             get
@@ -1466,31 +1282,14 @@ namespace MS.Internal.Documents
         private static DocumentRightsManagementManager _currentManager;
         private IRightsManagementProvider _rmProviderCache;
 
-        /// <summary>
-        /// A handle to a currently open instance of the credential manager dialog
-        /// </summary>
         private CredentialManagerDialog _credManagerDialog;
 
-        /// <summary>
-        /// True if we have yet determined whether the RM client is installed.
-        /// We cache this to keep us from checking if the RM Client is installed
-        /// over and over.
-        /// </summary>
         private bool _determinedRMInstallState = false;
 
-        /// <summary>
-        /// True if the RM client is installed.
-        /// </summary>
         private bool _isRMInstalled = false;
 
-        /// <summary>
-        /// False if the SecureEnvironment is not in a reliable state (ie need to reload).
-        /// </summary>
         private bool _isSecureEnvironmentReliable = true;
 
-        /// <summary>
-        /// A dictionary mapping user names to RightsManagementUser objects.
-        /// </summary>
         private IDictionary<string, RightsManagementUser> _userMap;
 
         #endregion Private Fields
@@ -1500,9 +1299,6 @@ namespace MS.Internal.Documents
         // Nested Class
         //------------------------------------------------------
 
-        /// <summary>
-        /// RMStatusEventArgs, object used when firing RMStatus change.
-        /// </summary>
         public class RightsManagementStatusEventArgs : EventArgs
         {
             #region Constructors
@@ -1510,12 +1306,6 @@ namespace MS.Internal.Documents
             // Constructors
             //------------------------------------------------------
 
-            /// <summary>
-            /// The constructor
-            /// </summary>
-            /// <param name="rmStatus">Rights Management status</param>
-            /// <param name="statusResources">Resources containing other information
-            /// relevant to the document RM status</param>
             public RightsManagementStatusEventArgs(
                 RightsManagementStatus rmStatus)
             {
@@ -1530,18 +1320,11 @@ namespace MS.Internal.Documents
             // Public Properties
             //------------------------------------------------------
 
-            /// <summary>
-            /// The Rights Management status
-            /// </summary>
             public RightsManagementStatus RMStatus
             {
                 get { return _rmStatus; }
             }
 
-            /// <summary>
-            /// Property to get the StatusResources.  To improve performance the resources are not loaded
-            /// until the first time they are accessed.
-            /// </summary>
             public DocumentStatusResources StatusResources
             {
                 get
@@ -1570,9 +1353,6 @@ namespace MS.Internal.Documents
 
         }
 
-        /// <summary>
-        /// RMPolicyEventArgs, object used when firing RMPolicy change.
-        /// </summary>
         public class RightsManagementPolicyEventArgs : EventArgs
         {
             #region Constructors
@@ -1580,9 +1360,6 @@ namespace MS.Internal.Documents
             // Constructors
             //------------------------------------------------------
 
-            /// <summary>
-            /// The constructor
-            /// </summary>
             internal RightsManagementPolicyEventArgs(RightsManagementPolicy rmPolicy)
             {
                 _rmPolicy = rmPolicy;
@@ -1595,9 +1372,6 @@ namespace MS.Internal.Documents
             // Public Properties
             //------------------------------------------------------
 
-            /// <summary>
-            /// Property to get/set the RMPolicy
-            /// </summary>
             public RightsManagementPolicy RMPolicy
             {
                 get { return _rmPolicy; }
@@ -1615,19 +1389,10 @@ namespace MS.Internal.Documents
             #endregion Private Fields
         }
 
-        /// <summary>
-        /// The data passed to the Rights Management enrollment thread.
-        /// </summary>
         private struct RightsManagementEnrollThreadInfo
         {
-            /// <summary>
-            /// The account type to enroll
-            /// </summary>
             public EnrollmentAccountType AccountType;
 
-            /// <summary>
-            /// A handle to the form that displays enrollment progress
-            /// </summary>
             public Form ProgressForm;
         }
 

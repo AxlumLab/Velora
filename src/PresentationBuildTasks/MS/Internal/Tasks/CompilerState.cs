@@ -40,14 +40,8 @@ namespace MS.Internal.Tasks
         MaxCount,
     }
 
-    // <summary>
-    // CompilerState
-    // </summary>
     internal class CompilerState  
     {
-        // <summary>
-        // ctor of CompilerState
-        // </summary>
         internal CompilerState(string stateFilePath, ITaskFileService taskFileService)
         {
             _cacheInfoList = new String[(int)CompilerStateType.MaxCount];
@@ -57,10 +51,6 @@ namespace MS.Internal.Tasks
 
 
 
-        // <summary>
-        // Detect whether the state file exists or not. 
-        // </summary>
-        // <returns></returns>
         internal bool StateFileExists()
         {
             return _taskFileService.Exists(_stateFilePath);

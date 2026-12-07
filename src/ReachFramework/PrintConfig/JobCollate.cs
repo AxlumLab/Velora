@@ -18,9 +18,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents a collating option.
-    /// </summary>
     internal class CollateOption: PrintCapabilityOption
     {
         #region Constructors
@@ -34,9 +31,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collating option's value.
-        /// </summary>
         public Collation Value
         {
             get
@@ -49,10 +43,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the collating option to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this collating option.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -67,9 +57,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents collate capability.
-    /// </summary>
     internal abstract class CollateCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -83,9 +70,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents collating options supported by the device.
-        /// </summary>
         public Collection<CollateOption> CollateOptions
         {
             get
@@ -188,9 +172,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents document collate capability.
-    /// </summary>
     internal class DocumentCollateCapability : CollateCapability
     {
         #region Constructors
@@ -229,16 +210,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Properties
     }
 
-    /// <summary>
-    /// Represents collate setting.
-    /// </summary>
     internal abstract class CollateSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new collate setting object.
-        /// </summary>
         internal CollateSetting(InternalPrintTicket ownerPrintTicket, string featureName)
             : base(ownerPrintTicket)
         {
@@ -257,15 +232,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the value of this collate setting.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="Collation"/>.
-        /// </exception>
         public Collation Value
         {
             get
@@ -288,10 +254,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the collate setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this job collate setting.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -300,9 +262,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Public Methods
     }
 
-    /// <summary>
-    /// Represents document collate setting.
-    /// </summary>
     internal class DocumentCollateSetting : CollateSetting
     {
         #region Constructors

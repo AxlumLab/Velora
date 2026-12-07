@@ -23,20 +23,11 @@ namespace System.Printing.Interop
 {
     #region Public Types
 
-    /// <summary>
-    /// Types of default DEVMODE to use as base of PrintTicket to DEVMODE conversion.
-    /// </summary>
     [ComVisible(false)]
     public enum BaseDevModeType
     {
-        /// <summary>
-        /// User-default DEVMODE as base of conversion.
-        /// </summary>
         UserDefault = 0,
 
-        /// <summary>
-        /// Printer-default DEVMODE as base of conversion.
-        /// </summary>
         PrinterDefault = 1
     }
 
@@ -44,30 +35,11 @@ namespace System.Printing.Interop
 
     #region PrintTicketConverter class
 
-    /// <summary>
-    /// PrintTicketConverter class that supports conversions between PrintTicket and DEVMODE.
-    /// </summary>
     [ComVisible(false)]
     public sealed class PrintTicketConverter : IDisposable
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new PrintTicketConverter instance for the given device.
-        /// </summary>
-        /// <param name="deviceName">Name of printer device the PrintTicketConverter instance should be bound to.</param>
-        /// <param name="clientPrintSchemaVersion">Print Schema version requested by client.</param>
-        /// <exception cref="ArgumentNullException">
-        /// The <paramref name="deviceName"/> parameter is null.
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The <paramref name="clientPrintSchemaVersion"/> parameter value is not greater than 0
-        /// or is greater than the maximum Print Schema version <see cref="MaxPrintSchemaVersion"/>
-        /// PrintTicketConverter can support.
-        /// </exception>
-        /// <exception cref="PrintQueueException">
-        /// The PrintTicketConverter instance failed to bind to the printer specified by <paramref name="deviceName"/>.
-        /// </exception>
         public PrintTicketConverter(string deviceName, int clientPrintSchemaVersion)
         {
             // Check input argument
@@ -91,9 +63,6 @@ namespace System.Printing.Interop
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the maximum Print Schema version PrintTicketConverter can support.
-        /// </summary>
         public static int MaxPrintSchemaVersion
         {
             get
@@ -106,49 +75,11 @@ namespace System.Printing.Interop
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the given Win32 DEVMODE into PrintTicket.
-        /// </summary>
-        /// <param name="devMode">Byte buffer containing the Win32 DEVMODE.</param>
-        /// <returns>The converted PrintTicket object.</returns>
-        /// <exception cref="ObjectDisposedException">
-        /// The PrintTicketConverter instance has already been disposed.
-        /// </exception>
-        /// <exception cref="ArgumentNullException">
-        /// The <paramref name="devMode"/> parameter is null.
-        /// </exception>
-        /// <exception cref="ArgumentException">
-        /// The DEVMODE specified by <paramref name="devMode"/> is not well-formed.
-        /// </exception>
-        /// <exception cref="PrintQueueException">
-        /// The PrintTicketConverter instance failed to convert the DEVMODE to a PrintTicket.
-        /// </exception>
         public PrintTicket ConvertDevModeToPrintTicket(byte[] devMode)
         {
             return ConvertDevModeToPrintTicket(devMode, PrintTicketScope.JobScope);
         }
 
-        /// <summary>
-        /// Converts the given Win32 DEVMODE into PrintTicket.
-        /// </summary>
-        /// <param name="devMode">Byte buffer containing the Win32 DEVMODE.</param>
-        /// <param name="scope">scope that the result PrintTicket will be limited to</param>
-        /// <returns>The converted PrintTicket object.</returns>
-        /// <exception cref="ObjectDisposedException">
-        /// The PrintTicketConverter instance has already been disposed.
-        /// </exception>
-        /// <exception cref="ArgumentNullException">
-        /// The <paramref name="devMode"/> parameter is null.
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The <paramref name="scope"/> parameter is not one of the standard <see cref="PrintTicketScope"/> values.
-        /// </exception>
-        /// <exception cref="ArgumentException">
-        /// The DEVMODE specified by <paramref name="devMode"/> is not well-formed.
-        /// </exception>
-        /// <exception cref="PrintQueueException">
-        /// The PrintTicketConverter instance failed to convert the DEVMODE to a PrintTicket.
-        /// </exception>
         public PrintTicket ConvertDevModeToPrintTicket(byte[]           devMode,
                                                        PrintTicketScope scope)
         {
@@ -160,58 +91,12 @@ namespace System.Printing.Interop
             return InternalConvertDevModeToPrintTicket(_ptProvider, devMode, scope);
         }
 
-        /// <summary>
-        /// Converts the given PrintTicket into Win32 DEVMODE.
-        /// </summary>
-        /// <param name="printTicket">The PrintTicket to be converted.</param>
-        /// <param name="baseType">Type of default DEVMODE to use as base of conversion.</param>
-        /// <returns>Byte buffer that contains the converted Win32 DEVMODE.</returns>
-        /// <exception cref="ObjectDisposedException">
-        /// The PrintTicketConverter instance has already been disposed.
-        /// </exception>
-        /// <exception cref="ArgumentNullException">
-        /// The <paramref name="printTicket"/> parameter is null.
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The <paramref name="baseType"/> parameter is not one of the standard <see cref="BaseDevModeType"/> values.
-        /// </exception>
-        /// <exception cref="ArgumentException">
-        /// The PrintTicket specified by <paramref name="printTicket"/> is not well-formed.
-        /// </exception>
-        /// <exception cref="PrintQueueException">
-        /// The PrintTicketConverter instance failed to convert the PrintTicket to a DEVMODE.
-        /// </exception>
         public byte[] ConvertPrintTicketToDevMode(PrintTicket printTicket,
                                                   BaseDevModeType baseType)
         {
             return ConvertPrintTicketToDevMode(printTicket, baseType, PrintTicketScope.JobScope);
         }
 
-        /// <summary>
-        /// Converts the given PrintTicket into Win32 DEVMODE.
-        /// </summary>
-        /// <param name="printTicket">The PrintTicket to be converted.</param>
-        /// <param name="baseType">Type of default DEVMODE to use as base of conversion.</param>
-        /// <param name="scope">scope that the input PrintTicket will be limited to</param>
-        /// <returns>Byte buffer that contains the converted Win32 DEVMODE.</returns>
-        /// <exception cref="ObjectDisposedException">
-        /// The PrintTicketConverter instance has already been disposed.
-        /// </exception>
-        /// <exception cref="ArgumentNullException">
-        /// The <paramref name="printTicket"/> parameter is null.
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The <paramref name="baseType"/> parameter is not one of the standard <see cref="BaseDevModeType"/> values.
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The <paramref name="scope"/> parameter is not one of the standard <see cref="PrintTicketScope"/> values.
-        /// </exception>
-        /// <exception cref="ArgumentException">
-        /// The PrintTicket specified by <paramref name="printTicket"/> is not well-formed.
-        /// </exception>
-        /// <exception cref="PrintQueueException">
-        /// The PrintTicketConverter instance failed to convert the PrintTicket to a DEVMODE.
-        /// </exception>
         public byte[] ConvertPrintTicketToDevMode(PrintTicket      printTicket,
                                                   BaseDevModeType  baseType,
                                                   PrintTicketScope scope)
@@ -297,17 +182,11 @@ namespace System.Printing.Interop
             DisposeImpl();
         }
 
-        /// <summary>
-        /// Dispose this PrintTicketConverter instance.
-        /// </summary>
         public void Dispose()
         {
             DisposeImpl();
         }
 
-        /// <summary>
-        /// Dispose this instance.
-        /// </summary>
         private void DisposeImpl()
         {
             if (!this._disposed)
@@ -322,24 +201,12 @@ namespace System.Printing.Interop
 
         #region Private Fields
 
-        /// <summary>
-        /// max Print Schema version the converter class can support
-        /// </summary>
         private const int _maxPrintSchemaVersion = 1;
 
-        /// <summary>
-        /// PrintTicket provider instance the converter instance is using
-        /// </summary>
         private PTProviderBase _ptProvider;
 
-        /// <summary>
-        /// boolean of whether or not this converter instance is disposed
-        /// </summary>
         private bool _disposed;
 
-        /// <summary>
-        /// Dispatcher object to keep track of thread access
-        /// </summary>
         private PrintSystemDispatcherObject _accessVerifier;
 
         #endregion Private Fields

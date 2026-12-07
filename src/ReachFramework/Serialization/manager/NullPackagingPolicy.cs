@@ -19,17 +19,11 @@ using System.Printing;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// A class implementing a Xps specific packaging policy
-    /// </summary>
     internal class NullPackagingPolicy :
                  BasePackagingPolicy
     {
         #region Constructor
 
-        /// <summary>
-        /// instantiate a NullPackagingPolicy class
-        /// </summary>
         public
         NullPackagingPolicy(
             ):
@@ -59,9 +53,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         XmlWriter
@@ -86,9 +77,6 @@ namespace System.Windows.Xps.Serialization
             return xmlWriter;
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         void
@@ -119,9 +107,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         XmlWriter
@@ -150,9 +135,6 @@ namespace System.Windows.Xps.Serialization
             return xmlWriter;
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         void
@@ -188,9 +170,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         XmlWriter
@@ -226,9 +205,6 @@ namespace System.Windows.Xps.Serialization
             return xmlWriter;
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         void
@@ -270,9 +246,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         XpsResourceStream
@@ -345,9 +318,6 @@ namespace System.Windows.Xps.Serialization
             return resourceStream;
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         XpsResourceStream
@@ -430,9 +400,6 @@ namespace System.Windows.Xps.Serialization
             return resourceStream;
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         void
@@ -465,9 +432,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         void
@@ -505,9 +469,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         XpsResourceStream
@@ -543,9 +504,6 @@ namespace System.Windows.Xps.Serialization
             return resourceStream;
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         void
@@ -569,9 +527,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         XpsResourceStream
@@ -607,9 +562,6 @@ namespace System.Windows.Xps.Serialization
             return resourceStream;
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         void
@@ -633,9 +585,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         XpsResourceStream
@@ -671,9 +620,6 @@ namespace System.Windows.Xps.Serialization
             return resourceStream;
         }
 
-        /// <Summary>
-        ///
-        /// </Summary>
         public
         override
         void
@@ -697,16 +643,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// This method adds a relationship to the current active
-        /// page using the specified target and relationship name.
-        /// </summary>
-        /// <param name="targetUri">
-        /// Uri to Target for relationship.
-        /// </param>
-        /// <param name="relationshipName">
-        /// Relationship name to add.
-        /// </param>
         public
         override
         void
@@ -717,13 +653,6 @@ namespace System.Windows.Xps.Serialization
         {
         }
 
-        /// <summary>
-        /// This method adds a relationship to the current active
-        /// document using the specified target and relationship name.
-        /// </summary>
-        /// <param name="targetUri">
-        /// Uri to Target for relationship.
-        /// </param>
         public
         override
         void
@@ -733,13 +662,6 @@ namespace System.Windows.Xps.Serialization
         {
         }
 
-        /// <summary>
-        /// Persists the PrintTicket to the packaging layer
-        /// </summary>
-        /// <exception cref="ArgumentNullException">printTicket is NULL.</exception>
-        /// <param name="printTicket">
-        /// Caller supplied PrintTicket.
-        /// </param>
         public
         override
         void
@@ -767,9 +689,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         XmlWriter
@@ -779,9 +698,6 @@ namespace System.Windows.Xps.Serialization
             return _pageXmlWriter;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         void
@@ -813,9 +729,6 @@ namespace System.Windows.Xps.Serialization
             _currentFPWriter.WriteRaw(_pageStream.ToString());
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         XmlWriter
@@ -825,9 +738,6 @@ namespace System.Windows.Xps.Serialization
             return _resourceDictionaryXmlWriter;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         IList<String>
@@ -841,9 +751,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Properties
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         Uri
@@ -856,9 +763,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         Uri

@@ -5,6 +5,8 @@
 #nullable enable
 
 using System.Windows.Input;
+using System.Windows.Threading;
+using Wpf.Platform.Dispatching;
 using System.Windows.Media;
 using System.Windows.Media.Velora;
 using Wpf.Platform;
@@ -41,6 +43,12 @@ public sealed class VeloraPresentationSource : PresentationSource, IWindowEventS
     private readonly VeloraMouseInputProvider _mouseProvider;
     private readonly IRenderBackend _renderBackend;
     private readonly IWindowBackend _windowBackend;
+    private readonly MediaContext _mediaContext;
+    private IDispatcherBackend? _animationDispatcher;
+    private bool _isVisible = true;
+    private bool _surfaceAvailable = true;
+    private long _animationTimerGeneration;
+    private bool CanRender => !_isDisposed && _isVisible && _surfaceAvailable;
     private float _dpiScaleX = 1.0f;
     private float _dpiScaleY = 1.0f;
     private bool _isDisposed;
@@ -68,10 +76,21 @@ public sealed class VeloraPresentationSource : PresentationSource, IWindowEventS
         WindowCreateOptions options,
         IWindowBackend windowBackend,
         IRenderBackend renderBackend)
+        : this(options, windowBackend, renderBackend, null)
+    {
+    }
+
+    public VeloraPresentationSource(
+        WindowCreateOptions options,
+        IWindowBackend windowBackend,
+        IRenderBackend renderBackend,
+        IDispatcherBackend? dispatcherBackend)
     {
         _windowBackend = windowBackend ?? throw new ArgumentNullException(nameof(windowBackend));
         _renderBackend = renderBackend ?? throw new ArgumentNullException(nameof(renderBackend));
         _compositionTarget = new VeloraCompositionTarget();
+        _mediaContext = MediaContext.From(Dispatcher);
+        _animationDispatcher = dispatcherBackend;
 
         WindowId = _windowBackend.CreateWindow(options, this);
         SurfaceId = _renderBackend.CreateSurfaceForWindow(WindowId);
@@ -84,7 +103,7 @@ public sealed class VeloraPresentationSource : PresentationSource, IWindowEventS
         _mouseProvider = new VeloraMouseInputProvider(this);
         _keyboardProvider = new VeloraKeyboardInputProvider(this);
 
-        MediaContext.VeloraAnimationInvalidated += OnAnimationInvalidated;
+        _mediaContext.VeloraAnimationInvalidated += OnAnimationInvalidated;
         AddSource();
     }
 
@@ -126,7 +145,7 @@ public sealed class VeloraPresentationSource : PresentationSource, IWindowEventS
         if (_isDisposed) return;
 
         _isDisposed = true;
-        MediaContext.VeloraAnimationInvalidated -= OnAnimationInvalidated;
+        _mediaContext.VeloraAnimationInvalidated -= OnAnimationInvalidated;
         CancelAnimationTimer();
         RootChanged(_rootVisual, null);
         _rootVisual = null;
@@ -143,21 +162,49 @@ public sealed class VeloraPresentationSource : PresentationSource, IWindowEventS
 
     public void OnResized(WindowId window, WindowMetrics metrics)
     {
-        if (_isDisposed) return;
-
+        if (_isDisposed || window != WindowId) return;
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(() => OnResized(window, metrics)));
+            return;
+        }
+        _surfaceAvailable = metrics.PhysicalWidth > 0 && metrics.PhysicalHeight > 0;
+        if (!_surfaceAvailable)
+        {
+            CancelAnimationTimer();
+            _redrawRequested = false;
+            return;
+        }
         UpdateMetricsInternal(metrics);
-        if (metrics.PhysicalWidth <= 0 || metrics.PhysicalHeight <= 0) return;
 
         _pendingPhysicalWidth = metrics.PhysicalWidth;
         _pendingPhysicalHeight = metrics.PhysicalHeight;
         _pendingSurfaceResize = true;
         _layoutDirty = true;
+        ResumeAnimationTimer();
         RequestRedraw();
+    }
+
+    public void OnRenderabilityChanged(WindowId window, bool canRender)
+    {
+        if (_isDisposed || window != WindowId) return;
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(() => OnRenderabilityChanged(window, canRender)));
+            return;
+        }
+        if (_surfaceAvailable == canRender) return;
+        _surfaceAvailable = canRender;
+        _redrawRequested = false;
+        if (!canRender) CancelAnimationTimer();
+        else { ResumeAnimationTimer(); RequestRedraw(); }
     }
 
     public void OnRedrawRequested(WindowId window)
     {
-        RenderFrame();
+        if (window != WindowId || !CanRender) return;
+        if (Dispatcher.CheckAccess()) RenderFrame();
+        else Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(RenderFrame));
     }
 
     public void OnCloseRequested(WindowId window)
@@ -312,16 +359,23 @@ public sealed class VeloraPresentationSource : PresentationSource, IWindowEventS
     public void Show()
     {
         CheckNotDisposed();
+        VerifyAccess();
+        _isVisible = true;
         _windowBackend.Show(WindowId);
         _layoutDirty = true;
         UpdateRootLayoutIfNeeded();
         _redrawRequested = false;
+        ResumeAnimationTimer();
         RequestRedraw();
     }
 
     public void Hide()
     {
         CheckNotDisposed();
+        VerifyAccess();
+        _isVisible = false;
+        CancelAnimationTimer();
+        _redrawRequested = false;
         _windowBackend.Hide(WindowId);
     }
 
@@ -339,7 +393,12 @@ public sealed class VeloraPresentationSource : PresentationSource, IWindowEventS
 
     public void RequestRedraw()
     {
-        if (!_isDisposed && !_redrawRequested)
+        if (!Dispatcher.CheckAccess())
+        {
+            if (!_isDisposed) Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(RequestRedraw));
+            return;
+        }
+        if (CanRender && !_redrawRequested)
         {
             _redrawRequested = true;
             _windowBackend.RequestRedraw(WindowId);
@@ -373,18 +432,27 @@ public sealed class VeloraPresentationSource : PresentationSource, IWindowEventS
 
     private void OnAnimationInvalidated()
     {
-        if (!_isDisposed) RequestRedraw();
+        if (CanRender) RequestRedraw();
+    }
+
+    private void ResumeAnimationTimer()
+    {
+        if (CanRender && _mediaContext.VeloraGetAnimationTickDelay() is { } delay)
+            ScheduleAnimationTick(delay);
     }
 
     private void CancelAnimationTimer()
     {
+        // A callback may already have left the native timer queue. Its generation
+        // must also be invalidated before a hide/show or dispose can race with it.
+        _animationTimerGeneration++;
         if (_animationTimerId != 0)
         {
             var id = _animationTimerId;
             _animationTimerId = 0;
             try
             {
-                if (WpfPlatform.IsInitialized) WpfPlatform.Current.Dispatcher.CancelTimer(id);
+                _animationDispatcher?.CancelTimer(id);
             }
             catch
             {
@@ -395,18 +463,28 @@ public sealed class VeloraPresentationSource : PresentationSource, IWindowEventS
 
     private void ScheduleAnimationTick(int delayMs)
     {
-        if (_isDisposed || _animationTimerId != 0) return;
-        var dispatcherBackend = WpfPlatform.IsInitialized ? WpfPlatform.Current.Dispatcher : null;
-        if (dispatcherBackend == null) return;
+        if (!CanRender || _animationTimerId != 0) return;
+        // Resolve lazily: injected rendering/window backends can render static content
+        // without providing a platform dispatcher. Keep the owner once a timer is used.
+        _animationDispatcher ??= WpfPlatform.IsInitialized ? WpfPlatform.Current.Dispatcher : null;
+        if (_animationDispatcher == null) return;
+        var generation = ++_animationTimerGeneration;
         try
         {
-            _animationTimerId = dispatcherBackend.ScheduleTimer((ulong)Math.Max(1, delayMs), () =>
+            _animationTimerId = _animationDispatcher.ScheduleTimer((ulong)Math.Max(1, delayMs), () =>
             {
-                _animationTimerId = 0;
-                if (!_isDisposed) RequestRedraw();
+                void TickOnOwner()
+                {
+                    if (generation != _animationTimerGeneration || !CanRender) return;
+                    _animationTimerId = 0;
+                    RequestRedraw();
+                }
+                if (Dispatcher.CheckAccess()) TickOnOwner();
+                else if (!Dispatcher.HasShutdownStarted)
+                    Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(TickOnOwner));
             });
         }
-        catch
+        catch (ObjectDisposedException)
         {
             _animationTimerId = 0;
         }
@@ -426,8 +504,10 @@ public sealed class VeloraPresentationSource : PresentationSource, IWindowEventS
 
     public void RenderFrame()
     {
-        if (_isDisposed) return;
+        VerifyAccess();
+        if (!CanRender) return;
 
+        CancelAnimationTimer();
         _redrawRequested = false;
 
         var t0 = s_perfLog ? Stopwatch.GetTimestamp() : 0;
@@ -438,7 +518,7 @@ public sealed class VeloraPresentationSource : PresentationSource, IWindowEventS
             _renderBackend.ResizeSurface(SurfaceId, _pendingPhysicalWidth, _pendingPhysicalHeight);
         }
 
-        var nextAnimMs = MediaContext.From(Dispatcher)?.VeloraTickAnimations();
+        _mediaContext.VeloraTickAnimations();
         UpdateRootLayoutIfNeeded();
         var t1 = s_perfLog ? Stopwatch.GetTimestamp() : 0;
 
@@ -471,8 +551,9 @@ public sealed class VeloraPresentationSource : PresentationSource, IWindowEventS
             VeloraVisualRenderer.RenderRoot(_rootVisual, _renderBackend, SurfaceId, ClearColor, _dpiScaleX, _dpiScaleY, viewport);
         }
 
-        if (nextAnimMs.HasValue)
-            ScheduleAnimationTick(nextAnimMs.Value);
+        // Layout/render callbacks can start or finish clocks. Query after rendering
+        // so a completed transition cannot leave an obsolete timer armed.
+        ResumeAnimationTimer();
     }
 
     private static RawMouseActions MapButtonDownAction(PointerButton button)

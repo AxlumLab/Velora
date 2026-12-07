@@ -7,9 +7,6 @@ using System;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// SignatureStatusEventArgs, object used when firing SigStatus change.
-    /// </summary>
     internal class DocumentApplicationJournalEntryEventArgs : EventArgs
     {
 
@@ -18,9 +15,6 @@ namespace MS.Internal.Documents.Application
         //  Constructors
         //
         //------------------------------------------------------
-        /// <summary>
-        /// The constructor
-        /// </summary>
         public DocumentApplicationJournalEntryEventArgs(DocumentApplicationState state)
         {
             _state = state;
@@ -31,9 +25,6 @@ namespace MS.Internal.Documents.Application
         //  Public Properties
         //
         //------------------------------------------------------
-        /// <summary>
-        /// State value stored at this JournalEntry
-        /// </summary>
         public DocumentApplicationState State
         {
             get { return _state; }

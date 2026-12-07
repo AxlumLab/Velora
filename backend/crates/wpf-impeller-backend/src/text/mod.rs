@@ -16,6 +16,9 @@ const MAX_GLYPH_CACHE_ENTRIES: usize = 2048;
 /// Upper bound for cached `(primary_face, char) -> fallback_face` lookups.
 const MAX_FALLBACK_CHAR_CACHE_ENTRIES: usize = 16_384;
 
+const BUILTIN_ICON_FAMILY: &str = "Velora Fluent Icons";
+const BUILTIN_ICON_FONT: &[u8] = include_bytes!("fonts/VeloraFluentIcons.ttf");
+
 struct LoadedFontFace {
     data: Arc<Vec<u8>>,
     face_index: u32,
@@ -71,6 +74,7 @@ impl TextSubsystem {
         self.db.get_or_init(|| {
             let mut db = fontdb::Database::new();
             db.load_system_fonts();
+            db.load_font_data(BUILTIN_ICON_FONT.to_vec());
             db
         })
     }
@@ -95,6 +99,9 @@ impl TextSubsystem {
             "monospace" => fontdb::Family::Monospace,
             "cursive" => fontdb::Family::Cursive,
             "fantasy" => fontdb::Family::Fantasy,
+            "segoe fluent icons" | "segoe mdl2 assets" | "velora fluent icons" => {
+                fontdb::Family::Name(BUILTIN_ICON_FAMILY)
+            }
             _ => fontdb::Family::Name(family_name),
         };
 

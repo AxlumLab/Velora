@@ -6,10 +6,6 @@
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// Responsible for the lifecycle of the Document when hosted in a browser.
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
 
     internal class HostedController : IDocumentController
 {
@@ -18,25 +14,16 @@ namespace MS.Internal.Documents.Application
     // IDocumentController Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.EnableEdit(Document document)
     {
         return false;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.Open(Document document)
     {
         return false;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.Rebind(Document document)
     {
         bool handled = false;
@@ -56,25 +43,16 @@ namespace MS.Internal.Documents.Application
         return handled;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.SaveAsPreperation(Document document)
     {
         return false;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.SaveCommit(Document document)
     {
         return false;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.SavePreperation(Document document)
     {
         return false;
@@ -87,9 +65,6 @@ namespace MS.Internal.Documents.Application
     // IChainOfResponsibiltyNode<Document> Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IChainOfResponsibiltyNode<T>"/>
-    /// </summary>
     bool IChainOfResponsibiltyNode<Document>.IsResponsible(Document subject)
     {
         return NavigationHelper.Navigate != null;

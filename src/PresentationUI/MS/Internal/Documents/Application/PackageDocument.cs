@@ -7,9 +7,6 @@ using System.IO;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// Extends Document with a single member TrancationalPackage.
-    /// </summary>
     internal class PackageDocument : Document
 {
     #region Constructors
@@ -27,9 +24,6 @@ namespace MS.Internal.Documents.Application
     // Internal Properties
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.Document"/>
-    /// </summary>
     internal override Stream Destination
     {
         get
@@ -39,9 +33,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.Document"/>
-    /// </summary>
     internal override Stream Source
     {
         get
@@ -51,9 +42,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.Document"/>
-    /// </summary>
     internal override Stream Workspace
     {
         get
@@ -63,9 +51,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.Document"/>
-    /// </summary>
     internal TransactionalPackage Package
     {
         get { return _package; }
@@ -79,9 +64,6 @@ namespace MS.Internal.Documents.Application
     // IDisposable Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.Document"/>
-    /// </summary>
     protected override void Dispose(bool disposing)
     {
         try

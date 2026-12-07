@@ -5,16 +5,6 @@ using System.Runtime.InteropServices;
 
 namespace System.Windows.Xps.Serialization.RCW
 {
-    /// <summary>
-    /// RCW for xpsobjectmodel.idl found in Windows SDK
-    /// This is generated code with minor manual edits.
-    /// i.  Generate TLB
-    ///      MIDL /TLB xpsobjectmodel.tlb xpsobjectmodel.IDL //xpsobjectmodel.IDL found in Windows SDK
-    /// ii. Generate RCW in a DLL
-    ///      TLBIMP xpsobjectmodel.tlb // Generates xpsobjectmodel.dll
-    /// iii.Decompile the DLL and copy out the RCW by hand.
-    ///      ILDASM xpsobjectmodel.dll
-    /// </summary>
     [Guid("94D8ABDE-AB91-46A8-82B7-F5B05EF01A96"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     [ComImport]
     internal interface IXpsOMVisualCollection

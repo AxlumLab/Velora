@@ -201,26 +201,12 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Private Methods
 
-        /// <summary>
-        /// What action to take to handle cases where primitives intersect a cluster's bounding box,
-        /// but does not touch any of the cluster's primitives.
-        /// </summary>
         private enum PrimitiveIntersectAction
         {
-            /// <summary>
-            /// Don't do anything, behavior corresponds to
-            /// bug 1267200: MGC - ToolBarTray element does not print in some cases.
-            /// </summary>
             None,
 
-            /// <summary>
-            /// Adds the primitive to the cluster for rasterization.
-            /// </summary>
             AddToCluster,
 
-            /// <summary>
-            /// Clips the cluster rasterized image to the primitives it contains.
-            /// </summary>
             ClipToCluster,
         }
 
@@ -240,13 +226,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return PrimitiveIntersectAction.ClipToCluster;
         }
 
-        /// <summary>
-        /// Adds primitive to this cluster.
-        /// </summary>
-        /// <param name="i">primitive index</param>
-        /// <param name="underlay">underlay information</param>
-        /// <param name="commands">list of primitives</param>
-        /// <param name="addedPrimitives">indicates which primitives have been added to any cluster</param>
         private void Add(
             int i,
             List<int>[] underlay,
@@ -292,11 +271,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Check if the whole cluster is complex enough such that rasterizing the whole thing is better than flattening it
-        /// </summary>
-        /// <param name="commands"></param>
-        /// <returns></returns>
         private bool BetterRasterize(List<PrimitiveInfo> commands)
         {
             double clustersize = m_bounds.Width * m_bounds.Height;
@@ -379,9 +353,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return diff > 0;
         }
 
-        /// <summary>
-        /// Calculates list of transparent clusters, returning true if clusters added or bounding rectangles changed.
-        /// </summary>
         private static bool CalculateClusterCore(
             List<PrimitiveInfo> commands,
             int count,

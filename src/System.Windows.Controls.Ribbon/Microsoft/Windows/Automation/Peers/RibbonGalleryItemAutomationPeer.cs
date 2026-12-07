@@ -39,9 +39,6 @@ namespace Microsoft.Windows.Automation.Peers
             return "RibbonGalleryItem";
         }
 
-        /// <summary>
-        ///   Get KeyTip of the owner control.
-        /// </summary>
         protected override string GetAccessKeyCore()
         {
             string accessKey = ((RibbonGalleryItem)Owner).KeyTip;
@@ -52,9 +49,6 @@ namespace Microsoft.Windows.Automation.Peers
             return accessKey;
         }
 
-        /// <summary>
-        ///   Returns help text 
-        /// </summary>
         protected override string GetHelpTextCore()
         {
             string helpText = base.GetHelpTextCore();

@@ -14,19 +14,6 @@ using System.Windows.TrustUI;
 
 namespace MS.Internal.Documents.Application
 {
-/// <summary>
-/// This class acts as a type of proxy; it is responsible for forwarding all
-/// stream requests to the active stream.  Unlike a proxy it is also
-/// controls which stream is active. Initially the active stream is the
-/// stream provided on construction, at the time of the first write
-/// operation the active stream is replaced with one provided by a delegate.
-/// </summary>
-/// <remarks>
-/// As this class only proxies the abstract methods of Stream, if we are
-/// proxing a stream that has overriden other virutal methods behavioral
-/// inconsistencies may occur.  This could be solved by forwarding all
-/// calls.  For internal use it is not currently needed.
-/// </remarks>
 internal sealed class WriteableOnDemandStream : Stream
 {
     #region Constructors
@@ -34,17 +21,6 @@ internal sealed class WriteableOnDemandStream : Stream
     // Constructors
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Constructs the class with readingStream as the active Stream.
-    /// </summary>
-    /// <exception cref="System.ArgumentNullException" />
-    /// <param name="readingStream">The read only Stream.</param>
-    /// <param name="mode">FileMode that will be use to create write
-    /// stream.</param>
-    /// <param name="access">FileAccess that will be use to create write
-    /// stream.</param>
-    /// <param name="writeableStreamFactory">Delegate used to create a
-    /// write stream on first write operation.</param>
     internal WriteableOnDemandStream(
         Stream readingStream,
         FileMode mode,
@@ -77,9 +53,6 @@ internal sealed class WriteableOnDemandStream : Stream
     // the calls to the active stream.
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="System.IO.Stream.CanRead"/>
-    /// </summary>
     public override bool CanRead
     {
         get
@@ -88,9 +61,6 @@ internal sealed class WriteableOnDemandStream : Stream
         }
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream.CanSeek"/>
-    /// </summary>
     public override bool CanSeek
     {
         get
@@ -99,9 +69,6 @@ internal sealed class WriteableOnDemandStream : Stream
         }
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream.Flush"/>
-    /// </summary>
     public override void Flush()
     {
         Trace.SafeWriteIf(
@@ -115,9 +82,6 @@ internal sealed class WriteableOnDemandStream : Stream
         }
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream.Length"/>
-    /// </summary>
     public override long Length
     {
         get
@@ -126,9 +90,6 @@ internal sealed class WriteableOnDemandStream : Stream
         }
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream.Position"/>
-    /// </summary>
     public override long Position
     {
         get
@@ -141,17 +102,11 @@ internal sealed class WriteableOnDemandStream : Stream
         }
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream.Read"/>
-    /// </summary>
     public override int Read(byte[] buffer, int offset, int count)
     {
         return _active.Read(buffer, offset, count);
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream.Seek"/>
-    /// </summary>
     public override long Seek(long offset, SeekOrigin origin)
     {
         return _active.Seek(offset, origin);
@@ -165,9 +120,6 @@ internal sealed class WriteableOnDemandStream : Stream
     // on the first write operation.
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="System.IO.Stream.CanWrite"/>
-    /// </summary>
     public override bool CanWrite
     {
         get
@@ -189,18 +141,12 @@ internal sealed class WriteableOnDemandStream : Stream
         }
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream.SetLength"/>
-    /// </summary>
     public override void SetLength(long value)
     {
         EnsureWritable();
         _active.SetLength(value);
     }
 
-    /// <summary>
-    /// <see cref="System.IO.Stream.Write"/>
-    /// </summary>
     public override void Write(byte[] buffer, int offset, int count)
     {
         EnsureWritable();
@@ -214,13 +160,6 @@ internal sealed class WriteableOnDemandStream : Stream
     // Internal Delegates
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// The delegate is use as a factory to return writable copy of the
-    /// stream we were originally given.
-    /// </summary>
-    /// <param name="mode">The FileMode desired.</param>
-    /// <param name="access">The FileAccess desired.</param>
-    /// <returns>A writeable Stream.</returns>
     public delegate Stream GetWriteableInstance(
         FileMode mode,
         FileAccess access);
@@ -231,10 +170,6 @@ internal sealed class WriteableOnDemandStream : Stream
     // Protected Methods - Stream Overrides
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Ensure we do not aquire new resources.
-    /// </summary>
-    /// <param name="disposing">Indicates if we are disposing.</param>
     protected override void Dispose(bool disposing)
     {
         try
@@ -265,12 +200,6 @@ internal sealed class WriteableOnDemandStream : Stream
     // Private Methods
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Ensures either the active stream is our writeable stream or uses the
-    /// factory delegate to get one and assign it as the active stream.
-    /// </summary>
-    /// <exception cref="System.IO.IOException" />
-    /// <exception cref="System.NotSupportedException" />
     private void EnsureWritable()
     {
         if (!_wantedWrite)
@@ -307,29 +236,11 @@ internal sealed class WriteableOnDemandStream : Stream
     // Private Fields
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// The delegate we were given to have a writeable stream created.
-    /// </summary>
     private GetWriteableInstance _writeableStreamFactory;
-    /// <summary>
-    /// The stream we should be currently using.
-    /// </summary>
     private Stream _active;
-    /// <summary>
-    /// Whether the active stream is writeable.
-    /// </summary>
     private bool _isActiveWriteable;
-    /// <summary>
-    /// The caller's desired FileMode provided on construction.
-    /// </summary>
     private FileMode _mode;
-    /// <summary>
-    /// The caller's desired FileAccess provided on construction.
-    /// </summary>
     private FileAccess _access;
-    /// <summary>
-    /// Calculated using FileAccess, it determines if writing was indicated.
-    /// </summary>
     private bool _wantedWrite;
     #endregion Private Methods
 }

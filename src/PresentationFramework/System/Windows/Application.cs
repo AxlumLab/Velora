@@ -327,12 +327,6 @@ public partial class Application : DispatcherObject, IHaveResources, IQueryAmbie
         return LoadComponent(resourceLocator, false);
     }
 
-    // <summary>
-    // Create logic tree from given resource Locator, and return the root of
-    // this tree.
-    // </summary>
-    // <param name="resourceLocator">Resource Locator</param>
-    // <param name="bSkipJournaledProperties">SkipJournaledProperties or not</param>
     internal static object LoadComponent(Uri resourceLocator, bool bSkipJournaledProperties)
     {
         //
@@ -1361,11 +1355,6 @@ public partial class Application : DispatcherObject, IHaveResources, IQueryAmbie
     }
 
 
-    // <summary>
-    // Sets up several things on startup.  If you want to use avalon services without using the
-    // Application class you will need to call this method explicitly.  Standard avalon applications
-    // will not have to worry about this detail.
-    // </summary>
     private static void ApplicationInit()
     {
         _globalLock = new object();

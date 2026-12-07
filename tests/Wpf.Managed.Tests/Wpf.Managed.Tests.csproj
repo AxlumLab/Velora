@@ -15,6 +15,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\src\UIAutomation\UIAutomationClient\UIAutomationClient.csproj"/>
         <ProjectReference Include="..\..\src\Wpf.Platform\Wpf.Platform.csproj"/>
         <ProjectReference Include="..\..\src\Velora.Compat.Win32\Velora.Compat.Win32.csproj"/>
         <ProjectReference Include="..\..\src\Velora.Xaml.Generator\Velora.Xaml.Generator.csproj"/>

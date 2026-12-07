@@ -28,10 +28,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 {
     #endregion
 
-    /// <summary>
-    ///   A Ribbon-specific sublclass of MenuItem
-    ///   Handles Mouse and Keyboard input differently than MenuItem.
-    /// </summary>
     [TemplatePart(Name = RibbonMenuItem.ResizeThumbTemplatePartName, Type = typeof(Thumb))]
     [TemplatePart(Name = RibbonMenuItem.PopupTemplatePartName, Type = typeof(Popup))]
     [TemplatePart(Name = RibbonMenuItem.SideBarBorderTemplatePartName, Type = typeof(Border))]
@@ -41,9 +37,6 @@ namespace Microsoft.Windows.Controls.Ribbon
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonMenuItem class.
-        /// </summary>
         static RibbonMenuItem()
         {
             Type ownerType = typeof(RibbonMenuItem);
@@ -76,90 +69,54 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region ToolTip Properties
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipTitle property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipTitleProperty =
             RibbonControlService.ToolTipTitleProperty.AddOwner(typeof(RibbonMenuItem), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Title text for the tooltip of the control.
-        /// </summary>
         public string ToolTipTitle
         {
             get { return RibbonControlService.GetToolTipTitle(this); }
             set { RibbonControlService.SetToolTipTitle(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipDescription property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipDescriptionProperty =
             RibbonControlService.ToolTipDescriptionProperty.AddOwner(typeof(RibbonMenuItem), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Description text for the tooltip of the control.
-        /// </summary>
         public string ToolTipDescription
         {
             get { return RibbonControlService.GetToolTipDescription(this); }
             set { RibbonControlService.SetToolTipDescription(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipImageSource property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipImageSourceProperty =
             RibbonControlService.ToolTipImageSourceProperty.AddOwner(typeof(RibbonMenuItem), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Image source for the tooltip of the control.
-        /// </summary>
         public ImageSource ToolTipImageSource
         {
             get { return RibbonControlService.GetToolTipImageSource(this); }
             set { RibbonControlService.SetToolTipImageSource(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipFooterTitle property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipFooterTitleProperty =
             RibbonControlService.ToolTipFooterTitleProperty.AddOwner(typeof(RibbonMenuItem), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Title text for the footer of tooltip of the control.
-        /// </summary>
         public string ToolTipFooterTitle
         {
             get { return RibbonControlService.GetToolTipFooterTitle(this); }
             set { RibbonControlService.SetToolTipFooterTitle(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipFooterDescription property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipFooterDescriptionProperty =
             RibbonControlService.ToolTipFooterDescriptionProperty.AddOwner(typeof(RibbonMenuItem), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Description text for the footer of the tooltip of the control.
-        /// </summary>
         public string ToolTipFooterDescription
         {
             get { return RibbonControlService.GetToolTipFooterDescription(this); }
             set { RibbonControlService.SetToolTipFooterDescription(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipFooterImageSource property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipFooterImageSourceProperty =
             RibbonControlService.ToolTipFooterImageSourceProperty.AddOwner(typeof(RibbonMenuItem), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Image source for the footer of the tooltip of the control.
-        /// </summary>
         public ImageSource ToolTipFooterImageSource
         {
             get { return RibbonControlService.GetToolTipFooterImageSource(this); }
@@ -170,18 +127,12 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region RibbonControlService Properties
 
-        /// <summary>
-        ///     DependencyProperty for ImageSource property.
-        /// </summary>
         public static readonly DependencyProperty ImageSourceProperty =
             DependencyProperty.Register("ImageSource", 
                                         typeof(ImageSource), 
                                         typeof(RibbonMenuItem), 
                                         new FrameworkPropertyMetadata(new PropertyChangedCallback(OnImageSourceChanged)));
 
-        /// <summary>
-        /// Gets or sets the ImageSource for the RibbonMenuItem.
-        /// </summary>
         public ImageSource ImageSource
         {
             get { return (ImageSource)GetValue(ImageSourceProperty); }
@@ -193,25 +144,12 @@ namespace Microsoft.Windows.Controls.Ribbon
             d.CoerceValue(QuickAccessToolBarImageSourceProperty);
         }
 
-        /// <summary>
-        ///     DependencyProperty for QuickAccessToolBarImageSource property.
-        /// </summary>
         public static readonly DependencyProperty QuickAccessToolBarImageSourceProperty =
             DependencyProperty.Register("QuickAccessToolBarImageSource",
                                         typeof(ImageSource),
                                         typeof(RibbonMenuItem),
                                         new FrameworkPropertyMetadata(null, new CoerceValueCallback(CoerceQuickAccessToolBarImageSource)));
 
-        /// <summary>
-        /// Gets or sets the QuickAccessToolBarImageSource for the RibbonMenuItem. 
-        /// This property is used as the image for this MenuItem when added to the 
-        /// QAT. By default the value of this property is coerced to be the same as 
-        /// the ImageSource property. This property is available separate from the 
-        /// ImageSource property because there may be instances where the MenuItems 
-        /// within a drop down do not show any Image, but when that MenuItem is added 
-        /// to the QAT, it shows an image. (Notice the default green icon that shows 
-        /// for MenuItem within Office apps.)
-        /// </summary>
         public ImageSource QuickAccessToolBarImageSource
         {
             get { return (ImageSource)GetValue(QuickAccessToolBarImageSourceProperty); }
@@ -239,10 +177,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         public static readonly DependencyProperty IsDropDownPositionedLeftProperty = IsDropDownPositionedLeftPropertyKey.DependencyProperty;
 
-        /// <summary>
-        /// Indicates whether the Dropdown Popup position has been flipped to the left side of MenuItem
-        /// because Popup was near a screen edge.
-        /// </summary>
         public bool IsDropDownPositionedLeft
         {
             get { return (bool)GetValue(IsDropDownPositionedLeftProperty); }
@@ -254,10 +188,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                                                                                                         new FrameworkPropertyMetadata(false,
                                                                                                             null,
                                                                                                             new CoerceValueCallback(CoerceCanUserResizeProperty)));
-        /// <summary>
-        /// Gets or sets whether user is allowed to resize this button's dropdown Popup vertically
-        /// Applicable only when Items collection has atleast one RibbonGallery.
-        /// </summary>
         public bool CanUserResizeVertically
         {
             get { return (bool)GetValue(CanUserResizeVerticallyProperty); }
@@ -270,11 +200,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                                                                                                             null,
                                                                                                             new CoerceValueCallback(CoerceCanUserResizeProperty)));
         
-        /// <summary>
-        /// Gets or sets whether user is allowed to resize this button's dropdown Popup horizontally
-        /// Applicable only when Items collection has atleast one RibbonGallery.
-        /// and when CanUserResizeVertically is also set to true.
-        /// </summary>
         public bool CanUserResizeHorizontally
         {
             get { return (bool)GetValue(CanUserResizeHorizontallyProperty); }
@@ -287,10 +212,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                                                                                                             new CoerceValueCallback(CoerceDropDownHeightProperty)));
             
 
-        /// <summary>
-        /// Gets or Sets the height of the Popup that is displayed when this button is invoked
-        /// Applicable only when Items collection has atleast one RibbonGallery.
-        /// </summary>
         public double DropDownHeight
         {
             get { return (double)GetValue(DropDownHeightProperty); }
@@ -299,9 +220,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         public static readonly DependencyProperty HasGalleryProperty = RibbonMenuButton.HasGalleryPropertyKey.DependencyProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>
-        /// Indicates that there is atleast one RibbonGallery in Items collection.
-        /// </summary>
         public bool HasGallery
         {
             get { return (bool)GetValue(HasGalleryProperty); }
@@ -378,104 +296,62 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Visual States
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>
-        ///     This property is used to access visual style brushes defined on the Ribbon class.
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for MouseOverBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty MouseOverBorderBrushProperty =
             RibbonControlService.MouseOverBorderBrushProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>
-        ///     Outer border brush used in a "hover" state of the RibbonMenuItem.
-        /// </summary>
         public Brush MouseOverBorderBrush
         {
             get { return RibbonControlService.GetMouseOverBorderBrush(this); }
             set { RibbonControlService.SetMouseOverBorderBrush(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for MouseOverBackground property.
-        /// </summary>
         public static readonly DependencyProperty MouseOverBackgroundProperty =
             RibbonControlService.MouseOverBackgroundProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>
-        ///     Control background brush used in a "hover" state of the RibbonMenuItem.
-        /// </summary>
         public Brush MouseOverBackground
         {
             get { return RibbonControlService.GetMouseOverBackground(this); }
             set { RibbonControlService.SetMouseOverBackground(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for PressedBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty PressedBorderBrushProperty =
             RibbonControlService.PressedBorderBrushProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>
-        ///     Outer border brush used in a "pressed" state of the RibbonMenuItem.
-        /// </summary>
         public Brush PressedBorderBrush
         {
             get { return RibbonControlService.GetPressedBorderBrush(this); }
             set { RibbonControlService.SetPressedBorderBrush(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for PressedBackground property.
-        /// </summary>
         public static readonly DependencyProperty PressedBackgroundProperty =
             RibbonControlService.PressedBackgroundProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>
-        ///     Control background brush used in a "pressed" state of the RibbonMenuItem.
-        /// </summary>
         public Brush PressedBackground
         {
             get { return RibbonControlService.GetPressedBackground(this); }
             set { RibbonControlService.SetPressedBackground(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for CheckedBackground property.
-        /// </summary>
         public static readonly DependencyProperty CheckedBackgroundProperty =
             RibbonControlService.CheckedBackgroundProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>
-        ///     Control background brush used in a "Checked" state of the RibbonMenuItem.
-        /// </summary>
         public Brush CheckedBackground
         {
             get { return RibbonControlService.GetCheckedBackground(this); }
             set { RibbonControlService.SetCheckedBackground(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for CheckedBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty CheckedBorderBrushProperty =
             RibbonControlService.CheckedBorderBrushProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>
-        ///     Control border brush used to paint a "Checked" RibbonMenuItem.
-        /// </summary>
         public Brush CheckedBorderBrush
         {
             get { return RibbonControlService.GetCheckedBorderBrush(this); }
@@ -570,32 +446,20 @@ namespace Microsoft.Windows.Controls.Ribbon
         }
 
 #if !RIBBON_IN_FRAMEWORK
-        /// <summary>
-        ///     DependencyProperty for ItemContainerTemplateSelector property.
-        /// </summary>
         public static readonly DependencyProperty ItemContainerTemplateSelectorProperty =
             RibbonMenuButton.ItemContainerTemplateSelectorProperty.AddOwner(
                 typeof(RibbonMenuItem),
                 new FrameworkPropertyMetadata(new DefaultItemContainerTemplateSelector()));
 
-        /// <summary>
-        ///     DataTemplateSelector property which provides the DataTemplate to be used to create an instance of the ItemContainer.
-        /// </summary>
         public ItemContainerTemplateSelector ItemContainerTemplateSelector
         {
             get { return (ItemContainerTemplateSelector)GetValue(ItemContainerTemplateSelectorProperty); }
             set { SetValue(ItemContainerTemplateSelectorProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for UsesItemContainerTemplate property.
-        /// </summary>
         public static readonly DependencyProperty UsesItemContainerTemplateProperty =
             RibbonMenuButton.UsesItemContainerTemplateProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>
-        ///     UsesItemContainerTemplate property which says whether the ItemContainerTemplateSelector property is to be used.
-        /// </summary>
         public bool UsesItemContainerTemplate
         {
             get { return (bool)GetValue(UsesItemContainerTemplateProperty); }
@@ -661,29 +525,12 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        /// ToolTip is always opened as soon as the cursor moves over it,
-        /// it stays invisible for the duration of the InitialShowDelay.
-        /// Because the submenu popup is opened with a delay, it covers up the tooltip.
-        /// To avoid this, we disable ToolTipService, however ToolTIp service does not
-        /// close previously opened tooltips when it is disabled. So we need to
-        /// force it closed as soon as the popup comes up.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void OnPopupOpened(object sender, EventArgs e)
         {
             RibbonToolTip toolTip = ToolTip as RibbonToolTip;
             toolTip?.IsOpen = false;
         }
 
-        /// <summary>
-        /// RibbonMenuItems are hosted directly in a Menu, therefore TopLevelHeader should behave same as SubmenuHeader
-        /// In base MenuItem ToplevelHeaders are opened immediately, 
-        /// but we want them to be opened after MenuShowDelay delay
-        /// Therefore reimplement base.OnMouseEnter here.
-        /// </summary>
-        /// <param name="e"></param>
         protected override void OnMouseEnter(System.Windows.Input.MouseEventArgs e)
         {
             FocusOrSelect();
@@ -696,11 +543,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         }
 
 
-        /// <summary>
-        /// base MenuItem closes submenu when mouse moves away. 
-        /// Therefore reimplement base.OnMouseLeave ourselves without closing submenu's. 
-        /// </summary>
-        /// <param name="e"></param>
         protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e)
         {
             if (IgnoreNextMouseLeave)
@@ -727,9 +569,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         }
 
 
-        /// <summary>
-        ///     Focus this item or, if that fails, just mark it selected.
-        /// </summary>
         internal void FocusOrSelect()
         {
             // Setting focus will cause the item to be selected,
@@ -957,9 +796,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             base.OnPreviewKeyUp(e);
         }
 
-        /// <summary>
-        /// Called when the focus is no longer on or within this element.
-        /// </summary>
         protected override void OnIsKeyboardFocusWithinChanged(DependencyPropertyChangedEventArgs e)
         {
             // Do not call base, since its selection logic interferes with ours.
@@ -1023,9 +859,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             base.OnMouseLeftButtonDown(e);
         }
 
-        /// <summary>
-        /// Used by the derived classes to place popup properly.
-        /// </summary>
         internal Popup Popup
         {
             get { return _popup; }
@@ -1065,12 +898,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             e.Handled = true;
         }
 
-        /// <summary>
-        /// Called from UIA Peers.
-        /// </summary>
-        /// <param name="newWidth"></param>
-        /// <param name="newHeight"></param>
-        /// <returns></returns>
         internal bool ResizePopupInternal(double newWidth, double newHeight)
         {
             if (double.IsNaN(_itemsPresenter.Width) || double.IsNaN(_itemsPresenter.Height))
@@ -1393,10 +1220,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Selection
 
-        /// <summary>
-        ///     Return the current sibling of this MenuItem -- the
-        ///     RibbonCurrentSelection of the parent as long as it isn't us.
-        /// </summary>
         private FrameworkElement CurrentSibling
         {
             get
@@ -1427,22 +1250,12 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     True if this MenuItem is the current MenuItem of its parent.
-        ///     Focus drives Selection, but not vice versa.  This will enable
-        ///     focusless menus.
-        ///
-        ///     We use the Ribbon prefix to disambiguate this property from MenuItem.IsSelected.
-        /// </summary>
         internal bool RibbonIsSelected
         {
             get { return (bool)GetValue(RibbonIsSelectedProperty); }
             set { SetValue(RibbonIsSelectedProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for RibbonIsSelected property.
-        /// </summary>
         internal static readonly DependencyProperty RibbonIsSelectedProperty = DependencyProperty.Register("RibbonIsSelected",
                                                                                                            typeof(bool),
                                                                                                            typeof(RibbonMenuItem),
@@ -1468,9 +1281,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             menuItem.RaiseEvent(new RoutedPropertyChangedEventArgs<bool>((bool)e.OldValue, (bool)e.NewValue, RibbonMenuButton.RibbonIsSelectedChangedEvent));
         }
 
-        /// <summary>
-        ///     Called when RibbonIsSelected changed on this element or any descendant.
-        /// </summary>
         private static void OnRibbonIsSelectedChanged(object sender, RoutedPropertyChangedEventArgs<bool> e)
         {
             // If RibbonIsSelected changed on a child of the MenuItem, change RibbonCurrentSelection
@@ -1505,12 +1315,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Tracks the current selection in the items collection (i.e. submenu or gallery)
-        ///     of this MenuItem.
-        ///
-        ///     We use the Ribbon prefix to disambiguate this property from MenuItem.CurrentSelection.
-        /// </summary>
         private FrameworkElement RibbonCurrentSelection
         {
             get
@@ -1682,32 +1486,20 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region QAT
 
-        /// <summary>
-        ///   DependencyProperty for QuickAccessToolBarId property.
-        /// </summary>
         public static readonly DependencyProperty QuickAccessToolBarIdProperty =
             RibbonControlService.QuickAccessToolBarIdProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>
-        ///   This property is used as a unique identifier to link a control in the Ribbon with its counterpart in the QAT.
-        /// </summary>
         public object QuickAccessToolBarId
         {
             get { return RibbonControlService.GetQuickAccessToolBarId(this); }
             set { RibbonControlService.SetQuickAccessToolBarId(this, value); }
         }
 
-        /// <summary>
-        ///   DependencyProperty for CanAddToQuickAccessToolBarDirectly property.
-        /// </summary>
         public static readonly DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty =
             RibbonControlService.CanAddToQuickAccessToolBarDirectlyProperty.AddOwner(typeof(RibbonMenuItem),
             new FrameworkPropertyMetadata(true));
 
 
-        /// <summary>
-        ///   Property determining whether a control can be added to the RibbonQuickAccessToolBar directly.
-        /// </summary>
         public bool CanAddToQuickAccessToolBarDirectly
         {
             get { return RibbonControlService.GetCanAddToQuickAccessToolBarDirectly(this); }
@@ -1726,16 +1518,10 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     DependencyProperty for KeyTip property.
-        /// </summary>
         public static readonly DependencyProperty KeyTipProperty =
             KeyTipService.KeyTipProperty.AddOwner(typeof(RibbonMenuItem), 
                 new FrameworkPropertyMetadata(null, new PropertyChangedCallback(OnKeyTipChanged), new CoerceValueCallback(CoerceKeyTip)));
 
-        /// <summary>
-        ///     KeyTip string for the control.
-        /// </summary>
         public string KeyTip
         {
             get { return KeyTipService.GetKeyTip(this); }

@@ -24,10 +24,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion
 
-    /// <summary>
-    ///   A specialized label that can lay itself out on at most two lines, and
-    ///   also has the ability to display a special Geometry inline with its text.
-    /// </summary>
     [TemplatePart(Name = "PART_TextBlock1", Type = typeof(TextBlock))]
     [TemplatePart(Name = "PART_TextBlock2", Type = typeof(TextBlock))]
     [TemplatePart(Name = "PART_Path", Type = typeof(Path))]
@@ -86,40 +82,25 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         public static new readonly DependencyProperty PaddingProperty = TextBlock.PaddingProperty.AddOwner(typeof(RibbonTwoLineText));
 
-        /// <summary>
-        ///   Gets or sets the TextAlignment set on the internal text block.
-        /// </summary>
         public TextAlignment TextAlignment
         {
             get { return (TextAlignment)GetValue(TextAlignmentProperty); }
             set { SetValue(TextAlignmentProperty, value); }
         }
 
-        /// <summary>
-        ///   Adds RibbonTwoLineText as an owner of this property.
-        /// </summary>
         public static readonly DependencyProperty TextAlignmentProperty =
             TextBlock.TextAlignmentProperty.AddOwner(typeof(RibbonTwoLineText));
 
-        /// <summary>
-        ///   Gets or sets the TextTrimming set on the internal text block.
-        /// </summary>
         public TextTrimming TextTrimming
         {
             get { return (TextTrimming)GetValue(TextTrimmingProperty); }
             set { SetValue(TextTrimmingProperty, value); }
         }
 
-        /// <summary>
-        ///   Adds RibbonTwoLineText as an owner of this property.
-        /// </summary>
         public static readonly DependencyProperty TextTrimmingProperty =
             TextBlock.TextTrimmingProperty.AddOwner(typeof(RibbonTwoLineText));
 
 
-        /// <summary>
-        ///   Gets or sets the LineHeight set on the internal text blocks.
-        /// </summary>
         [TypeConverter(typeof(LengthConverter))]
         public double LineHeight
         {
@@ -127,39 +108,24 @@ namespace Microsoft.Windows.Controls.Ribbon
             set { SetValue(LineHeightProperty, value); }
         }
 
-        /// <summary>
-        ///   Adds RibbonTwoLineText as an owner of this property.
-        /// </summary>
         public static readonly DependencyProperty LineHeightProperty =
             TextBlock.LineHeightProperty.AddOwner(typeof(RibbonTwoLineText));
         
-        /// <summary>
-        ///   Gets or sets the LineStackingStrategy set on the internal text blocks.
-        /// </summary>
         public LineStackingStrategy LineStackingStrategy
         {
             get { return (LineStackingStrategy)GetValue(LineStackingStrategyProperty); }
             set { SetValue(LineStackingStrategyProperty, value); }
         }
 
-        /// <summary>
-        ///   Adds RibbonTwoLineText as an owner of this property.
-        /// </summary>
         public static readonly DependencyProperty LineStackingStrategyProperty =
             TextBlock.LineStackingStrategyProperty.AddOwner(typeof(RibbonTwoLineText));
 
-        /// <summary>
-        ///   Gets or sets the fill of the label's appending geometry.
-        /// </summary>
         public Brush PathFill
         {
             get { return (Brush)GetValue(PathFillProperty); }
             set { SetValue(PathFillProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for PathFillProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty PathFillProperty =
                     DependencyProperty.Register(
                             "PathFill",
@@ -167,18 +133,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RibbonTwoLineText),
                             null);
 
-        /// <summary>
-        ///   Gets or sets the fill of the label's appending geometry.
-        /// </summary>
         public Brush PathStroke
         {
             get { return (Brush)GetValue(PathStrokeProperty); }
             set { SetValue(PathStrokeProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for PathStrokeProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty PathStrokeProperty =
                     DependencyProperty.Register(
                             "PathStroke",
@@ -186,25 +146,16 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RibbonTwoLineText),
                             null);
 
-        /// <summary>
-        ///   Gets or sets the label's text.
-        /// </summary>
         public string Text
         {
             get { return (string)GetValue(TextProperty); }
             set { SetValue(TextProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for TextProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty TextProperty =
                     TextBlock.TextProperty.AddOwner(typeof(RibbonTwoLineText), 
                     new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
-        /// <summary>
-        ///   Defines Path data for the label's appending Geometry.
-        /// </summary>
         public static readonly DependencyProperty PathDataProperty =
                     DependencyProperty.RegisterAttached(
                             "PathData",
@@ -224,19 +175,12 @@ namespace Microsoft.Windows.Controls.Ribbon
             element.SetValue(PathDataProperty, value);
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for HasTwoLinesProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty HasTwoLinesProperty
             = DependencyProperty.RegisterAttached("HasTwoLines",
                                                     typeof(bool),
                                                     typeof(RibbonTwoLineText),
                                                     new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure));
         
-        /// <summary>
-        ///   Gets or sets a value indicating whether the RibbonTwoLineText should be allowed to
-        ///   layout on two lines or if it should be restricted to one.
-        /// </summary>
         public static bool GetHasTwoLines(DependencyObject element)
         {
             ArgumentNullException.ThrowIfNull(element);
@@ -327,11 +271,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return base.MeasureOverride(availableSize);
         }
         
-        /// <summary>
-        /// Layout Text into two lines when width is restricted and determine if a LineBreak occurs.
-        /// </summary>
-        /// <param name="availableSize">constraint</param>
-        /// <param name="secondLinePointer">TextPointer to where a LineBreak occurs</param>
         private void MeasureWithConstraint(Size availableSize, out TextPointer secondLinePointer)
         {
             Debug.Assert(_textBlock1 != null && _textBlock2 != null);
@@ -362,10 +301,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             _textBlock1.ClearValue(TextBlock.TextWrappingProperty);
         }
 
-        /// <summary>
-        /// Layout Text into two lines without any constraint and determine if a LineBreak occurs.
-        /// </summary>
-        /// <param name="secondLinePointer">TextPointer to where a LineBreak occurs</param>
         private void MeasureWithoutConstraint(out TextPointer secondLinePointer)
         {
             Debug.Assert(_textBlock1 != null && _textBlock2 != null);

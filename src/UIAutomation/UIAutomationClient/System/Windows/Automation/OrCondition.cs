@@ -5,9 +5,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Condition that checks whether a pattern is currently present for a LogicalElement
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class OrCondition : Condition
 #else
@@ -22,10 +19,6 @@ namespace System.Windows.Automation
 
         #region Constructors
 
-        /// <summary>
-        /// Constructor to create a condition that is true if any of the sub-conditions are true
-        /// </summary>
-        /// <param name="conditions">One or more sub-condition</param>
         public OrCondition( params Condition [ ] conditions )
         {
             ArgumentNullException.ThrowIfNull(conditions);
@@ -54,13 +47,6 @@ namespace System.Windows.Automation
 
         #region Public Methods
 
-        /// <summary>
-        /// Returns an array of the sub conditions for this condition.
-        /// </summary>
-        /// <remarks>
-        /// The returned array is a copy; modifying it will not affect the
-        /// state of the condition.
-        /// </remarks>
         public Condition [ ] GetConditions()
         {
             return (Condition []) _conditions.Clone();

@@ -11,28 +11,8 @@ namespace System.Windows.Controls.Ribbon.Primitives
 namespace Microsoft.Windows.Controls.Ribbon.Primitives
 #endif
 {
-    /// <summary>
-    ///     Data binding converter to handle the visibility of repeat buttons in scrolling ribbon.
-    /// </summary>
     public sealed class RibbonScrollButtonVisibilityConverter : IMultiValueConverter
     {
-        /// <summary>
-        /// Convert a value.  Called when moving a value from source to target.
-        /// </summary>
-        /// <param name="values">values as produced by source binding</param>
-        /// <param name="targetType">target type</param>
-        /// <param name="parameter">converter parameter</param>
-        /// <param name="culture">culture information</param>
-        /// <returns>
-        ///     Converted value.
-        ///
-        ///     System.Windows.DependencyProperty.UnsetValue may be returned to indicate that
-        ///     the converter produced no value and that the fallback (if available)
-        ///     or default value should be used instead.
-        ///
-        ///     Binding.DoNothing may be returned to indicate that the binding
-        ///     should not transfer the value or use the fallback or default value.
-        /// </returns>
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             //
@@ -100,14 +80,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return Visibility.Collapsed;
         }
 
-        /// <summary>
-        /// Not Supported
-        /// </summary>
-        /// <param name="value">value, as produced by target</param>
-        /// <param name="targetTypes">target types</param>
-        /// <param name="parameter">converter parameter</param>
-        /// <param name="culture">culture information</param>
-        /// <returns>Nothing</returns>
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
         {
             return new object[] { Binding.DoNothing };

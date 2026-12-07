@@ -11,13 +11,6 @@ using System;
 
 namespace Microsoft.Windows.Themes
 {
-    /// <summary>
-    /// The ButtonChrome element
-    /// This element is a theme-specific type that is used as an optimization
-    /// for a common complex rendering used in Royale
-    ///   
-    /// </summary>
-    /// <ExternalAPI/>
 
     // This is functionally equivalent to the following visual tree:
     //
@@ -138,10 +131,6 @@ namespace Microsoft.Windows.Themes
             IsEnabledProperty.OverrideMetadata(typeof(ButtonChrome), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
         }
 
-        /// <summary>
-        /// Instantiates a new instance of a ButtonChrome with no parent element.
-        /// </summary>
-        /// <ExternalAPI/>
         public ButtonChrome()
         {
         }
@@ -151,9 +140,6 @@ namespace Microsoft.Windows.Themes
         #region Dynamic Properties
 
 
-        /// <summary>
-        /// DependencyProperty for <see cref="Fill" /> property.
-        /// </summary>
         public static readonly DependencyProperty FillProperty = 
                 Shape.FillProperty.AddOwner(
                         typeof(ButtonChrome),
@@ -161,18 +147,12 @@ namespace Microsoft.Windows.Themes
                                 null,
                                 FrameworkPropertyMetadataOptions.AffectsRender));
 
-        /// <summary>
-        /// The Fill property defines the brush used to fill the border region.
-        /// </summary>
         public Brush Fill
         {
             get { return (Brush) GetValue(FillProperty); }
             set { SetValue(FillProperty, value); }
         }
 
-        /// <summary>
-        /// DependencyProperty for <see cref="BorderBrush" /> property.
-        /// </summary>
         public static readonly DependencyProperty BorderBrushProperty = 
                 Border.BorderBrushProperty.AddOwner(
                         typeof(ButtonChrome),
@@ -180,18 +160,12 @@ namespace Microsoft.Windows.Themes
                                 null,
                                 FrameworkPropertyMetadataOptions.AffectsRender));
 
-        /// <summary>
-        /// The BorderBrush property defines the brush used to fill the border region.
-        /// </summary>
         public Brush BorderBrush
         {
             get { return (Brush) GetValue(BorderBrushProperty); }
             set { SetValue(BorderBrushProperty, value); }
         }
 
-        /// <summary>
-        /// DependencyProperty for <see cref="RenderDefaulted" /> property.
-        /// </summary>
         public static readonly DependencyProperty RenderDefaultedProperty =
                  DependencyProperty.Register("RenderDefaulted",
                          typeof(bool),
@@ -200,9 +174,6 @@ namespace Microsoft.Windows.Themes
                                 false,
                                 FrameworkPropertyMetadataOptions.AffectsRender));
 
-        /// <summary>
-        /// When true the chrome renders with a defaulted look.
-        /// </summary>
         public bool RenderDefaulted
         {
             get { return (bool) GetValue(RenderDefaultedProperty); }
@@ -210,9 +181,6 @@ namespace Microsoft.Windows.Themes
         }
 
         
-        /// <summary>
-        /// DependencyProperty for <see cref="RenderMouseOver" /> property.
-        /// </summary>
         public static readonly DependencyProperty RenderMouseOverProperty =
                  DependencyProperty.Register("RenderMouseOver",
                          typeof(bool),
@@ -221,9 +189,6 @@ namespace Microsoft.Windows.Themes
                                 false,
                                 FrameworkPropertyMetadataOptions.AffectsRender));
 
-        /// <summary>
-        /// When true the chrome renders with a mouse over look.
-        /// </summary>
         public bool RenderMouseOver
         {
             get { return (bool) GetValue(RenderMouseOverProperty); }
@@ -231,9 +196,6 @@ namespace Microsoft.Windows.Themes
         }
 
         
-        /// <summary>
-        /// DependencyProperty for <see cref="RenderPressed" /> property.
-        /// </summary>
         public static readonly DependencyProperty RenderPressedProperty =
                  DependencyProperty.Register("RenderPressed",
                          typeof(bool),
@@ -242,9 +204,6 @@ namespace Microsoft.Windows.Themes
                                 false,
                                 FrameworkPropertyMetadataOptions.AffectsRender));
 
-        /// <summary>
-        /// When true the chrome renders with a pressed look.
-        /// </summary>
         public bool RenderPressed
         {
             get { return (bool) GetValue(RenderPressedProperty); }
@@ -258,14 +217,6 @@ namespace Microsoft.Windows.Themes
         private const double sideThickness = 4.0;
         private const double sideThickness2 = 2 * sideThickness;
 
-        /// <summary>
-        /// Updates DesiredSize of the ButtonChrome.  Called by parent UIElement.  This is the first pass of layout.
-        /// </summary>
-        /// <remarks>
-        /// ButtonChrome basically inflates the desired size of its one child by 4 on all four sides
-        /// </remarks>
-        /// <param name="availableSize">Available size is an "upper limit" that the return value should not exceed.</param>
-        /// <returns>The ButtonChrome's desired size.</returns>
         protected override Size MeasureOverride(Size availableSize)
         {
             Size desired;
@@ -306,14 +257,6 @@ namespace Microsoft.Windows.Themes
             return desired;
         }
 
-        /// <summary>
-        /// ButtonChrome computes the position of its single child inside child's Margin and calls Arrange
-        /// on the child.
-        /// </summary>
-        /// <remarks>
-        /// ButtonChrome basically inflates the desired size of its one child by 4 on all four sides
-        /// </remarks>
-        /// <param name="finalSize">Size the ContentPresenter will assume.</param>
         protected override Size ArrangeOverride(Size finalSize)
         {
             Rect childArrangeRect = new Rect
@@ -423,10 +366,6 @@ namespace Microsoft.Windows.Themes
             }
         }
 
-        /// <summary>
-        /// Render callback.  
-        /// Note: Assumes OuterHighlight.Thickness = 1pt and InnerHighlight.Thickness = 2pt
-        /// </summary>
         protected override void OnRender(DrawingContext drawingContext)
         {
             Rect bounds = new Rect(0, 0, ActualWidth, ActualHeight);

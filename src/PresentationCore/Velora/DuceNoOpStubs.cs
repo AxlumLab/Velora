@@ -256,6 +256,7 @@ namespace MS.Internal
         public static int Create(uint width, uint height, double dpiX, double dpiY, ref Guid pixelFormat,
             SafeMILHandle palette, out SafeMILHandle doubleBufferedBitmap)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("MILSwDoubleBufferedBitmap.Create");
             doubleBufferedBitmap = new SafeMILHandle();
             return HRESULT.S_OK;
         }
@@ -263,6 +264,7 @@ namespace MS.Internal
         public static int GetBackBuffer(SafeMILHandle doubleBufferedBitmap, out BitmapSourceSafeMILHandle backBuffer,
             out uint size)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("MILSwDoubleBufferedBitmap.GetBackBuffer");
             backBuffer = new BitmapSourceSafeMILHandle();
             size = 0;
             return HRESULT.S_OK;
@@ -270,11 +272,13 @@ namespace MS.Internal
 
         public static int AddDirtyRect(SafeMILHandle doubleBufferedBitmap, ref Int32Rect dirtyRect)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("MILSwDoubleBufferedBitmap.AddDirtyRect");
             return HRESULT.S_OK;
         }
 
         public static int ProtectBackBuffer(SafeMILHandle doubleBufferedBitmap)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("MILSwDoubleBufferedBitmap.ProtectBackBuffer");
             return HRESULT.S_OK;
         }
     }
@@ -1183,42 +1187,52 @@ namespace System.Windows.Media.Composition
 
             public void SendCommand(byte* pbCommand, int cbSize)
             {
+                MS.Win32.VeloraStubTrace.WarnOnce("Channel.SendCommand");
             }
 
             public void SendCommand(byte* pbCommand, int cbSize, bool sendInSeparateBatch)
             {
+                MS.Win32.VeloraStubTrace.WarnOnce("Channel.SendCommand");
             }
 
             public void SendCommandBitmapSource(ResourceHandle hBitmap, SafeMILHandle source)
             {
+                MS.Win32.VeloraStubTrace.WarnOnce("Channel.SendCommandBitmapSource");
             }
 
             public void SendCommandMedia(ResourceHandle hMedia, SafeMediaHandle player, bool notify)
             {
+                MS.Win32.VeloraStubTrace.WarnOnce("Channel.SendCommandMedia");
             }
 
             public void BeginCommand(byte* pbCommand, int cbSize, int cbExtra)
             {
+                MS.Win32.VeloraStubTrace.WarnOnce("Channel.BeginCommand");
             }
 
             public void AppendCommandData(byte* pbData, int cbSize)
             {
+                MS.Win32.VeloraStubTrace.WarnOnce("Channel.AppendCommandData");
             }
 
             public void EndCommand()
             {
+                MS.Win32.VeloraStubTrace.WarnOnce("Channel.EndCommand");
             }
 
             public void CloseBatch()
             {
+                MS.Win32.VeloraStubTrace.WarnOnce("Channel.CloseBatch");
             }
 
             public void Commit()
             {
+                MS.Win32.VeloraStubTrace.WarnOnce("Channel.Commit");
             }
 
             public void SyncFlush()
             {
+                MS.Win32.VeloraStubTrace.WarnOnce("Channel.SyncFlush");
             }
 
             public void Close()
@@ -1227,10 +1241,12 @@ namespace System.Windows.Media.Composition
 
             public void Present()
             {
+                MS.Win32.VeloraStubTrace.WarnOnce("Channel.Present");
             }
 
             public void MarshalOutOfBandCommand(byte* pbCommand, int cbSize)
             {
+                MS.Win32.VeloraStubTrace.WarnOnce("Channel.MarshalOutOfBandCommand");
             }
 
             public bool PeekNextMessage(out MilMessage.Message message)
@@ -1241,6 +1257,7 @@ namespace System.Windows.Media.Composition
 
             public void WaitForNextMessage()
             {
+                MS.Win32.VeloraStubTrace.WarnOnce("Channel.WaitForNextMessage");
             }
 
             public void SetNotificationWindow(IntPtr hwnd, WindowMessage message)

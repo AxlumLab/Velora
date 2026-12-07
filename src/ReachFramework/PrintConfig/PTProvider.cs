@@ -74,48 +74,18 @@ namespace MS.Internal.Printing.Configuration
 
     #region Internal Types
 
-    /// <summary>
-    /// List of error codes that could be returned by unmanaged component.
-    /// </summary>
-    /// <remarks>values must match the definition in GDIPrintTicket.h</remarks>
     internal enum NativeErrorCode : uint
     {
-        /// <summary>
-        /// no conflicts resolving needed during PrintTicket validation
-        /// </summary>
         S_PT_NO_CONFLICT = 0x00040001,
 
-        /// <summary>
-        /// some conflicts were resolved during PrintTicket validation
-        /// </summary>
         S_PT_CONFLICT_RESOLVED = 0x00040002,
 
-        /// <summary>
-        /// validation failed because of a Schema violation
-        /// </summary>
         E_XML_INVALID = 0xC00CE225,
 
-        /// <summary>
-        /// client input PrintTicket is not well-formed
-        /// </summary>
-        /// <remarks>Well-formed PrintTicket means its XML structure complies
-        /// with what Print Schema framework defines. Well-formed PrintTicket
-        /// is not necessary valid since it can still contain conflict settings.
-        /// </remarks>
         E_PRINTTICKET_FORMAT = 0x80040003,
 
-        /// <summary>
-        /// client input delta PrintTicket is not well-formed
-        /// </summary>
-        /// <remarks>Well-formed PrintTicket means its XML structure complies
-        /// with what Print Schema framework defines. Well-formed PrintTicket
-        /// is not necessary valid since it can still contain conflict settings.
-        /// </remarks>
         E_DELTA_PRINTTICKET_FORMAT = 0x80040005,
 
-        /// <summary>
-        /// Not implemented error
-        /// </summary>
         E_NOTIMPL = 0x80004001
     }
 
@@ -127,25 +97,10 @@ namespace MS.Internal.Printing.Configuration
     // release unmanaged memory. This needs to be changed to use Whidbey's new CriticalFinalizer
     // support when its M3 drop is available
 
-    /// <summary>
-    /// Managed PrintTicket provider class that inter-ops with unmanaged DDI driver
-    /// </summary>
     internal class PTProvider : PTProviderBase
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new PrintTicket provider instance for the given device.
-        /// </summary>
-        /// <param name="deviceName">name of printer device the provider should be bound to</param>
-        /// <param name="maxVersion">max schema version supported by client</param>
-        /// <param name="clientVersion">schema version requested by client</param>
-        /// <exception cref="PrintQueueException">
-        /// The PTProvider instance failed to bind to the specified printer.
-        /// </exception>
-        /// <exception cref="PrintingNotSupportedException">
-        /// Printing components are not installed on the client
-        /// </exception>
         public PTProvider(string deviceName, int maxVersion, int clientVersion)
         {
             Toolbox.EmitEvent(EventTrace.Event.WClientDRXPTProviderStart);
@@ -189,23 +144,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Gets the PrintCapabilities relative to the given PrintTicket.
-        /// </summary>
-        /// <param name="printTicket">The stream that contains XML PrintTicket based on which PrintCapabilities should be built.</param>
-        /// <returns>Stream that contains XML PrintCapabilities.</returns>
-        /// <exception cref="ObjectDisposedException">
-        /// The PTProvider instance has already been disposed.
-        /// </exception>
-        /// <exception cref="ArgumentException">
-        /// The input PrintTicket specified by <paramref name="printTicket"/> is not well-formed.
-        /// </exception>
-        /// <exception cref="PrintQueueException">
-        /// The PTProvider instance failed to retrieve the PrintCapabilities.
-        /// </exception>
-        /// <exception cref="PrintingNotSupportedException">
-        /// Printing components are not installed on the client
-        /// </exception>
         public override MemoryStream GetPrintCapabilities(MemoryStream printTicket)
         {
             VerifyAccess();
@@ -254,27 +192,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Merges delta PrintTicket with base PrintTicket and then validates the merged PrintTicket.
-        /// </summary>
-        /// <param name="basePrintTicket">The MemoryStream that contains base XML PrintTicket.</param>
-        /// <param name="deltaPrintTicket">The MemoryStream that contains delta XML PrintTicket.</param>
-        /// <param name="scope">scope that delta PrintTicket and result PrintTicket will be limited to</param>
-        /// <param name="conflictStatus">The returned conflict resolving status.</param>
-        /// <returns>MemoryStream that contains validated and merged PrintTicket XML.</returns>
-        /// <exception cref="ObjectDisposedException">
-        /// The PTProvider instance has already been disposed.
-        /// </exception>
-        /// <exception cref="ArgumentException">
-        /// The base PrintTicket specified by <paramref name="basePrintTicket"/> is not well-formed,
-        /// or delta PrintTicket specified by <paramref name="deltaPrintTicket"/> is not well-formed.
-        /// </exception>
-        /// <exception cref="PrintQueueException">
-        /// The PTProvider instance failed to merge and validate the input PrintTicket(s).
-        /// </exception>
-        /// <exception cref="PrintingNotSupportedException">
-        /// Printing components are not installed on the client
-        /// </exception>
         public override MemoryStream MergeAndValidatePrintTicket(MemoryStream basePrintTicket,
                                                         MemoryStream deltaPrintTicket,
                                                         PrintTicketScope scope,
@@ -364,24 +281,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Converts the given Win32 DEVMODE into PrintTicket.
-        /// </summary>
-        /// <param name="devMode">Byte buffer containing the Win32 DEVMODE.</param>
-        /// <param name="scope">scope that the result PrintTicket will be limited to</param>
-        /// <returns>MemoryStream that contains the converted XML PrintTicket.</returns>
-        /// <exception cref="ObjectDisposedException">
-        /// The PTProvider instance has already been disposed.
-        /// </exception>
-        /// <exception cref="ArgumentException">
-        /// The DEVMODE specified by <paramref name="devMode"/> is not well-formed.
-        /// </exception>
-        /// <exception cref="PrintQueueException">
-        /// The PTProvider instance failed to convert the DEVMODE to a PrintTicket.
-        /// </exception>
-        /// <exception cref="PrintingNotSupportedException">
-        /// Printing components are not installed on the client
-        /// </exception>
         public override MemoryStream ConvertDevModeToPrintTicket(byte[] devMode,
                                                         PrintTicketScope scope)
         {
@@ -427,25 +326,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Converts the given PrintTicket into Win32 DEVMODE.
-        /// </summary>
-        /// <param name="printTicket">MemoryStream containing the XML PrintTicket.</param>
-        /// <param name="baseType">Type of default DEVMODE to use as base of conversion.</param>
-        /// <param name="scope">scope that the input PrintTicket will be limited to</param>
-        /// <returns>Byte buffer that contains the converted Win32 DEVMODE.</returns>
-        /// <exception cref="ObjectDisposedException">
-        /// The PTProvider instance has already been disposed.
-        /// </exception>
-        /// <exception cref="ArgumentException">
-        /// The PrintTicket specified by <paramref name="printTicket"/> is not well-formed.
-        /// </exception>
-        /// <exception cref="PrintQueueException">
-        /// The PTProvider instance failed to convert the PrintTicket to a DEVMODE.
-        /// </exception>
-        /// <exception cref="PrintingNotSupportedException">
-        /// Printing components are not installed on the client
-        /// </exception>
         public override byte[] ConvertPrintTicketToDevMode(MemoryStream printTicket,
                                                   BaseDevModeType baseType,
                                                   PrintTicketScope scope)
@@ -522,9 +402,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Public Methods
 
         #region Dispose Pattern
-        /// <summary>
-        /// Implement Dispose pattern to release print ticket handle which can't be released by GC in WOW64 due to restriction from prntvpt!PTCloseProvider
-        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (_disposed)
@@ -559,16 +436,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Copies the managed source stream data to a native buffer and exposes the native buffer as an unmanaged IStream
-        /// </summary>
-        /// <remarks>
-        /// This method reads the stream from its current cursor to the end.
-        /// Caller is responsible for freeing the native buffer created (by using Marshal.ReleaseComObject on the IStream).
-        /// The input memory stream is expected to have a publicly visible byte buffer
-        /// </remarks>
-        /// <param name="stream">the source MemoryStream</param>
-        /// <returns>IStream copy of the input stream</returns>
         private static IStream IStreamFromMemoryStream(MemoryStream stream)
         {
             if (stream == null)
@@ -602,15 +469,6 @@ namespace MS.Internal.Printing.Configuration
             return result;
         }
 
-        /// <summary>
-        /// Copies the native buffer data to the returned managed memory stream
-        /// </summary>
-        /// <remarks>
-        /// Throws anything that Stream.Write can throw. Does not free the native buffer.
-        /// The output stream is reset to the beginning of the stream at return time.
-        /// </remarks>
-        /// <param name="umBuffer">buffer that contains native data</param>
-        /// <param name="bufferSize">size of umBuffer buffer</param>
         private static MemoryStream MemoryStreamFromIStream(IStream stream)
         {
 
@@ -633,15 +491,6 @@ namespace MS.Internal.Printing.Configuration
             return new MemoryStream(result);
         }
 
-        /// <summary>
-        /// Copies byte array to native IStream
-        /// </summary>
-        /// <remarks>
-        /// Writes byteCount bytes starting from from index 0 of a byte array to an IStream starting its current cursor position.
-        /// </remarks>
-        /// <param name="src">the source array</param>
-        /// <param name="dst">the destination IStream</param>
-        /// <param name="byteCount">the number of bytes to copy</param>
         private static void CopyArrayToIStream(byte [] src, IStream dst, uint byteCount)
         {
             Invariant.Assert(src.Length >= byteCount);
@@ -690,16 +539,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Copies native IStream to byte array
-        /// </summary>
-        /// <remarks>
-        /// Reads at most byteCount bytes from an IStream from its current cursor position and copies it into the destination array starting at index 0
-        /// The input array is expected to have at least byteCount bytes
-        /// </remarks>
-        /// <param name="src">the source IStream</param>
-        /// <param name="dst">the destination MemoryStream</param>
-        /// <param name="byteCount">the number of bytes to copy</param>
         private static void CopyIStreamToArray(IStream src, byte [] dst, uint byteCount)
         {
             Invariant.Assert(dst.Length >= byteCount);
@@ -745,9 +584,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Ensures an IStream has enough capacity to write byteCount more bytes
-        /// </summary>
         private static void EnsureRemainingIStreamLength(IStream stream, uint byteCount)
         {
             ulong iStreamPosition = 0;
@@ -774,13 +610,6 @@ namespace MS.Internal.Printing.Configuration
         }
 
 
-        /// <summary>
-        /// Creates a COM stream over HGlobal allocated memory
-        /// </summary>
-        /// <param name="hGlobal">HGlobal to create stream over, IntPtr.Zero to auto allocate memory</param>
-        /// <param name="fDeleteOnRelease">Delete the allocated memory when the stream is released</param>
-        /// <param name="ppstm">Created Stream</param>
-        /// <returns>HRESULT</returns>
         private static IStream CreateStreamOnHGlobal()
         {
             IStream result;
@@ -822,37 +651,16 @@ namespace MS.Internal.Printing.Configuration
 
         #region Private Fields
 
-        /// <summary>
-        /// name of printer device this provider instance is bound to
-        /// </summary>
         private string _deviceName;
 
-        /// <summary>
-        /// handle of unmanaged provider this provider instance is bound to
-        /// </summary>
         private SafePTProviderHandle _providerHandle;
 
-        /// <summary>
-        /// major schema version this provider instance is using
-        /// </summary>
         private int _schemaVersion;
 
-        /// <summary>
-        /// Thread the PTProvider was created in
-        /// </summary>
         private Thread _thread;
 
-        /// <summary>
-        /// size of block buffer to use when transferring between managed bytes and unmanaged bytes
-        /// </summary>
-        /// <remarks>
-        /// Modifying this could slightly improve performance.
-        /// </remarks>
         private const int BLOCK_TRANSFER_SIZE = 0x1000;
 
-        /// <summary>
-        /// boolean of whether or not this instance is disposed
-        /// </summary>
         private bool _disposed;
 
         #endregion Private Fields

@@ -7,16 +7,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Represents objects that have a single, unambiguous, action associated with them.
-    ///
-    /// Examples of UI that implments this includes:
-    /// Push buttons
-    /// Hyperlinks
-    /// Menu items
-    /// Radio buttons
-    /// Check boxes
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class InvokePattern: BasePattern
 #else
@@ -48,10 +38,8 @@ namespace System.Windows.Automation
 
         #region Public Constants and Readonly Fields
 
-        /// <summary>Invokable pattern</summary>
         public static readonly AutomationPattern Pattern = InvokePatternIdentifiers.Pattern;
 
-        /// <summary>Event ID: Invoked - event used to watch for Invokable pattern Invoked events</summary>
         public static readonly AutomationEvent InvokedEvent = InvokePatternIdentifiers.InvokedEvent;
 
         #endregion Public Constants and Readonly Fields
@@ -65,12 +53,6 @@ namespace System.Windows.Automation
 
         #region Public Methods
 
-        /// <summary>
-        /// Request that the control initiate its action.
-        /// Should return immediately without blocking.
-        /// There is no way to determine what happened, when it happend, or whether
-        /// anything happened at all.
-        /// </summary>
         public void Invoke()
         {
             UiaCoreApi.InvokePattern_Invoke(_hPattern);

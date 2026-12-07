@@ -11,14 +11,6 @@ using System.Windows.TrustUI;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// Interacts with user on file based information for XpsViewer.
-    /// </summary>
-    /// <remarks>
-    /// Responsibility:
-    /// Should be the only class that interacts with the user with or for file
-    /// location information.
-    /// </remarks>
     internal static class FilePresentation
 {
     #region Internal Methods
@@ -26,11 +18,6 @@ namespace MS.Internal.Documents.Application
     // Internal Methods
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Prompts the user for the save location for the current XpsDocument.
-    /// </summary>
-    /// <param name="fileToken">The token for the current document</param>
-    /// <returns></returns>
     internal static bool ShowSaveFileDialog(ref CriticalFileToken fileToken)
     {
         string extension = SR.FileManagementSaveExt;
@@ -101,10 +88,6 @@ namespace MS.Internal.Documents.Application
         return result;
     }
 
-    /// <summary>
-    /// Notifies the user that the selected destination file is read-only, so
-    /// we cannot save to that location.
-    /// </summary>
     internal static void ShowDestinationIsReadOnly()
     {
         System.Windows.MessageBox.Show(
@@ -115,10 +98,6 @@ namespace MS.Internal.Documents.Application
             );
     }
 
-    /// <summary>
-    /// Notifies the user of the failure to create temporary files, which
-    /// prevents editing.
-    /// </summary>
     internal static void ShowNoTemporaryFileAccess()
     {
         System.Windows.MessageBox.Show(
@@ -129,9 +108,6 @@ namespace MS.Internal.Documents.Application
             );
     }
 
-    /// <summary>
-    /// Notifies the user of the failure to open from a location.
-    /// </summary>
     internal static void ShowNoAccessToSource()
     {
         System.Windows.MessageBox.Show(
@@ -142,9 +118,6 @@ namespace MS.Internal.Documents.Application
             );
     }
 
-    /// <summary>
-    /// Notifies the user of the failure to save to a location.
-    /// </summary>
     internal static void ShowNoAccessToDestination()
     {
         System.Windows.MessageBox.Show(

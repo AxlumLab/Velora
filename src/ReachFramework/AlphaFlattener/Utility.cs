@@ -57,32 +57,17 @@ namespace Microsoft.Internal.AlphaFlattener
         // high error when dealing with PathGeometry.
         private const double Epsilon = 0.00002;
 
-        /// <summary>
-        /// Minimum geometry width and height in world space for it to be considered visible.
-        /// </summary>
-        /// <remarks>
-        /// Currently defined as 1x1 rectangle at 960 DPI.
-        /// </remarks>
         private const double GeometryMinimumDimension = 1 * (96.0 / 960.0);
 
-        /// <summary>
-        /// Numerical limits from the XPS specification.
-        /// </summary>
         private const double XpsMaxDouble = 1e38;
         private const double XpsMinDouble = -1e38;
 
-        /// <summary>
-        /// Drawing cost of having transparency.
-        /// </summary>
         public const double TransparencyCostFactor = 2.5;
 
         #endregion
 
         #region Math and Transform
 
-        /// <summary>
-        /// Apply transformation to Rect
-        /// </summary>
         public static Rect TransformRect(Rect r, Matrix t)
         {
             if (t.IsIdentity)
@@ -94,19 +79,11 @@ namespace Microsoft.Internal.AlphaFlattener
             return r;
         }
 
-        /// <summary>
-        /// IsOne - Returns whether or not the double is "close" to 1.
-        /// </summary>
-        /// <param name="value"> The double to compare to 1. </param>
         public static bool IsOne(double value)
         {
             return Math.Abs(value - 1.0) < Epsilon;
         }
 
-        /// <summary>
-        /// IsZero - Returns whether or not the double is "close" to 0.
-        /// </summary>
-        /// <param name="value"> The double to compare to 0. </param>
         public static bool IsZero(double value)
         {
             return Math.Abs(value) < Epsilon;
@@ -250,13 +227,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Merge transform with relative transform
-        /// </summary>
-        /// <param name="trans"></param>
-        /// <param name="relative"></param>
-        /// <param name="bounds"></param>
-        /// <returns></returns>
         public static Matrix MergeTransform(Transform trans, Transform relative, Rect bounds)
         {
             Matrix mat = Matrix.Identity;
@@ -313,12 +283,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return new MatrixTransform(mat);
         }
 
-        /// <summary>
-        /// Creates transformation mapping from first rectangle to the second rectangle.
-        /// </summary>
-        /// <param name="r1"></param>
-        /// <param name="r2"></param>
-        /// <returns></returns>
         public static Matrix CreateMappingTransform(Rect r1, Rect r2)
         {
             Matrix transform = Matrix.CreateTranslation(-r1.X, -r1.Y);
@@ -329,13 +293,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return transform;
         }
 
-        /// <summary>
-        /// Creates transformation mapping from first rectangle to rectangle at origin with specified dimensions.
-        /// </summary>
-        /// <param name="r1"></param>
-        /// <param name="width"></param>
-        /// <param name="height"></param>
-        /// <returns></returns>
         public static Matrix CreateMappingTransform(Rect r1, double width, double height)
         {
             Matrix transform = Matrix.CreateTranslation(-r1.X, -r1.Y);
@@ -349,9 +306,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Geometry
 
-        /// <summary>
-        /// Apply transformation to Geometry
-        /// </summary>
         public static Geometry TransformGeometry(Geometry g, Matrix t)
         {
             if (g == null)
@@ -371,9 +325,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return newg;
         }
 
-        /// <summary>
-        /// Apply transformation to Geometry
-        /// </summary>
         public static Geometry TransformGeometry(Geometry g, Transform t)
         {
             if (g == null)
@@ -405,15 +356,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return TransformGeometry(g, mat);
         }
 
-        /// <summary>
-        /// Checks if a Geometry can be considered empty after transformation.
-        /// </summary>
-        /// <param name="shape"></param>
-        /// <param name="mat">Transformation hint to world space, may be identity</param>
-        /// <remarks>
-        /// mat is used to transform geometry bounds to world space to test for
-        /// non-visible geometry.
-        /// </remarks>
         public static bool IsEmpty(Geometry shape, Matrix mat)
         {
             if (shape == null)
@@ -579,11 +521,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return false;
         }
 
-        /// <summary>
-        /// Non-exhaustive check if geometry is a single line segment.
-        /// </summary>
-        /// <param name="geometry"></param>
-        /// <returns></returns>
         public static bool IsLineSegment(Geometry geometry)
         {
             StreamGeometry streamGeometry = geometry as StreamGeometry;
@@ -679,13 +616,6 @@ namespace Microsoft.Internal.AlphaFlattener
         }
 
 
-        /// <summary>
-        /// Check if the first Geometry completely covers the second one.
-        /// It's only used for optimization, so it's okay to return false anytime.
-        /// </summary>
-        /// <param name="one"></param>
-        /// <param name="two"></param>
-        /// <returns>True if Intersect(one, two) = two</returns>
         public static bool FullyCovers(Geometry one, Geometry two)
         {
             Rect bounds1 = one.Bounds;
@@ -738,19 +668,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return (detail == IntersectionDetail.FullyContains);
         }
 
-        /// <summary>
-        /// Find intersection of two Geometries
-        /// </summary>
-        /// <param name="one"></param>
-        /// <param name="two"></param>
-        /// <param name="mat">Transformation of resulting intersection geometry to world space for optimization purposes;
-        /// may be null.</param>
-        /// <param name="empty"></param>
-        /// <returns></returns>
-        /// <remarks>
-        /// mat is used to estimate world-space size of the intersection, and return empty if
-        /// intersection result is too small to be visible.
-        /// </remarks>
         public static Geometry Intersect(Geometry one, Geometry two, Matrix mat, out bool empty)
         {
             empty = false;
@@ -789,18 +706,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return one;
         }
 
-        /// <summary>
-        /// Excludes second geometry from the first.
-        /// </summary>
-        /// <param name="one"></param>
-        /// <param name="two"></param>
-        /// <param name="mat">Transformation of resulting intersection geometry to world space for optimization purposes;
-        /// may be null.</param>
-        /// <returns></returns>
-        /// <remarks>
-        /// mat is used to estimate world-space size of the intersection, and return empty if
-        /// intersection result is too small to be visible.
-        /// </remarks>
         public static Geometry Exclude(Geometry one, Geometry two, Matrix mat)
         {
             if ((one == null) || (two == null))
@@ -811,12 +716,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return Combine(one, two, GeometryCombineMode.Exclude, mat);
         }
 
-        /// <summary>
-        /// Check if a clip Geometry is disjoint with a bounding box
-        /// </summary>
-        /// <param name="clip"></param>
-        /// <param name="rect"></param>
-        /// <returns></returns>
         public static bool Disjoint(Geometry clip, Rect rect)
         {
             // Null clip means no clipping
@@ -833,11 +732,6 @@ namespace Microsoft.Internal.AlphaFlattener
                    (cBounds.Bottom < rect.Top);
         }
 
-        /// <summary>
-        /// Gets upper bound to number of points in geometry data.
-        /// </summary>
-        /// <param name="geometry"></param>
-        /// <returns></returns>
         public static int GetGeometryPointCount(Geometry geometry)
         {
             int estimatedPoints;
@@ -1042,11 +936,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Color
 
-        /// <summary>
-        /// Get opacity to be in [0..1], default = 1
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <returns></returns>
         public static double GetOpacity(Brush brush)
         {
             if (brush == null)
@@ -1071,28 +960,17 @@ namespace Microsoft.Internal.AlphaFlattener
         }
 
 
-        /// <summary>
-        /// Check if opacity is high enough to be considered totally opaque
-        /// </summary>
         public static bool IsOpaque(double opacity)
         {
             return Utility.NormalizeOpacity(opacity) > OpaqueEnough;
         }
 
 
-        /// <summary>
-        /// Check if opacity is low enough to be considered totally transparent
-        /// </summary>
         public static bool IsTransparent(double opacity)
         {
             return Utility.NormalizeOpacity(opacity) < AlmostTransparent;
         }
 
-        /// <summary>
-        /// Check if a brush is opacity
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <returns>True if brush is known to be opaque. It's okay to return false</returns>
         public static bool IsBrushOpaque(Brush brush)
         {
             if (IsOpaque(brush.Opacity))
@@ -1110,33 +988,16 @@ namespace Microsoft.Internal.AlphaFlattener
             return false;
         }
 
-        /// <summary>
-        /// Converts a floating-point opacity value to a byte value.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
         public static byte OpacityToByte(double value)
         {
             return (byte)(NormalizeOpacity(value) * 255);
         }
 
-        /// <summary>
-        /// Converts a floating-point color channel value to a byte value.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
         public static byte ColorToByte(float value)
         {
             return (byte)(NormalizeColorChannel(value) * 255);
         }
 
-        /// <summary>
-        /// Calculate the blended color of two colors, the color which can achieve
-        /// the same result as drawing two colors seperately
-        /// </summary>
-        /// <param name="x"></param>
-        /// <param name="y"></param>
-        /// <returns></returns>
         public static Color BlendColor(Color x, Color y)
         {
             if (Configuration.ForceAlphaOpaque)
@@ -1166,12 +1027,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Multiply a color's alpha channel by an opacity value
-        /// </summary>
-        /// <param name="color"></param>
-        /// <param name="opacity"></param>
-        /// <returns></returns>
         public static Color Scale(Color color, double opacity)
         {
             if (IsOpaque(opacity))
@@ -1211,14 +1066,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Blend an array of PBGRA pixels with a given Color rendering under it
-        /// </summary>
-        /// <param name="pixels"></param>
-        /// <param name="count"></param>
-        /// <param name="colorX"></param>
-        /// <param name="opacity"></param>
-        /// <param name="opacityOnly">Only use the alpha channel in the image</param>
         public static void BlendOverColor(byte[] pixels, int count, Color colorX, double opacity, bool opacityOnly)
         {
 /*          if (Configuration.ForceAlphaOpaque)
@@ -1269,14 +1116,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Blend an array of PBGRA pixels with a given Color rendering over it
-        /// </summary>
-        /// <param name="pixels"></param>
-        /// <param name="count"></param>
-        /// <param name="colorY"></param>
-        /// <param name="opacity"></param>
-        /// <param name="opacityOnly">Only use the alpha channel in the image</param>
         public static void BlendUnderColor(byte[] pixels, int count, Color colorY, double opacity, bool opacityOnly)
         {
             Byte b  = colorY.A;
@@ -1320,15 +1159,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Blend two PBGRA buffer into one PBGRA buffer
-        /// </summary>
-        /// <param name="pixelsA"></param>
-        /// <param name="opacityOnlyA"></param>
-        /// <param name="pixelsB"></param>
-        /// <param name="opacityOnlyB"></param>
-        /// <param name="count"></param>
-        /// <param name="pixelsC">Output pixel array</param>
         public static void BlendPixels(byte[] pixelsA, bool opacityOnlyA, byte[] pixelsB, bool opacityOnlyB, int count, byte[] pixelsC)
         {
             int p = 0;
@@ -1367,17 +1197,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Clips pixels to specified rectangle.
-        /// </summary>
-        /// <param name="pixels"></param>
-        /// <param name="width"></param>
-        /// <param name="height"></param>
-        /// <param name="x0">Left position of clip rectangle.</param>
-        /// <param name="y0"></param>
-        /// <param name="clipWidth"></param>
-        /// <param name="clipHeight"></param>
-        /// <returns>Returns array of clipped pixels.</returns>
         public static byte[] ClipPixels(byte[] pixels, int width, int height, int x0, int y0, int clipWidth, int clipHeight)
         {
             Debug.Assert(
@@ -1414,12 +1233,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Check if an image is of Pbgra format and has pixel with bgr > a.
-        /// Such images have to be encoded with pre-multiplied alpha channel to be accurate.
-        /// </summary>
-        /// <param name="bitmapSource"></param>
-        /// <returns></returns>
         internal static bool NeedPremultiplyAlpha(BitmapSource bitmapSource)
         {
             if ((bitmapSource != null) && (bitmapSource.Format ==  PixelFormats.Pbgra32))
@@ -1457,13 +1270,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return false;
         }
 
-        /// <summary>
-        /// Extract constant alpha out from opacity mask
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <param name="opacity"></param>
-        /// <param name="maskBounds"></param>
-        /// <returns></returns>
         public static bool ExtractOpacityMaskOpacity(Brush brush, out double opacity, Rect maskBounds)
         {
             ImageBrush ib = brush as ImageBrush;
@@ -1510,11 +1316,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Brush
 
-        /// <summary>
-        /// Create a DrawingBrush which is Opt-out of inheritance
-        /// </summary>
-        /// <param name="drawing"></param>
-        /// <returns></returns>
         public static DrawingBrush CreateNonInheritingDrawingBrush(Drawing drawing)
         {
             DrawingBrush db = new DrawingBrush
@@ -1528,14 +1329,6 @@ namespace Microsoft.Internal.AlphaFlattener
         }
 
 
-        /// <summary>
-        /// Retrieves the bounding box of TileBrush content.
-        /// </summary>
-        /// <param name="brush">All Avalon brushes accepted, including VisualBrush</param>
-        /// <remarks>
-        /// DrawingBrush content bounding box may have TopLeft that isn't (0, 0).
-        /// </remarks>
-        /// <returns>Returns Rect.Empty if no content, or content isn't visible.</returns>
         public static Rect GetTileContentBounds(TileBrush brush)
         {
             Rect bounds = Rect.Empty;
@@ -1599,11 +1392,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return bounds;
         }
 
-        /// <summary>
-        /// Gets TileBrush absolute Viewbox.
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <returns>Returns Empty if brush doesn't have absolute viewbox and content is not visible</returns>
         public static Rect GetTileAbsoluteViewbox(TileBrush brush)
         {
             Rect viewbox = brush.Viewbox;
@@ -1626,12 +1414,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return viewbox;
         }
 
-        /// <summary>
-        /// Gets TileBrush absolute Viewport relative to fill bounds.
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <param name="bounds"></param>
-        /// <returns>Returns Empty if brush doesn't have absolute viewport and bounds are not visible</returns>
         public static Rect GetTileAbsoluteViewport(TileBrush brush, Rect bounds)
         {
             Rect viewport = brush.Viewport;
@@ -1652,17 +1434,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return viewport;
         }
 
-        /// <summary>
-        /// Creates transformation from TileBrush viewbox to viewport, with stretching and alignment
-        /// taken into consideration.
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <param name="viewbox">Absolute TileBrush viewbox; must be visible</param>
-        /// <param name="viewport">Absolute TileBrush viewport; must be visible</param>
-        /// <returns></returns>
-        /// <remarks>
-        /// This can be used to get world-space bounds of TileBrush content.
-        /// </remarks>
         public static Matrix CreateViewboxToViewportTransform(TileBrush brush, Rect viewbox, Rect viewport)
         {
             Debug.Assert(IsValidViewbox(viewbox, brush.Stretch != Stretch.None) &&
@@ -1720,12 +1491,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return transform;
         }
 
-        /// <summary>
-        /// Creates transformation from TileBrush viewbox to viewport, with stretching and alignment
-        /// taken into consideration.
-        /// </summary>
-        /// <param name="brush">Brush with absolute viewbox, viewport.</param>
-        /// <returns></returns>
         public static Matrix CreateViewboxToViewportTransform(TileBrush brush)
         {
             Debug.Assert(brush.ViewboxUnits == BrushMappingMode.Absolute);
@@ -1738,13 +1503,6 @@ namespace Microsoft.Internal.AlphaFlattener
                 );
         }
 
-        /// <summary>
-        /// Creates transformation from TileBrush viewbox to viewport, with stretching and alignment
-        /// taken into consideration.
-        /// </summary>
-        /// <param name="brush">Brush with relative or absolute viewbox, viewport.</param>
-        /// <param name="bounds">Brush fill bounds used to calculate absolute viewport if needed.</param>
-        /// <returns></returns>
         public static Matrix CreateViewboxToViewportTransform(TileBrush brush, Rect bounds)
         {
             return CreateViewboxToViewportTransform(
@@ -1767,11 +1525,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Visual
 
-        /// <summary>
-        /// Gets Visual transformation with offset included.
-        /// </summary>
-        /// <param name="visual"></param>
-        /// <returns></returns>
         public static Transform GetVisualTransform(Visual visual)
         {
             Transform transform = VisualTreeHelper.GetTransform(visual);
@@ -1802,21 +1555,8 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Private Members
 
-        /// <summary>
-        /// Visual rasterization pixel limit.
-        /// Rasterization is split into bands if it exceeds this limit.
-        /// </summary>
         private const int VisualRasterizeBandPixelLimit = 1600 * 1200;
 
-        /// <summary>
-        /// Gets pixel dimensions of a bitmap given device-independent dimensions and DPI.
-        /// </summary>
-        /// <param name="width"></param>
-        /// <param name="height"></param>
-        /// <param name="dpiX"></param>
-        /// <param name="dpiY"></param>
-        /// <param name="pixelWidth"></param>
-        /// <param name="pixelHeight"></param>
         private static void GetBitmapPixelDimensions(
             double width,
             double height,
@@ -1829,16 +1569,6 @@ namespace Microsoft.Internal.AlphaFlattener
             pixelHeight = (int)(height * dpiY / 96.0);
         }
 
-        /// <summary>
-        /// Gets rasterization bitmap information given a Visual's bounds.
-        /// </summary>
-        /// <param name="visualBounds"></param>
-        /// <param name="visualToWorldTransformHint">Used to calculate world-space bounds to determine rasterization size</param>
-        /// <param name="bitmapWidth"></param>
-        /// <param name="bitmapHeight"></param>
-        /// <param name="bitmapDpiX"></param>
-        /// <param name="bitmapDpiY"></param>
-        /// <returns>Returns false if bounds are invalid or too small for rasterization.</returns>
         private static bool GetVisualRasterizationBitmapInfo(
             Rect visualBounds,
             Matrix visualToWorldTransformHint,
@@ -1876,18 +1606,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return (pixelWidth > 0 && pixelHeight > 0);
         }
 
-        /// <summary>
-        /// Rasterizes the specified bounds of a Visual to a bitmap.
-        /// </summary>
-        /// <param name="visual"></param>
-        /// <param name="visualBounds">Bounds to rectangle to rasterize.</param>
-        /// <param name="renderForBitmapEffect"></param>
-        /// <param name="bitmapWidth"></param>
-        /// <param name="bitmapHeight"></param>
-        /// <param name="bitmapDpiX"></param>
-        /// <param name="bitmapDpiY"></param>
-        /// <param name="bitmapToVisualTransform"></param>
-        /// <returns></returns>
         private static BitmapSource RasterizeVisual(
             Visual visual,
             Rect visualBounds,
@@ -1942,9 +1660,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Public Members
 
-        /// <summary>
-        /// Information on rendering a band of a Visual.
-        /// </summary>
         public struct RenderedVisualBand
         {
             public RenderedVisualBand(BitmapSource bitmap, Matrix bitmapToVisualTransform)
@@ -1953,25 +1668,11 @@ namespace Microsoft.Internal.AlphaFlattener
                 BitmapToVisualTransform = bitmapToVisualTransform;
             }
 
-            /// <summary>
-            /// Rasterized visual.
-            /// </summary>
             public BitmapSource Bitmap;
 
-            /// <summary>
-            /// Transformation from bitmap to Visual/Drawing space.
-            /// </summary>
             public Matrix BitmapToVisualTransform;
         }
 
-        /// <summary>
-        /// Rasterizes a Visual in its entirety to a bitmap.
-        /// </summary>
-        /// <param name="visual"></param>
-        /// <param name="visualBounds"></param>
-        /// <param name="visualToWorldTransformHint">Used to calculate world-space bounds to determine rasterization size</param>
-        /// <param name="bitmapToVisualTransform"></param>
-        /// <returns></returns>
         public static BitmapSource RasterizeVisual(
             Visual visual,
             Rect visualBounds,
@@ -2005,14 +1706,6 @@ namespace Microsoft.Internal.AlphaFlattener
                 );
         }
 
-        /// <summary>
-        /// Rasterizes a Drawing in its entirety to a bitmap.
-        /// </summary>
-        /// <param name="drawing"></param>
-        /// <param name="drawingBounds"></param>
-        /// <param name="drawingToWorldTransformHint">Used to calculate world-space bounds to determine rasterization size</param>
-        /// <param name="bitmapToDrawingTransform"></param>
-        /// <returns></returns>
         public static BitmapSource RasterizeDrawing(
             Drawing drawing,
             Rect drawingBounds,
@@ -2052,18 +1745,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Input Checking
 
-        /// <summary>
-        /// Returns true if Rect when rendered would be visible.
-        /// </summary>
-        /// <param name="rect"></param>
-        /// <returns></returns>
-        /// <remarks>
-        /// A rectangle is visible if it does not contain NaN, is finite, and has positive area.
-        ///
-        /// Warning: Be careful when using to cull geometry. Ensure that the bounds you
-        /// are testing include the stroke, as it is possible to have visible output with
-        /// zero-area geometry and a pen.
-        /// </remarks>
         public static bool IsRenderVisible(Rect rect)
         {
             bool result = false;
@@ -2076,17 +1757,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return result;
         }
 
-        /// <summary>
-        /// Returns true if Rect is valid Viewbox
-        /// Viewbox is used for setup a transformation by design. When Stretch == None, it's not used for
-        /// source clipping, so viewbox can have zero height/width.
-        /// </summary>
-        /// <param name="rect"></param>
-        /// <param name="hasStretch"></param>
-        /// <returns></returns>
-        /// <remarks>
-        /// A rectangle is valid viewbox if it does not contain NaN, is finite, and has non negative width/height.
-        /// </remarks>
         public static bool IsValidViewbox(Rect rect, bool hasStretch)
         {
             if (hasStretch)
@@ -2134,14 +1804,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return true;
         }
 
-        /// <summary>
-        /// Returns true if the value is valid input.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
-        /// <remarks>
-        /// Currently validity means the value is not NaN.
-        /// </remarks>
         public static bool IsValid(double value)
         {
             return !double.IsNaN(value);
@@ -2152,23 +1814,11 @@ namespace Microsoft.Internal.AlphaFlattener
             return !double.IsNaN(point.X) && !double.IsNaN(point.Y);
         }
 
-        /// <summary>
-        /// Returns true if Size is valid.
-        /// </summary>
-        /// <param name="size"></param>
-        /// <returns></returns>
-        /// <remarks>Empty size is treated as valid.</remarks>
         public static bool IsValid(Size size)
         {
             return !double.IsNaN(size.Width) && !double.IsNaN(size.Height);
         }
 
-        /// <summary>
-        /// Returns true if Rect is valid.
-        /// </summary>
-        /// <param name="rect"></param>
-        /// <returns></returns>
-        /// <remarks>Empty rect is treated as valid.</remarks>
         public static bool IsValid(Rect rect)
         {
             return !double.IsNaN(rect.X) &&
@@ -2177,11 +1827,6 @@ namespace Microsoft.Internal.AlphaFlattener
                 !double.IsNaN(rect.Height);
         }
 
-        /// <summary>
-        /// Returns true if Matrix is valid.
-        /// </summary>
-        /// <param name="matrix"></param>
-        /// <returns></returns>
         public static bool IsValid(Matrix matrix)
         {
             return matrix.HasInverse &&
@@ -2216,12 +1861,6 @@ namespace Microsoft.Internal.AlphaFlattener
                 !double.IsInfinity(rect.Height);
         }
 
-        /// <summary>
-        /// Normalizes opacity/alpha value to [0, 1].
-        /// </summary>
-        /// <param name="value"></param>
-        /// <param name="goodValue"></param>
-        /// <returns></returns>
         public static double NormalizeOpacity(double value, double goodValue)
         {
             if (double.IsNaN(value) || value <= 0)
@@ -2238,12 +1877,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Normalizes color channels to [0, 1] if NaN or they exceed limits.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <param name="goodValue"></param>
-        /// <returns></returns>
         private static float NormalizeColorChannel(float value, float goodValue)
         {
             if (float.IsNaN(value) || value < (float)XpsMinDouble)
@@ -2270,11 +1903,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return NormalizeColorChannel(value, value);
         }
 
-        /// <summary>
-        /// Normalizes if outside range, otherwise returns NaN if no normalization needed.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
         private static float NormalizeOpacityIfChanged(float value)
         {
             return (float)NormalizeOpacity(value, double.NaN);
@@ -2285,11 +1913,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return NormalizeColorChannel(value, float.NaN);
         }
 
-        /// <summary>
-        /// Normalizes Color so its components are in the range [0, 1].
-        /// </summary>
-        /// <param name="color"></param>
-        /// <returns></returns>
         public static Color NormalizeColor(Color color)
         {
             float a = NormalizeOpacityIfChanged(color.ScA);
@@ -2324,12 +1947,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Debugging
 
-        /// <summary>
-        /// Indicates if a debug header should be printed at the top of GDI output.
-        /// </summary>
-        /// <remarks>
-        /// Accessed by GDIExporter!CGDIDevice.HrEndPage.
-        /// </remarks>
         public static bool DisplayPageDebugHeader
         {
             get
@@ -2343,18 +1960,10 @@ namespace Microsoft.Internal.AlphaFlattener
 
     #region GeometryAnalyzer
 
-    /// <summary>
-    /// Analyzes Geometry through StreamGeometryContext implementation.
-    /// </summary>
     internal class GeometryAnalyzer : CapacityStreamGeometryContext
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs analyzer.
-        /// </summary>
-        /// <param name="transform"></param>
-        /// <param name="checkRectangular">Non-null to test for rectangular geometry</param>
         private GeometryAnalyzer(Matrix transform, Rect? checkRectangular)
         {
             _transform = transform;
@@ -2374,11 +1983,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Public Static Methods
 
-        /// <summary>
-        /// Analyzes geometry for point count.
-        /// </summary>
-        /// <param name="geometryData"></param>
-        /// <param name="estimatedPointCount"></param>
         public static void Analyze(Geometry.PathGeometryData geometryData, out int estimatedPointCount)
         {
             GeometryAnalyzer analyzer = new GeometryAnalyzer(Matrix.Identity, null);
@@ -2390,19 +1994,6 @@ namespace Microsoft.Internal.AlphaFlattener
             estimatedPointCount = analyzer.EstimatedPointCount;
         }
 
-        /// <summary>
-        /// Performs more complex analysis of geometry.
-        /// </summary>
-        /// <param name="geometryData"></param>
-        /// <param name="checkRectangular">If not null, checks if geometry is the provided rectangle</param>
-        /// <param name="estimatedPointCount">Estimated number of points in geometry</param>
-        /// <param name="isRectangle">True to indicate that geometry is guaranteed to be a rectangle</param>
-        /// <param name="isLineSegment">True to indicate that geometry is one line</param>
-        /// <returns></returns>
-        /// <remarks>
-        /// A geometry with one closed figure containing one segment is considered to
-        /// have two line segments.
-        /// </remarks>
         public static void Analyze(
             Geometry.PathGeometryData geometryData,
             Rect? checkRectangular,
@@ -2471,9 +2062,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// If true, geometry is guaranteed to be a single line segment.
-        /// </summary>
         private bool IsLineSegment
         {
             get
@@ -2486,9 +2074,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Private Methods
 
-        /// <summary>
-        /// Finishes geometry analysis. Call after PathGeometry.ParsePathGeometryData returns.
-        /// </summary>
         private void FinishAnalysis()
         {
             if (IsRectangle)
@@ -2507,11 +2092,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Rectangle Checking Methods
 
-        /// <summary>
-        /// Returns true if specified point is on a rectangle corner.
-        /// </summary>
-        /// <param name="point"></param>
-        /// <returns></returns>
         private bool IsRectangleCorner(Point point)
         {
             return
@@ -2519,10 +2099,6 @@ namespace Microsoft.Internal.AlphaFlattener
                 (Utility.AreClose(point.Y, _rect.Top) || Utility.AreClose(point.Y, _rect.Bottom));
         }
 
-        /// <summary>
-        /// Starts rectangle checking with first point.
-        /// </summary>
-        /// <param name="point"></param>
         private void CheckRectangleStart(Point point)
         {
             _rectFirstPointUntransformed = point;
@@ -2534,10 +2110,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Checks if geometry point is part of rectangle.
-        /// </summary>
-        /// <param name="point"></param>
         private void CheckRectanglePoint(Point point)
         {
             //
@@ -2572,9 +2144,6 @@ namespace Microsoft.Internal.AlphaFlattener
             _rectLastPoint = point;
         }
 
-        /// <summary>
-        /// Indicates geometry is not a rectangle.
-        /// </summary>
         private void SetNotRectangle()
         {
             _rectDirection = TraversalDirection.Invalid;
@@ -2584,17 +2153,11 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Line Checking Methods
 
-        /// <summary>
-        /// Adds another line segment count.
-        /// </summary>
         private void AddLineSegments(int count)
         {
             _lineSegmentCount += count;
         }
 
-        /// <summary>
-        /// Indicates geometry is not a single line segment.
-        /// </summary>
         private void SetNotLineSegment()
         {
             _lineSegmentCount = 2;  // too many segments to be a single line segment
@@ -2615,11 +2178,6 @@ namespace Microsoft.Internal.AlphaFlattener
             LastValid = Up,
         }
 
-        /// <summary>
-        /// Given a vector, gets direction in which we're traversing the rectangle.
-        /// </summary>
-        /// <param name="vector"></param>
-        /// <returns></returns>
         private static TraversalDirection GetDirection(Vector vector)
         {
             bool xzero = Utility.IsZero(vector.X);
@@ -2647,12 +2205,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Returns true if travel directions are perpendicular.
-        /// </summary>
-        /// <param name="d1"></param>
-        /// <param name="d2"></param>
-        /// <returns></returns>
         private static bool ArePerpendicularDirections(TraversalDirection d1, TraversalDirection d2)
         {
             if (d1 == TraversalDirection.Invalid || d2 == TraversalDirection.Invalid)

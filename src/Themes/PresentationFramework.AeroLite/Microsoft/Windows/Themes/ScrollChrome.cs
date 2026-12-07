@@ -8,11 +8,6 @@ using System.Windows.Media;
 
 namespace Microsoft.Windows.Themes
 {
-    /// <summary>
-    ///     The ScrollChrome element
-    ///     This element is a theme-specific type that is used as an optimization
-    ///     for a common complex rendering used in AeroLite
-    /// </summary>
     public sealed class ScrollChrome : FrameworkElement
     {
 
@@ -23,9 +18,6 @@ namespace Microsoft.Windows.Themes
             IsEnabledProperty.OverrideMetadata(typeof(ScrollChrome), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
         }
 
-        /// <summary>
-        ///     Instantiates a new instance of a ScrollChrome with no parent element.
-        /// </summary>
         public ScrollChrome()
         {
         }
@@ -34,9 +26,6 @@ namespace Microsoft.Windows.Themes
 
         #region Dynamic Properties
 
-        /// <summary>
-        ///     Attached DependencyProperty to assign the orientation and type of the glyph
-        /// </summary>
         public static readonly DependencyProperty ScrollGlyphProperty =
                 DependencyProperty.RegisterAttached(
                         "ScrollGlyph", 
@@ -48,11 +37,6 @@ namespace Microsoft.Windows.Themes
                         new ValidateValueCallback(IsValidScrollGlyph));
 
 
-        /// <summary>
-        ///     Gets the value of the ScrollGlyph property on the object.
-        /// </summary>
-        /// <param name="element">The element to which the property is attached.</param>
-        /// <returns>The value of the property.</returns>
         public static ScrollGlyph GetScrollGlyph(DependencyObject element)
         {
             ArgumentNullException.ThrowIfNull(element);
@@ -60,11 +44,6 @@ namespace Microsoft.Windows.Themes
             return (ScrollGlyph) element.GetValue(ScrollGlyphProperty);
         }
 
-        /// <summary>
-        ///     Attachs the value to the object.
-        /// </summary>
-        /// <param name="element">The element on which the value will be attached.</param>
-        /// <param name="value">The value to attach.</param>
         public static void SetScrollGlyph(DependencyObject element, ScrollGlyph value)
         {
             ArgumentNullException.ThrowIfNull(element);
@@ -85,9 +64,6 @@ namespace Microsoft.Windows.Themes
                 glyph == ScrollGlyph.HorizontalGripper;
         }        
 
-        /// <summary>
-        /// DependencyProperty for <see cref="RenderMouseOver" /> property.
-        /// </summary>
         public static readonly DependencyProperty RenderMouseOverProperty =
                  DependencyProperty.Register("RenderMouseOver",
                          typeof(bool),
@@ -96,18 +72,12 @@ namespace Microsoft.Windows.Themes
                                 false,
                                 FrameworkPropertyMetadataOptions.AffectsRender));
 
-        /// <summary>
-        /// When true the chrome renders with a mouse over look.
-        /// </summary>
         public bool RenderMouseOver
         {
             get { return (bool)GetValue(RenderMouseOverProperty); }
             set { SetValue(RenderMouseOverProperty, value); }
         }
 
-        /// <summary>
-        /// DependencyProperty for <see cref="RenderPressed" /> property.
-        /// </summary>
         public static readonly DependencyProperty RenderPressedProperty =
                  DependencyProperty.Register("RenderPressed",
                          typeof(bool),
@@ -116,9 +86,6 @@ namespace Microsoft.Windows.Themes
                                 false,
                                 FrameworkPropertyMetadataOptions.AffectsRender));
 
-        /// <summary>
-        /// When true the chrome renders with a pressed look.
-        /// </summary>
         public bool RenderPressed
         {
             get { return (bool)GetValue(RenderPressedProperty); }
@@ -129,32 +96,16 @@ namespace Microsoft.Windows.Themes
 
         #region Protected Methods
 
-        /// <summary>
-        ///     Updates DesiredSize of the ScrollChrome.  Called by parent UIElement.  This is the first pass of layout.
-        /// </summary>
-        /// <remarks>
-        ///     ScrollChrome basically constrains the value of its Width and Height properties.
-        /// </remarks>
-        /// <param name="availableSize">Available size is an "upper limit" that the return value should not exceed.</param>
-        /// <returns>The ScrollChrome's desired size.</returns>
         protected override Size MeasureOverride(Size availableSize)
         {
             return new Size(0,0);
         }
 
-        /// <summary>
-        ///     ScrollChrome does no work here and returns arrangeSize.
-        /// </summary>
-        /// <param name="finalSize">Size the ContentPresenter will assume.</param>
         protected override Size ArrangeOverride(Size finalSize)
         {
             return finalSize;
         }
 
-        /// <summary>
-        /// Render callback.  
-        /// Note: Assumes all borders are 1 unit.
-        /// </summary>
         protected override void OnRender(DrawingContext drawingContext)
         {
             Rect bounds = new Rect(0, 0, ActualWidth, ActualHeight);

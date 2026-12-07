@@ -5,26 +5,13 @@ using System.Diagnostics;
 
 namespace System.Windows.Input.Manipulations
 {
-    /// <summary>
-    /// Performs validations for parameters and throws appropriate exceptions.
-    /// </summary>
     internal static class Validations
     {
-        /// <summary>
-        /// Gets whether the specified value is finite.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
         public static bool IsFinite(float value)
         {
             return !float.IsNaN(value) && !float.IsInfinity(value);
         }
 
-        /// <summary>
-        /// Throws unless the specified value is finite.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <param name="paramName"></param>
         public static void CheckFinite(float value, string paramName)
         {
             Debug.Assert(paramName != null);
@@ -34,21 +21,11 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Gets whether the specified value is either NaN or finite.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
         public static bool IsFiniteOrNaN(float value)
         {
             return float.IsNaN(value) || !float.IsInfinity(value);
         }
 
-        /// <summary>
-        /// Throws unless the specified value is finite or NaN.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <param name="paramName"></param>
         public static void CheckFiniteOrNaN(float value, string paramName)
         {
             Debug.Assert(paramName != null);
@@ -58,21 +35,11 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Gets whether the specified value is finite and non-negative.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
         public static bool IsFiniteNonNegative(float value)
         {
             return !float.IsInfinity(value) && !float.IsNaN(value) && (value >= 0);
         }
 
-        /// <summary>
-        /// Throws unless the specified value is finite and non-negative.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <param name="paramName"></param>
         public static void CheckFiniteNonNegative(float value, string paramName)
         {
             if (!IsFiniteNonNegative(value))

@@ -16,9 +16,6 @@ using MS.Internal.Documents.Application;
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// DocumentSignatureManager is a internal Avalon class used to expose the DigSig Document API
-    /// </summary>
     internal sealed class DocumentSignatureManager
     {
         #region Constructors
@@ -28,9 +25,6 @@ namespace MS.Internal.Documents
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// The constructor
-        /// </summary>
         private DocumentSignatureManager(IDigitalSignatureProvider digSigProvider)
         {
             ArgumentNullException.ThrowIfNull(digSigProvider);
@@ -76,10 +70,6 @@ namespace MS.Internal.Documents
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// Forces an Evaluate which will result in SignatureStatus and
-        /// SignaturePolicy event being fired.
-        /// </summary>
         internal void Evaluate()
         {
             Trace.SafeWrite(
@@ -187,16 +177,6 @@ namespace MS.Internal.Documents
             _signaturePolicy = calcSigPolicy;
         }
 
-        /// <summary>
-        /// If the document is signed, this function verifies the signatures and
-        /// validates all the associated certificates.
-        /// </summary>
-        /// <remarks>
-        /// This function performs all the signature verification that must
-        /// happen on the main thread. This includes loading the signatures and
-        /// verifying the hashes. Certificate validation can and does happen on
-        /// a background thread.
-        /// </remarks>
         internal void VerifySignatures()
         {
             if (AreAllSignaturesVerified)
@@ -230,9 +210,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// ShowSignatureSummary:  Displays the DigSig Summary dialog.
-        /// </summary>
         internal void ShowSignatureSummaryDialog()
         {
             IList<SignatureResources> sigResList = GetSignatureResourceList(false /*requestsOnly*/);
@@ -249,9 +226,6 @@ namespace MS.Internal.Documents
             dialog?.Dispose();
         }
 
-        /// <summary>
-        /// RequestSigners:  Displays the DigSig Request Signature dialog.
-        /// </summary>
         internal void ShowSignatureRequestSummaryDialog()
         {
             //Check to see if package is Read Only or signed (we can't added request to a signed
@@ -304,21 +278,12 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Display the signing dialog parented from the root browser window
-        /// without an accompanying signature request.
-        /// </summary>
         internal void ShowSigningDialog()
         {
             ShowSigningDialog(
                 DocumentApplicationDocumentViewer.Instance.RootBrowserWindow.Handle);
         }
 
-        /// <summary>
-        /// Display the signing dialog without an accompanying signature request.
-        /// </summary>
-        /// <param name="parentWindow">A handle to the parent window for the
-        /// signing dialog</param>
         internal void ShowSigningDialog(IntPtr parentWindow)
         {
             ShowSigningDialog(
@@ -326,14 +291,6 @@ namespace MS.Internal.Documents
                 null /*DigitalSignature digitalSignatureRequest*/);
         }
 
-        /// <summary>
-        /// Display the signing dialog.  This method optionally takes a SignatureRequest.
-        /// The actual signing operation will take place in a callback from the dialog.
-        /// </summary>
-        /// <param name="digitalSignatureRequest">The request to be associated
-        /// with the signature (can be null)</param>
-        /// <param name="parentWindow">A handle to the window that will be the
-        /// parent of the signing dialog</param>
         internal void ShowSigningDialog(
             IntPtr parentWindow,
             DigitalSignature digitalSignatureRequest)
@@ -514,9 +471,6 @@ namespace MS.Internal.Documents
             dialog?.Dispose();
         }
 
-        /// <summary>
-        /// Gets a List of SignatureResources.
-        /// </summary>
         internal IList<SignatureResources> GetSignatureResourceList(bool requestsOnly)
         {
             //Clear the map.
@@ -550,10 +504,6 @@ namespace MS.Internal.Documents
             return signResourcesList;
         }
 
-        /// <summary>
-        /// Signs the document with the given digital signature. This function
-        /// blocks the UI until the signing operation is complete.
-        /// </summary>
         internal bool SignDocument(DigitalSignature digSig, Form parentDialog, bool isSaveAs)
         {
             bool rtn = false;
@@ -676,16 +626,6 @@ namespace MS.Internal.Documents
             return rtn;
         }
 
-        /// <summary>
-        /// Displays a signing dialog off the given parent window, optionally
-        /// using the fields from the signature request corresponding to the
-        /// SignatureResources argument. This is called by the Signature Summary
-        /// dialog.
-        /// </summary>
-        /// <param name="signatureResources">An optional SignatureResources
-        /// object that corresponds to a signature request.</param>
-        /// <param name="parentWindow">The parent window for the signing dialog
-        /// </param>
         internal void OnSign(SignatureResources? signatureResources, IntPtr parentWindow)
         {
             //Nothing was highlighted in the dialog. So this isn't a request signature.
@@ -712,15 +652,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Uses the CLR's X509CertificateUI class to display the Windows
-        /// certificate view dialog for the certificate associated with a given
-        /// signature.
-        /// </summary>
-        /// <param name="signatureResources">The digital signature associated
-        /// with the certificate</param>
-        /// <param name="parentWindow">The window off which to parent the dialog
-        /// </param>
         internal void OnCertificateView(
             SignatureResources signatureResources,
             IntPtr parentWindow)
@@ -739,9 +670,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// OnSummaryAdd.
-        /// </summary>
         internal void OnSummaryAdd()
         {
             RequestedSignatureDialog requestSignatureDialog = new RequestedSignatureDialog(this);
@@ -749,13 +677,6 @@ namespace MS.Internal.Documents
             requestSignatureDialog.Dispose();
         }
 
-        /// <summary>
-        /// OnSummaryDelete. This function is called from the signature summary
-        /// dialog when the Delete button is clicked to remove a signature
-        /// request.
-        /// </summary>
-        /// <param name="signatureResources">The resources of the request to
-        /// delete</param>
         internal void OnSummaryDelete(SignatureResources signatureResources)
         {
             //Get the corresponding DigSig
@@ -768,9 +689,6 @@ namespace MS.Internal.Documents
             RaiseSignaturesChanged();
         }
 
-        /// <summary>
-        /// OnAddRequestSignature.  Called from Request dialog.
-        /// </summary>
         internal void OnAddRequestSignature(SignatureResources sigResources, DateTime dateTime)
         {
             //Use the SignatureResource to create Request Digitalsignature.
@@ -792,9 +710,6 @@ namespace MS.Internal.Documents
             RaiseSignaturesChanged();
         }
 
-        /// <summary>
-        /// HasCertificate.  Check to see if this signatureResources has a corresponding cert.
-        /// </summary>
         internal bool HasCertificate(SignatureResources signatureResources)
         {
             bool rtn = false;
@@ -812,11 +727,6 @@ namespace MS.Internal.Documents
             return rtn;
         }
 
-        /// <summary>
-        /// Initialize the singleton DocumentSignatureManager.
-        /// </summary>
-        /// <param name="provider">The provider with which to initialize the
-        /// signature manager</param>
         internal static void Initialize(IDigitalSignatureProvider provider)
         {
             System.Diagnostics.Debug.Assert(
@@ -843,19 +753,11 @@ namespace MS.Internal.Documents
             get { return _singleton; }
         }
 
-        /// <summary>
-        /// Whether or not the document contains any signatures.
-        /// </summary>
         internal bool IsSigned
         {
             get { return DigitalSignatureProvider.IsSigned; }
         }
 
-        /// <summary>
-        /// Whether or not the document meets the signing criteria.
-        /// The first call to this may take a significant amount of time;
-        /// Subsequent calls will return a cached value.
-        /// </summary>
         internal bool IsSignable
         {
             get
@@ -864,9 +766,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Whether or not the document contains any signature requests.
-        /// </summary>
         internal bool HasRequests
         {
             get { return DigitalSignatureProvider.HasRequests; }
@@ -894,9 +793,6 @@ namespace MS.Internal.Documents
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// Displays the cert picker dialog.
-        /// </summary>
         private static X509Certificate2 ShowCertificatePickerDialog(IntPtr parentWindow)
         {
             X509Certificate2 x509cert = null;
@@ -950,13 +846,6 @@ namespace MS.Internal.Documents
             return x509cert;
         }
 
-        /// <summary>
-        /// Add restrictions to a signature policy based on the additional
-        /// restrictions imposed by a given signature
-        /// </summary>
-        /// <param name="calcSigPolicy">The original signature policy</param>
-        /// <param name="digSig">The signature from which to add restrictions</param>
-        /// <returns>The new signature policy</returns>
         private static SignaturePolicy AddRestrictionsFromSignature(SignaturePolicy calcSigPolicy, DigitalSignature digSig)
         {
             if (digSig.IsDocumentPropertiesRestricted &&
@@ -974,23 +863,11 @@ namespace MS.Internal.Documents
             return calcSigPolicy;
         }
 
-        /// <summary>
-        /// Checks if an action (represented by a SignaturePolicy) is allowed
-        /// by the given signature policy.
-        /// </summary>
-        /// <param name="policy">The signature policy</param>
-        /// <param name="action">The action to check</param>
-        /// <returns>True if the action is allowed by the policy</returns>
         private static bool IsAllowedByPolicy(SignaturePolicy policy, SignaturePolicy action)
         {
             return ((policy & action) == action);
         }
 
-        /// <summary>
-        /// StartCertificateStatusCheck starts thread to get Certificate status.
-        /// Only call once at loadtime.
-        /// </summary>
-        /// <param name="certificateList">The list of certificates to validate</param>
         private void StartCertificateStatusCheck(IList<X509Certificate2> certificateList)
         {
             // First get a callback setup to call the Evaluate method using
@@ -1036,12 +913,6 @@ namespace MS.Internal.Documents
             System.Threading.ThreadPool.QueueUserWorkItem(new WaitCallback(CertificateStatusCheckWorkItem), threadInfo);
         }
 
-        /// <summary>
-        /// CertificateStatusCheckThreadProc.  This is a worker thread used to call into the DigitalSignatureProvider
-        /// to verify the all certificates used to sign the document.  This method takes an unknown amount of time
-        /// (default of 15 second timeout per cert).  Once the work has been done then we set the waiting
-        /// dispatcherOperation to status background so it will call the Evaluate method.
-        /// </summary>
         private void CertificateStatusCheckWorkItem(object stateInfo)
         {
             CertificateValidationThreadInfo threadInfo = (CertificateValidationThreadInfo)stateInfo;
@@ -1066,10 +937,6 @@ namespace MS.Internal.Documents
             threadInfo.Operation.Priority = DispatcherPriority.Background;
         }
 
-        /// <summary>
-        /// Gets the CertificateStatus for a specific x509Certificate from the
-        /// cached dictionary of certificates and their status.
-        /// </summary>
         private CertificatePriorityStatus GetCertificateStatusFromTable(DigitalSignature digitalSignature)
         {
             CertificatePriorityStatus certificatePriorityStatus = CertificatePriorityStatus.Corrupted;
@@ -1101,9 +968,6 @@ namespace MS.Internal.Documents
             return certificatePriorityStatus;
         }
 
-        /// <summary>
-        /// OnSignatureStatusChange.
-        /// </summary>
         private void OnSignatureStatusChange(SignatureStatus newStatus)
         {
             SignatureStatusEventArgs args = new SignatureStatusEventArgs(
@@ -1113,9 +977,6 @@ namespace MS.Internal.Documents
             RaiseSignatureStatusChange(args);
         }
 
-        /// <summary>
-        /// RaiseSignatureStatusChange.
-        /// </summary>
         private void RaiseSignatureStatusChange(SignatureStatusEventArgs args)
         {
             if (SignatureStatusChange != null)
@@ -1124,9 +985,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Raises the SignaturesChanged event
-        /// </summary>
         private void RaiseSignaturesChanged()
         {
             if (SignaturesChanged != null)
@@ -1135,11 +993,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Handles the RMPolicyChanged event fired by the RMManager.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="args"></param>
         private void OnRMPolicyChanged(object sender, DocumentRightsManagementManager.RightsManagementPolicyEventArgs args)
         {
             ArgumentNullException.ThrowIfNull(args);
@@ -1154,13 +1007,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// VerifySignability checks the XpsDocument.IsSignable property, which
-        /// may take a significant amount of time to complete.  Because of this
-        /// it will display a progress dialog to alert the user while the operation
-        /// is pending.
-        /// </summary>
-        /// <returns></returns>
         private bool VerifySignability()
         {
             bool result;
@@ -1192,11 +1038,6 @@ namespace MS.Internal.Documents
             return result;
         }
 
-        /// <summary>
-        /// Uses reflection to get the protected HResult out of a CryptographicException,
-        /// since it's not polite enough to make it publicly accessible to begin with.
-        /// </summary>
-        /// <returns></returns>
         private int GetErrorCode(CryptographicException ce)
         {
             int error = 0;
@@ -1209,12 +1050,6 @@ namespace MS.Internal.Documents
             return error;
         }
 
-        /// <summary>
-        /// Un-does the changes in the current changelog and clears the changelog.
-        /// Called when a signing or saving operation fails.  This method is critical
-        /// because clearing the changelog at inopportune times could put us in an
-        /// inconsistent state.
-        /// </summary>
         private void UndoChanges()
         {
             foreach (ChangeLogEntity entry in _changeLog)
@@ -1241,16 +1076,6 @@ namespace MS.Internal.Documents
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// Gets whether or not all signatures on the document have had their
-        /// certificates validated.
-        /// </summary>
-        /// <remarks>
-        /// This simply goes through all the signatures on the document and
-        /// ensures that they are all represented in the status table. This is
-        /// a safe way to check whether all signatures are verified because the
-        /// status table is critical.
-        /// </remarks>
         private bool AreAllSignaturesVerified
         {
             get
@@ -1273,10 +1098,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// The IDigitalSignatureProvider associated with this instance of the
-        /// signature manager.
-        /// </summary>
         private IDigitalSignatureProvider DigitalSignatureProvider
         {
             get
@@ -1290,11 +1111,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Whether or not the current Rights Management policy allows signing.
-        /// This is a convenience wrapper around critical for set data
-        /// _allowSign.
-        /// </summary>
         private bool IsSigningAllowed
         {
             get
@@ -1303,10 +1119,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Returns true if (as indicated by the current signature policy) any
-        /// additional signatures will not invalidate existing ones.
-        /// </summary>
         private bool IsSigningAllowedByPolicy
         {
             get
@@ -1326,10 +1138,6 @@ namespace MS.Internal.Documents
 
         private static DocumentSignatureManager _singleton;
 
-        /// <summary>
-        /// The IDigitalSignatureProvider associated with this instance of the
-        /// digital signature manager.
-        /// </summary>
         private IDigitalSignatureProvider _digitalSignatureProvider;
 
         private IDictionary<SignatureResources, DigitalSignature> _digSigSigResources;
@@ -1337,19 +1145,10 @@ namespace MS.Internal.Documents
 
         private SignaturePolicy _signaturePolicy;
 
-        /// <summary>
-        /// The change log that is used to roll back signatures on failure.
-        /// </summary>
         private List<ChangeLogEntity> _changeLog;
 
-        /// <summary>Dictionary that stores the status of each certificate used
-        /// in signatures in the document</summary>
         private IDictionary<X509Certificate2, CertificatePriorityStatus> _certificateStatusTable;
 
-        /// <summary>
-        /// Constant for CryptographicException HResult corresponding to user-cancellation
-        /// of smart-card signing.
-        /// </summary>
         private const int SCARD_W_CANCELLED_BY_USER = -2146434962;
 
         #endregion Private Fields
@@ -1361,28 +1160,13 @@ namespace MS.Internal.Documents
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// A struct representing data passed to the thread that validates a
-        /// list of certificates
-        /// </summary>
         private struct CertificateValidationThreadInfo
         {
-            /// <summary>
-            /// The list of certificates to validate
-            /// </summary>
             internal IList<X509Certificate2> CertificateList;
 
-            /// <summary>
-            /// A handle to a dispatcher operation that will evaluate the
-            /// document's signature status after the certificates have all been
-            /// validated
-            /// </summary>
             internal DispatcherOperation Operation;
         }
 
-        /// <summary>
-        /// SignatureStatusEventArgs, object used when firing SigStatus change.
-        /// </summary>
         public class SignatureStatusEventArgs : EventArgs
         {
             #region Constructors
@@ -1392,12 +1176,6 @@ namespace MS.Internal.Documents
             //
             //------------------------------------------------------
 
-            /// <summary>
-            /// The constructor
-            /// </summary>
-            /// <param name="signatureStatus">signature status</param>
-            /// <param name="statusResources">Resources containing other information
-            /// relevant to the document signature status</param>
             public SignatureStatusEventArgs(
                 SignatureStatus signatureStatus,
                 DocumentStatusResources statusResources)
@@ -1415,17 +1193,11 @@ namespace MS.Internal.Documents
             //
             //------------------------------------------------------
 
-            /// <summary>
-            /// Property to get the SigStatus
-            /// </summary>
             public SignatureStatus SignatureStatus
             {
                 get { return _signatureStatus; }
             }
 
-            /// <summary>
-            /// Property to get the StatusResources
-            /// </summary>
             public DocumentStatusResources StatusResources
             {
                 get { return _statusResources; }
@@ -1446,11 +1218,6 @@ namespace MS.Internal.Documents
             #endregion Private Fields
         }
 
-        /// <summary>
-        /// Each instance represents the addition of either a request or a
-        /// signature (determined by IsSignatureRequest) along with the unique
-        /// id for the item (Id).
-        /// </summary>
         private struct ChangeLogEntity
         {
             #region Constructors

@@ -11,9 +11,6 @@ using System.Windows.Interop;
 
 namespace Microsoft.Internal.DeploymentUI
 {
-    /// <summary>
-    /// Interaction logic for TenFeetInstallationError.xaml
-    /// </summary>
     internal partial class TenFeetInstallationError : IErrorPage
     {
         public TenFeetInstallationError()
@@ -29,9 +26,6 @@ namespace Microsoft.Internal.DeploymentUI
                         new CanExecuteRoutedEventHandler(OnCanRefresh)));
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public Uri DeploymentPath
         {
             set
@@ -44,9 +38,6 @@ namespace Microsoft.Internal.DeploymentUI
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public string ErrorTitle
         {
             set
@@ -60,9 +51,6 @@ namespace Microsoft.Internal.DeploymentUI
         }
 
 
-        /// <summary>
-        ///
-        /// </summary>
         public string ErrorText
         {
             set
@@ -75,9 +63,6 @@ namespace Microsoft.Internal.DeploymentUI
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public bool ErrorFlag
         {
             set
@@ -107,9 +92,6 @@ namespace Microsoft.Internal.DeploymentUI
         }
 
 
-        /// <summary>
-        ///
-        /// </summary>
         public string LogFilePath
         {
             set
@@ -123,9 +105,6 @@ namespace Microsoft.Internal.DeploymentUI
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public Uri SupportUri
         {
             set
@@ -143,9 +122,6 @@ namespace Microsoft.Internal.DeploymentUI
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public DispatcherOperationCallback RefreshCallback
         {
             set
@@ -158,9 +134,6 @@ namespace Microsoft.Internal.DeploymentUI
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public DispatcherOperationCallback GetWinFxCallback
         {
             set

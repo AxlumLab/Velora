@@ -11,20 +11,10 @@ using System.Printing;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// This class defines all necessary methods that are necessary to provide
-    /// asynchronous serialization services for persisting an AVALON root object
-    /// into an XPS package. It glues together all necessary serializers and
-    /// type converters for different type of objects to produce the correct
-    /// serialized content in the package.
-    /// </summary>
     public sealed class XpsSerializationManagerAsync :
                         XpsSerializationManager,
                         IXpsSerializationManagerAsync
     {
-        /// <summary>
-        /// Constructor to create and initialize the XpsSerializationManagerAsync
-        /// </summary>
         public
         XpsSerializationManagerAsync(
             BasePackagingPolicy  packagingPolicy,
@@ -50,11 +40,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        ///
-        /// </summary>
-        /// <exception cref="ArgumentNullException">serializedObject is NULL.</exception>
-        /// <exception cref="XpsSerializationException">serializedObject is not a supported type.</exception>
         public
         override
         void
@@ -179,11 +164,6 @@ namespace System.Windows.Xps.Serialization
             return null;
         }
 
-        /// <remarks>
-        /// The logic in the method IsAsyncWorkPending *MUST* mirror the logic in InvokeSaveAsXamlBatchWorkItem
-        /// IsAsyncWorkPending must return true when the manager is in a state that
-        /// causes InvokeSaveAsXamlBatchWorkItem to process pending items.
-        /// <remarks>
         internal
         Object
         InvokeSaveAsXamlBatchWorkItem(
@@ -289,9 +269,6 @@ namespace System.Windows.Xps.Serialization
             return null;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         void
         CancelAsync(
@@ -308,9 +285,6 @@ namespace System.Windows.Xps.Serialization
             PostSerializationTask(new DispatcherOperationCallback(OnXPSSerializationCompleted), e);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         void
@@ -344,24 +318,14 @@ namespace System.Windows.Xps.Serialization
         event
         XPSSerializationProgressChangedEventHandler XPSSerializationProgressChanged;*/
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         event
         XpsSerializationCompletedEventHandler               XpsSerializationCompleted;
 
-        /// <summary>
-        /// XpsDriverDocEventManager subscribes for this event. We want to avoid chaining internal
-        /// subscribers as they might delay the event to be raised for external (app) subscribers.
-        /// </summary>
         internal
         event
         XpsSerializationCompletedEventHandler XpsSerializationCompletedInternal;
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         Type
@@ -508,11 +472,6 @@ namespace System.Windows.Xps.Serialization
             while (IsAsyncWorkPending());
         }
 
-        /// <remarks>
-        /// The logic in the method IsAsyncWorkPending *MUST* mirror the logic in InvokeSaveAsXamlBatchWorkItem
-        /// IsAsyncWorkPending must return true when the manager is in a state that
-        /// causes InvokeSaveAsXamlBatchWorkItem to process pending items.
-        /// <remarks>
         private
         bool
         IsAsyncWorkPending(
@@ -598,9 +557,6 @@ namespace System.Windows.Xps.Serialization
 
     }
 
-    /// <summary>
-    ///
-    /// </summary>
     public
     delegate
     void
@@ -609,9 +565,6 @@ namespace System.Windows.Xps.Serialization
         XpsSerializationProgressChangedEventArgs e
         );
 
-    /// <summary>
-    ///
-    /// </summary>
     public
     delegate
     void
@@ -620,15 +573,9 @@ namespace System.Windows.Xps.Serialization
         XpsSerializationCompletedEventArgs  e
         );
 
-    /// <summary>
-    ///
-    /// </summary>
     public class XpsSerializationCompletedEventArgs :
                  AsyncCompletedEventArgs
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         XpsSerializationCompletedEventArgs(
             bool        canceled,
@@ -640,15 +587,9 @@ namespace System.Windows.Xps.Serialization
         }
     };
 
-    /// <summary>
-    ///
-    /// </summary>
     public class XpsSerializationProgressChangedEventArgs :
                  ProgressChangedEventArgs
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         XpsSerializationProgressChangedEventArgs(
             XpsWritingProgressChangeLevel   writingLevel,
@@ -661,9 +602,6 @@ namespace System.Windows.Xps.Serialization
             this._writingLevel = writingLevel;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         XpsWritingProgressChangeLevel
         WritingLevel
@@ -674,9 +612,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public int PageNumber
         {
             get
@@ -689,15 +624,9 @@ namespace System.Windows.Xps.Serialization
         private XpsWritingProgressChangeLevel _writingLevel = XpsWritingProgressChangeLevel.None;
     }
 
-    /// <summary>
-    ///
-    /// </summary>
     public class XpsSerializationPrintTicketRequiredEventArgs :
                  EventArgs
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         XpsSerializationPrintTicketRequiredEventArgs(
             PrintTicketLevel printTicketLevel,
@@ -710,9 +639,6 @@ namespace System.Windows.Xps.Serialization
             _modified       = false;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         PrintTicket
         PrintTicket
@@ -728,9 +654,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         PrintTicketLevel
         PrintTicketLevel
@@ -757,9 +680,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         int
         Sequence
@@ -783,50 +703,20 @@ namespace System.Windows.Xps.Serialization
         PrintTicketLevel    _level;
     };
 
-    /// <summary>
-    ///
-    /// </summary>
     public enum PrintTicketLevel
     {
-        /// <summary>
-        ///
-        /// </summary>
         None                             = 0,
-        /// <summary>
-        ///
-        /// </summary>
         FixedDocumentSequencePrintTicket = 1,
-        /// <summary>
-        ///
-        /// </summary>
         FixedDocumentPrintTicket         = 2,
-        /// <summary>
-        ///
-        /// </summary>
         FixedPagePrintTicket             = 3
     };
 
 
-    /// <summary>
-    ///
-    /// </summary>
     public enum XpsWritingProgressChangeLevel
     {
-        /// <summary>
-        ///
-        /// </summary>
         None                                 = 0,
-        /// <summary>
-        ///
-        /// </summary>
         FixedDocumentSequenceWritingProgress = 1,
-        /// <summary>
-        ///
-        /// </summary>
         FixedDocumentWritingProgress         = 2,
-        /// <summary>
-        ///
-        /// </summary>
         FixedPageWritingProgress             = 3
     };
 

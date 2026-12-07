@@ -9,11 +9,6 @@ using System.Xml.XPath;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Encapulates all the logic for marshaling PrintTicket documents to DEVMODE
-    /// Based on the XPS Print Schema Specification v1.0
-    /// http://www.microsoft.com/whdc/xps/printschema.mspx
-    /// </summary>
     internal static class PrintSchemaShim
     {
         public static bool TryGetPageMediaSizeNameFromPaperSizeCode(short paperSizeCode, out PageMediaSizeName pageMediaSizeName)
@@ -177,12 +172,6 @@ namespace MS.Internal.Printing.Configuration
             return null;
         }
 
-        /// <summary>
-        /// Applies fields set on deltaDevMode to baseTicket
-        /// </summary>
-        /// <param name="baseTicket">Print ticket to apply delta to</param>
-        /// <param name="deltaDevMode">DEVMODE containing delta's to apply</param>
-        /// <param name="scope">Scopes print ticket properties, useful for disambiguating print ticket properties</param>
         public static void CopyDevModeToTicket(InternalPrintTicket baseTicket, DevMode deltaDevMode, PrintTicketScope scope, DevModeFields supportedFields)
         {
             if (deltaDevMode == null)
@@ -269,12 +258,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Applies any public fields set on deltaTicket to baseDevMode
-        /// </summary>
-        /// <param name="baseDevMode">DEVMODE to apply delta to</param>
-        /// <param name="deltaTicket">Print ticket containing deltas</param>
-        /// <param name="scope">Scope of print ticket fields to apply</param>
         public static void CopyTicketToDevMode(DevMode baseDevMode, InternalPrintTicket deltaTicket, PrintTicketScope scope, DevModeFields supportedFields)
         {
             if (deltaTicket == null)

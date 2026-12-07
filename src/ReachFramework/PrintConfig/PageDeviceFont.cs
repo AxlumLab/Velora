@@ -19,9 +19,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents a device font substitution option.
-    /// </summary>
     internal class DeviceFontSubstitutionOption: PrintCapabilityOption
     {
         #region Constructors
@@ -35,9 +32,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the device font substitution option's value.
-        /// </summary>
         public DeviceFontSubstitution Value
         {
             get
@@ -50,10 +44,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the device font substitution option to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this device font substitution option.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -68,9 +58,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page device font substitution capability.
-    /// </summary>
     internal class PageDeviceFontSubstitutionCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -84,10 +71,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents page device font substitution
-        /// options supported by the device.
-        /// </summary>
         public Collection<DeviceFontSubstitutionOption> DeviceFontSubstitutionOptions
         {
             get
@@ -203,16 +186,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page device font substitution setting.
-    /// </summary>
     internal class PageDeviceFontSubstitutionSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new page device font substitution setting object.
-        /// </summary>
         internal PageDeviceFontSubstitutionSetting(InternalPrintTicket ownerPrintTicket)
             : base(ownerPrintTicket)
         {
@@ -231,15 +208,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the value of this page device font substitution setting.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="DeviceFontSubstitution"/>.
-        /// </exception>
         public DeviceFontSubstitution Value
         {
             get
@@ -262,10 +230,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page device font substitution setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this page device font substitution setting.</returns>
         public override string ToString()
         {
             return Value.ToString();

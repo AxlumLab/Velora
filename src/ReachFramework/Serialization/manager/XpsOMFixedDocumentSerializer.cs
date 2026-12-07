@@ -3,10 +3,6 @@
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Class defining common functionality required to
-    /// serialize a Fixed Document.
-    /// </summary>
     internal class XpsOMFixedDocumentSerializer :
                    ReachSerializer
     {

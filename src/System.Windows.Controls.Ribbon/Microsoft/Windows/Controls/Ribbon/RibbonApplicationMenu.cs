@@ -22,9 +22,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion Using declarations
 
-    /// <summary>
-    ///   Implements the functionality for a Ribbon's ApplicationMenu. 
-    /// </summary>
     [TemplatePart(Name = RibbonApplicationMenu.PopupToggleButtonTemplateName, Type = typeof(RibbonToggleButton))]
     [TemplatePart(Name = RibbonApplicationMenu.PopupTemplateName, Type = typeof(Popup))]
     [TemplatePart(Name = RibbonApplicationMenu.SubmenuTemplateName, Type = typeof(FrameworkElement))]
@@ -35,30 +32,14 @@ namespace Microsoft.Windows.Controls.Ribbon
     {
         #region Fields
 
-        /// <summary>
-        ///   The Popup for the RibbonApplicationMenu.
-        /// </summary>
         private Popup _popup;
 
-        /// <summary>
-        ///   The RibbonToggleButton in the RibbonApplicationMenu's style that overlays the Popup
-        ///   in order to for the popup to look as if it is placed behind its placement target. 
-        /// </summary>
         private RibbonToggleButton _popupToggleButton;
 
-        /// <summary>
-        ///   The ContentPresenter for the FooterPane's content.
-        /// </summary>
         private ContentPresenter _footerPaneHost;
 
-        /// <summary>
-        ///   The ContentPresenter for the AuxiliaryPane's content.
-        /// </summary>
         private ContentPresenter _auxiliaryPaneHost;
 
-        /// <summary>
-        /// Template parts names
-        /// </summary>
         private const string PopupTemplateName = "PART_Popup";
         private const string PopupToggleButtonTemplateName = "PART_PopupToggleButton";
         private const string SubmenuTemplateName = "PART_SubmenuPlaceholder";
@@ -68,10 +49,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonApplicationMenu class.  Also, overrides
-        ///   the default style, and registers class handlers for a couple events.
-        /// </summary>
         static RibbonApplicationMenu()
         {
             Type ownerType = typeof(RibbonApplicationMenu);
@@ -90,36 +67,24 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region ContentModel
 
-        /// <summary>
-        ///   Gets or sets the FooterPaneContent of the RibbonApplicationMenu.
-        /// </summary>
         public Object FooterPaneContent
         {
             get { return (Object)GetValue(FooterPaneContentProperty); }
             set { SetValue(FooterPaneContentProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for FooterPaneContent.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty FooterPaneContentProperty =
                      DependencyProperty.Register(
                             "FooterPaneContent",
                             typeof(Object),
                             typeof(RibbonApplicationMenu),
                             new FrameworkPropertyMetadata(null));
-        /// <summary>
-        ///   Gets or sets the FooterPaneContentTemplate of the RibbonApplicationMenu.
-        /// </summary>
         public DataTemplate FooterPaneContentTemplate
         {
             get { return (DataTemplate)GetValue(FooterPaneContentTemplateProperty); }
             set { SetValue(FooterPaneContentTemplateProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for FooterPaneContent.
-        /// </summary>
         public static readonly DependencyProperty FooterPaneContentTemplateProperty =
                      DependencyProperty.Register(
                             "FooterPaneContentTemplate",
@@ -127,18 +92,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RibbonApplicationMenu),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets or sets the FooterPaneContentTemplateSelector of the RibbonApplicationMenu.
-        /// </summary>
         public DataTemplateSelector FooterPaneContentTemplateSelector
         {
             get { return (DataTemplateSelector)GetValue(FooterPaneContentTemplateSelectorProperty); }
             set { SetValue(FooterPaneContentTemplateSelectorProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for FooterPaneContent.
-        /// </summary>
         public static readonly DependencyProperty FooterPaneContentTemplateSelectorProperty =
                      DependencyProperty.Register(
                             "FooterPaneContentTemplateSelector",
@@ -146,18 +105,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RibbonApplicationMenu),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets or sets the AuxiliaryPaneContent of the RibbonApplicationMenu.
-        /// </summary>
         public object AuxiliaryPaneContent
         {
             get { return (object)GetValue(AuxiliaryPaneContentProperty); }
             set { SetValue(AuxiliaryPaneContentProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for AuxiliaryPaneContent.
-        /// </summary>
         public static readonly DependencyProperty AuxiliaryPaneContentProperty =
                     DependencyProperty.Register(
                             "AuxiliaryPaneContent",
@@ -165,18 +118,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RibbonApplicationMenu),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets or sets the AuxiliaryPaneContentTemplate of the RibbonApplicationMenu.
-        /// </summary>
         public DataTemplate AuxiliaryPaneContentTemplate
         {
             get { return (DataTemplate)GetValue(AuxiliaryPaneContentTemplateProperty); }
             set { SetValue(AuxiliaryPaneContentTemplateProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for AuxiliaryPaneContentTemplate.
-        /// </summary>
         public static readonly DependencyProperty AuxiliaryPaneContentTemplateProperty =
                     DependencyProperty.Register(
                             "AuxiliaryPaneContentTemplate",
@@ -184,18 +131,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RibbonApplicationMenu),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets or sets the AuxiliaryPaneContentTemplateSelector of the RibbonApplicationMenu.
-        /// </summary>
         public DataTemplateSelector AuxiliaryPaneContentTemplateSelector
         {
             get { return (DataTemplateSelector)GetValue(AuxiliaryPaneContentTemplateSelectorProperty); }
             set { SetValue(AuxiliaryPaneContentTemplateSelectorProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for AuxiliaryPaneContentTemplateSelector.
-        /// </summary>
         public static readonly DependencyProperty AuxiliaryPaneContentTemplateSelectorProperty =
                     DependencyProperty.Register(
                             "AuxiliaryPaneContentTemplateSelector",
@@ -283,9 +224,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Popup Placement
 
-        /// <summary>
-        ///   Invoked whenever the control's template is applied.
-        /// </summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -302,34 +240,18 @@ namespace Microsoft.Windows.Controls.Ribbon
             _popup?.Opened += new EventHandler(this.OnPopupOpened);
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for SubmenuPlaceholder.
-        /// </summary>
         internal static readonly DependencyProperty SubmenuPlaceholderProperty =
                      DependencyProperty.Register(
                             "SubmenuPlaceholder",
                             typeof(FrameworkElement),
                             typeof(RibbonApplicationMenu));
 
-        /// <summary>
-        ///   Gets or sets the SubmenuPlaceholder of the RibbonApplicationMenu. This 
-        ///   internal DependencyProperty is bound to by all of the top level 
-        ///   RibbonApplicationMenuItems and RibbonApplicationSplitMenuItems as the 
-        ///   PlacementTarget for their submenu Popups.
-        /// </summary>
         internal FrameworkElement SubmenuPlaceholder
         {
             get { return (FrameworkElement)GetValue(SubmenuPlaceholderProperty); }
             set { SetValue(SubmenuPlaceholderProperty, value); }
         }
 
-        /// <summary>
-        ///   Called when the RibbonApplicationMenu's popup is opened. This code is placing a 
-        ///   popup toggle button on top of the main toggle button to achieve a look of popup
-        ///   being under the menu button.
-        /// </summary>
-        /// <param name="sender">The RibbonApplicationMenu whose Popup is opening.</param>
-        /// <param name="e">The event data.</param>
         private void OnPopupOpened(object sender, EventArgs e)
         {
             // Position the inner ToggleButton to render on top of main ToggleButton
@@ -381,9 +303,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Input
 
-        /// <summary>
-        ///     Helper method to move focus into auxiliary pane.
-        /// </summary>
         internal bool AuxiliaryPaneMoveFocus(FocusNavigationDirection direction)
         {
             UIElement auxiliaryPaneHost = AuxiliaryPaneHost;
@@ -397,9 +316,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return false;
         }
 
-        /// <summary>
-        ///     Helper method to move focus into the footer pane
-        /// </summary>
         internal bool FooterPaneMoveFocus(FocusNavigationDirection direction)
         {
             UIElement footerPaneHost = FooterPaneHost;
@@ -413,9 +329,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return false;
         }
 
-        /// <summary>
-        ///     Helper method to move focus into the items pane.
-        /// </summary>
         internal bool ItemsPaneMoveFocus(FocusNavigationDirection direction)
         {
             UIElement subMenuScrollViewer = SubMenuScrollViewer;

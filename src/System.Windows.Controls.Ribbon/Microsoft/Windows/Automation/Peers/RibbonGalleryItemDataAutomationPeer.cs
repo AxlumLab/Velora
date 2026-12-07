@@ -77,9 +77,6 @@ namespace Microsoft.Windows.Automation.Peers
 
         #region IScrollItemProvider Members
 
-        /// <summary>
-        /// call wrapper.BringIntoView
-        /// </summary>
         void IScrollItemProvider.ScrollIntoView()
         {
             RibbonGalleryItem ribbonGalleryItem = GetWrapper() as RibbonGalleryItem;

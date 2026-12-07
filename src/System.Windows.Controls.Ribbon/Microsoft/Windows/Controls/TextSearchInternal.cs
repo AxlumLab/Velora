@@ -21,17 +21,8 @@ namespace System.Windows.Controls
 namespace Microsoft.Windows.Controls
 #endif
 {
-    /// <summary>
-    ///     Almost same as TextSearch, except for the public properties (i.e. TextPath), which are used from TextSearch.
-    ///     Text Search is a feature that allows the user to quickly access items in a set by typing prefixes of the strings.
-    /// </summary>
     internal sealed class TextSearchInternal : DependencyObject
 	{
-        /// <summary>
-        ///     Make a new TextSearchInternal instance attached to the given object.
-        ///     Create the instance in the same context as the given DO.
-        /// </summary>
-        /// <param name="itemsControl"></param>
         private TextSearchInternal(ItemsControl itemsControl)
         {
             ArgumentNullException.ThrowIfNull(itemsControl);
@@ -41,11 +32,6 @@ namespace Microsoft.Windows.Controls
             ResetState();
         }
 
-        /// <summary>
-        ///     Get the instance of TextSearchInternal attached to the given ItemsControl or make one and attach it if it's not.
-        /// </summary>
-        /// <param name="itemsControl"></param>
-        /// <returns></returns>
         internal static TextSearchInternal EnsureInstance(ItemsControl itemsControl)
         {
             TextSearchInternal instance = (TextSearchInternal)itemsControl.GetValue(TextSearchInternalInstanceProperty);
@@ -63,16 +49,10 @@ namespace Microsoft.Windows.Controls
 
         #region Properties
 
-        /// <summary>
-        ///     Prefix that is currently being used in the algorithm.
-        /// </summary>
         private static readonly DependencyProperty CurrentPrefixProperty =
             DependencyProperty.RegisterAttached("CurrentPrefix", typeof(string), typeof(TextSearchInternal),
                                                 new FrameworkPropertyMetadata((string)null));
 
-        /// <summary>
-        ///     If TextSearchInternal is currently active.
-        /// </summary>
         private static readonly DependencyProperty IsActiveProperty =
             DependencyProperty.RegisterAttached("IsActive", typeof(bool), typeof(TextSearchInternal),
                                                 new FrameworkPropertyMetadata(false));
@@ -83,17 +63,10 @@ namespace Microsoft.Windows.Controls
 
         #region Private Properties
 
-        /// <summary>
-        ///     The key needed to set a read-only property.
-        /// </summary>
         private static readonly DependencyPropertyKey TextSearchInternalInstancePropertyKey =
             DependencyProperty.RegisterAttachedReadOnly("TextSearchInternalInstance", typeof(TextSearchInternal), typeof(TextSearchInternal),
                                                 new FrameworkPropertyMetadata((object)null /* default value */));
 
-        /// <summary>
-        ///     Instance of TextSearchInternal -- attached property so that the instance can be stored on the element
-        ///     which wants the service.
-        /// </summary>
         private static readonly DependencyProperty TextSearchInternalInstanceProperty =
             TextSearchInternalInstancePropertyKey.DependencyProperty;
 
@@ -101,12 +74,6 @@ namespace Microsoft.Windows.Controls
 
         #region Private Methods
 
-        /// <summary>
-        /// TextSearchInternal in an ItemsControl containing ItemsControls as children (i.e. RibbonGallery)
-        /// performs TextSearchInternal on the second level Items.
-        /// </summary>
-        /// <param name="nextChar"></param>
-        /// <returns></returns>
         internal bool DoHierarchicalSearch(string nextChar)
         {
             bool repeatedChar = false;
@@ -227,12 +194,6 @@ namespace Microsoft.Windows.Controls
             return false;
         }
 
-        /// <summary>
-        ///     Called by consumers of TextSearchInternal when a TextInput event is received
-        ///     to kick off the algorithm.
-        /// </summary>
-        /// <param name="nextChar"></param>
-        /// <returns></returns>
         internal bool DoSearch(string nextChar)
         {
             bool repeatedChar = false;
@@ -309,10 +270,6 @@ namespace Microsoft.Windows.Controls
             return (matchedItemIndex != -1);
         }
 
-        /// <summary>
-        ///     Called when the user presses backspace.
-        /// </summary>
-        /// <returns></returns>
         internal bool DeleteLastCharacter()
         {
             if (IsActive)
@@ -344,29 +301,6 @@ namespace Microsoft.Windows.Controls
                 false, false);
         }
 
-        /// <summary>
-        ///     Searches through the given itemCollection for the first item matching the given prefix.
-        /// </summary>
-        /// <remarks>
-        ///     --------------------------------------------------------------------------
-        ///     Incremental Type Search algorithm
-        ///     --------------------------------------------------------------------------
-        ///
-        ///     Given a prefix and new character, we loop through all items in the collection
-        ///     and look for an item that starts with the new prefix.  If we find such an item,
-        ///     select it.  If the new character is repeated, we look for the next item after
-        ///     the current one that begins with the old prefix**.  We can optimize by
-        ///     performing both of these searches in parallel.
-        ///
-        ///     **NOTE: Win32 will only do this if the old prefix is of length 1 - in other
-        ///             words, first-character-only matching.  The algorithm described here
-        ///             is an extension of ITS as implemented in Win32.  This variant was
-        ///             described to me by JeffBog as what was done in AFC - but I have yet
-        ///             to find a listbox which behaves this way.
-        ///
-        ///     --------------------------------------------------------------------------
-        /// </remarks>
-        /// <returns>Item that matches the given prefix</returns>
         private static int FindMatchingPrefix(ItemsControl itemsControl, string primaryTextPath, 
                                                string prefix, string newChar, int startItemIndex, bool lookForFallbackMatchToo, ref bool wasNewCharUsed, bool inHierarchicalSearch, bool fallbackFirstItemToo)
         {
@@ -477,9 +411,6 @@ namespace Microsoft.Windows.Controls
             return matchedItemIndex;
         }
 
-        /// <summary>
-        ///     Helper function called by Editable ComboBox to search through items.
-        /// </summary>
         internal static int FindMatchingPrefix(ItemsControl itemsControl, string prefix, bool doHierarchicalSearch)
         {
             bool wasNewCharUsed = false;
@@ -487,9 +418,6 @@ namespace Microsoft.Windows.Controls
             return FindMatchingPrefix(itemsControl, GetPrimaryTextPath(itemsControl, doHierarchicalSearch), prefix, String.Empty, 0, false, ref wasNewCharUsed);
         }
 
-        /// <summary>
-        ///     Helper function called by Editable ComboBox to search through items.
-        /// </summary>
         internal static object FindMatchingPrefix(ItemsControl itemsControl, string prefix, bool doHierarchicalSearch, out ItemsControl matchedChildItemsControl)
         {
             matchedChildItemsControl = null;
@@ -655,13 +583,6 @@ namespace Microsoft.Windows.Controls
             return (o != null) ? o.ToString() : String.Empty;
         }
 
-        /// <summary>
-        ///     Internal helper method that uses the same primary text lookup steps but doesn't require
-        ///     the user passing in all of the bindings that we need.
-        /// </summary>
-        /// <param name="itemsControl"></param>
-        /// <param name="item"></param>
-        /// <returns></returns>
         internal static string GetPrimaryTextFromItem(ItemsControl itemsControl, object item, bool doHierarchicalSearch)
         {
             if (item == null)
@@ -717,9 +638,6 @@ namespace Microsoft.Windows.Controls
 
         }
 
-        /// <summary>
-        ///     Time until the search engine resets.
-        /// </summary>
         private static TimeSpan TimeOut
         {
             get
@@ -829,9 +747,6 @@ namespace Microsoft.Windows.Controls
             }
         }
 
-        /// <summary>
-        /// For a hierachical TextSearchInternal store the index of the last matched child ItemsControl of _attachedTo.
-        /// </summary>
         private int MatchedItemsControlIndex
         {
             get { return _matchedItemsControlIndex; }

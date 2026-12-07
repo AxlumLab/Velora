@@ -21,10 +21,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    /// AutomationPeer for the item in a RibbonContextualTabGroup.
-    /// Supports Invoke Pattern.
-    /// </summary>
     public class RibbonContextualTabGroupDataAutomationPeer : ItemAutomationPeer, IInvokeProvider
     {
         public RibbonContextualTabGroupDataAutomationPeer(object item, RibbonContextualTabGroupItemsControlAutomationPeer owner)
@@ -33,9 +29,6 @@ namespace Microsoft.Windows.Automation.Peers
         }
 
         #region IInvokeProvider Members
-        /// <summary>
-        /// Selects the first tab in the ContextualTabGroup
-        /// </summary>
         void IInvokeProvider.Invoke()
         {
             RibbonContextualTabGroup group = GetWrapper() as RibbonContextualTabGroup;

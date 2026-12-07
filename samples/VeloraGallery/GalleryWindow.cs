@@ -3,6 +3,9 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Velora;
+using Wpf.Platform.Rendering;
+using Wpf.Platform.Windowing;
 
 namespace Velora.Samples;
 
@@ -115,6 +118,30 @@ internal sealed class GalleryWindow : Window
         _preview.Background = theme.IsDark ? Brushes.Black : Brushes.White;
         _themeLabel.Text = theme.DisplayName;
         ShowPage();
+    }
+
+    internal void RenderHeadless(IRenderBackend rendering)
+    {
+        var surface = rendering.CreateSurfaceForWindow(new WindowId(0));
+        try
+        {
+            rendering.ResizeSurface(surface, 1100, 760);
+            var root = (FrameworkElement)Content;
+            for (var index = 0; index < Pages.Length; index++)
+            {
+                _navigation.SelectedIndex = index;
+                root.Measure(new Size(1100, 760));
+                root.Arrange(new Rect(0, 0, 1100, 760));
+                root.UpdateLayout();
+                VeloraVisualRenderer.RenderRoot(root, rendering, surface, new ColorF(1, 1, 1, 1));
+                Console.WriteLine($"[VeloraGallery] rendered page={Pages[index].Id}");
+            }
+            Console.WriteLine($"[VeloraGallery][headless-smoke] OK pages={Pages.Length}/{Pages.Length}");
+        }
+        finally
+        {
+            rendering.DestroySurface(surface);
+        }
     }
 
     private void ShowPage()

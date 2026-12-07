@@ -18,18 +18,10 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// PrintCapabilities object builder class
-    /// </summary>
     internal class PrintCapBuilder
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new builder for the given XML Print Capabilities
-        /// </summary>
-        /// <param name="xmlStream">readable stream containing the Print Capabilities XML</param>
-        /// <exception cref="FormatException">thrown by XmlPrintCapReader if XML Print Capabilities is not well-formed</exception>
         public PrintCapBuilder(Stream xmlStream)
         {
             // Instantiates the reader
@@ -40,11 +32,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Invokes the builder to populate the PrintCapabilities object state
-        /// </summary>
-        /// <param name="printCap">the PrintCapabilities object to populate</param>
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         public void Build(InternalPrintCapabilities printCap)
         {
             #if _DEBUG
@@ -103,10 +90,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Private Methods
 
-        /// <summary>
-        /// Builds a single feature instance and populates its state
-        /// </summary>
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         private void BuildFeature(InternalPrintCapabilities printCap, PrintCapabilityFeature parentFeature)
         {
             int featureIndex = LookupFeatureIndex(_reader.CurrentElementNameAttrValue,
@@ -273,10 +256,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Builds a single ParameterDefinition and populates its state
-        /// </summary>
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         private void BuildParameterDef(InternalPrintCapabilities printCap)
         {
             bool isLocalParam;
@@ -344,10 +323,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Builds a single root-level property and populates its state
-        /// </summary>
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         private void BuildRootProperty(InternalPrintCapabilities printCap)
         {
             if (_reader.CurrentElementNameAttrValue == PrintSchemaTags.Keywords.PageImageableSizeKeys.Self)
@@ -368,11 +343,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Finds the array index of a standard PrintCapabilities feature
-        /// </summary>
-        /// <returns>non-negative index if matching feature found, otherwise -1</returns>
-        /// <exception>none</exception>
         private static int LookupFeatureIndex(string featureName, bool isSubFeature)
         {
             // The mapper returns int-value of the feature's enum, which is what we use
@@ -383,11 +353,6 @@ namespace MS.Internal.Printing.Configuration
                                      featureName);
         }
 
-        /// <summary>
-        /// Finds the array index of a standard PrintCapabilities parameter-def
-        /// </summary>
-        /// <returns>non-negative index if matching parameter-def found, otherwise -1</returns>
-        /// <exception>none</exception>
         private static int LookupParameterIndex(string paramName, out bool isLocalParam)
         {
             isLocalParam = false;
@@ -412,10 +377,6 @@ namespace MS.Internal.Printing.Configuration
             return index;
         }
 
-        /// <summary>
-        /// Finds the callbacks for a specific standard PrintCapabilities feature
-        /// </summary>
-        /// <exception>none</exception>
         private static void LookupFeatureCallbacks(string featureName,
                                                    bool   isSubFeature,
                                                    out NewFeatureHandler newFeatureCallback)
@@ -449,10 +410,6 @@ namespace MS.Internal.Printing.Configuration
             return;
         }
 
-        /// <summary>
-        /// Finds the callbacks for a specific standard PrintCapabilities parameter-def
-        /// </summary>
-        /// <exception>none</exception>
         private static void LookupParameterCallbacks(string paramName,
                                                      bool   isLocalParam,
                                                      out NewParamDefHandler newParamDefCallback)
@@ -490,19 +447,10 @@ namespace MS.Internal.Printing.Configuration
 
         #region Private Types
 
-        /// <summary>
-        /// Delegate type for standard PrintCapabilities feature new-feature callback
-        /// </summary>
         private delegate PrintCapabilityFeature NewFeatureHandler(InternalPrintCapabilities printCap);
 
-        /// <summary>
-        /// Struct of an entry in the feature handlers table
-        /// </summary>
         private struct FeatureHandlersTableEntry
         {
-            /// <summary>
-            /// Constructs one feature handlers table entry
-            /// </summary>
             public FeatureHandlersTableEntry(string name,
                                              NewFeatureHandler  newFeatureCallback)
             {
@@ -514,19 +462,10 @@ namespace MS.Internal.Printing.Configuration
             public NewFeatureHandler  NewFeatureCallback;
         }
 
-        /// <summary>
-        /// Delegate type for standard PrintCapabilities new parameter-def callback
-        /// </summary>
         private delegate ParameterDefinition NewParamDefHandler(InternalPrintCapabilities printCap);
 
-        /// <summary>
-        /// Struct of an entry in the parameter-def handlers table
-        /// </summary>
         private struct ParamDefHandlersTableEntry
         {
-            /// <summary>
-            /// Constructs one parameter-def handlers table entry
-            /// </summary>
             public ParamDefHandlersTableEntry(string name,
                                               NewParamDefHandler  newParamDefCallback)
             {
@@ -542,9 +481,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Private Constants
 
-        /// <summary>
-        /// XML reader depth of root PrintCapabilities features/parameters
-        /// </summary>
         private const int _kRootElementDepth = 1;
 
         #endregion Private Constants

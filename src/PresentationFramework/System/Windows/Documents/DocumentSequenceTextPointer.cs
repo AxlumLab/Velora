@@ -349,13 +349,6 @@ internal sealed class DocumentSequenceTextPointer : ContentPosition, ITextPointe
 
     // Static part of a class
 
-    // <summary>
-    // DocumentSequenceTextPointer is a static  class that is provided all the
-    // common functions of ITextPointer/ITextNavigaor for DocumentSequence.
-    // Since we don't have multiple inheritance, this is a way to share code between
-    // DocumentSequenceTextPointer and DocumentSequenceTextPointer.
-    // </summary>
-
     public static int CompareTo(DocumentSequenceTextPointer thisTp, ITextPointer position)
     {
         var tp = thisTp.AggregatedContainer.VerifyPosition(position);

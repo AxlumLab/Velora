@@ -14,10 +14,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 {
     #endregion
 
-    /// <summary>
-    /// This class contains information about image size, visibility, and label
-    /// visibility for a particular size configuration of a Ribbon control.
-    /// </summary>
     public class RibbonControlSizeDefinition : Freezable
     {
         #region Public Properties

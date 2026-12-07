@@ -20,9 +20,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 
     #endregion
 
-    /// <summary>
-    ///   The default Items panel for the RibbonGalleryCategory class.
-    /// </summary>
     public class RibbonGalleryItemsPanel : Panel
     {
 

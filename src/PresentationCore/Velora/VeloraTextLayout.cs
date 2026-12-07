@@ -5,6 +5,7 @@
 #nullable enable
 
 using System.Runtime.CompilerServices;
+using System.Globalization;
 using Wpf.Platform;
 using Wpf.Platform.Rendering;
 using Wpf.Platform.Text;
@@ -75,7 +76,9 @@ public sealed class VeloraTextLayout
         TextWrapping wrapping = TextWrapping.NoWrap,
         TextAlignment alignment = TextAlignment.Left,
         double lineHeightOverride = 0,
-        ITextBackend? textBackend = null)
+        ITextBackend? textBackend = null,
+        TextTrimming trimming = TextTrimming.None,
+        double maxHeight = double.PositiveInfinity)
     {
         Text = text ?? string.Empty;
         FontSize = fontSize > 0 ? fontSize : 12.0;
@@ -245,6 +248,64 @@ public sealed class VeloraTextLayout
             }
         }
 
+        if (trimming != TextTrimming.None && double.IsFinite(maxWidth))
+        {
+            var visible = double.IsFinite(maxHeight)
+                ? Math.Max(1, (int)Math.Min(linesList.Count, Math.Floor(Math.Max(0, maxHeight) / lineHeight)))
+                : linesList.Count;
+            var hiddenLines = visible < linesList.Count;
+            if (hiddenLines) linesList.RemoveRange(visible, linesList.Count - visible);
+            for (var i = 0; i < linesList.Count; i++)
+            {
+                var line = linesList[i];
+                if (line.Width <= maxWidth && !(hiddenLines && i == linesList.Count - 1)) continue;
+                // Search text-element boundaries, then shape every candidate so ligatures,
+                // surrogate pairs and combining marks are never split by UTF-16 index.
+                var boundaries = StringInfo.ParseCombiningCharacters(line.Text);
+                var low = 0; var high = boundaries.Length;
+                string displayed = string.Empty;
+                ShapedTextRun[] runs = []; PositionedGlyph[] glyphs = []; double width = 0;
+                var ellipsisRuns = ShapeSegmentRuns(activeBackend, faceId, (float)FontSize, "…");
+                var ellipsisGlyphs = FlattenRuns(ellipsisRuns);
+                var ellipsisWidth = BuildCharOffsets("…", ellipsisGlyphs, FontSize)[1];
+                if (ellipsisWidth <= Math.Max(0, maxWidth))
+                {
+                    displayed = "…"; runs = ellipsisRuns; glyphs = ellipsisGlyphs; width = ellipsisWidth;
+                    while (low <= high)
+                    {
+                        var mid = (low + high) / 2;
+                        var end = mid == boundaries.Length ? line.Text.Length : boundaries[mid];
+                        var candidate = line.Text[..end].TrimEnd() + "…";
+                        var candidateRuns = ShapeSegmentRuns(activeBackend, faceId, (float)FontSize, candidate);
+                        var candidateGlyphs = FlattenRuns(candidateRuns);
+                        var candidateWidth = BuildCharOffsets(candidate, candidateGlyphs, FontSize)[candidate.Length];
+                        if (candidateWidth <= maxWidth)
+                        { displayed = candidate; runs = candidateRuns; glyphs = candidateGlyphs; width = candidateWidth; low = mid + 1; }
+                        else high = mid - 1;
+                    }
+                    if (trimming == TextTrimming.WordEllipsis && displayed.Length > 1)
+                    {
+                        var prefix = displayed[..^1];
+                        var cut = prefix.Length;
+                        // Preserve a complete word when truncation falls inside one.
+                        if (cut < line.Text.Length && !char.IsWhiteSpace(line.Text[cut]) &&
+                            !IsCjkCodePoint(line.Text[cut - 1]))
+                            while (cut > 0 && !char.IsWhiteSpace(prefix[cut - 1]) && !IsCjkCodePoint(prefix[cut - 1])) cut--;
+                        displayed = prefix[..cut].TrimEnd() + "…";
+                        runs = ShapeSegmentRuns(activeBackend, faceId, (float)FontSize, displayed);
+                        glyphs = FlattenRuns(runs);
+                        width = BuildCharOffsets(displayed, glyphs, FontSize)[displayed.Length];
+                    }
+                }
+                var offsets = new double[line.Length + 1];
+                var shownOffsets = BuildCharOffsets(displayed, glyphs, FontSize);
+                for (var c = 0; c < offsets.Length; c++) offsets[c] = shownOffsets[Math.Min(c, shownOffsets.Length - 1)];
+                linesList[i] = new VeloraTextLine(line.StartIndex, line.Length, displayed, width, line.Height,
+                    line.TopY, line.BaselineY, 0, runs, glyphs, offsets);
+            }
+            maxLineWidth = 0;
+            foreach (var line in linesList) maxLineWidth = Math.Max(maxLineWidth, line.Width);
+        }
         _lines = [.. linesList];
 
         var refWidth = !double.IsPositiveInfinity(maxWidth) && maxWidth > 0
@@ -271,7 +332,9 @@ public sealed class VeloraTextLayout
         TextWrapping wrapping = TextWrapping.NoWrap,
         TextAlignment alignment = TextAlignment.Left,
         double lineHeightOverride = 0,
-        ITextBackend? textBackend = null)
+        ITextBackend? textBackend = null,
+        TextTrimming trimming = TextTrimming.None,
+        double maxHeight = double.PositiveInfinity)
         : this(
             text,
             new Typeface(string.IsNullOrWhiteSpace(fontFamily) ? "sans-serif" : fontFamily),
@@ -280,7 +343,9 @@ public sealed class VeloraTextLayout
             wrapping,
             alignment,
             lineHeightOverride,
-            textBackend)
+            textBackend,
+            trimming,
+            maxHeight)
     {
     }
 
@@ -347,7 +412,7 @@ public sealed class VeloraTextLayout
         return line.EndIndex;
     }
 
-    public void Render(IDisplayListBuilder builder, Point origin, PaintDesc paint)
+    public void Render(IDisplayListBuilder builder, Point origin, PaintDesc paint, TextDecorationCollection? decorations = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
 
@@ -373,10 +438,17 @@ public sealed class VeloraTextLayout
 
                 for (var g = 0; g < run.Glyphs.Length; g++) runX += Math.Max(0, run.Glyphs[g].AdvanceX);
             }
+            DrawDecorations(line, origin, decorations, (pen, a, b) =>
+            {
+                var color = pen.Brush is SolidColorBrush solid ? VeloraDrawingContext.ToColorF(solid.Color, solid.Opacity) : paint.Color;
+                builder.DrawLine(new Wpf.Platform.Rendering.PointF((float)a.X, (float)a.Y),
+                    new Wpf.Platform.Rendering.PointF((float)b.X, (float)b.Y),
+                    paint with { Color = color, Style = PaintStyle.Stroke, StrokeWidth = (float)pen.Thickness });
+            }, null);
         }
     }
 
-    public void Render(DrawingContext ctx, Point origin, Brush foreground)
+    public void Render(DrawingContext ctx, Point origin, Brush foreground, TextDecorationCollection? decorations = null)
     {
         ArgumentNullException.ThrowIfNull(ctx);
 
@@ -434,6 +506,53 @@ public sealed class VeloraTextLayout
                 ctx.DrawGlyphRun(foreground, glyphRun);
                 runX += runAdvance;
             }
+            DrawDecorations(line, origin, decorations, ctx.DrawLine, foreground);
+        }
+    }
+
+    public void RenderDecorations(DrawingContext ctx, Point origin, Brush foreground,
+        TextDecorationCollection decorations, int startIndex, int length)
+    {
+        ArgumentNullException.ThrowIfNull(ctx);
+        foreach (var line in _lines)
+        {
+            var start = Math.Max(startIndex, line.StartIndex);
+            var end = Math.Min(startIndex + length, line.EndIndex);
+            if (end <= start) continue;
+            var x0 = line.CharOffsets[start - line.StartIndex];
+            var x1 = line.CharOffsets[end - line.StartIndex];
+            DrawDecorations(line, new Point(origin.X + x0, origin.Y), decorations, ctx.DrawLine,
+                foreground, x1 - x0);
+        }
+    }
+
+    private void DrawDecorations(VeloraTextLine line, Point origin, TextDecorationCollection? decorations,
+        Action<Pen, Point, Point> drawLine, Brush? foreground, double? segmentWidth = null)
+    {
+        var width = segmentWidth ?? line.Width;
+        if (decorations == null || width <= 0) return;
+        var thickness = Math.Max(.5, FontSize / 16);
+        foreach (var decoration in decorations)
+        {
+            var y = decoration.Location switch
+            {
+                TextDecorationLocation.Strikethrough => line.BaselineY - Ascent * .35,
+                TextDecorationLocation.OverLine => line.BaselineY - Ascent,
+                TextDecorationLocation.Baseline => line.BaselineY,
+                _ => line.BaselineY + Math.Max(thickness, Descent * .4)
+            };
+            var offset = decoration.PenOffset;
+            if (decoration.PenOffsetUnit == TextDecorationUnit.FontRecommended) offset *= thickness;
+            else if (decoration.PenOffsetUnit == TextDecorationUnit.FontRenderingEmSize) offset *= FontSize;
+            y += origin.Y + offset;
+            var pen = decoration.Pen?.CloneCurrentValue() ?? new Pen(foreground, thickness);
+            if (decoration.Pen != null)
+            {
+                if (decoration.PenThicknessUnit == TextDecorationUnit.FontRenderingEmSize) pen.Thickness *= FontSize;
+                else if (decoration.PenThicknessUnit == TextDecorationUnit.FontRecommended) pen.Thickness *= thickness;
+                if (pen.Brush == null) pen.Brush = foreground;
+            }
+            drawLine(pen, new Point(origin.X + line.OffsetX, y), new Point(origin.X + line.OffsetX + width, y));
         }
     }
 

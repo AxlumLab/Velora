@@ -7,9 +7,6 @@ using System.IO;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// A static utilitly class for stream related functions.
-    /// </summary>
     internal static class StreamHelper
 {
     #region Internal Methods
@@ -17,19 +14,6 @@ namespace MS.Internal.Documents.Application
     // Internal Methods
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// A simple stream copy from one to another.
-    /// </summary>
-    /// <remarks>
-    /// If anyone knows of an existing mechanism please contact me and
-    /// I will remove this code.
-    ///
-    /// Performance:  This block of code is likely to be the most heavily used
-    /// code with large packages.  We should explorer other designs if it
-    /// becomes an issue.
-    /// </remarks>
-    /// <param name="source">The Stream to read from.</param>
-    /// <param name="comparee">The Stream to write to.</param>
     internal static void CopyStream(Stream source, Stream target)
     {
         int bufferSize = 4096; // Arbitrary Value
@@ -69,11 +53,6 @@ namespace MS.Internal.Documents.Application
     }
 
 #if DRT
-    /// <summary>
-    /// Compares two streams byte by byte.
-    /// </summary>
-    /// <param name="original">The original stream</param>
-    /// <param name="comparee">The stream to compare with.</param>
     internal static void CompareStream(Stream original, Stream comparee)
     {
         original.Position = 0;

@@ -5,9 +5,6 @@
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Delegate to handle focus change events
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal delegate void AutomationFocusChangedEventHandler( object sender, AutomationFocusChangedEventArgs e );
 #else
@@ -22,9 +19,6 @@ namespace System.Windows.Automation
     //   from core. In both cases, the ClientApi code creates an instance of the args, with an
     //   AutomationElement indicating the previous focus.
 
-    /// <summary>
-    /// Focus event args class
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class AutomationFocusChangedEventArgs : AutomationEventArgs
 #else
@@ -39,11 +33,6 @@ namespace System.Windows.Automation
 
         #region Constructors
 
-        /// <summary>
-        /// Client-side constructor for focus event args.
-        /// </summary>
-        /// <param name="idObject">Indicates object id.</param>
-        /// <param name="idChild">Indicates id of the child.</param>
         public AutomationFocusChangedEventArgs(int idObject, int idChild)
             : base(AutomationElement.AutomationFocusChangedEvent)
         {
@@ -61,9 +50,6 @@ namespace System.Windows.Automation
 
         #region Public Properties
 
-        /// <summary>
-        /// Returns the object id
-        /// </summary>
         public int ObjectId
         {
             get
@@ -72,9 +58,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// Returns the child id
-        /// </summary>
         public int ChildId
         {
             get

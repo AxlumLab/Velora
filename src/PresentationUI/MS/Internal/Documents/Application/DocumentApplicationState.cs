@@ -15,13 +15,6 @@ namespace MS.Internal.Documents.Application
         //  Constructors
         //
         //------------------------------------------------------
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name="zoom">Zoom value</param>
-        /// <param name="horizontalOffset">Horizontal offset within the document</param>
-        /// <param name="verticalOffset">Vertical offset within the document</param>
-        /// <param name="maxPagesAcross">Number of adjacent pages displayed</param>
         public DocumentApplicationState(double zoom, double horizontalOffset, double verticalOffset,
             int maxPagesAcross)
         {
@@ -40,9 +33,6 @@ namespace MS.Internal.Documents.Application
 
         #region Public Properties
 
-        /// <summary>
-        /// Zoom value
-        /// </summary>
         public double Zoom
         {
             get
@@ -51,9 +41,6 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// Horizontal offset within the document
-        /// </summary>
         public double HorizontalOffset
         {
             get
@@ -62,9 +49,6 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// Vertical offset within the document
-        /// </summary>
         public double VerticalOffset
         {
             get
@@ -73,9 +57,6 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// Number of adjacent pages displayed
-        /// </summary>
         public int MaxPagesAcross
         {
             get

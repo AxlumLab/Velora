@@ -8,15 +8,9 @@ using System.Windows.Documents;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    ///
-    /// </summary>
     internal class DocumentSequenceSerializer :
                    ReachSerializer
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         DocumentSequenceSerializer(
             PackageSerializationManager   manager
@@ -26,9 +20,6 @@ namespace System.Windows.Xps.Serialization
 
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -104,9 +95,6 @@ namespace System.Windows.Xps.Serialization
             ((IXpsSerializationManager)SerializationManager).OnXPSSerializationProgressChanged(progressEvent);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         XmlWriter
@@ -129,9 +117,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void

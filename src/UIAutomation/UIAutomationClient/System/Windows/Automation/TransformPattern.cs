@@ -7,7 +7,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    ///<summary>wrapper class for Transform pattern </summary>
 #if (INTERNAL_COMPILE)
     internal class TransformPattern: BasePattern
 #else
@@ -40,16 +39,12 @@ namespace System.Windows.Automation
 
         #region Public Constants and Readonly Fields
 
-        /// <summary>Returns the Transform pattern identifier</summary>
         public static readonly AutomationPattern Pattern = TransformPatternIdentifiers.Pattern;
 
-        /// <summary>Property ID: CanMove - This window can be moved</summary>
         public static readonly AutomationProperty CanMoveProperty = TransformPatternIdentifiers.CanMoveProperty;
 
-        /// <summary>Property ID: CanResize - This window can be resized</summary>
         public static readonly AutomationProperty CanResizeProperty = TransformPatternIdentifiers.CanResizeProperty;
 
-        /// <summary>Property ID: CanRotate - This window can be rotated</summary>
         public static readonly AutomationProperty CanRotateProperty = TransformPatternIdentifiers.CanRotateProperty;
 
 
@@ -64,37 +59,16 @@ namespace System.Windows.Automation
 
         #region Public Methods
 
-        /// <summary>
-        /// Used to adjust an element's current location. The x, and y parameters represent the
-        /// absolute on-screen position of the top-left corner in pixels, not the delta between the
-        /// desired location and the window's current location.
-        /// </summary>
-        ///
-        /// <param name="x">absolute on-screen position of the top left corner</param>
-        /// <param name="y">absolute on-screen position of the top left corner</param>
         public void Move( double x, double y )
         {
             UiaCoreApi.TransformPattern_Move(_hPattern, x, y);
         }
 
-        /// <summary>
-        /// Used to modify element's on-screen dimensions (affects the
-        /// BoundingRectangle and BoundingGeometry properties)
-        /// When called on a split pane, it may have the side-effect of resizing
-        /// other surrounding panes.
-        /// </summary>
-        /// <param name="width">The requested width of the window.</param>
-        /// <param name="height">The requested height of the window.</param>
         public void Resize( double width, double height )
         {
             UiaCoreApi.TransformPattern_Resize(_hPattern, width, height);
         }
 
-        /// <summary>
-        /// Rotate the element the specified number of degrees.
-        /// </summary>
-        /// <param name="degrees">The requested degrees to rotate the element.  A positive number rotates clockwise
-        /// a negative number rotates counter clockwise</param>
         public void Rotate( double degrees )
         {
             UiaCoreApi.TransformPattern_Rotate(_hPattern, degrees);
@@ -111,21 +85,6 @@ namespace System.Windows.Automation
         //------------------------------------------------------
 
         #region Public Properties
-        /// <summary>
-        /// This member allows access to previously requested
-        /// cached properties for this element. The returned object
-        /// has accessors for each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// Cached property values must have been previously requested
-        /// using a CacheRequest. If you try to access a cached
-        /// property that was not previously requested, an InvalidOperation
-        /// Exception will be thrown.
-        ///
-        /// To get the value of a property at the current point in time,
-        /// access the property via the Current accessor instead of
-        /// Cached.
-        /// </remarks>
         public TransformPatternInformation Cached
         {
             get
@@ -135,22 +94,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// This member allows access to current property values
-        /// for this element. The returned object has accessors for
-        /// each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// This pattern must be from an AutomationElement with a
-        /// Full reference in order to get current values. If the
-        /// AutomationElement was obtained using AutomationElementMode.None,
-        /// then it contains only cached data, and attempting to get
-        /// the current value of any property will throw an InvalidOperationException.
-        ///
-        /// To get the cached value of a property that was previously
-        /// specified using a CacheRequest, access the property via the
-        /// Cached accessor instead of Current.
-        /// </remarks>
         public TransformPatternInformation Current
         {
             get
@@ -202,11 +145,6 @@ namespace System.Windows.Automation
 
         #region Nested Classes
 
-        /// <summary>
-        /// This class provides access to either Cached or Current
-        /// properties on a pattern via the pattern's .Cached or
-        /// .Current accessors.
-        /// </summary>
         public struct TransformPatternInformation
         {
             //------------------------------------------------------
@@ -234,7 +172,6 @@ namespace System.Windows.Automation
 
             #region Public Properties
 
-            /// <summary>Returns true if the element can be moved otherwise returns false.</summary>
             public bool CanMove
             {
                 get
@@ -243,7 +180,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            /// <summary>Returns true if the element can be resized otherwise returns false.</summary>
             public bool CanResize
             {
                 get
@@ -252,7 +188,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            /// <summary>Returns true if the element can be rotated otherwise returns false.</summary>
             public bool CanRotate
             {
                 get

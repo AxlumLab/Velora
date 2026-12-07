@@ -8,10 +8,6 @@ namespace System.Windows.Controls
 namespace Microsoft.Windows.Controls
 #endif
 {
-    /// <summary>
-    ///     Enumeration for vertical placement of the keytip
-    ///     with respect to its placement target.
-    /// </summary>
     public enum KeyTipVerticalPlacement
     {
         KeyTipTopAtTargetTop = 0,

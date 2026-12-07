@@ -14,9 +14,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 {
 #endif
 
-    /// <summary>
-    ///   The default panel for the RibbonGroup class.
-    /// </summary>
     public class RibbonGroupItemsPanel : Panel, IProvideStarLayoutInfo, IContainsStarLayoutManager
     {
         #region Constructor
@@ -289,11 +286,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return new Size(desiredWidth, originalDesiredSize.Height);
         }
 
-        /// <summary>
-        ///     Adjust the desired width for all the star
-        ///     based children based upon their
-        ///     allocated/desired width.
-        /// </summary>
         private void AdjustDesiredWidthForStars(UIElementCollection children, ref double desiredWidth)
         {
             int oldStarLayoutIndex = -1;
@@ -330,11 +322,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
                 ref desiredWidth);
         }
 
-        /// <summary>
-        ///     Adjust the desired width for all the star
-        ///     based children in a column based upon their
-        ///     allocated/desired width.
-        /// </summary>
         private void AdjustDesiredWidthForStarColumn(UIElementCollection children, List<int> columnStarChildren, int starLayoutIndex, ref double desiredWidth)
         {
             if (columnStarChildren != null && columnStarChildren.Count > 0 && starLayoutIndex >= 0)
@@ -397,10 +384,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return true;
         }
 
-        /// <summary>
-        ///     Helper method to instantiate the list
-        ///     if needed and then add the item to it.
-        /// </summary>
         private static void AddItemToList<T>(T item, ref List<T> list)
         {
             if (list == null)

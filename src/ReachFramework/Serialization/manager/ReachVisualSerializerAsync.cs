@@ -8,15 +8,9 @@ using System.Windows.Media;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    ///
-    /// </summary>
     internal class ReachVisualSerializerAsync :
                    ReachSerializerAsync
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         ReachVisualSerializerAsync(
             PackageSerializationManager manager
@@ -59,9 +53,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         void
@@ -87,9 +78,6 @@ namespace System.Windows.Xps.Serialization
             SerializeTree(v, resWriter, pageWriter);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -171,9 +159,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -186,9 +171,6 @@ namespace System.Windows.Xps.Serialization
             //
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         XmlWriter
@@ -213,9 +195,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         bool
         SerializeDisguisedVisual(

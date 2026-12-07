@@ -5,10 +5,6 @@ using System.Windows.Documents;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Leverages the functionality in XpsOMDocumentPageSerializer
-    /// to serialize a Document Page asynchronously
-    /// </summary>
     internal class XpsOMDocumentPaginatorSerializerAsync :
                    ReachSerializerAsync
     {
@@ -68,9 +64,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void

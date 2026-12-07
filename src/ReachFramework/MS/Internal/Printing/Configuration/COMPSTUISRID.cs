@@ -13,9 +13,6 @@ using System.Text;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Resource manager for string resources in compstui.dll
-    /// </summary>
     internal sealed class COMPSTUISR
     {
         public string Get(uint srid)

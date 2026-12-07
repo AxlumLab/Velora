@@ -8,16 +8,8 @@ namespace System.Windows.Controls.Ribbon
 namespace Microsoft.Windows.Controls.Ribbon
 #endif
 {
-    /// <summary>
-    ///     Event args for DismissPopup event.
-    /// </summary>
     public class RibbonDismissPopupEventArgs : RoutedEventArgs
     {
-        /// <summary>
-        /// This is an instance constructor for the RibbonDismissPopupEventArgs class.  It
-        /// is constructed with a reference to the event being raised.
-        /// </summary>
-        /// <returns>Nothing.</returns>
         public RibbonDismissPopupEventArgs()
             : this(RibbonDismissPopupMode.Always)
         {
@@ -36,13 +28,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             private set;
         }
 
-        /// <summary>
-        /// This method is used to perform the proper type casting in order to
-        /// call the type-safe RibbonDismissPopupEventArgs delegate for the DismissPopupEvent event.
-        /// </summary>
-        /// <param name="genericHandler">The handler to invoke.</param>
-        /// <param name="genericTarget">The current object along the event's route.</param>
-        /// <returns>Nothing.</returns>
         protected override void InvokeEventHandler(Delegate genericHandler, object genericTarget)
         {
             RibbonDismissPopupEventHandler handler = (RibbonDismissPopupEventHandler)genericHandler;

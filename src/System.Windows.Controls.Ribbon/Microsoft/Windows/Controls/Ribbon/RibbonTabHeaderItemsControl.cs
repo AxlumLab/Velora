@@ -19,9 +19,6 @@ namespace Microsoft.Windows.Controls.Ribbon
     using Microsoft.Windows.Controls.Ribbon.Primitives;
 #endif
 
-    /// <summary>
-    ///     The ItemsControl which hosts TabHeaders in Ribbon.
-    /// </summary>
     public class RibbonTabHeaderItemsControl : ItemsControl
     {
         #region Constructors
@@ -52,9 +49,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Items panel instance of this ItemsControl
-        /// </summary>
         internal Panel InternalItemsHost
         {
             get
@@ -88,18 +82,11 @@ namespace Microsoft.Windows.Controls.Ribbon
             return new RibbonTabHeaderItemsControlAutomationPeer(this);
         }
 
-        /// <summary>
-        ///     Returns a new instance of RibbonTabHeader as the item container
-        /// </summary>
-        /// <returns></returns>
         protected override DependencyObject GetContainerForItemOverride()
         {
             return new RibbonTabHeader();
         }
 
-        /// <summary>
-        ///     Prepares an item container before its use.
-        /// </summary>
         protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
         {
             base.PrepareContainerForItemOverride(element, item);
@@ -107,9 +94,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             header?.PrepareRibbonTabHeader();
         }
 
-        /// <summary>
-        ///     An item is its own container if it is a RibbonTabHeader
-        /// </summary>
         protected override bool IsItemItsOwnContainerOverride(object item)
         {
             return (item is RibbonTabHeader);
@@ -119,10 +103,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         
         #region Internal Methods
 
-        /// <summary>
-        ///     Helper method which scrolls item at given index into view.
-        /// </summary>
-        /// <param name="index"></param>
         internal void ScrollIntoView(int index)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -143,12 +123,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Private Methods
 
-        /// <summary>
-        ///     Helper method which scrolls item at given index into view.
-        ///     Can be used as a dispatcher operation.
-        /// </summary>
-        /// <param name="arg"></param>
-        /// <returns></returns>
         private object ScrollContainerIntoView(object arg)
         {
             int index = (int)arg;

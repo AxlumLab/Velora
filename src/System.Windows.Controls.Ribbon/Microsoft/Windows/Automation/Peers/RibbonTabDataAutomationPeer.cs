@@ -22,10 +22,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    /// AutomationPeer for the item in a RibbonTab
-    /// Supports SelectionItem, ExpandCollapse and ScrollItem patterns.
-    /// </summary>
     public class RibbonTabDataAutomationPeer : SelectorItemAutomationPeer, ISelectionItemProvider, IExpandCollapseProvider, IScrollItemProvider
     {
         public RibbonTabDataAutomationPeer(object item, RibbonAutomationPeer itemsControlPeer)
@@ -65,9 +61,6 @@ namespace Microsoft.Windows.Automation.Peers
 
         #region IExpandCollapseProvider Members
 
-        /// <summary>
-        /// If Ribbon.IsMinimized then set Ribbon.IsDropDownOpen to false
-        /// </summary>
         void IExpandCollapseProvider.Collapse()
         {
             RibbonTab wrapperTab = GetWrapper() as RibbonTab;
@@ -82,9 +75,6 @@ namespace Microsoft.Windows.Automation.Peers
             }
         }
 
-        /// <summary>
-        /// If Ribbon.IsMinimized then set Ribbon.IsDropDownOpen to true
-        /// </summary>
         void IExpandCollapseProvider.Expand()
         {
             RibbonTab wrapperTab = GetWrapper() as RibbonTab;
@@ -101,9 +91,6 @@ namespace Microsoft.Windows.Automation.Peers
             }
         }
 
-        /// <summary>
-        /// Return Ribbon.IsDropDownOpen
-        /// </summary>
         ExpandCollapseState IExpandCollapseProvider.ExpandCollapseState
         {
             get 
@@ -135,9 +122,6 @@ namespace Microsoft.Windows.Automation.Peers
 
         #region ISelectionItemProvider Members
 
-        /// <summary>
-        /// RemoveFromSelection not allowed on currently Selected Tab. No op for other Tabs
-        /// </summary>
         void ISelectionItemProvider.RemoveFromSelection()
         {
             RibbonTab tab = GetWrapper() as RibbonTab;
@@ -147,9 +131,6 @@ namespace Microsoft.Windows.Automation.Peers
             }
         }
 
-        /// <summary>
-        /// AddToSelection not allowed. No op if Tab is already selected. 
-        /// </summary>
         void ISelectionItemProvider.AddToSelection()
         {
             if (!IsEnabled())

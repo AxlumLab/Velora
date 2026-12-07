@@ -14,9 +14,6 @@ using MS.Utility;
 
 namespace Microsoft.Internal.AlphaFlattener
 {
-    /// <summary>
-    ///
-    /// </summary>
     internal class MetroDevice0
     {
         [Flags]
@@ -48,9 +45,6 @@ namespace Microsoft.Internal.AlphaFlattener
 #if UNIT_TEST
         static private bool     s_first = true;
 #endif
-        /// <summary>
-        ///
-        /// </summary>
         public MetroDevice0()
         {
 #if UNIT_TEST
@@ -78,34 +72,22 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public void StartDocument()
         {
             AssertState(DeviceState.Init, DeviceState.DocStarted);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public void EndDocument()
         {
             AssertState(DeviceState.DocStarted, DeviceState.Init);
         }
 
 
-        /// <summary>
-        ///
-        /// </summary>
         public void AbortDocument()
         {
             _state = DeviceState.Init;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public bool StartPage()
         {
             AssertState(DeviceState.DocStarted, DeviceState.PageStarted);
@@ -121,9 +103,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return true;
         }
 
-        /// <summary>
-        /// Start Tree/alpha flattening and send result to ILegacyDevice interface
-        /// </summary>
         public void FlushPage(ILegacyDevice sink, double width, double height, Nullable<OutputQuality> outputQuality)
         {
             AssertState(DeviceState.PageStarted, DeviceState.DocStarted);
@@ -394,16 +373,6 @@ namespace Microsoft.Internal.AlphaFlattener
 #endif
     }
 
-    /// <summary>
-    /// Main interface to NGCSerializationManager, and glue flatteners and GDIExporter together
-    ///
-    /// 1) Implements IMetroDrawingContext interface
-    /// 2) Passes drawing primitives to MetroDevice0 to build a primitive tree
-    /// 3) In FlushPage, calls tree flattener to flat primitive tree to a linear display list
-    /// 4) In FlushPage, calls alpha flattener to resolve transparency and send down result on the fly to GDIExporter which implements the ILegacyDevice interface
-    /// 5) In FlushPage, calls GDIExporter.EndPage to finish printing a page
-    /// 6) Supporting Testing hook to serialize alpha flattening result
-    /// </summary>
     internal class MetroToGdiConverter : IMetroDrawingContext
     {
         protected static object         s_TestingHook;
@@ -432,10 +401,6 @@ namespace Microsoft.Internal.AlphaFlattener
             throw new PlatformNotSupportedException("Velora GDI printing is not implemented.");
         }
 
-        /// <param name="ticket"></param>
-        /// <param name="ticketXMLString">If you wish to read/write to the cache,
-        /// this must be set to the result of ticket.ToXmlString().
-        /// This an optional performance enhancement.</param>
         private byte[] GetDevmode(PrintTicket ticket, String ticketXMLString)
         {
             Debug.Assert(ticket != null);
@@ -466,18 +431,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return result;
         }
 
-        /// <summary>
-        /// Captures settings from complete PrintTickets.
-        /// </summary>
-        /// <param name="ticket"></param>
-        /// <param name="ticketXMLString">If you wish to read/write to the cache,
-        /// this must be set to the result of ticket.ToXmlString().
-        /// This an optional performance enhancement.</param>
-        /// <remarks>
-        /// PrintTicket changes are communicated through StartDocument and StartPage, which receive
-        /// complete tickets (the merge of tickets at all levels). Lack of change is indicated by
-        /// null. Here we capture settings from PrintTicket for use in flattening and by GDIExporter.
-        /// </remarks>
         private void CaptureTicketSettings(PrintTicket ticket, String ticketXMLString)
         {
             if (ticket == null)
@@ -738,10 +691,6 @@ namespace Microsoft.Internal.AlphaFlattener
             m_Converter = null;
         }
 
-        /// <summary>
-        /// Called before StartDocument to by-pass GDIExporter and send result to DrawingContext
-        /// </summary>
-        /// <param name="obj"></param>
         public static void TestingHook(Object obj)
         {
             if (obj != null)

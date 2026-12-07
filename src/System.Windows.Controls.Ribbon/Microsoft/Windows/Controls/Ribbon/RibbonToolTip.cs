@@ -20,17 +20,10 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion
 
-    /// <summary>
-    ///   Implements Ribbon's special style of ToolTip.
-    /// </summary>
     public class RibbonToolTip : ToolTip
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonToolTip class.  This overrides
-        ///   the default style.
-        /// </summary>
         static RibbonToolTip()
         {
             Type ownerType = typeof(RibbonToolTip);
@@ -40,9 +33,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             PlacementTargetProperty.OverrideMetadata(ownerType, new FrameworkPropertyMetadata(OnPlacementTargetPropertyChanged));
         }
 
-        /// <summary>
-        ///     Constructor.
-        /// </summary>
         public RibbonToolTip()
         {
             Loaded += new RoutedEventHandler(OnLoaded);
@@ -53,24 +43,15 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region VisualStates
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonToolTip));
 
-        /// <summary>
-        ///     This property is used to access visual style brushes defined on the Ribbon class.
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
             private set { RibbonControlService.SetRibbon(this, value); }
         }
 
-        /// <summary>
-        ///     Property changed callback for tooltip PlacementTarget property.
-        /// </summary>
         private static void OnPlacementTargetPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             RibbonToolTip ribbonToolTip = (RibbonToolTip)d;
@@ -95,75 +76,44 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Properties
 
-        /// <summary>
-        ///   Gets or sets the Title property.
-        /// </summary>
         public string Title
         {
             get { return (string)GetValue(TitleProperty); }
             set { SetValue(TitleProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for TitleProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty TitleProperty =
             DependencyProperty.Register("Title", typeof(string), typeof(RibbonToolTip), new FrameworkPropertyMetadata(new PropertyChangedCallback(OnToolTipHeaderPropertyChanged)));
 
-        /// <summary>
-        ///   Gets or sets the Description property.
-        /// </summary>
         public string Description
         {
             get { return (string)GetValue(DescriptionProperty); }
             set { SetValue(DescriptionProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for DescriptionProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty DescriptionProperty =
             DependencyProperty.Register("Description", typeof(string), typeof(RibbonToolTip), new FrameworkPropertyMetadata(new PropertyChangedCallback(OnToolTipHeaderPropertyChanged)));
 
-        /// <summary>
-        ///   Gets or sets the ImageSource property.
-        /// </summary>
         public ImageSource ImageSource
         {
             get { return (ImageSource)GetValue(ImageSourceProperty); }
             set { SetValue(ImageSourceProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for ImageSourceProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty ImageSourceProperty =
             DependencyProperty.Register("ImageSource", typeof(ImageSource), typeof(RibbonToolTip), new FrameworkPropertyMetadata(new PropertyChangedCallback(OnToolTipHeaderPropertyChanged)));
 
-        /// <summary>
-        ///   Gets a value indicating whether the RibbonToolTip has a Header.
-        /// </summary>
         public bool HasHeader
         {
             get { return (bool)GetValue(HasHeaderProperty); }
             internal set { SetValue(HasHeaderPropertyKey, value); }
         }
 
-        /// <summary>
-        ///     DependencyPropertyKey for HasHeaderProperty.
-        /// </summary>
         private static readonly DependencyPropertyKey HasHeaderPropertyKey =
             DependencyProperty.RegisterReadOnly("HasHeader", typeof(bool), typeof(RibbonToolTip), new UIPropertyMetadata(false));
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for HasHeaderProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty HasHeaderProperty = HasHeaderPropertyKey.DependencyProperty;
 
-        /// <summary>
-        ///     Property changed callback for tooltip Header properties.
-        ///     Sets the value of HasHeader property accordingly.
-        /// </summary>
         private static void OnToolTipHeaderPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             RibbonToolTip ribbonToolTip = (RibbonToolTip)d;
@@ -173,75 +123,44 @@ namespace Microsoft.Windows.Controls.Ribbon
                 ribbonToolTip.ImageSource != null);
         }
 
-        /// <summary>
-        ///   Gets or sets the FooterTitle property.
-        /// </summary>
         public string FooterTitle
         {
             get { return (string)GetValue(FooterTitleProperty); }
             set { SetValue(FooterTitleProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for FooterTitleProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty FooterTitleProperty =
             DependencyProperty.Register("FooterTitle", typeof(string), typeof(RibbonToolTip), new UIPropertyMetadata(new PropertyChangedCallback(OnToolTipFooterPropertyChanged)));
 
-        /// <summary>
-        ///   Gets or sets the FooterDescription property.
-        /// </summary>
         public string FooterDescription
         {
             get { return (string)GetValue(FooterDescriptionProperty); }
             set { SetValue(FooterDescriptionProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for FooterDescriptionProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty FooterDescriptionProperty =
             DependencyProperty.Register("FooterDescription", typeof(string), typeof(RibbonToolTip), new UIPropertyMetadata(new PropertyChangedCallback(OnToolTipFooterPropertyChanged)));
 
-        /// <summary>
-        ///   Gets or sets the FooterImageSource property.
-        /// </summary>
         public ImageSource FooterImageSource
         {
             get { return (ImageSource)GetValue(FooterImageSourceProperty); }
             set { SetValue(FooterImageSourceProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for FooterImageSourceProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty FooterImageSourceProperty =
             DependencyProperty.Register("FooterImageSource", typeof(ImageSource), typeof(RibbonToolTip), new UIPropertyMetadata(new PropertyChangedCallback(OnToolTipFooterPropertyChanged)));
 
-        /// <summary>
-        ///   Gets a value indicating whether the RibbonToolTip has a footer.
-        /// </summary>
         public bool HasFooter
         {
             get { return (bool)GetValue(HasFooterProperty); }
             internal set { SetValue(HasFooterPropertyKey, value); }
         }
 
-        /// <summary>
-        ///     DependencyPropertyKey for HasFooterProperty.
-        /// </summary>
         private static readonly DependencyPropertyKey HasFooterPropertyKey =
             DependencyProperty.RegisterReadOnly("HasFooter", typeof(bool), typeof(RibbonToolTip), new UIPropertyMetadata(false));
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for HasFooterProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty HasFooterProperty = HasFooterPropertyKey.DependencyProperty;
 
-        /// <summary>
-        ///     Property changed callback for tooltip footer properties.
-        ///     Sets the value of HasFooter property accordingly.
-        /// </summary>
         private static void OnToolTipFooterPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             RibbonToolTip ribbonToolTip = (RibbonToolTip)d;
@@ -251,9 +170,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                 ribbonToolTip.FooterImageSource != null);
         }
 
-        /// <summary>
-        ///    This DependencyProperty is used to determine whether the PlacementTarget is within a RibbonGroup or not.
-        /// </summary>
         private static readonly DependencyPropertyKey IsPlacementTargetInRibbonGroupPropertyKey =
                 DependencyProperty.RegisterReadOnly("IsPlacementTargetInRibbonGroup", typeof(bool), typeof(RibbonToolTip), new UIPropertyMetadata(false));
 
@@ -271,9 +187,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         #region Private Methods
 
 
-        /// <summary>
-        ///   This CoerceValueCallback hack is used to determine whether the current PlacementTarget is within a RibbonGroup.
-        /// </summary> 
         private static object CoerceIsOpen(DependencyObject d, object value)
         {
             if ((bool)value)
@@ -323,14 +236,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
             return value;
         }
-
-        /// <summary>
-        ///     RibbonToolTip custom placement logic
-        /// </summary>
-        /// <param name="popupSize">The size of the popup.</param>
-        /// <param name="targetSize">The size of the placement target.</param>
-        /// <param name="offset">The Point computed from the HorizontalOffset and VerticalOffset property values.</param>
-        /// <returns>An array of possible tooltip placements.</returns>
 
         private CustomPopupPlacement[] PlaceRibbonToolTip(Size popupSize, Size targetSize, Point offset)
         {
@@ -433,9 +338,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region UI Automation
 
-        /// <summary>
-        ///     Get AutomationPeer for RibbonToolTip
-        /// </summary>
         protected override AutomationPeer OnCreateAutomationPeer()
         {
             return new RibbonToolTipAutomationPeer(this);

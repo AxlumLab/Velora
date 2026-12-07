@@ -5,14 +5,6 @@ using System.Windows;
 
 namespace MS.Internal;
 
-// <summary>
-// FreezableDefaultValueFactory is a DefaultValueFactory implementation which 
-// is inserted by the property system for any DP registered with a default 
-// value of type Freezable. The user�s given default value is frozen and 
-// used as a template to create unfrozen copies on a per DP per DO basis. If 
-// the default value is modified it is automatically promoted from default to 
-// local.
-// </summary>
 internal class FreezableDefaultValueFactory : DefaultValueFactory
 {
     // This is the prototype that CreateDefaultValue copies to create the

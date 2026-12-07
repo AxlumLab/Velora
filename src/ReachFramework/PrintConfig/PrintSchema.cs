@@ -39,1312 +39,433 @@ namespace System.Printing
 
     #region Public Enum Types
 
-    /// <summary>
-    /// Specifies Print Schema's standard collating option.
-    /// </summary>
     public enum Collation
     {
-        /// <summary>
-        /// Collation setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// Collating.
-        /// </summary>
         Collated,
 
-        /// <summary>
-        /// No collating.
-        /// </summary>
         Uncollated,
     }
 
-    /// <summary>
-    /// Specifies Print Schema's standard device font substitution option.
-    /// </summary>
     public enum DeviceFontSubstitution
     {
-        /// <summary>
-        /// Device font substitution setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// Device font substitution disabled.
-        /// </summary>
         Off,
 
-        /// <summary>
-        /// Device font substitution enabled.
-        /// </summary>
         On,
     }
 
-    /// <summary>
-    /// Specifies Print Schema's standard duplexing option.
-    /// </summary>
     public enum Duplexing
     {
-        /// <summary>
-        /// Duplexing setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// One sided printing.
-        /// </summary>
         OneSided,
 
-        /// <summary>
-        /// Two sided printing such that the page is flipped parallel to the MediaSizeWidth direction.
-        /// </summary>
         TwoSidedShortEdge,
 
-        /// <summary>
-        /// Two sided printing such that the page is flipped parallel to the MediaSizeHeight direction.
-        /// </summary>
         TwoSidedLongEdge,
     }
 
-    /// <summary>
-    /// Specifies Print Schema's standard MediaSize name.
-    /// </summary>
     public enum PageMediaSizeName
     {
-        /// <summary>
-        /// MediaSize setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        ///
-        /// </summary>
         ISOA0,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA1,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA10,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA2,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA3,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA3Rotated,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA3Extra,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA4,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA4Rotated,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA4Extra,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA5,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA5Rotated,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA5Extra,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA6,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA6Rotated,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA7,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA8,
-        /// <summary>
-        ///
-        /// </summary>
         ISOA9,
-        /// <summary>
-        ///
-        /// </summary>
         ISOB0,
-        /// <summary>
-        ///
-        /// </summary>
         ISOB1,
-        /// <summary>
-        ///
-        /// </summary>
         ISOB10,
-        /// <summary>
-        ///
-        /// </summary>
         ISOB2,
-        /// <summary>
-        ///
-        /// </summary>
         ISOB3,
-        /// <summary>
-        ///
-        /// </summary>
         ISOB4,
-        /// <summary>
-        ///
-        /// </summary>
         ISOB4Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         ISOB5Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         ISOB5Extra,
-        /// <summary>
-        ///
-        /// </summary>
         ISOB7,
-        /// <summary>
-        ///
-        /// </summary>
         ISOB8,
-        /// <summary>
-        ///
-        /// </summary>
         ISOB9,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC0,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC1,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC10,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC2,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC3,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC3Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC4,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC4Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC5,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC5Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC6,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC6Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC6C5Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC7,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC8,
-        /// <summary>
-        ///
-        /// </summary>
         ISOC9,
-        /// <summary>
-        ///
-        /// </summary>
         ISODLEnvelope,
-        /// <summary>
-        ///
-        /// </summary>
         ISODLEnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         ISOSRA3,
-        /// <summary>
-        ///
-        /// </summary>
         JapanQuadrupleHagakiPostcard,
-        /// <summary>
-        ///
-        /// </summary>
         JISB0,
-        /// <summary>
-        ///
-        /// </summary>
         JISB1,
-        /// <summary>
-        ///
-        /// </summary>
         JISB10,
-        /// <summary>
-        ///
-        /// </summary>
         JISB2,
-        /// <summary>
-        ///
-        /// </summary>
         JISB3,
-        /// <summary>
-        ///
-        /// </summary>
         JISB4,
-        /// <summary>
-        ///
-        /// </summary>
         JISB4Rotated,
-        /// <summary>
-        ///
-        /// </summary>
         JISB5,
-        /// <summary>
-        ///
-        /// </summary>
         JISB5Rotated,
-        /// <summary>
-        ///
-        /// </summary>
         JISB6,
-        /// <summary>
-        ///
-        /// </summary>
         JISB6Rotated,
-        /// <summary>
-        ///
-        /// </summary>
         JISB7,
-        /// <summary>
-        ///
-        /// </summary>
         JISB8,
-        /// <summary>
-        ///
-        /// </summary>
         JISB9,
-        /// <summary>
-        ///
-        /// </summary>
         JapanChou3Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         JapanChou3EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         JapanChou4Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         JapanChou4EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         JapanHagakiPostcard,
-        /// <summary>
-        ///
-        /// </summary>
         JapanHagakiPostcardRotated,
-        /// <summary>
-        ///
-        /// </summary>
         JapanKaku2Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         JapanKaku2EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         JapanKaku3Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         JapanKaku3EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         JapanYou4Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmerica10x11,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmerica10x14,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmerica11x17,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmerica9x11,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaArchitectureASheet,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaArchitectureBSheet,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaArchitectureCSheet,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaArchitectureDSheet,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaArchitectureESheet,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaCSheet,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaDSheet,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaESheet,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaExecutive,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaGermanLegalFanfold,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaGermanStandardFanfold,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaLegal,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaLegalExtra,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaLetter,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaLetterRotated,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaLetterExtra,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaLetterPlus,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaMonarchEnvelope,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaNote,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaNumber10Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaNumber10EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaNumber9Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaNumber11Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaNumber12Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaNumber14Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaPersonalEnvelope,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaQuarto,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaStatement,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaSuperA,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaSuperB,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaTabloid,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmericaTabloidExtra,
-        /// <summary>
-        ///
-        /// </summary>
         OtherMetricA4Plus,
-        /// <summary>
-        ///
-        /// </summary>
         OtherMetricA3Plus,
-        /// <summary>
-        ///
-        /// </summary>
         OtherMetricFolio,
-        /// <summary>
-        ///
-        /// </summary>
         OtherMetricInviteEnvelope,
-        /// <summary>
-        ///
-        /// </summary>
         OtherMetricItalianEnvelope,
-        /// <summary>
-        ///
-        /// </summary>
         PRC1Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         PRC1EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         PRC10Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         PRC10EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         PRC16K,
-        /// <summary>
-        ///
-        /// </summary>
         PRC16KRotated,
-        /// <summary>
-        ///
-        /// </summary>
         PRC2Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         PRC2EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         PRC32K,
-        /// <summary>
-        ///
-        /// </summary>
         PRC32KRotated,
-        /// <summary>
-        ///
-        /// </summary>
         PRC32KBig,
-        /// <summary>
-        ///
-        /// </summary>
         PRC3Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         PRC3EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         PRC4Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         PRC4EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         PRC5Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         PRC5EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         PRC6Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         PRC6EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         PRC7Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         PRC7EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         PRC8Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         PRC8EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         PRC9Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         PRC9EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         Roll04Inch,
-        /// <summary>
-        ///
-        /// </summary>
         Roll06Inch,
-        /// <summary>
-        ///
-        /// </summary>
         Roll08Inch,
-        /// <summary>
-        ///
-        /// </summary>
         Roll12Inch,
-        /// <summary>
-        ///
-        /// </summary>
         Roll15Inch,
-        /// <summary>
-        ///
-        /// </summary>
         Roll18Inch,
-        /// <summary>
-        ///
-        /// </summary>
         Roll22Inch,
-        /// <summary>
-        ///
-        /// </summary>
         Roll24Inch,
-        /// <summary>
-        ///
-        /// </summary>
         Roll30Inch,
-        /// <summary>
-        ///
-        /// </summary>
         Roll36Inch,
-        /// <summary>
-        ///
-        /// </summary>
         Roll54Inch,
-        /// <summary>
-        ///
-        /// </summary>
         JapanDoubleHagakiPostcard,
-        /// <summary>
-        ///
-        /// </summary>
         JapanDoubleHagakiPostcardRotated,
-        /// <summary>
-        ///
-        /// </summary>
         JapanLPhoto,
-        /// <summary>
-        ///
-        /// </summary>
         Japan2LPhoto,
-        /// <summary>
-        ///
-        /// </summary>
         JapanYou1Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         JapanYou2Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         JapanYou3Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         JapanYou4EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         JapanYou6Envelope,
-        /// <summary>
-        ///
-        /// </summary>
         JapanYou6EnvelopeRotated,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmerica4x6,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmerica4x8,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmerica5x7,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmerica8x10,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmerica10x12,
-        /// <summary>
-        ///
-        /// </summary>
         NorthAmerica14x17,
-        /// <summary>
-        ///
-        /// </summary>
         BusinessCard,
-        /// <summary>
-        ///
-        /// </summary>
         CreditCard,
     }
 
-    /// <summary>
-    /// Specifies Print Schema's standard MediaType.
-    /// </summary>
     public enum PageMediaType
     {
-        /// <summary>
-        /// MediaType setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// Media will be Automatically selected.
-        /// </summary>
         AutoSelect,
 
-        /// <summary>
-        /// Archival quality media.
-        /// </summary>
         Archival,
 
-        /// <summary>
-        /// Speciality back printing film media.
-        /// </summary>
         BackPrintFilm,
 
-        /// <summary>
-        /// Standard bond media.
-        /// </summary>
         Bond,
 
-        /// <summary>
-        /// Standard card stock media.
-        /// </summary>
         CardStock,
 
-        /// <summary>
-        /// Continuous feed media.
-        /// </summary>
         Continuous,
 
-        /// <summary>
-        /// Standard envelope media.
-        /// </summary>
         EnvelopePlain,
 
-        /// <summary>
-        /// Windowed envelope media.
-        /// </summary>
         EnvelopeWindow,
 
-        /// <summary>
-        /// Fabric media.
-        /// </summary>
         Fabric,
 
-        /// <summary>
-        /// Specialty high resolution media.
-        /// </summary>
         HighResolution,
 
-        /// <summary>
-        /// Label media.
-        /// </summary>
         Label,
 
-        /// <summary>
-        /// Attached multi-part forms media.
-        /// </summary>
         MultiLayerForm,
 
-        /// <summary>
-        /// Separate multi-part forms media.
-        /// </summary>
         MultiPartForm,
 
-        /// <summary>
-        /// Standard photographic media.
-        /// </summary>
         Photographic,
 
-        /// <summary>
-        /// Film photographic media.
-        /// </summary>
         PhotographicFilm,
 
-        /// <summary>
-        /// Glossy photographic media.
-        /// </summary>
         PhotographicGlossy,
 
-        /// <summary>
-        /// High gloss photographic media.
-        /// </summary>
         PhotographicHighGloss,
 
-        /// <summary>
-        /// Matte photographic media.
-        /// </summary>
         PhotographicMatte,
 
-        /// <summary>
-        /// Satin photographic media.
-        /// </summary>
         PhotographicSatin,
 
-        /// <summary>
-        /// Semi-gloss photographic media.
-        /// </summary>
         PhotographicSemiGloss,
 
-        /// <summary>
-        /// Standard paper media.
-        /// </summary>
         Plain,
 
-        /// <summary>
-        /// Output to a output display in continuous form.
-        /// </summary>
         Screen,
 
-        /// <summary>
-        /// Output to a output display in paged form.
-        /// </summary>
         ScreenPaged,
 
-        /// <summary>
-        /// Specialty stationery media.
-        /// </summary>
         Stationery,
 
-        /// <summary>
-        /// Tab stock media that is not pre-cut (single tabs).
-        /// </summary>
         TabStockFull,
 
-        /// <summary>
-        /// Tab stock media that is pre-cut (multiple tabs).
-        /// </summary>
         TabStockPreCut,
 
-        /// <summary>
-        /// Transparency media.
-        /// </summary>
         Transparency,
 
-        /// <summary>
-        /// Specialty T-shirt transfer media.
-        /// </summary>
         TShirtTransfer,
 
-        /// <summary>
-        /// Unknown or unlisted media.
-        /// </summary>
         None,
     }
 
-    /// <summary>
-    /// Specifies Print Schema's standard pages-per-sheet presentation direction option.
-    /// </summary>
     public enum PagesPerSheetDirection
     {
-        /// <summary>
-        /// Presentation direction setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// Left to right, top to bottom presentation direction relative to orientation.
-        /// </summary>
         RightBottom,
 
-        /// <summary>
-        /// Top to bottom, left to right presentation direction relative to orientation.
-        /// </summary>
         BottomRight,
 
-        /// <summary>
-        /// Right to left, top to bottom presentation direction relative to orientation.
-        /// </summary>
         LeftBottom,
 
-        /// <summary>
-        /// Top to bottom, right to left presentation direction relative to orientation.
-        /// </summary>
         BottomLeft,
 
-        /// <summary>
-        /// Left to right, bottom to top presentation direction relative to orientation.
-        /// </summary>
         RightTop,
 
-        /// <summary>
-        /// Bottom to top, left to right presentation direction relative to orientation.
-        /// </summary>
         TopRight,
 
-        /// <summary>
-        /// Right to left, bottom to top presentation direction relative to orientation.
-        /// </summary>
         LeftTop,
 
-        /// <summary>
-        /// Bottom to top, right to left presentation direction relative to orientation.
-        /// </summary>
         TopLeft,
     }
 
-    /// <summary>
-    /// Specifies Print Schema's standard color setting of the output.
-    /// </summary>
     public enum OutputColor
     {
-        /// <summary>
-        /// Output color setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// Output should be in color.
-        /// </summary>
         Color,
 
-        /// <summary>
-        /// Output should be in grayscale
-        /// </summary>
         Grayscale,
 
-        /// <summary>
-        /// Output should be in monochrome.
-        /// </summary>
         Monochrome,
     }
 
-    /// <summary>
-    /// Specifies Print Schema's standard orientation of the media sheet.
-    /// </summary>
     public enum PageOrientation
     {
-        /// <summary>
-        /// Orientation setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// Landscape orientation.
-        /// </summary>
         Landscape,
 
-        /// <summary>
-        /// Portrait orientation.
-        /// </summary>
         Portrait,
 
-        /// <summary>
-        /// Landscape orientation rotated 180 degrees relative to the Landscape option.
-        /// </summary>
         ReverseLandscape,
 
-        /// <summary>
-        /// Portrait orientation rotated 180 degrees relative to the Portrait option.
-        /// </summary>
         ReversePortrait,
     }
 
-    /// <summary>
-    /// Specifies Print Schema's standard page resolution quality label.
-    /// </summary>
     public enum PageQualitativeResolution
     {
-        /// <summary>
-        /// Resolution quality label setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// Resolution default quality label.
-        /// </summary>
         Default,
 
-        /// <summary>
-        /// Resolution draft quality label.
-        /// </summary>
         Draft,
 
-        /// <summary>
-        /// Resolution high quality label.
-        /// </summary>
         High,
 
-        /// <summary>
-        /// Resolution normal quality label.
-        /// </summary>
         Normal,
 
-        /// <summary>
-        /// Resolution other quality label.
-        /// </summary>
         Other,
     }
 
-    /// <summary>
-    /// Specifies Print Schema's standard stapling characteristics of the output.
-    /// </summary>
     public enum Stapling
     {
-        /// <summary>
-        /// Stapling setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// Saddle stitch stapling.
-        /// </summary>
         SaddleStitch,
 
-        /// <summary>
-        /// A single staple in the bottom, left corner.
-        /// </summary>
         StapleBottomLeft,
 
-        /// <summary>
-        /// A single staple in the bottom, right corner.
-        /// </summary>
         StapleBottomRight,
 
-        /// <summary>
-        /// Two staples along the left edge.
-        /// </summary>
         StapleDualLeft,
 
-        /// <summary>
-        /// Two staples along the right edge.
-        /// </summary>
         StapleDualRight,
 
-        /// <summary>
-        /// Two staples along the top edge.
-        /// </summary>
         StapleDualTop,
 
-        /// <summary>
-        /// Two staples along the bottom edge.
-        /// </summary>
         StapleDualBottom,
 
-        /// <summary>
-        /// A single staple in the top, left corner.
-        /// </summary>
         StapleTopLeft,
 
-        /// <summary>
-        /// A single staple in the top, right corner.
-        /// </summary>
         StapleTopRight,
 
-        /// <summary>
-        /// No stapling.
-        /// </summary>
         None,
     }
-    /// <summary>
-    /// Specifies Print Schema's standard method of TrueType font handling.
-    /// </summary>
     public enum TrueTypeFontMode
     {
-        /// <summary>
-        /// TrueType font handling setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// Leave it to system to choose the most optimized TrueType font handling mode.
-        /// </summary>
         Automatic,
 
-        /// <summary>
-        /// Download TrueType font as outline soft font.
-        /// </summary>
         DownloadAsOutlineFont,
 
-        /// <summary>
-        /// Download TrueType font as bitmap soft font.
-        /// </summary>
         DownloadAsRasterFont,
 
-        /// <summary>
-        /// Download TrueType font as device native TrueType soft font.
-        /// </summary>
         DownloadAsNativeTrueTypeFont,
 
-        /// <summary>
-        /// Print TrueType font as graphics.
-        /// </summary>
         RenderAsBitmap,
     }
-    /// <summary>
-    /// Specifies Print Schema's standard ordering of pages.
-    /// </summary>
     public enum PageOrder
     {
-        /// <summary>
-        /// Page order setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// Front to back page order.
-        /// </summary>
         Standard,
 
-        /// <summary>
-        /// Back to front page order.
-        /// </summary>
         Reverse,
     }
 
-    /// <summary>
-    /// Specifies Print Schema's standard photo printing intent.
-    /// </summary>
     public enum PhotoPrintingIntent
     {
-        /// <summary>
-        /// Photo printing intent setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// No photo printing intent.
-        /// </summary>
         None,
 
-        /// <summary>
-        /// Best quality photo printing intent.
-        /// </summary>
         PhotoBest,
 
-        /// <summary>
-        /// Draft quality photo printing intent.
-        /// </summary>
         PhotoDraft,
 
-        /// <summary>
-        /// Standard quality photo printing intent.
-        /// </summary>
         PhotoStandard,
     }
-    /// <summary>
-    /// Specifies Print Schema's standard borderless characteristics.
-    /// </summary>
     public enum PageBorderless
     {
-        /// <summary>
-        /// Borderless setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// Borderless printing.
-        /// </summary>
         Borderless,
 
-        /// <summary>
-        /// No borderless printing.
-        /// </summary>
         None,
     }
 
-    /// <summary>
-    /// Specifies Print Schema's standard output quality.
-    /// </summary>
     public enum OutputQuality
     {
-        /// <summary>
-        /// Output quality setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// Intent for automatic output.
-        /// </summary>
         Automatic,
 
-        /// <summary>
-        /// Intent for draft output.
-        /// </summary>
         Draft,
 
-        /// <summary>
-        /// Intent for fax output.
-        /// </summary>
         Fax,
 
-        /// <summary>
-        /// Intent for high quality output.
-        /// </summary>
         High,
 
-        /// <summary>
-        /// Intent for normal output.
-        /// </summary>
         Normal,
 
-        /// <summary>
-        /// Intent for photographic output.
-        /// </summary>
         Photographic,
 
-        /// <summary>
-        /// Intent for text only output.
-        /// </summary>
         Text,
     }
 
-    /// <summary>
-    /// Specifies Print Schema's standard input bin.
-    /// </summary>
     public enum InputBin
     {
-        /// <summary>
-        /// Input bin setting is unknown.
-        /// </summary>
         Unknown = 0,
 
-        /// <summary>
-        /// Device will automatically choose best option based on configuration.
-        /// </summary>
         AutoSelect,
 
-        /// <summary>
-        /// Cassette feed bin.
-        /// </summary>
         Cassette,
 
-        /// <summary>
-        /// Tractor feed bin.
-        /// </summary>
         Tractor,
 
-        /// <summary>
-        /// Automatic sheet feed bin.
-        /// </summary>
         AutoSheetFeeder,
 
-        /// <summary>
-        /// Manual feed bin.
-        /// </summary>
         Manual,
     }
 
@@ -1352,147 +473,66 @@ namespace System.Printing
 
     #region Internal Enum Types
 
-    /// <summary>
-    /// Specifies Print Schema's standard capability.
-    /// </summary>
     internal enum CapabilityName : int
     {
         // Features
         // (this first feature must be of value 0)
 
-        /// <summary>
-        /// The collating characteristics of the output. Each document will be collated separately.
-        /// </summary>
         DocumentCollate = 0,
 
-        /// <summary>
-        /// The duplex characteristics of the output. All documents are duplexed together.
-        /// </summary>
         JobDuplex,
 
-        /// <summary>
-        /// The output of multiple logical pages to a single physical sheet. All documents are compiled together.
-        /// </summary>
         JobNUp,
 
-        /// <summary>
-        /// The stapling characteristics of the output. All documents are stapled together.
-        /// </summary>
         JobStaple,
 
-        /// <summary>
-        /// The enabled/disabled state of device font substitution.
-        /// </summary>
         PageDeviceFontSubstitution,
 
-        /// <summary>
-        /// The MediaSize used for output.
-        /// </summary>
         PageMediaSize,
 
-        /// <summary>
-        /// The MediaType options and characteristics of each option.
-        /// </summary>
         PageMediaType,
 
-        /// <summary>
-        /// The orientation of the media sheet.
-        /// </summary>
         PageOrientation,
 
-        /// <summary>
-        /// The color setting of the output.
-        /// </summary>
         PageOutputColor,
 
-        /// <summary>
-        /// The output resolution.
-        /// </summary>
         PageResolution,
 
-        /// <summary>
-        /// The scaling characteristics of the output.
-        /// </summary>
         PageScaling,
 
-        /// <summary>
-        /// The mode of TrueType font handling to be used.
-        /// </summary>
         PageTrueTypeFontMode,
 
         // global parameters
 
-        /// <summary>
-        /// The number of copies of a job.
-        /// </summary>
         JobCopyCount,
 
         // root-level properties
 
-        /// <summary>
-        /// Description of the imaged canvas for layout and rendering.
-        /// </summary>
         PageImageableSize,
 
-        /// <summary>
-        /// The ordering of pages for the job.
-        /// </summary>
         JobPageOrder,
 
-        /// <summary>
-        /// Photo printing intent.
-        /// </summary>
         PagePhotoPrintingIntent,
 
-        /// <summary>
-        /// The borderless characteristics of a page.
-        /// </summary>
         PageBorderless,
 
-        /// <summary>
-        /// Quality of the output.
-        /// </summary>
         PageOutputQuality,
 
-        /// <summary>
-        /// Job input bins.
-        /// </summary>
         JobInputBin,
 
-        /// <summary>
-        /// Document input bins.
-        /// </summary>
         DocumentInputBin,
 
-        /// <summary>
-        /// Page input bins.
-        /// </summary>
         PageInputBin,
     }
 
-    /// <summary>
-    /// Specifies Print Schema's standard scaling characteristics of the output.
-    /// </summary>
     internal enum PageScaling
     {
-        /// <summary>
-        /// Scaling not specified.
-        /// </summary>
         Unspecified = 0,
 
-        /// <summary>
-        /// No scaling should be applied.
-        /// </summary>
         None,
 
-        /// <summary>
-        /// Custom scaling should be applied.
-        /// </summary>
         Custom,
 
-        /// <summary>
-        /// Custom square scaling should be applied.
-        /// </summary>
         CustomSquare,
     }
 
@@ -1503,9 +543,6 @@ namespace MS.Internal.Printing.Configuration
 {
     #region Public Print Schema Types
 
-    /// <summary>
-    /// The class that contains standard Print Schema enums and constants.
-    /// </summary>
     internal sealed class PrintSchema
     {
         #region Constructors
@@ -1773,14 +810,8 @@ namespace MS.Internal.Printing.Configuration
         internal static InputBin InputBinEnumMin = InputBin.Unknown;
         internal static InputBin InputBinEnumMax = InputBin.Manual;
 
-        /// <summary>
-        /// Print Schema constant to represent an unspecified integer value.
-        /// </summary>
         public const int UnspecifiedIntValue = System.Int32.MinValue;
 
-        /// <summary>
-        /// Print Schema constant to represent an unspecified double value.
-        /// </summary>
         public const double UnspecifiedDoubleValue = System.Double.MinValue;
 
         #endregion Public Types
@@ -1795,9 +826,6 @@ namespace MS.Internal.Printing.Configuration
         NUpPresentationDirection = 0,
     }
 
-    /// <summary>
-    /// This is only used internally as parameter array index.
-    /// </summary>
     internal enum PrintSchemaLocalParameterDefs
     {
         PageScalingScaleWidth,
@@ -1805,9 +833,6 @@ namespace MS.Internal.Printing.Configuration
         PageSquareScalingScale,
     }
 
-    /// <summary>
-    /// Different types of Print Schema XML node
-    /// </summary>
     [Flags]
     internal enum PrintSchemaNodeTypes
     {
@@ -1835,35 +860,17 @@ namespace MS.Internal.Printing.Configuration
 
         Value           = 0x0400,
 
-        /// <summary>
-        /// Root level types could be Feature, ParameterDef, Property
-        /// </summary>
         RootLevelTypes  = Feature | ParameterDef | Property,
 
-        /// <summary>
-        /// Parent-Feature level types could be Feature, Option, Property
-        /// </summary>
         FeatureLevelTypesWithSubFeature = Feature | Property | Option,
 
-        /// <summary>
-        /// Single-Feature level types could be Option, Property
-        /// </summary>
         FeatureLevelTypesWithoutSubFeature = Property | Option,
 
-        /// <summary>
-        /// Option level types could be Property, ScoredProperty
-        /// </summary>
         OptionLevelTypes = Property | ScoredProperty,
 
-        /// <summary>
-        /// ScoredProperty level types could be Value or ParameterRef
-        /// </summary>
         ScoredPropertyLevelTypes = Value | ParameterRef,
     }
 
-    /// <summary>
-    /// Internal class to hold standard namespaces used by Print Schema
-    /// </summary>
     internal class PrintSchemaNamespaces
     {
         private PrintSchemaNamespaces() {}
@@ -1880,9 +887,6 @@ namespace MS.Internal.Printing.Configuration
         public const string FrameworkAttrForXmlDOM = "";
     }
 
-    /// <summary>
-    /// Internal class to hold prefixes for Print Schema standard namespaces
-    /// </summary>
     internal class PrintSchemaPrefixes
     {
         private PrintSchemaPrefixes() {}
@@ -1894,9 +898,6 @@ namespace MS.Internal.Printing.Configuration
         public const string xmlns =                 "xmlns";
     }
 
-    /// <summary>
-    /// Internal class to hold const strings for standard xsi types
-    /// </summary>
     internal class PrintSchemaXsiTypes
     {
         private PrintSchemaXsiTypes() {}
@@ -1906,9 +907,6 @@ namespace MS.Internal.Printing.Configuration
         public const string QName =   "QName";
     }
 
-    /// <summary>
-    /// Internal class to hold public Print Schema constant keywords
-    /// </summary>
     internal class PrintSchemaTags
     {
         private PrintSchemaTags() {}
@@ -2249,11 +1247,6 @@ namespace MS.Internal.Printing.Configuration
     {
         private UnitConverter() {}
 
-        /// <summary>
-        /// Converts internal micron length value to DIP length value (in 1/96 inch unit).
-        /// </summary>
-        /// <param name="micronValue">micron length value</param>
-        /// <returns>DIP length value</returns>
         public static double LengthValueFromMicronToDIP(int micronValue)
         {
             // Handle the special case that "micronValue" is UnspecifiedIntValue
@@ -2265,11 +1258,6 @@ namespace MS.Internal.Printing.Configuration
             return ((double)micronValue / 25400) * 96;
         }
 
-        /// <summary>
-        /// Converts client input DIP length value to internal micron length value.
-        /// </summary>
-        /// <param name="dipValue">DIP length value</param>
-        /// <returns>micron length value</returns>
         public static int LengthValueFromDIPToMicron(double dipValue)
         {
             // This is only used when converting client input DIP value into micron value.
@@ -2328,11 +1316,6 @@ namespace MS.Internal.Printing.Configuration
             return enumValue;
         }
 
-        /// <remarks>
-        /// If returns true, then the returned enumValue is guaranteed to be one of the input
-        /// schema enum values and is not "Unspecified".
-        /// </remarks>
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         public static bool CurrentPropertyQValueToEnumValue(XmlPrintCapReader reader,
                                                             string[] schemaNames,
                                                             int[]    schemaEnums,
@@ -2415,10 +1398,6 @@ namespace MS.Internal.Printing.Configuration
 
     internal static class XmlConvertHelper
     {
-        /// <summary>
-        /// Converts a string to Int32 value
-        /// </summary>
-        /// <exception cref="FormatException">thrown if the string is invalid to be converted</exception>
         public static int ConvertStringToInt32(string s)
         {
             int intValue = 0;
@@ -2450,10 +1429,6 @@ namespace MS.Internal.Printing.Configuration
 
         // will generic methods help here?
 
-        /// <summary>
-        /// Converts a string to decimal value
-        /// </summary>
-        /// <exception cref="FormatException">thrown if the string is invalid to be converted</exception>
         public static decimal ConvertStringToDecimal(string s)
         {
             decimal decValue = 0;

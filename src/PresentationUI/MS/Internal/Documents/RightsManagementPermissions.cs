@@ -8,10 +8,6 @@ using System;
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// This is the internal DRP representation of the permissions
-    /// granted by RM.
-    /// </summary>
     [Flags]
     internal enum RightsManagementPermissions : int
     {

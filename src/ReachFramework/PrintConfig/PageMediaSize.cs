@@ -21,9 +21,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents a fixed-size page media size option.
-    /// </summary>
     internal class FixedMediaSizeOption : PrintCapabilityOption
     {
         #region Constructors
@@ -38,9 +35,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the page media size's value.
-        /// </summary>
         public PageMediaSizeName Value
         {
             get
@@ -49,9 +43,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the fixed page media size's width of the physical media, in 1/96 inch unit.
-        /// </summary>
         public double MediaSizeWidth
         {
             get
@@ -60,9 +51,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the fixed page media size's height of the physical media, in 1/96 inch unit.
-        /// </summary>
         public double MediaSizeHeight
         {
             get
@@ -75,10 +63,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the non-custom page media size to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this non-custom page media size.</returns>
         public override string ToString()
         {
             return Value.ToString() + ": " + MediaSizeWidth.ToString(CultureInfo.CurrentCulture) +
@@ -96,9 +80,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page media size capability.
-    /// </summary>
     internal class PageMediaSizeCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -111,9 +92,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents fixed-size page media sizes supported by the device.
-        /// </summary>
         public Collection<FixedMediaSizeOption> FixedMediaSizes
         {
             get
@@ -190,7 +168,6 @@ namespace MS.Internal.Printing.Configuration
             return;
         }
 
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         internal sealed override bool OptionPropCallback(PrintCapabilityOption baseOption, XmlPrintCapReader reader)
         {
             FixedMediaSizeOption option = baseOption as FixedMediaSizeOption;
@@ -310,16 +287,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page media size setting.
-    /// </summary>
     internal class PageMediaSizeSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new page media size setting object.
-        /// </summary>
         internal PageMediaSizeSetting(InternalPrintTicket ownerPrintTicket) : base(ownerPrintTicket)
         {
             this._featureName = PrintSchemaTags.Keywords.PageMediaSizeKeys.Self;
@@ -358,12 +329,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the value of the page media size setting.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, the return value will be 0.
-        /// </remarks>
         public PageMediaSizeName Value
         {
             get
@@ -372,13 +337,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the the width of the physical media, in 1/96 inch unit.
-        /// </summary>
-        /// <remarks>
-        /// If this dimension value is not specified yet, the return value will be
-        /// <see cref="PrintSchema.UnspecifiedDoubleValue"/>.
-        /// </remarks>
         public double MediaSizeWidth
         {
             get
@@ -407,13 +365,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the height of the physical media, in 1/96 inch unit.
-        /// </summary>
-        /// <remarks>
-        /// If this dimension value is not specified yet, the return value will be
-        /// <see cref="PrintSchema.UnspecifiedDoubleValue"/>.
-        /// </remarks>
         public double MediaSizeHeight
         {
             get
@@ -446,18 +397,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Sets page media size setting to a standard fixed media size name.
-        /// </summary>
-        /// <param name="value">the standard fixed media size name</param>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// "value" is not one of the standard <see cref="PageMediaSizeName"/>.
-        /// </exception>
-        /// <remarks>
-        /// This function will also automatically set page media size setting to
-        /// fixed width and height physical media dimensions defined by Print Schema for
-        /// the standard fixed media size name.
-        /// </remarks>
         public void SetFixedMediaSize(PageMediaSizeName value)
         {
             InternalSetFixedMediaSize(value, true, 0, 0, false);
@@ -486,32 +425,11 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Sets page media size setting to fixed width and height physical media dimensions.
-        /// </summary>
-        /// <param name="mediaSizeWidth">physical media dimension in the width direction, in 1/96 inch unit</param>
-        /// <param name="mediaSizeHeight">physical media dimension in the height direction, in 1/96 inch unit</param>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// Either "mediaSizeWidth" or "mediaSizeHeight" is not a positive dimension value.
-        /// </exception>
         public void SetFixedMediaSize(double mediaSizeWidth, double mediaSizeHeight)
         {
             InternalSetFixedMediaSize(0, false, mediaSizeWidth, mediaSizeHeight, true);
         }
 
-        /// <summary>
-        /// Sets page media size setting to a standard fixed media size name and
-        /// to fixed width and height physical media dimensions.
-        /// </summary>
-        /// <param name="value">the standard fixed media size name</param>
-        /// <param name="mediaSizeWidth">physical media dimension in the width direction, in 1/96 inch unit</param>
-        /// <param name="mediaSizeHeight">physical media dimension in the height direction, in 1/96 inch unit</param>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// "value" is not one of the standard <see cref="PageMediaSizeName"/>.
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// Either "mediaSizeWidth" or "mediaSizeHeight" is not a positive dimension value.
-        /// </exception>
         public void SetFixedMediaSize(PageMediaSizeName value,
                                       double mediaSizeWidth,
                                       double mediaSizeHeight)
@@ -519,10 +437,6 @@ namespace MS.Internal.Printing.Configuration
             InternalSetFixedMediaSize(value, true, mediaSizeWidth, mediaSizeHeight, true);
         }
 
-        /// <summary>
-        /// Converts the page media size setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this page media size setting.</returns>
         public override string ToString()
         {
             return Value.ToString() +
@@ -534,12 +448,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Private Methods
 
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// "value" is not one of the standard <see cref="PageMediaSizeName"/>.
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// Either "mediaSizeWidth" or "mediaSizeHeight" is not a positive dimension value.
-        /// </exception>
         private void InternalSetFixedMediaSize(PageMediaSizeName value,
                                                bool bSetValue,
                                                double mediaSizeWidth,

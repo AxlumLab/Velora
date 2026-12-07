@@ -17,9 +17,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         public const int MONITOR_DEFAULTTONEAREST = 2;
         internal const int COMBINE_RGN_OR = 2;
 
-        /// <summary>
-        /// These are the flags used to create our window.
-        /// </summary>
         internal const SWP SWPFlags = SWP.FRAMECHANGED
                             | SWP.NOSIZE
                             | SWP.NOMOVE
@@ -27,9 +24,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                             | SWP.NOOWNERZORDER
                             | SWP.NOACTIVATE;
 
-        /// <summary>
-        /// SetWindowPos options
-        /// </summary>
         [Flags]
         internal enum SWP
         {
@@ -72,9 +66,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             MONITORPOWER = 0xF170,
             CONTEXTHELP = 0xF180,
             SEPARATOR = 0xF00F,
-            /// <summary>
-            /// SCF_ISSECURE
-            /// </summary>
             F_ISSECURE = 0x00000001,
             ICON = MINIMIZE,
             ZOOM = MAXIMIZE,
@@ -302,9 +293,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             public int flags;
         }
 
-        /// <summary>
-        /// EnableMenuItem uEnable values, MF_*
-        /// </summary>
         [Flags]
         internal enum MF : uint
         {
@@ -384,17 +372,9 @@ namespace Microsoft.Windows.Controls.Ribbon
         [DllImport("user32.dll", ExactSpelling = true, CharSet = CharSet.Auto)]
         public static extern IntPtr GetCapture();
 
-        /// <summary>
-        /// GetDeviceCaps nIndex values.
-        /// </summary>
         internal enum DeviceCap
         {
-            /// <summary>Number of bits per pixel
-            /// </summary>
             BITSPIXEL = 12,
-            /// <summary>
-            /// Number of planes
-            /// </summary>
             PLANES = 14,
         }
   
@@ -437,18 +417,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         }
 
         #region Helper Functions
-        /// <summary>
-        ///     Converts a rectangle from an Avalon Rect to a Win32 RECT
-        /// </summary>
-        /// <remarks>
-        ///     Rounds "double" values to the nearest "int"
-        /// </remarks>
-        /// <param name="rect">
-        ///     The rectangle as an Avalon Rect
-        /// </param>
-        /// <returns>
-        ///     The rectangle as a Win32 RECT
-        /// </returns>
         internal static NativeMethods.RECT FromRect(Rect rect)
         {
             NativeMethods.RECT rc = new NativeMethods.RECT
@@ -462,15 +430,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return rc;
         }
 
-        /// <summary>
-        ///     Converts a rectangle from a Win32 RECT to an Avalon Rect
-        /// </summary>
-        /// <param name="rc">
-        ///     The rectangle as a Win32 RECT
-        /// </param>
-        /// <returns>
-        ///     The rectangle as an Avalon Rect
-        /// </returns>
         internal static Rect ToRect(NativeMethods.RECT rc)
         {
             Rect rect = new Rect

@@ -44,6 +44,8 @@ public interface IWindowEventSink
     void OnKeyEvent(WindowId window, in KeyInputEvent e);
     void OnTextInput(WindowId window, string text);
     void OnRedrawRequested(WindowId window);
+    // Minimized/occluded surfaces retain their last valid dimensions.
+    void OnRenderabilityChanged(WindowId window, bool canRender) { }
 }
 
 public interface IWindowBackend

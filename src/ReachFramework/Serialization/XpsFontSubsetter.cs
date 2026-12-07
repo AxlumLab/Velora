@@ -16,83 +16,32 @@ using MS.Internal.IO.Packaging;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Flags indicating which parts are to be exluded
-    /// from a digital signature
-    /// May not be or'ed together
-    /// </summary>
     [FlagsAttribute]
     public enum FontSubsetterCommitPolicies
     {
-        /// <summary>
-        /// No font subsettint, the entire font is copied
-        /// fonts are assumed shared accross all documents
-        /// </summary>
         None                        = 0x00000000,
-        /// <summary>
-        /// Font parts will be generted for the fonts
-        /// used in a single page
-        /// </summary>
         CommitPerPage               = 0x00000001,
-        /// <summary>
-        /// Font parts will be generted for the fonts
-        /// used in a single document
-        /// </summary>
         CommitPerDocument           = 0x00000002,
-        /// <summary>
-        /// Font parts will be generted for all fonts
-        /// used in accros the entire sequence
-        /// </summary>
         CommitEntireSequence       =  0x00000003,
     };
 
-    /// <summary>
-    /// Actions to be taken to embed font
-    /// based on type flag
-    /// </summary>
     [FlagsAttribute]
     internal enum FontEmbeddingAction
     {
-        /// <summary>
-        /// No action
-        /// </summary>
         None                       = 0x00000000,
-        /// <summary>
-        /// Obfuscate and subset the font
-        /// </summary>
         ObfuscateSubsetFont        = 0x00000001,
 
-        /// <summary>
-        /// Obfuscate but copy the data
-        /// directly from the font stream
-        /// </summary>
         ObfuscateOnlyFont         = 0x00000002,
 
-        /// <summary>
-        /// Generate Images of glyps using Image Brush
-        /// directly from the font stream
-        /// </summary>
         ImageOnlyFont             = 0x00000004,
 
     }
 
 
-    /// <summary>
-    /// Implements the functionality to generate font subsets
-    /// based on glyph runs obtained.  This class uses the
-    /// serialization manager to write data to the Xps
-    /// package.
-    /// </summary>
     internal class XpsFontSubsetter
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a XpsFontSubsetter instance.
-        /// </summary>
-        /// <param name="packagingPolicy">
-        /// The serialization manager to serialize to.
-        /// </param>
         public
         XpsFontSubsetter(
             BasePackagingPolicy packagingPolicy
@@ -108,17 +57,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public methods
 
-        /// <summary>
-        /// Adds a specified Glyph run to an existing or new
-        /// cache item and returns the part Uri where font
-        /// will be committed.
-        /// </summary>
-        /// <param name="glyphRun">
-        /// The GlyphRun to add.
-        /// </param>
-        /// <returns>
-        /// A Uri to locate the font within the Xps package.
-        /// </returns>
         public
         Uri
         ComputeFontSubset(
@@ -163,17 +101,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// Commits all fonts that are currently in the cache
-        /// and clears the cache out.
-        /// </summary>
-        /// <param name="signal">
-        /// Signal indicating the font should be subsetted
-        /// according to which policy.
-        /// </param>
-        /// <return>
-        /// true if the signal completed a subset.
-        /// </return>
         public
         bool
         CommitFontSubsetsSignal(
@@ -256,10 +183,6 @@ namespace System.Windows.Xps.Serialization
         {
             return DetermineEmbeddingAction(glyphTypeface.EmbeddingRights);
         }
-        /// <summary>
-        /// Determines Embedding action based
-        /// on flags in the fsType field
-        ///</summary>
         public
         static
         FontEmbeddingAction
@@ -307,10 +230,6 @@ namespace System.Windows.Xps.Serialization
         {
             return IsRestrictedFont(glyphTypeface.EmbeddingRights);
         }
-        /// <summary>
-        /// Determines Embedding action based
-        /// on flags in the fsType field
-        ///</summary>
         public
         static
         bool
@@ -330,9 +249,6 @@ namespace System.Windows.Xps.Serialization
            return isRestrictedFont;
         }
 
-        /// <summary>
-        /// Determines on what signal subsets will be commited
-        ///</summary>
         public
         void
         SetSubsetCommitPolicy( FontSubsetterCommitPolicies policy )
@@ -345,9 +261,6 @@ namespace System.Windows.Xps.Serialization
           _commitPolicy = policy;
         }
 
-        /// <summary>
-        /// Determines the number of signals subsets will be commited on
-        ///</summary>
         public
         void
         SetSubsetCommitCountPolicy( int commitCount )
@@ -377,16 +290,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Private methods
 
-        /// <summary>
-        /// Acquires a cache item for the specified font.  If one
-        /// does not exist a new one is created.
-        /// </summary>
-        /// <param name="glyphTypeface">
-        /// glyphTypeface of font to acquire.
-        /// </param>
-        /// <returns>
-        /// A reference to a FEMCacheItem.
-        /// </returns>
         private
         FEMCacheItem
         AcquireCacheItem(
@@ -409,24 +312,10 @@ namespace System.Windows.Xps.Serialization
         #endregion Private methods
     }
 
-    /// <summary>
-    /// This class represents a single cache item for
-    /// a FontEmbeddingManager.  Each manager represents
-    /// one font.
-    /// </summary>
     internal class FEMCacheItem
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new FEMCacheItem.
-        /// </summary>
-        /// <param name="glyphTypeface">
-        /// The glyphTypeface of the font for this cache item.
-        /// </param>
-        /// <param name="packagingPolicy">
-        /// The BasePackagingPolicy to write to.
-        /// </param>
         public
         FEMCacheItem(
             GlyphTypeface                   glyphTypeface,
@@ -463,16 +352,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public methods
 
-        /// <summary>
-        /// Adds a specified glyph run to the ongoing subset.
-        /// </summary>
-        /// <param name="glyphRun">
-        /// The GlyphRun to add to subset.
-        /// </param>
-        /// <returns>
-        /// A reference to a Uri where font is stored
-        /// within the package.
-        /// </returns>
         public
         Uri
         AddGlyphRunUsage(
@@ -504,11 +383,6 @@ namespace System.Windows.Xps.Serialization
             return fontUri;
         }
 
-        /// <summary>
-        /// Computes the font subset of all GlyphRuns seen
-        /// and commits the font to the Xps package.
-        /// This ends the lifetime of this cache item.
-        /// </summary>
         public
         void
         Commit(
@@ -638,17 +512,6 @@ namespace System.Windows.Xps.Serialization
             return destUri;
         }
 
-        /// <summary>
-        /// Parses a Guid from the file name
-        /// in accordence with 6.2.7.3  Embedded Font Obfuscation
-        /// of the metro spec
-        /// </summary>
-        /// <param name="uri">
-        /// Uri to parse
-        /// </param>
-        /// <returns>
-        /// Guid parsed out of Uri
-        /// </returns>
         private
         static
         Guid
@@ -660,17 +523,6 @@ namespace System.Windows.Xps.Serialization
             return new Guid( fileName );
         }
 
-        /// <summary>
-        /// Obfuscate font data
-        /// in accordence with 6.2.7.3  Embedded Font Obfuscation
-        /// of the metro spec
-        /// </summary>
-        /// <param name="fontData">
-        ///  Data to obfuscate
-        /// </param>
-        /// <param name="guid">
-        /// Guid to be used in XORing the header
-        /// </param>
         public
         static
         void

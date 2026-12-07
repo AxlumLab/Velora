@@ -595,9 +595,6 @@ namespace Microsoft.Build.Tasks.Windows
 
         }
 
-        // <summary>
-        // Generate the required Output Items.
-        // </summary>
         private void GenerateOutputItems( )
         {
             // For the rest target types,
@@ -728,9 +725,6 @@ namespace Microsoft.Build.Tasks.Windows
 
 
 
-        // <summary>
-        // The root directory for the applicaiton project.
-        // </summary>
         private string SourceDir
         {
             get { return _sourceDir; }

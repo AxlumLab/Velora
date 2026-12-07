@@ -12,10 +12,6 @@ using MS.Utility;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Class defining common functionality required to
-    /// serialize a Fixed Page.
-    /// </summary>
     internal class XpsOMFixedPageSerializer :
                    ReachSerializer
     {
@@ -310,9 +306,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Properties
 
-        /// <summary>
-        /// Queries / Set the XmlWriter for a FixedPage.
-        /// </summary>
         public
         override
         XmlWriter

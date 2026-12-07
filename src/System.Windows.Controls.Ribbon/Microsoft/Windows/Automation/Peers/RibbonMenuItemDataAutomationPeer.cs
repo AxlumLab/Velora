@@ -21,9 +21,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    ///   An automation peer class which automates RibbonMenuItem control.
-    /// </summary>
     public class RibbonMenuItemDataAutomationPeer : ItemAutomationPeer, IExpandCollapseProvider, IInvokeProvider, IToggleProvider, ITransformProvider
     {
 
@@ -38,9 +35,6 @@ namespace Microsoft.Windows.Automation.Peers
 
         #region AutomationPeer overrides
 
-        /// <summary>
-        ///   Return class name for automation clients to display
-        /// </summary> 
         protected override string GetClassNameCore()
         {
             AutomationPeer wrapperPeer = GetWrapperPeer();

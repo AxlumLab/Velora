@@ -34,18 +34,10 @@ namespace Microsoft.Windows.Controls.Ribbon
 {
     #endregion
 
-    /// <summary>
-    ///     A static class which defines various helper methods.
-    /// </summary>
     internal static class RibbonHelper
     {
         #region ToolTip
 
-        /// <summary>
-        ///     Helper method which serves as the coercion callback for
-        ///     ToolTip property of ribbon controls. It creates and updates a RibbonToolTip
-        ///     if needed and if possible and returns that as the coerced value.
-        /// </summary>
         public static object CoerceRibbonToolTip(DependencyObject d, object value)
         {
             if (value == null)
@@ -80,22 +72,11 @@ namespace Microsoft.Windows.Controls.Ribbon
             return value;
         }
 
-        /// <summary>
-        ///     Helper method which serves as the property changed callback for
-        ///     properties which impact ToolTip (like ToolTipTitle etc.). It calls
-        ///     the coercion on ToolTip property.
-        /// </summary>
         public static void OnRibbonToolTipPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             d.CoerceValue(FrameworkElement.ToolTipProperty);
         }
 
-        /// <summary>
-        /// Determines whether a ToolTip is available on the first Visual child of a FrameworkElement.
-        /// </summary>
-        /// <param name="visualChild">First visual child of control</param>
-        /// <param name="content">Content to be set as ToolTip</param>
-        /// <returns></returns>
         public static bool GetIsContentTooltip(FrameworkElement visualChild, object content)
         {
             if (content == null || visualChild == null)
@@ -112,13 +93,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return content.Equals(ribbonToolTip.Title);
         }
 
-        /// <summary>
-        /// Sets ToolTip on the first Visual child of a FrameworkElement.
-        /// </summary>
-        /// <param name="element"></param>
-        /// <param name="visualChild">First visual child of control</param>
-        /// <param name="content">content to be set as ToolTip</param>
-        /// <param name="value">Set or Unset ToolTip</param>
         public static void SetContentAsToolTip(FrameworkElement element, FrameworkElement visualChild, object content, bool value)
         {
             if (visualChild != null)
@@ -223,29 +197,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        /// This is an helper function to overcome the restriction on WPF framework to have
-        /// hetrogenious hierarchy ItemsControl. The problem is an ItemsControl in it's
-        /// internal logic fetches Item related properties from it's parent if that is an ItemsControl.
-        /// That approach can only be successful only in homogenous hierarchy of controls from first layer
-        /// as in case of TreeViewItem.
-        ///
-        /// In Ribbon control it is not true at various places and most common example could RibbonGalleryCategory.
-        /// RibbonGalleryCategory's parent is RibbonGallery which is an ItemsControl and hence the above explained
-        /// fetch happens. But the property specified on RibbonGallery are applicable to RibbonGalleryCategory only.
-        /// Now, RibbonGalleryCategory's Item are not RibbonGalleryCategory but RibbonGalleryItem and hence a conflict.
-        ///
-        /// This function gets called from PrepareContainerOverride after the base.PrepareContainerOverride is being called
-        /// and if the properties being fetched from the parent (changed) it sets them back to original values passed as arguments.
-        /// </summary>
-        /// <param name="itemsControl"> current ItemsControl</param>
-        /// <param name="itemTemplate"></param>
-        /// <param name="itemTemplateSelector"></param>
-        /// <param name="itemStringFormat"></param>
-        /// <param name="itemContainerStyle"></param>
-        /// <param name="itemContainerStyleSelector"></param>
-        /// <param name="alternationCount"></param>
-        /// <param name="itemBindingGroup"></param>
         public static void IgnoreDPInheritedFromParentItemsControl(
                 ItemsControl itemsControl,
                 ItemsControl parentItemsControl,
@@ -350,11 +301,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         #region Workaround of IsOffScreen Issue in UI Automation in 3.5
 
 #if !RIBBON_IN_FRAMEWORK
-        /// <summary>
-        /// Calculates the real visible rectangle within parent chain, borrowed from 4.0 IsOffScreen fix for UIA.
-        /// </summary>
-        /// <param name="element"></param>
-        /// <returns></returns>
         public static Rect CalculateVisibleBoundingRect(UIElement element)
         {
 
@@ -987,10 +933,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Helper method which determines if given hwnd belongs
-        ///     to the same Dispatcher as that of given element.
-        /// </summary>
         public static bool IsOurWindow(IntPtr hwnd, DependencyObject element)
         {
             Debug.Assert(element != null);
@@ -1331,10 +1273,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return TreeHelper.FindAncestor(element, delegate(DependencyObject d) { return d == ancestor; }) != null;
         }
 
-        /// <summary>
-        ///     Helper method to coerce the given property
-        ///     of the element at input priority.
-        /// </summary>
         public static void DelayCoerceProperty(DependencyObject element, DependencyProperty property)
         {
             element.Dispatcher.BeginInvoke(
@@ -1490,9 +1428,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             PropertyHelper.TransferProperty(d, ContextMenuService.ContextMenuProperty);
         }
 
-        /// <summary>
-        ///   Determines whether or not an item exists in the QAT.
-        /// </summary>
         internal static bool ExistsInQAT(DependencyObject element)
         {
             ArgumentNullException.ThrowIfNull(element);
@@ -2461,10 +2396,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Helper method to determine if the given menu item
-        ///     is the first / last focusable item of its parent.
-        /// </summary>
         private static bool IsEndFocusableMenuItem(RibbonMenuItem menuItem, bool isFirst)
         {
             ItemsControl parentItemsControl = ItemsControl.ItemsControlFromItemContainer(menuItem);
@@ -2513,9 +2444,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 #endif
         }
 
-        /// <summary>
-        ///  Produces default system beep.
-        /// </summary>
         public static void Beep()
         {
             // Ignore the results of Beep because it is of very low importance.
@@ -2552,10 +2480,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Returns the first UIElement in the ancestral chain
-        ///     including the element itself.
-        /// </summary>
         public static UIElement GetContainingUIElement(DependencyObject element)
         {
             UIElement uie = element as UIElement;
@@ -2590,11 +2514,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             e.KeyTipHorizontalOffset = e.KeyTipVerticalOffset = 0;
         }
 
-        /// <summary>
-        ///     Helper method to determine the keytip position for
-        ///     RibbonButton, RibbonToggleButton, RibbonMenuButton,
-        ///     and RibbonRadioButton.
-        /// </summary>
         public static void SetKeyTipPlacementForButton(DependencyObject element,
             ActivatingKeyTipEventArgs e,
             UIElement mediumPlacementTarget)
@@ -2638,10 +2557,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Helper method which determines the keytip position for
-        ///     RibbonTextBox, RibbonCheckBox and RibbonComboBox.
-        /// </summary>
         public static void SetKeyTipPlacementForTextBox(DependencyObject element,
             ActivatingKeyTipEventArgs e,
             UIElement nonLargePlacementTarget)
@@ -2921,10 +2836,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Resizing
 
-        /// <summary>
-        ///     Recursively patches the measure invalidation across the
-        ///     descendant paths
-        /// </summary>
         public static bool FixMeasureInvalidationPaths(DependencyObject element)
         {
             int childCount = VisualTreeHelper.GetChildrenCount(element);

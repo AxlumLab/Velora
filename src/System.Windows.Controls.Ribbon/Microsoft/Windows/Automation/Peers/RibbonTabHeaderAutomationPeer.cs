@@ -20,9 +20,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    /// AutomationPeer for a RibbonTabHeader
-    /// </summary>
     public class RibbonTabHeaderAutomationPeer : FrameworkElementAutomationPeer
     {
         public RibbonTabHeaderAutomationPeer(RibbonTabHeader owner)

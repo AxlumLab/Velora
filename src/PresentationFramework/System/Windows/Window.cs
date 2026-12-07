@@ -3012,18 +3012,6 @@ public partial class Window : ContentControl, IWindowService
         return SafeNativeMethods.MonitorFromPoint(pt, NativeMethods.MONITOR_DEFAULTTONEAREST);
     }
 
-    // <summary>
-    //     Calculates the window location based on the WindowStartupLocation property
-    //     If values for CenterScreen, CenterOwner cannot be determined, then we return
-    //     unmodified values.
-    // </summary>
-    // <remarks>
-    //     This method can be called before or after the hwnd is created.  So, we have
-    //     to accout for both scenarios.
-    // </remarks>
-    // <param name="left"></param>
-    // <param name="top"></param>
-    // <param name="currentSize"></param>
     private bool CalculateWindowLocation(ref double leftDeviceUnits, ref double topDeviceUnits,
         Size currentSizeDeviceUnits)
     {

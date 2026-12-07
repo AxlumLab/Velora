@@ -23,20 +23,6 @@ using System.Windows.TrustUI;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// This class represents a Package which does not alter the original
-    /// and writes the changes to a temporary package (when provided) as a
-    /// type of change log; leaving the original untouched.
-    /// </summary>
-    /// <remarks>
-    /// In the descriptions below the following terms are used:
-    ///
-    ///   Proxy: This is the reference being given to callers that
-    ///   contains underlying objects.
-    ///   Active: The underlying object that the proxy should pass calls to.
-    ///   Temp: This is the writeable object that contains changes.
-    ///   Original: This is the read only object that has the source data.
-    /// </remarks>
     internal class TransactionalPackage : Package, IDisposable
 {
     #region Constructors
@@ -44,17 +30,6 @@ namespace MS.Internal.Documents.Application
     // Constructors
     //-------------------------------------------------------------------------
 
-    /// <summary>
-    /// Requires an existing open Package; and returns a package which will
-    /// capture changes with out applying them to the original.
-    /// See the class description for details.
-    /// </summary>
-    /// <exception cref="System.ArgumentNullException" />
-    /// <example>
-    /// Package package = new TransactionalPackage(
-    ///     Package.Open(source, FileMode.Open, FileAccess.Read));
-    /// </example>
-    /// <param name="originalPackage">An open package.</param>
     internal TransactionalPackage(Stream original)
         : base(FileAccess.ReadWrite)
     {
@@ -72,7 +47,6 @@ namespace MS.Internal.Documents.Application
     // Internal Methods
     //-------------------------------------------------------------------------
 
-    /// <exception cref="System.ArgumentNullException" />
     internal void EnableEditMode(Stream workspace)
     {
         ArgumentNullException.ThrowIfNull(workspace);
@@ -90,8 +64,6 @@ namespace MS.Internal.Documents.Application
         _tempPackage = temporaryPackage;
     }
 
-    /// <exception cref="System.ArgumentNullException" />
-    /// <exception cref="System.ArgumentException" />
     internal virtual void MergeChanges(Stream target)
     {
         ArgumentNullException.ThrowIfNull(target);
@@ -170,9 +142,6 @@ namespace MS.Internal.Documents.Application
     //-------------------------------------------------------------------------
     #region Internal Properties
 
-    /// <summary>
-    /// Indicates whether the TransactionalPackage has been dirtied.
-    /// </summary>
     internal bool IsDirty
     {
         get { return _isDirty; }
@@ -186,26 +155,6 @@ namespace MS.Internal.Documents.Application
     // Protected Methods - Package Overrides
     //-------------------------------------------------------------------------
 
-    /// <summary>
-    /// Creates a new PackagePart.
-    /// </summary>
-    /// <remarks>
-    /// When creating a new PackagePart we must:
-    ///    a) ensure the part does not exist in package
-    ///    b) ensure there is a writable package
-    ///    c) create a temp part
-    ///    d) update active part reference to the temp part
-    ///
-    /// What if a PackagePart with the same Uri already exists?
-    ///   Package.CreatePart checks for this.
-    ///
-    /// Do we need to worry about updating relationships and other parts?
-    ///   Relationships are a part and are thus intrinsically handled.
-    /// </remarks>
-    /// <param name="partUri">Uri for the part to create.</param>
-    /// <param name="contentType">Content type string.</param>
-    /// <param name="compressionOption">Compression options.</param>
-    /// <returns>A new PackagePart.</returns>
     protected override PackagePart CreatePartCore(
         Uri partUri, string contentType, CompressionOption compressionOption)
     {
@@ -234,31 +183,6 @@ namespace MS.Internal.Documents.Application
         return result;
     }
 
-    /// <summary>
-    /// Deletes a PackagePart.
-    /// </summary>
-    /// <remarks>
-    /// When deleting a PackagePart we must:
-    ///   a) ensure there is a writable package
-    ///   b) remove the temp part
-    ///
-    /// What if the part was already deleted?
-    /// What if delete is the first operation?
-    ///   Then a relationship part in the temorary package would be active;
-    ///   and the case(s) would be handled by Package.DeletePart.
-    ///
-    /// What if delete is called after a part is created / edited?
-    ///   No different then the other cases.
-    ///
-    /// What if we call DeletePart on temp Package?
-    ///   Unsure why relationships are not updated twice; once by base
-    ///   accessing relationship part, then a second when the underlying
-    ///   implementor does for Package.DeletePart.
-    ///
-    /// Note: We should explore only cleaning up the stream; as the rest is
-    /// likely handed by base interacting with the relationship parts.
-    /// </remarks>
-    /// <param name="partUri">Uri for the part to delete.</param>
     protected override void DeletePartCore(Uri partUri)
     {
         // Skipping parameter validation as it is done by CreatePart.
@@ -276,10 +200,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// Release underlying resources; in this case our packages.
-    /// </summary>
-    /// <param name="disposing">Indicates if we are disposing.</param>
     protected override void Dispose(bool disposing)
     {
         Trace.SafeWrite(Trace.Packaging, "Dispose was called with {0}.", disposing);
@@ -304,43 +224,11 @@ namespace MS.Internal.Documents.Application
         base.Dispose(disposing);
     }
 
-    /// <summary>
-    /// Flushes our underlying packages.
-    /// </summary>
-    /// <remarks>
-    /// Only the original package will have data integrity at this point.
-    /// This is by design as the scope of the class is to be a change log.
-    /// </remarks>
     protected override void FlushCore()
     {
         _tempPackage?.Flush();
     }
 
-    /// <summary>
-    /// Returns an existing PackagePart.
-    /// </summary>
-    /// <remarks>
-    /// When getting an existing PackagePart we must:
-    ///   a) Create a proxy (WriteableOnDemandPackagePart) if there is not
-    ///      already one; if there is we just return it.
-    ///   b) We must return the same instance of the proxy for any request
-    ///      for that part, as new instances will not have any way of
-    ///      knowing which internal part is 'active' (original/temp) within
-    ///      the proxy.
-    ///
-    /// What if the part does not exist?
-    /// What if the part has been deleted?
-    ///   These cases are handled by Package.GetPart.
-    ///
-    /// What if the part ends up being edited?
-    ///   That is the reason for the proxy, on edit the internal reference
-    ///   will be updated to the temp object and it will service the call.
-    ///
-    /// What if a part has already been edited?
-    ///   That is why we must return the active part.
-    /// </remarks>
-    /// <param name="partUri">The Uri of the part to return.</param>
-    /// <returns>An existing PackagePart.</returns>
     protected override PackagePart GetPartCore(Uri partUri)
     {
         // Skipping parameter validation as it is done by CreatePart.
@@ -417,15 +305,6 @@ namespace MS.Internal.Documents.Application
         return result;
     }
 
-    /// <summary>
-    /// Will return all the PackageParts in the Package.
-    /// </summary>
-    /// <remarks>
-    /// WARNING: This implementation is based on GetParts implementations
-    /// current behavior.  We only expect to be called once on open and then
-    /// our base implementation should handle things.
-    /// </remarks>
-    /// <returns>All PackageParts.</returns>
     protected override PackagePart[] GetPartsCore()
     {
         // need to call get parts from the underlying reading package
@@ -467,11 +346,6 @@ namespace MS.Internal.Documents.Application
     // Private Methods
     //-------------------------------------------------------------------------
 
-    /// <summary>
-    /// A simple stream copy from one PackagePart to another.
-    /// </summary>
-    /// <param name="original">The source PackagePart.</param>
-    /// <param name="copy">The comparee PackagePart.</param>
     private static void CopyPackagePartStream(PackagePart original, PackagePart copy)
     {
         Stream source = original.GetStream(FileMode.Open, FileAccess.Read);
@@ -483,7 +357,6 @@ namespace MS.Internal.Documents.Application
         target.Close();
     }
 
-    /// <exception cref="System.InvalidOperationException" />
     private void EnsureTempPackage()
     {
         // if we can not edit ask for it
@@ -500,19 +373,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// Will create the temporary package part.
-    /// </summary>
-    /// <exception cref="System.ArgumentNullException" />
-    /// <remarks>
-    /// Designed for use as a call back from WriteableOnDemandPackagePart.
-    /// On being called we must:
-    ///   a) ensuring there is a writable package
-    ///   b) create the 'temp' part
-    ///   c) copy the original part
-    /// </remarks>
-    /// <param name="packagePart">The original PackagePart to copy.</param>
-    /// <returns>A writeable PackagePart.</returns>
     private PackagePart TempPackagePartFactory(PackagePart packagePart)
     {
         ArgumentNullException.ThrowIfNull(packagePart);
@@ -565,20 +425,10 @@ namespace MS.Internal.Documents.Application
     // Private Fields
     //-------------------------------------------------------------------------
 
-    /// <summary>
-    /// Parts that have proxies constructed; this occurs when the are
-    /// referenced.
-    /// </summary>
     private Dictionary<Uri, WriteableOnDemandPackagePart> _activeParts =
         new Dictionary<Uri, WriteableOnDemandPackagePart>();
 
-    /// <summary>
-    /// The original Package; this one is to be treated as read-only.
-    /// </summary>
     private Package _originalPackage;
-    /// <summary>
-    /// The temporary Package; this is the one we work in.
-    /// </summary>
     private Package _tempPackage;
 
     private List<Package> _trashCan = new List<Package>();

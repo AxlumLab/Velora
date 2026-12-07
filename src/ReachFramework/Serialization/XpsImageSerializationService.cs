@@ -17,24 +17,10 @@ using MS.Internal;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// This class implements a support service for serialization
-    /// of BitmapSource instances to a Xps package.
-    /// </summary>
     internal class XpsImageSerializationService
     {
         #region Public methods
 
-        /// <summary>
-        /// This method retrieves the BitmapEncoder to be used for
-        /// serialization based on the specified BitmapSource.
-        /// </summary>
-        /// <param name="bitmapSource">
-        /// A reference to a BitmapSource that will be encoded.
-        /// </param>
-        /// <returns>
-        /// Returns a reference to a new BitmapEncoder.
-        /// </returns>
         public
         BitmapEncoder
         GetEncoder(
@@ -92,16 +78,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// This method determines if a bitmap is of a supported
-        /// Xps Mime type
-        /// </summary>
-        /// <param name="bitmapSource">
-        /// A reference to a BitmapSource to be tested.
-        /// </param>
-        /// <returns>
-        /// Returns true if the bitmapSource is of supported mimetype
-        /// </returns>
         public
         bool
         IsSupportedMimeType(
@@ -159,16 +135,6 @@ namespace System.Windows.Xps.Serialization
             return foundType;
         }
 
-        /// <summary>
-        /// This method verifies whether a given BitmapSource
-        /// is serializable by this service.
-        /// </summary>
-        /// <param name="bitmapSource">
-        /// A reference to a BitmapSource to be checked.
-        /// </param>
-        /// <returns>
-        /// A boolean value specifing serializability.
-        /// </returns>
         public
         bool
         VerifyImageSourceSerializability(
@@ -178,16 +144,6 @@ namespace System.Windows.Xps.Serialization
             throw new NotImplementedException();
         }
 
-        /// <summary>
-        /// This method serializes a given BitmapSource to a
-        /// stream and returns a reference to the stream.
-        /// </summary>
-        /// <param name="bitmapSource">
-        /// A reference to a BitmapSource to be serialized.
-        /// </param>
-        /// <returns>
-        /// A reference to a Stream where BitmapSource was serialized.
-        /// </returns>
         public
         Stream
         SerializeToStream(

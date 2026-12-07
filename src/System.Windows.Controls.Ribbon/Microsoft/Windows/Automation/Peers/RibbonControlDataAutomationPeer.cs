@@ -16,9 +16,6 @@ namespace Microsoft.Windows.Automation.Peers
 #endif
     #endregion
 
-    /// <summary>
-    /// AutomationPeer for the item in a RibbonControl
-    /// </summary>
     public class RibbonControlDataAutomationPeer : ItemAutomationPeer
     {
         public RibbonControlDataAutomationPeer(object item, ItemsControlAutomationPeer itemsControlPeer)

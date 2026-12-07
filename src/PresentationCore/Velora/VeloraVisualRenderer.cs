@@ -5,6 +5,7 @@
 #nullable enable
 
 using System.Runtime.InteropServices;
+using System.Windows.Media.Effects;
 using Wpf.Platform.Rendering;
 
 namespace System.Windows.Media.Velora;
@@ -72,7 +73,67 @@ public static class VeloraVisualRenderer
         RenderVisual(visual, builder, null);
     }
 
-    private static void RenderVisual(Visual visual, IDisplayListBuilder builder, Rect? clipBounds)
+    // Exclude the root's parent offset/transform when painting a VisualBrush.
+    internal static void RenderBrushVisual(Visual visual, IDisplayListBuilder builder)
+        => RenderVisual(visual, builder, null, true);
+
+    internal static Rect GetContentBounds(Visual visual, int depth = 0)
+    {
+        if (depth >= 512) return Rect.Empty;
+        var bounds = visual is UIElement element ? new Rect(element.RenderSize) : visual.GetContentBounds();
+        for (var i = 0; i < visual.InternalVisualChildrenCount; i++)
+        {
+            var child = visual.InternalGetVisualChild(i);
+            if (child == null) continue;
+            var childBounds = GetContentBounds(child, depth + 1);
+            if (childBounds.IsEmpty) continue;
+            childBounds = EffectBounds(childBounds, child.VisualEffect);
+            if (child.VisualTransform != null) childBounds.Transform(child.VisualTransform.Value);
+            childBounds.Offset(child.VisualOffset.X, child.VisualOffset.Y);
+            bounds.Union(childBounds);
+        }
+        if (visual.VisualClip != null) bounds.Intersect(visual.VisualClip.Bounds);
+        return bounds;
+    }
+
+    private static Rect EffectBounds(Rect bounds, Effect? effect)
+    {
+        if (bounds.IsEmpty) return bounds;
+        if (effect is BlurEffect blur) bounds.Inflate(blur.Radius, blur.Radius);
+        else if (effect is DropShadowEffect shadow)
+        {
+            var shifted = bounds;
+            var angle = shadow.Direction * Math.PI / 180;
+            shifted.Offset(Math.Cos(angle) * shadow.ShadowDepth, -Math.Sin(angle) * shadow.ShadowDepth);
+            shifted.Inflate(shadow.BlurRadius, shadow.BlurRadius);
+            bounds.Union(shifted);
+        }
+        return bounds;
+    }
+
+    private static void RenderContents(Visual visual, IDisplayListBuilder builder, Rect? clipBounds, Rect bounds)
+    {
+        var mask = visual.VisualOpacityMask;
+        var maskLayer = mask != null && !bounds.IsEmpty && bounds.Width > 0 && bounds.Height > 0;
+        if (maskLayer) builder.SaveLayer(VeloraDrawingContext.ToRectF(bounds), 1);
+        try
+        {
+            var drawingBounds = !bounds.IsEmpty ? bounds
+                : visual is UIElement element ? new Rect(element.RenderSize) : visual.GetContentBounds();
+            var walker = new VeloraDrawingContext(builder, drawingBounds);
+            if (visual is DrawingVisual dv) dv.WalkContent(walker);
+            else if (visual is UIElement uie) uie.VeloraWalkContent(walker);
+            for (var i = 0; i < visual.InternalVisualChildrenCount; i++)
+            {
+                var child = visual.InternalGetVisualChild(i);
+                if (child != null) RenderVisual(child, builder, clipBounds);
+            }
+            if (maskLayer) walker.DrawOpacityMask(mask!, bounds);
+        }
+        finally { if (maskLayer) builder.Restore(); }
+    }
+
+    private static void RenderVisual(Visual visual, IDisplayListBuilder builder, Rect? clipBounds, bool brushRoot = false)
     {
         ArgumentNullException.ThrowIfNull(visual);
         ArgumentNullException.ThrowIfNull(builder);
@@ -83,7 +144,7 @@ public static class VeloraVisualRenderer
         builder.Save();
         try
         {
-            var offset = visual.VisualOffset;
+            var offset = brushRoot ? new Vector() : visual.VisualOffset;
             if (offset.X != 0.0 || offset.Y != 0.0) builder.Translate((float)offset.X, (float)offset.Y);
 
             var localClip = clipBounds;
@@ -93,7 +154,7 @@ public static class VeloraVisualRenderer
                 localClip = new Rect(r.X - offset.X, r.Y - offset.Y, r.Width, r.Height);
             }
 
-            var transform = visual.VisualTransform;
+            var transform = brushRoot ? null : visual.VisualTransform;
             if (transform != null && !transform.Value.IsIdentity)
             {
                 builder.Transform(VeloraDrawingContext.ToMatrix3x2F(transform.Value));
@@ -135,7 +196,7 @@ public static class VeloraVisualRenderer
             if (localClip.HasValue && (localClip.Value.IsEmpty || localClip.Value.Width <= 0 || localClip.Value.Height <= 0))
                 return;
 
-            if (localClip.HasValue && visual is UIElement cullElement &&
+            if (visual.VisualEffect == null && localClip.HasValue && visual is UIElement cullElement &&
                 (cullElement.ClipToBounds || cullElement.InternalVisualChildrenCount == 0))
             {
                 var rSize = cullElement.RenderSize;
@@ -143,42 +204,39 @@ public static class VeloraVisualRenderer
                     return;
             }
 
-            var pushedOpacityLayer = opacity < 1.0;
-            if (pushedOpacityLayer)
-            {
-                var layerBounds = clip != null && !clip.Bounds.IsEmpty
-                    ? clip.Bounds
-                    : visual is UIElement uie && uie.RenderSize.Width > 0 && uie.RenderSize.Height > 0
-                        ? new Rect(uie.RenderSize)
-                        : localClip ?? Rect.Empty;
-
-                if (localClip.HasValue && !layerBounds.IsEmpty)
-                    layerBounds = Rect.Intersect(layerBounds, localClip.Value);
-
-                if (layerBounds.IsEmpty || layerBounds.Width <= 0 || layerBounds.Height <= 0)
-                    return;
-
-                builder.SaveLayer(VeloraDrawingContext.ToRectF(layerBounds), (float)opacity);
-            }
-
+            var effect = visual.VisualEffect;
+            var mask = visual.VisualOpacityMask;
+            var needsBounds = opacity < 1 || effect != null || mask != null;
+            var contentBounds = needsBounds ? GetContentBounds(visual) : Rect.Empty;
+            var layerBounds = EffectBounds(contentBounds, effect);
+            var pushedOpacityLayer = opacity < 1 && !layerBounds.IsEmpty;
+            if (pushedOpacityLayer) builder.SaveLayer(VeloraDrawingContext.ToRectF(layerBounds), (float)opacity);
             try
             {
-                var walker = new VeloraDrawingContext(builder);
-                if (visual is DrawingVisual dv)
-                    dv.WalkContent(walker);
-                else if (visual is UIElement uie) uie.VeloraWalkContent(walker);
-
-                var childCount = visual.InternalVisualChildrenCount;
-                for (var i = 0; i < childCount; i++)
+                // Effects sample the entire source; culling against the unexpanded
+                // viewport would discard pixels needed by blur/shadow convolution.
+                var contentClip = effect != null ? null : localClip;
+                if (effect is DropShadowEffect shadow && !contentBounds.IsEmpty)
                 {
-                    var child = visual.InternalGetVisualChild(i);
-                    if (child != null) RenderVisual(child, builder, localClip);
+                    var angle = shadow.Direction * Math.PI / 180;
+                    builder.Save();
+                    try
+                    {
+                        builder.Translate((float)(Math.Cos(angle) * shadow.ShadowDepth), (float)(-Math.Sin(angle) * shadow.ShadowDepth));
+                        var shadowBounds = contentBounds; shadowBounds.Inflate(shadow.BlurRadius, shadow.BlurRadius);
+                        builder.SaveLayer(VeloraDrawingContext.ToRectF(shadowBounds), (float)shadow.Opacity,
+                            (float)shadow.BlurRadius, tint: VeloraDrawingContext.ToColorF(shadow.Color));
+                        try { RenderContents(visual, builder, contentClip, contentBounds); }
+                        finally { builder.Restore(); }
+                    }
+                    finally { builder.Restore(); }
                 }
+                var blurLayer = effect is BlurEffect && !layerBounds.IsEmpty;
+                if (blurLayer) builder.SaveLayer(VeloraDrawingContext.ToRectF(layerBounds), 1, (float)((BlurEffect)effect!).Radius);
+                try { RenderContents(visual, builder, contentClip, contentBounds); }
+                finally { if (blurLayer) builder.Restore(); }
             }
-            finally
-            {
-                if (pushedOpacityLayer) builder.Restore();
-            }
+            finally { if (pushedOpacityLayer) builder.Restore(); }
         }
         finally
         {

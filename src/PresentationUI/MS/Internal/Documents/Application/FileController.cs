@@ -11,11 +11,6 @@ using MS.Internal.Security; // AttachmentService
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// Responsible for the lifecycle of the FileDocument and the actions that can
-    /// be performed on it.
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     internal class FileController : IDocumentController
 {
     #region IDocumentController Members
@@ -23,9 +18,6 @@ namespace MS.Internal.Documents.Application
     // IDocumentController Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.EnableEdit(Document document)
     {
         FileDocument doc = (FileDocument)document;
@@ -53,9 +45,6 @@ namespace MS.Internal.Documents.Application
         return (doc.WorkspaceProxy != null);
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.Open(Document document)
     {
         FileDocument doc = (FileDocument)document;
@@ -97,9 +86,6 @@ namespace MS.Internal.Documents.Application
         return true;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.Rebind(Document document)
     {
         FileDocument doc = (FileDocument)document;
@@ -141,9 +127,6 @@ namespace MS.Internal.Documents.Application
         return true;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.SaveAsPreperation(Document document)
     {
         FileDocument doc = (FileDocument)document;
@@ -361,9 +344,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.SaveCommit(Document document)
     {
         bool success = true;
@@ -461,9 +441,6 @@ namespace MS.Internal.Documents.Application
         return success;
     }
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IDocumentController"/>
-    /// </summary>
     bool IDocumentController.SavePreperation(Document document)
     {
         FileDocument doc = (FileDocument)document;
@@ -480,9 +457,6 @@ namespace MS.Internal.Documents.Application
     // IChainOfResponsibiltyNode<Document> Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IChainOfResponsibiltyNode<T>"/>
-    /// </summary>
     bool IChainOfResponsibiltyNode<Document>.IsResponsible(Document subject)
     {
         return subject is FileDocument;
@@ -490,27 +464,12 @@ namespace MS.Internal.Documents.Application
 
     #endregion IChainOfResponsibiltyNode<Document> Members
 
-    /// <summary>
-    /// Represents the type of save action to perform.
-    /// </summary>
     [Flags]
     private enum SaveAction
     {
-        /// <summary>
-        /// Unsure what action to take.
-        /// </summary>
         Unknown = 0,
-        /// <summary>
-        /// The Destination document has the same location as the Source.
-        /// </summary>
         TargetIsSelf = 1,
-        /// <summary>
-        /// The Source document was opened writeable.
-        /// </summary>
         SourceIsWriteable = 2,
-        /// <summary>
-        /// Copying the data at the file level is a safe operation.
-        /// </summary>
         CanCopyData = 4
     }
 }

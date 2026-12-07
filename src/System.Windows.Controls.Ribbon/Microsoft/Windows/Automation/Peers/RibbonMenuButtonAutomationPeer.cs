@@ -21,16 +21,10 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    ///   An automation peer class which automates RibbonMenuButton control.
-    /// </summary>
     public class RibbonMenuButtonAutomationPeer : ItemsControlAutomationPeer, IExpandCollapseProvider, ITransformProvider
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initialize Automation Peer for RibbonButton
-        /// </summary>
         public RibbonMenuButtonAutomationPeer(RibbonMenuButton owner)
             : base(owner)
         {
@@ -63,9 +57,6 @@ namespace Microsoft.Windows.Automation.Peers
             return children;
         }
 
-        /// <summary>
-        ///   Get KeyTip of the owner control.
-        /// </summary>
         protected override string GetAccessKeyCore()
         {
             string accessKey = ((RibbonMenuButton)Owner).KeyTip;
@@ -76,17 +67,11 @@ namespace Microsoft.Windows.Automation.Peers
             return accessKey;
         }
 
-        /// <summary>
-        ///   Return class name for automation clients to display
-        /// </summary> 
         protected override string GetClassNameCore()
         {
             return Owner.GetType().Name;
         }
 
-        /// <summary>
-        ///   Returns name for automation clients to display
-        /// </summary>
         protected override string GetNameCore()
         {
             string name = base.GetNameCore();
@@ -110,9 +95,6 @@ namespace Microsoft.Windows.Automation.Peers
             return name;
         }
 
-        /// <summary>
-        ///   Returns help text 
-        /// </summary>
         protected override string GetHelpTextCore()
         {
             string helpText = base.GetHelpTextCore();

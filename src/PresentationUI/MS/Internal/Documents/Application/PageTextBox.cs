@@ -17,9 +17,6 @@ using System.Windows.TrustUI;       // For string resources
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// A derived TextBox with some extra functionality for the Page related behaviours of DocumentApplicationUI.
-    /// </summary>
     internal sealed class PageTextBox : TextBox
     {
         //------------------------------------------------------
@@ -29,9 +26,6 @@ namespace MS.Internal.Documents.Application
         //------------------------------------------------------
 
         #region Constructors
-        /// <summary>
-        /// Default PageTextBox constructor.
-        /// </summary>
         internal PageTextBox()
         {
             // Set any TextBox properties.
@@ -58,9 +52,6 @@ namespace MS.Internal.Documents.Application
                             FrameworkPropertyMetadataOptions.None, //MetaData flags
                             new PropertyChangedCallback(OnPageNumberChanged)));  //changed callback
 
-        /// <summary>
-        /// Sets the page number to be displayed in the PageTextBox.
-        /// </summary>
         public void SetPageNumber(int pageNumber)
         {
             if (CultureInfo.CurrentCulture != null)
@@ -83,15 +74,8 @@ namespace MS.Internal.Documents.Application
         //------------------------------------------------------
 
         #region Internal Events
-        /// <summary>
-        /// This event will be fired anytime a user was editing the TextBox but applied
-        /// the new value (ie pressed enter, or tab).
-        /// </summary>
         internal event EventHandler PageNumberEdited;
 
-        /// <summary>
-        /// This will fire a PageNumberEdited event if required.
-        /// </summary>
         internal void OnPageNumberEdited()
         {
             // Check if the TextBox is being edited
@@ -105,15 +89,8 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// This event will be fired anytime a user was editing the TextBox but chose not to apply
-        /// the new value (ie change of focus, or escape pressed).
-        /// </summary>
         internal event EventHandler PageNumberEditCancelled;
 
-        /// <summary>
-        /// This will fire a PageNumberEditCancelled event if required.
-        /// </summary>
         internal void OnPageNumberEditCancelled()
         {
             // Check if the TextBox is being edited
@@ -134,23 +111,11 @@ namespace MS.Internal.Documents.Application
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// Creates AutomationPeer (<see cref="UIElement.OnCreateAutomationPeer"/>)
-        /// </summary>
         protected override AutomationPeer OnCreateAutomationPeer()
         {
             return new PageTextBoxAutomationPeer(this);
         }
 
-        /// <summary>
-        /// Highlight the entire text when the user gives focus to the PageTextBox by
-        /// clicking on it.  In this case we must not pass the event to the base handler
-        /// since the base handler will place the cursor at the current position after
-        /// setting focus.  If we are already focused, then placing the cursor is the
-        /// correct behavior so the base handler will be used.
-        /// </summary>
-        /// <param name="sender">A reference to the sender of the event (not used)</param>
-        /// <param name="e">Arguments to the event (not used)</param>
         protected override void OnMouseDown(MouseButtonEventArgs e)
         {
             if (!IsFocused)
@@ -172,22 +137,11 @@ namespace MS.Internal.Documents.Application
 
         #region Private Methods
 
-        /// <summary>
-        /// Select the text when we receive focus.
-        /// </summary>
-        /// <param name="sender">A reference to the sender of the event (not used)</param>
-        /// <param name="e">Arguments to the event (not used)</param>
         private void OnGotFocus(object sender, EventArgs e)
         {
             SelectAll();
         }
 
-        /// <summary>
-        /// This will check incoming key presses for 'enter', 'escape', and 'tab' and take the
-        /// appropriate action.
-        /// </summary>
-        /// <param name="sender">A reference to the sender of the event.</param>
-        /// <param name="e">Arguments to the event, used for the key reference.</param>
         private void OnPreviewKeyDown(object sender, KeyEventArgs e)
         {
             // This will check for the use of 'enter', 'escape' and 'tab' and take the appropriate action
@@ -223,12 +177,6 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// This will check the characters that have been entered into the TextBox, and restrict it
-        /// to only the valid set.
-        /// </summary>
-        /// <param name="sender">A reference to the sender of the event.</param>
-        /// <param name="e">Arguments to the event, used for the input text.</param>
         private void OnPreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             if ((e != null) && (!String.IsNullOrEmpty(e.Text)) && (IsValidInputChar(e.Text[0])))
@@ -243,12 +191,6 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// This will validate incoming strings pasted into the textbox, only pasting
-        /// valid (all digit) strings.
-        /// </summary>
-        /// <param name="sender">A reference to the sender of the event.</param>
-        /// <param name="e">Arguments to the event, used to determine the input.</param>
         private void OnPaste(object sender, DataObjectPastingEventArgs e)
         {
             // Validate the parameters, return if data is null.
@@ -274,11 +216,6 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// Checks if the given string contains valid characters for this control.  Used for pasting
-        /// and UI Automation.
-        /// </summary>
-        /// <param name="value">The string to test.</param>
         private bool IsValidInputString(string incomingString)
         {
             if (String.IsNullOrEmpty(incomingString))
@@ -296,10 +233,6 @@ namespace MS.Internal.Documents.Application
             return true;
         }
 
-        /// <summary>
-        /// Returns true if the character is valid for input to this control.
-        /// </summary>
-        /// <param name="c">The character to test.</param>
         private bool IsValidInputChar(char c)
         {
             // This will limit which characters are allowed to be entered into the TextBox
@@ -310,12 +243,6 @@ namespace MS.Internal.Documents.Application
             return (Char.IsDigit(c));
         }
 
-        /// <summary>
-        /// Callback for the PageNumber DependencyProperty.  When this event is fired
-        /// PageTextBox updates the page number it is displaying.
-        /// </summary>
-        /// <param name="d">The PageTextBox to update.</param>
-        /// <param name="e">The associated arguments.</param>
         private static void OnPageNumberChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             PageTextBox PageTextBox = (PageTextBox)d;
@@ -323,9 +250,6 @@ namespace MS.Internal.Documents.Application
             PageTextBox.SetPageNumber((int)e.NewValue);
         }
 
-        /// <summary>
-        /// Set the default ComboBox properties
-        /// </summary>
         private void SetDefaults()
         {
             ToolTip = SR.PageTextBoxToolTip;
@@ -344,9 +268,6 @@ namespace MS.Internal.Documents.Application
             InputMethod.SetIsInputMethodEnabled(this, false);
         }
 
-        /// <summary>
-        /// Attach any needed TextBox event handlers.
-        /// </summary>
         private void SetHandlers()
         {
             GotFocus += OnGotFocus;
@@ -357,30 +278,17 @@ namespace MS.Internal.Documents.Application
         #endregion Private Methods
 
         #region Nested Classes
-        /// <summary>
-        /// AutomationPeer associated with PageTextBox
-        /// </summary>
         private class PageTextBoxAutomationPeer : TextBoxAutomationPeer, IValueProvider
         {
-            /// <summary>
-            /// Constructor
-            /// </summary>
-            /// <param name="owner">Owner of the AutomationPeer.</param>
             public PageTextBoxAutomationPeer(PageTextBox owner)
                 : base(owner)
             { }
 
-            /// <summary>
-            /// <see cref="AutomationPeer.GetClassNameCore"/>
-            /// </summary>
             protected override string GetClassNameCore()
             {
                 return "PageTextBox";
             }
 
-            /// <summary>
-            /// <see cref="AutomationPeer.GetPattern"/>
-            /// </summary>
             public override object GetPattern(PatternInterface patternInterface)
             {
                 if (patternInterface == PatternInterface.Value)

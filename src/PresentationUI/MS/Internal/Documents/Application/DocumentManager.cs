@@ -11,25 +11,6 @@ using System.IO;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// Exposes the basic operations that can be performed on documents. (Open,
-    /// EnableEdit, Save)
-    /// </summary>
-    /// <remarks>
-    /// Responsibility:
-    /// The class is responsible for delegating the work to the appropriate
-    /// controller(s) in the order needed based on document dependencies.
-    ///
-    /// Design Comments:
-    /// Packages are dependent on EncryptedPackages who are dependent on FileStreams
-    /// however all these classes are very different in function.
-    ///
-    /// By design once a controller has reported handling a document it will not be
-    /// given to other controllers.  A controller should not see documents they are
-    /// not in the dependency chain for.
-    ///
-    /// Example: FileController should never see RightsDocument.
-    /// </remarks>
     internal sealed class DocumentManager
     : ChainOfResponsiblity<IDocumentController, Document>
 {
@@ -38,11 +19,6 @@ namespace MS.Internal.Documents.Application
     // Constructors
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Will construct a DocumentManager using the provided controllers.
-    /// </summary>
-    /// <param name="controllers">Controllers in order of responsiblity from
-    /// top to bottom.</param>
     internal DocumentManager(params IDocumentController[] controllers)
         : base(controllers) { }
     #endregion Constructors
@@ -52,17 +28,6 @@ namespace MS.Internal.Documents.Application
     // Internal Methods
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Creates the default chain of controllers.  (PackageController,
-    /// RightsController and FileController)
-    /// </summary>
-    /// <returns>A DocumentManager.</returns>
-    /// <remarks>
-    /// This exists because of a a design compromise; see SaveAs below.
-    ///
-    /// This compromise breaks encapsulation, because we have an understanding of
-    /// begin used within a navigation application.
-    /// </remarks>
     internal static DocumentManager CreateDefault()
     {
         if (_singleton == null)
@@ -81,11 +46,6 @@ namespace MS.Internal.Documents.Application
         return _singleton;
     }
 
-    /// <summary>
-    /// Creates the default chain of documents.  (PackageDocument,
-    /// RightsDocument and FileDocument)
-    /// </summary>
-    /// <returns>A Document.</returns>
     internal static PackageDocument CreateDefaultDocument(
         Uri source, CriticalFileToken fileToken)
     {
@@ -102,11 +62,6 @@ namespace MS.Internal.Documents.Application
             return doc;
     }
 
-    /// <summary>
-    /// Creates the default chain of documents.  (PackageDocument,
-    /// RightsDocument and FileDocument)
-    /// </summary>
-    /// <returns>A Document.</returns>
     internal static PackageDocument CreateDefaultDocument(
         Uri source, Stream stream)
     {
@@ -120,10 +75,6 @@ namespace MS.Internal.Documents.Application
             return doc;
     }
 
-    /// <summary>
-    /// Allows IDocumentControllers to be properly cleaned up when created
-    /// by the factory method of this class.
-    /// </summary>
     internal static void CleanUp()
     {
         foreach (IDocumentController controller in _controllers)
@@ -134,10 +85,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// Will enable editing for the document.
-    /// </summary>
-    /// <param name="document">A document.</param>
     internal void EnableEdit(Document document)
     {
         if (document == null)
@@ -151,11 +98,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// Will open the specified document.
-    /// </summary>
-    /// <param name="document">A document.</param>
-    /// <returns>True if the operation succeeded</returns>
     internal bool Open(Document document)
     {
         ThrowIfNull(document);
@@ -166,10 +108,6 @@ namespace MS.Internal.Documents.Application
         return OrderByLeastDependent(DispatchOpen, document);
     }
 
-    /// <summary>
-    /// Will save the current document to a user-specified location.
-    /// </summary>
-    /// <returns>True if the operation succeeded</returns>
     internal bool SaveAs(Document document)
     {
         if (document == null)
@@ -194,11 +132,6 @@ namespace MS.Internal.Documents.Application
         return result;
     }
 
-    /// <summary>
-    /// Will save the specified document.
-    /// </summary>
-    /// <param name="document">A document.</param>
-    /// <returns>True if the operation succeeded</returns>
     internal bool Save(Document document)
     {
         if (document == null)
@@ -222,21 +155,11 @@ namespace MS.Internal.Documents.Application
         return result;
     }
 
-    /// <summary>
-    /// This event handler is called to notify us that the document was modified.
-    /// </summary>
-    /// <param name="sender">sender of the event (not used)</param>
-    /// <param name="args">arguments of the event (not used)</param>
     internal static void OnModify(Object sender, EventArgs args)
     {
         _isModified = true;
     }
 
-    /// <summary>
-    /// Forces the given document to reload.
-    /// </summary>
-    /// <param name="document">The document</param>
-    /// <returns>True if the operation succeeded</returns>
     internal bool Reload(Document document)
     {
         if (document == null)
@@ -258,12 +181,6 @@ namespace MS.Internal.Documents.Application
     // Internal Properties
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Gets or sets whether saving to the source of the document may be possible.
-    /// </summary>
-    /// <remarks>
-    /// Currently we only support saving when opened by a file Uri.
-    /// </remarks>
     internal bool CanSave
     {
         get
@@ -276,17 +193,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// This property returns true if the document has been modified from the
-    /// version on disk (and therefore it makes sense for the user to save it).
-    /// This property combines modification information from multiple sources.
-    /// </summary>
-    /// <remarks>
-    /// Some changes are reflected in Package.IsDirty -- all other changes
-    /// will notify us by writing to this property.  The document is considered
-    /// modified if it is modified either according to the PackageDocument or
-    /// our internal flag.
-    /// </remarks>
     internal bool IsModified
     {
         get
@@ -312,12 +218,6 @@ namespace MS.Internal.Documents.Application
     // Private Methods
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Invokes EnableEdit on the controller provided using the document given.
-    /// </summary>
-    /// <param name="controller">The controller to perform the action.</param>
-    /// <param name="document">The document to perform it on.</param>
-    /// <returns>True if handled by controller.</returns>
     private static bool DispatchEnableEdit
         (IDocumentController controller, Document document)
     {
@@ -332,12 +232,6 @@ namespace MS.Internal.Documents.Application
         return controller.EnableEdit(document);
     }
 
-    /// <summary>
-    /// Invokes Open on the controller provided using the document given.
-    /// </summary>
-    /// <param name="controller">The controller to perform the action.</param>
-    /// <param name="document">The document to perform it on.</param>
-    /// <returns>True if handled by controller.</returns>
     private static bool DispatchOpen
         (IDocumentController controller, Document document)
     {
@@ -352,12 +246,6 @@ namespace MS.Internal.Documents.Application
         return controller.Open(document);
     }
 
-    /// <summary>
-    /// Invokes Rebind on the controller provided using the document given.
-    /// </summary>
-    /// <param name="controller">The controller to perform the action.</param>
-    /// <param name="document">The document to perform it on.</param>
-    /// <returns>True if handled by controller.</returns>
     private static bool DispatchRebind
     (IDocumentController controller, Document document)
     {
@@ -372,13 +260,6 @@ namespace MS.Internal.Documents.Application
         return controller.Rebind(document);
     }
 
-    /// <summary>
-    /// Invokes SaveAsPreperation on the controller provided using the document
-    /// given.
-    /// </summary>
-    /// <param name="controller">The controller to perform the action.</param>
-    /// <param name="document">The document to perform it on.</param>
-    /// <returns>True if handled by controller.</returns>
     private static bool DispatchSaveAsPreperation
         (IDocumentController controller, Document document)
     {
@@ -393,12 +274,6 @@ namespace MS.Internal.Documents.Application
         return controller.SaveAsPreperation(document);
     }
 
-    /// <summary>
-    /// Invokes SaveCommit on the controller provided using the document given.
-    /// </summary>
-    /// <param name="controller">The controller to perform the action.</param>
-    /// <param name="document">The document to perform it on.</param>
-    /// <returns>True if handled by controller.</returns>
     private static bool DispatchSaveCommit
         (IDocumentController controller, Document document)
     {
@@ -413,13 +288,6 @@ namespace MS.Internal.Documents.Application
         return controller.SaveCommit(document);
     }
 
-    /// <summary>
-    /// Invokes SavePreperation on the controller provided using the document
-    /// given.
-    /// </summary>
-    /// <param name="controller">The controller to perform the action.</param>
-    /// <param name="document">The document to perform it on.</param>
-    /// <returns>True if handled by controller.</returns>
     private static bool DispatchSavePreperation
         (IDocumentController controller, Document document)
     {
@@ -434,19 +302,6 @@ namespace MS.Internal.Documents.Application
         return controller.SavePreperation(document);
     }
 
-    /// <summary>
-    /// Invokes the action from the top of the document dependency chain to the
-    /// bottom, for each provider under it in the chain.
-    /// </summary>
-    /// <remarks>
-    /// OrderByMostDependent is implement in the ChainOfDependency
-    /// (not a GoF pattern), it walks the tree of dependencies in this case the
-    /// most dependent would be first.  The Chain of Responsiblity pattern is
-    /// invoke by the inherited member 'Dispatch' which is called for each
-    /// dependency.
-    /// </remarks>
-    /// <param name="action">The action to perform.</param>
-    /// <param name="document">The document to perform it on.</param>
     private bool OrderByMostDependent(DispatchDelegate action, Document document)
     {
         return ChainOfDependencies<Document>.OrderByMostDependent(
@@ -463,19 +318,6 @@ namespace MS.Internal.Documents.Application
             });
     }
 
-    /// <summary>
-    /// Invokes the action from the bottom of the document dependency chain up
-    /// to the top, for each provider under it in the chain.
-    /// </summary>
-    /// <remarks>
-    /// OrderByLeastDependent is implement in the ChainOfDependency
-    /// (not a GoF pattern), it walks the tree of dependencies in this case the
-    /// least dependent would be first.  The Chain of Responsiblity pattern is
-    /// invoke by the inherited member 'Dispatch' which is called for each
-    /// dependency.
-    /// </remarks>
-    /// <param name="action">The action to perform.</param>
-    /// <param name="document">The document to perform it on.</param>
     private bool OrderByLeastDependent(DispatchDelegate action, Document document)
     {
         return ChainOfDependencies<Document>.OrderByLeastDependent(
@@ -492,11 +334,6 @@ namespace MS.Internal.Documents.Application
             });
     }
 
-    /// <summary>
-    /// Will throw if the document is null.
-    /// </summary>
-    /// <exception cref="System.ArgumentNullException"/>
-    /// <param name="document">The document to validate.</param>
     private static void ThrowIfNull(Document document)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -508,12 +345,6 @@ namespace MS.Internal.Documents.Application
     // Private Delegates
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Defines the delegate for actions invoked by DocumentManager.
-    /// </summary>
-    /// <param name="controller">The controller to perform the action.</param>
-    /// <param name="document">The document to perform it on.</param>
-    /// <returns>True if handled by controller.</returns>
     private delegate bool DispatchDelegate(
         IDocumentController controller, Document document);
     #endregion Private Delegates

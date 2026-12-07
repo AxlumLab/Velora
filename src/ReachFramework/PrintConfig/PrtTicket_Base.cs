@@ -17,19 +17,10 @@ using System.Globalization;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <internalonly/>
-    /// <summary>
-    /// Do not use.
-    /// Abstract base class of <see cref="InternalPrintTicket"/> feature.
-    /// </summary>
     internal abstract class PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new instance of the PrintTicketFeature class.
-        /// </summary>
-        /// <param name="ownerPrintTicket">The <see cref="InternalPrintTicket"/> object this feature belongs to.</param>
         protected PrintTicketFeature(InternalPrintTicket ownerPrintTicket)
         {
             this._ownerPrintTicket = ownerPrintTicket;
@@ -46,13 +37,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Clears this feature's setting(s) in the Print Ticket.
-        /// </summary>
-        /// <remarks>
-        /// After calling this method, the feature's setting(s) will become unspecified, and the Print Ticket XML
-        /// will no longer contain the XML element for the feature.
-        /// </remarks>
         public void ClearSetting()
         {
             XmlElement parentElement = null;
@@ -126,15 +110,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Indexer to get/set scored property value, including the OptionName
-        /// </summary>
-        /// <remarks>
-        /// This indexer supports any property whose value is one of following types:
-        /// 1) int-based enum value
-        /// 2) integer number
-        /// 3) integer parameter initializer reference
-        /// </remarks>
         internal int this[string propertyName]
         {
             get
@@ -387,11 +362,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Creates a new instance of PTFeatureNode if the PrintTicket contains a feature element
-        /// node for the specified feature. If the feature element doesn't exist in the PrintTicket,
-        /// no new instance will be created and null will be returned.
-        /// </summary>
         public static PTFeatureNode GetFeatureNode(PrintTicketFeature ptFeature,
                                                    XmlElement parentElement)
         {
@@ -412,9 +382,6 @@ namespace MS.Internal.Printing.Configuration
             return featureNode;
         }
 
-        /// <summary>
-        /// Adds a new feature element in the PrintTicket XML for the specified feature.
-        /// </summary>
         public static void CreateFeatureNode(PrintTicketFeature ptFeature,
                                              XmlElement parentElement)
         {
@@ -427,10 +394,6 @@ namespace MS.Internal.Printing.Configuration
                                                            ptFeature._featureName);
         }
 
-        /// <summary>
-        /// Gets the feature's first option's name. Null is returned if the feature has no option child
-        /// or option child has no name.
-        /// </summary>
         public string GetOptionName(out bool bInPrivateNamespace)
         {
             InternalPrintTicket pt = this.OwnerFeature._ownerPrintTicket;
@@ -465,15 +428,6 @@ namespace MS.Internal.Printing.Configuration
             return optionLocalName;
         }
 
-        /// <summary>
-        /// Sets the feature's first option's name. If the feature has no option child, a new option
-        /// child will be created with the specified name.
-        /// </summary>
-        /// <remarks>
-        /// Even though OptionName has the short-form of being specified as the "name" XML attribute,
-        /// we treat it same as other ScoredProperties so setting a new OptionName doesn't affect the
-        /// option's other ScoredProperties.
-        /// </remarks>
         public void SetOptionName(string optionName)
         {
             InternalPrintTicket pt = this.OwnerFeature._ownerPrintTicket;
@@ -497,11 +451,6 @@ namespace MS.Internal.Printing.Configuration
                                                          optionName));
         }
 
-        /// <summary>
-        /// Gets the feature's first option's ScoredProperty integer value. False is returned if
-        /// the feature has no option child or option child doesn't have the specified ScoredProperty
-        /// or the ScoredProperty doesn't have a valid integer value.
-        /// </summary>
         public bool GetOptionPropertyIntValue(string propertyName, out int value)
         {
             bool found = false;
@@ -539,11 +488,6 @@ namespace MS.Internal.Printing.Configuration
             return found;
         }
 
-        /// <summary>
-        /// Sets the feature's first option's ScoredProperty to the integer value. If the feature has
-        /// no option child, a new option child will be created. If the option child already exists,
-        /// the existing ScoredProperty will be removed and a new ScoredProperty will be re-added.
-        /// </summary>
         public void SetOptionPropertyIntValue(string propertyName, int value)
         {
             InternalPrintTicket pt = this.OwnerFeature._ownerPrintTicket;
@@ -583,11 +527,6 @@ namespace MS.Internal.Printing.Configuration
             valueNode.InnerText = value.ToString(CultureInfo.InvariantCulture);
         }
 
-        /// <summary>
-        /// Gets the feature's first option's ScoredProperty QName value's localname part. Null
-        /// is returned if the feature has no option child or option child doesn't have the specified
-        /// ScoredProperty or the ScoredProperty doesn't have a QName value in our standard namespace.
-        /// </summary>
         public string GetOptionPropertyStdStringValue(string propertyName, out bool bInPrivateNamespace)
         {
             InternalPrintTicket pt = this.OwnerFeature._ownerPrintTicket;
@@ -664,11 +603,6 @@ namespace MS.Internal.Printing.Configuration
                                                        stdValue);
         }
 
-        /// <summary>
-        /// Gets the feature's first option's ScoredProperty value's ParameterRef name. Null
-        /// is returned if the feature has no option child or option child doesn't have the specified
-        /// ScoredProperty or the ScoredProperty doesn't have a ParameterRef child in our standard namespace.
-        /// </summary>
         public string GetOptionPropertyParamRefName(string propertyName)
         {
             InternalPrintTicket pt = this.OwnerFeature._ownerPrintTicket;
@@ -711,16 +645,6 @@ namespace MS.Internal.Printing.Configuration
             return refName;
         }
 
-        /// <summary>
-        /// Sets the feature's first option's ScoredProperty value's ParameterRef name.
-        /// If the feature has no option child, a new option child will be created. If the option
-        /// child already exists, the existing ScoredProperty will be removed and a new
-        /// ScoredProperty will be re-added.
-        /// </summary>
-        /// <remarks>
-        /// This function only sets the ParameterRef element's "name" XML attribute. It doesn't
-        /// update the ParameterInit element.
-        /// </remarks>
         public void SetOptionPropertyParamRefName(string propertyName, string paramRefName)
         {
             InternalPrintTicket pt = this.OwnerFeature._ownerPrintTicket;
@@ -755,9 +679,6 @@ namespace MS.Internal.Printing.Configuration
                                                            paramRefName);
         }
 
-        /// <summary>
-        /// Gets the first option child of this feature. Null is returned if no option child is found.
-        /// </summary>
         public XmlElement GetFirstOption()
         {
             InternalPrintTicket pt = this.OwnerFeature._ownerPrintTicket;
@@ -792,9 +713,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Private Methods
 
-        /// <summary>
-        /// Gets the text string of the parent option ScoredProperty's Value child element
-        /// </summary>
         private string GetOptionPropertyValueText(XmlElement parentOption, string propertyName)
         {
             InternalPrintTicket pt = this.OwnerFeature._ownerPrintTicket;
@@ -842,9 +760,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Private Fields
     }
 
-    /// <summary>
-    /// ScoredProperty value data types
-    /// </summary>
     internal enum PTPropValueTypes
     {
         EnumStringValue,
@@ -856,9 +771,6 @@ namespace MS.Internal.Printing.Configuration
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructor for PositiveIntValue-type property
-        /// </summary>
         public PTPropertyMapEntry(PrintTicketFeature ownerFeature,
                                   string propName,
                                   PTPropValueTypes propType)
@@ -868,9 +780,6 @@ namespace MS.Internal.Printing.Configuration
             this.PropType = propType;
         }
 
-        /// <summary>
-        /// Constructor for EnumStringValue-type property
-        /// </summary>
         public PTPropertyMapEntry(PrintTicketFeature ownerFeature,
                                   string propName,
                                   PTPropValueTypes propType,
@@ -884,9 +793,6 @@ namespace MS.Internal.Printing.Configuration
             this.PropEnumValues = enumValues;
         }
 
-        /// <summary>
-        /// Constructor for IntParamRefValue-type property
-        /// </summary>
         public PTPropertyMapEntry(PrintTicketFeature ownerFeature,
                                   string propName,
                                   PTPropValueTypes propType,
@@ -943,29 +849,18 @@ namespace MS.Internal.Printing.Configuration
         #endregion Public Fields
     }
 
-    /// <summary>
-    /// Parameter types
-    /// </summary>
     internal enum PrintTicketParamTypes
     {
         Parameter,
         RootProperty,
     }
 
-    /// <summary>
-    /// Parameter value data types
-    /// </summary>
     internal enum PrintTicketParamValueTypes
     {
         StringValue,
         IntValue,
     }
 
-    /// <internalonly/>
-    /// <summary>
-    /// Do not use.
-    /// Base class of a PrintTicket parameter or root property.
-    /// </summary>
     internal class PrintTicketParameter
     {
         // Public Print Schema parameter initializers should create a derived class to expose its
@@ -1002,13 +897,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Clears this parameter's setting in the Print Ticket.
-        /// </summary>
-        /// <remarks>
-        /// After calling this method, the parameter's setting will become unspecified, and the Print Ticket XML
-        /// will no longer contain the XML element for the parameter.
-        /// </remarks>
         public void ClearSetting()
         {
             // Both ParameterInit and root Property XML elements are at the Print Ticket XML root level.
@@ -1025,9 +913,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Internal Methods
 
-        /// <summary>
-        /// callback function for derived types to issue property change notification for data-binding.
-        /// </summary>
         internal virtual void SettingClearCallback()
         {
             // nothing to do in the base class
@@ -1047,9 +932,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Property to get/set parameter int value
-        /// </summary>
         internal int IntValue
         {
             get
@@ -1108,9 +990,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Property to get/set parameter string value
-        /// </summary>
         internal string StringValue
         {
             get
@@ -1189,11 +1068,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Creates a new instance of PrintTicketParameterNode if the PrintTicket contains a parameter element
-        /// node for the specified parameter. If the parameter element doesn't exist in the PrintTicket,
-        /// no new instance will be created and null will be returned.
-        /// </summary>
         public static PrintTicketParameterNode GetParameterNode(PrintTicketParameter ptParameter)
         {
             InternalPrintTicket pt = ptParameter._ownerPrintTicket;
@@ -1213,9 +1087,6 @@ namespace MS.Internal.Printing.Configuration
             return parameterNode;
         }
 
-        /// <summary>
-        /// Adds a new parameter element in the PrintTicket XML for the specified parameter.
-        /// </summary>
         public static void CreateParameterNode(PrintTicketParameter ptParameter)
         {
             InternalPrintTicket pt = ptParameter._ownerPrintTicket;
@@ -1227,10 +1098,6 @@ namespace MS.Internal.Printing.Configuration
                                                            ptParameter._parameterName);
         }
 
-        /// <summary>
-        /// Gets the parameter's integer value. False is returned if the parameter element doesn't
-        /// have a valid integer value.
-        /// </summary>
         public bool GetIntValue(out int value)
         {
             bool found = false;
@@ -1263,10 +1130,6 @@ namespace MS.Internal.Printing.Configuration
             return found;
         }
 
-        /// <summary>
-        /// Gets the parameter's string value. False is returned if the parameter element doesn't
-        /// have a string value.
-        /// </summary>
         public bool GetStringValue(out string value)
         {
             InternalPrintTicket pt = this.OwnerParameter._ownerPrintTicket;
@@ -1296,9 +1159,6 @@ namespace MS.Internal.Printing.Configuration
             return true;
         }
 
-        /// <summary>
-        /// Sets the parameter's integer value.
-        /// </summary>
         public XmlElement SetIntValue(int value)
         {
             XmlElement valueNode = SetStringValue(value.ToString(CultureInfo.InvariantCulture),
@@ -1307,9 +1167,6 @@ namespace MS.Internal.Printing.Configuration
             return valueNode;
         }
 
-        /// <summary>
-        /// Sets the parameter's string value.
-        /// </summary>
         public XmlElement SetStringValue(string value, string xsiType)
         {
             InternalPrintTicket pt = this.OwnerParameter._ownerPrintTicket;

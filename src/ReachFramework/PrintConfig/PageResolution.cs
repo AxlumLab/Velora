@@ -22,9 +22,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents a page resolution option.
-    /// </summary>
     internal class ResolutionOption: PrintCapabilityOption
     {
         #region Constructors
@@ -39,9 +36,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the page resolution's quality label.
-        /// </summary>
         public PageQualitativeResolution QualitativeResolution
         {
             get
@@ -50,9 +44,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the page resolution's X component.
-        /// </summary>
         public int ResolutionX
         {
             get
@@ -61,9 +52,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the page resolution's Y component.
-        /// </summary>
         public int ResolutionY
         {
             get
@@ -76,10 +64,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page resolution to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this page resolution.</returns>
         public override string ToString()
         {
             return ResolutionX.ToString(CultureInfo.CurrentCulture) + " x " +
@@ -99,9 +83,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page resolution capability.
-    /// </summary>
     internal class PageResolutionCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -114,9 +95,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents page resolutions supported by the device.
-        /// </summary>
         public Collection<ResolutionOption> Resolutions
         {
             get
@@ -182,7 +160,6 @@ namespace MS.Internal.Printing.Configuration
             return;
         }
 
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         internal sealed override bool OptionPropCallback(PrintCapabilityOption baseOption, XmlPrintCapReader reader)
         {
             ResolutionOption option = baseOption as ResolutionOption;
@@ -293,16 +270,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page resolution setting.
-    /// </summary>
     internal class PageResolutionSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new page resolution setting object.
-        /// </summary>
         internal PageResolutionSetting(InternalPrintTicket ownerPrintTicket) : base(ownerPrintTicket)
         {
             this._featureName = PrintSchemaTags.Keywords.PageResolutionKeys.Self;
@@ -326,15 +297,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the page resolution setting's X component.
-        /// </summary>
-        /// <remarks>
-        /// If this component is not specified yet, getter will return <see cref="PrintSchema.UnspecifiedIntValue"/>.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not a positive integer.
-        /// </exception>
         public int ResolutionX
         {
             get
@@ -353,15 +315,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets or sets the page resolution setting's Y component.
-        /// </summary>
-        /// <remarks>
-        /// If this component is not specified yet, getter will return <see cref="PrintSchema.UnspecifiedIntValue"/>.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not a positive integer.
-        /// </exception>
         public int ResolutionY
         {
             get
@@ -380,15 +333,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets or sets the page resolution setting's quality label.
-        /// </summary>
-        /// <remarks>
-        /// If this quality label setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="PageQualitativeResolution"/>.
-        /// </exception>
         public PageQualitativeResolution QualitativeResolution
         {
             get
@@ -411,10 +355,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page resolution setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this page resolution setting.</returns>
         public override string ToString()
         {
             return ResolutionX.ToString(CultureInfo.CurrentCulture) + "x" +

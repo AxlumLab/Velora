@@ -13,10 +13,6 @@ using System.Windows.TrustUI;
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// PeoplePickerWrapper provides a managed wrapper around
-    /// the unmanaged ActiveDirectory ICommonQuery COM object
-    /// </summary>
     internal partial class PeoplePickerWrapper
     {
         //------------------------------------------------------
@@ -24,9 +20,6 @@ namespace MS.Internal.Documents
         //  Constructors
         //
         //------------------------------------------------------
-        /// <summary>
-        /// Constructs a new PeoplePickerWrapper object.
-        /// </summary>
         internal PeoplePickerWrapper()
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
@@ -36,12 +29,6 @@ namespace MS.Internal.Documents
         //  Internal Methods
         //
         //------------------------------------------------------
-        /// <summary>
-        /// Invokes the "People Picker" dialog and returns a list of strings
-        /// representing the email address of the users and groups selected therein.
-        /// </summary>
-        /// <param name = "hWndParent">The parent window for this dialog.  If null, window will
-        /// be shown non-modally.</param>
         internal String[] Show(IntPtr hWndParent)
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");

@@ -17,9 +17,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    /// AutomationPeer for the item in a RibbonTabHeader
-    /// </summary>
     public class RibbonTabHeaderDataAutomationPeer : ItemAutomationPeer
     {
         public RibbonTabHeaderDataAutomationPeer(object item, RibbonTabHeaderItemsControlAutomationPeer itemsControlPeer)

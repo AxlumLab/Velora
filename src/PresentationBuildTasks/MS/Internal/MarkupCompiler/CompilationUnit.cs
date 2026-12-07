@@ -147,26 +147,13 @@ namespace MS.Internal
 
 
 
-    // <summary>
-    // Reference Assembly
-    // Passed by CodeGenertation Task.
-    // Consumed by Parser.
-    // </summary>
     internal class ReferenceAssembly : MarshalByRefObject
     {
-        // <summary>
-        // Constructor
-        // </summary>
         internal ReferenceAssembly()
         {
             _path = null;
             _assemblyName = null;
         }
-        // <summary>
-        // Constructor
-        // </summary>
-        // <param name="path"></param>
-        // <param name="assemblyname"></param>
         internal ReferenceAssembly(string path, string assemblyname)
         {
             Path = path;
@@ -175,21 +162,12 @@ namespace MS.Internal
 
 
 
-        // <summary>
-        // The path for the assembly.
-        // The path must end with "\", but not include any Assembly Name.
-        // </summary>
-        // <value></value>
         internal string Path
         {
             get { return _path; }
             set { _path = value; }
         }
 
-        // <summary>
-        // AssemblyName without any Extension part.
-        // </summary>
-        // <value></value>
         internal string AssemblyName
         {
             get { return _assemblyName; }

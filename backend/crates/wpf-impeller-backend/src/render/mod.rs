@@ -19,10 +19,7 @@ use crate::handle_table::HandleTable;
 use crate::image::ImageSubsystem;
 use crate::text::TextSubsystem;
 use crate::window::WindowSubsystem;
-use display_list::{
-    DisplayList, DisplayListBuilderState, DisplayListCommand, PathData, PathOp,
-    decode_batch_commands,
-};
+use display_list::{DisplayList, DisplayListBuilderState, DisplayListCommand, PathData, PathOp};
 
 #[derive(Default)]
 pub struct RenderResources<'a> {
@@ -302,12 +299,41 @@ impl RenderSubsystem {
     }
 
     pub fn build_display_list_from_batch(&self, data: &[u8]) -> Result<u64, WpfResult> {
-        let commands = decode_batch_commands(data, |path_id| {
-            let paths = self.paths.lock().unwrap_or_else(|e| e.into_inner());
-            let path = paths.get(path_id).ok_or(WpfResult::InvalidHandle)?;
-            Ok(path.ops.clone())
-        })?;
-        let dl = Arc::new(DisplayList { commands });
+        let mut batch_paths = std::collections::HashMap::new();
+        let mut depth = 0usize;
+        for command in display_list::BatchIter::new(data)? {
+            match command? {
+                display_list::CommandView::Save
+                | display_list::CommandView::SaveLayer { .. }
+                | display_list::CommandView::SaveLayerFiltered { .. } => {
+                    depth += 1;
+                    if depth >= display_list::MAX_SAVE_DEPTH {
+                        return Err(WpfResult::InvalidArgument);
+                    }
+                }
+                display_list::CommandView::Restore => {
+                    depth = depth.checked_sub(1).ok_or(WpfResult::InvalidArgument)?;
+                }
+                display_list::CommandView::DrawPath { path_id, .. } if path_id != 0 => {
+                    if let std::collections::hash_map::Entry::Vacant(entry) =
+                        batch_paths.entry(path_id)
+                    {
+                        let paths = self.paths.lock().unwrap_or_else(|e| e.into_inner());
+                        let path = paths.get(path_id).ok_or(WpfResult::InvalidHandle)?;
+                        entry.insert(path.ops.clone());
+                    }
+                }
+                _ => {}
+            }
+        }
+        if depth != 0 {
+            return Err(WpfResult::InvalidArgument);
+        }
+        let dl = Arc::new(DisplayList {
+            commands: Vec::new(),
+            raw_batch: data.to_vec(),
+            batch_paths,
+        });
         let mut dls = self.display_lists.lock().unwrap_or_else(|e| e.into_inner());
         Ok(dls.insert(dl))
     }

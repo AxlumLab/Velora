@@ -11,22 +11,11 @@ using System.Windows.Documents;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Class defining common functionality required to
-    /// serialize a ReachPageContentSerializer.
-    /// </summary>
     internal class ReachPageContentSerializer :
                    ReachSerializer
     {
         #region Constructor
 
-        /// <summary>
-        /// Constructor for class ReachPageContentSerializer
-        /// </summary>
-        /// <param name="manager">
-        /// The serialization manager, the services of which are
-        /// used later in the serialization process of the type.
-        /// </param>
         public
         ReachPageContentSerializer(
             PackageSerializationManager   manager
@@ -40,13 +29,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serialization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void

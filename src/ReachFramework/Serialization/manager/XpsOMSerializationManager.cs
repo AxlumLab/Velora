@@ -194,9 +194,6 @@ namespace System.Windows.Xps.Serialization
 
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         TypeConverter
@@ -226,9 +223,6 @@ namespace System.Windows.Xps.Serialization
             return typeConverter;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         TypeConverter
@@ -463,10 +457,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// We must implement this method from abstract class PackageSerializationManager, it is
-        /// actually not used during printing/serialization, so it should throw if it is ever called
-        /// </summary>
         internal
         override
         void
@@ -478,11 +468,6 @@ namespace System.Windows.Xps.Serialization
             throw new NotImplementedException();
         }
 
-        /// <summary>
-        /// It is no longer necessary to add the relationships explicitly since XpsOM will
-        /// do it automatically, however, the serialization engine will still call into this
-        /// method, so just no-op and continue.
-        /// </summary>
         internal
         override
         void
@@ -520,10 +505,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Private methods
 
-        /// <summary>
-        /// Sets the Font subsetting policy on the
-        /// Font Subset service
-        /// </summary>
         private
         void
         SetFontSubsettingPolicy(FontSubsetterCommitPolicies policy)
@@ -549,12 +530,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// Sets the Font subsetting count policy on the
-        /// Font Subset service.  This is used to determine
-        /// how many page or document signals are required before
-        /// the subsetted font is flushed
-        /// </summary>
         private
         void
         SetFontSubsettingCountPolicy(int countPolicy)
@@ -850,9 +825,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Gets/Sets the hierarchy simulator used by this manager
-        /// </summary>
         internal
         XpsOMHierarchySimulator
         Simulator
@@ -868,9 +840,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Gets/sets whether Xps hierachy simulation was necessary for this manager
-        /// </summary>
         internal
         bool
         IsSimulating
@@ -886,10 +855,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Returns whether this manager is accepting multiple SaveAsXaml calls
-        /// to serialize each Visual individually, this is done via VisualsToXpsDocument
-        /// </summary>
         internal
         bool
         IsBatchMode

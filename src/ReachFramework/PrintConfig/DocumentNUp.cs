@@ -21,9 +21,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents an NUp option.
-    /// </summary>
     internal class NUpOption: PrintCapabilityOption
     {
         #region Constructors
@@ -37,9 +34,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the NUp option's value of number of logical pages per physical sheet.
-        /// </summary>
         public int PagesPerSheet
         {
             get
@@ -52,10 +46,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the NUp option to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this NUp option.</returns>
         public override string ToString()
         {
             return PagesPerSheet.ToString(CultureInfo.CurrentCulture);
@@ -70,9 +60,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents NUp capability.
-    /// </summary>
     internal abstract class NUpCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -85,9 +72,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents document NUp options supported by the device.
-        /// </summary>
         public Collection<NUpOption> NUps
         {
             get
@@ -96,9 +80,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a Boolean value indicating whether the document NUp capability supports presentation direction.
-        /// </summary>
         public bool SupportsPresentationDirection
         {
             get
@@ -107,9 +88,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the <see cref="NUpPresentationDirectionCapability"/> object that represents the device's document NUp presentation direction capability.
-        /// </summary>
         public NUpPresentationDirectionCapability PresentationDirectionCapability
         {
             get
@@ -162,7 +140,6 @@ namespace MS.Internal.Printing.Configuration
             return;
         }
 
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         internal sealed override bool OptionPropCallback(PrintCapabilityOption baseOption, XmlPrintCapReader reader)
         {
             NUpOption option = baseOption as NUpOption;
@@ -248,9 +225,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents job NUp capability.
-    /// </summary>
     internal class JobNUpCapability : NUpCapability
     {
         #region Constructors
@@ -288,9 +262,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Properties
     }
 
-    /// <summary>
-    /// Represents an NUp presentation direction option.
-    /// </summary>
     internal class NUpPresentationDirectionOption: PrintCapabilityOption
     {
         #region Constructors
@@ -304,9 +275,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the NUp presentation direction option's value.
-        /// </summary>
         public PagesPerSheetDirection Value
         {
             get
@@ -319,10 +287,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the NUp presentation direction option to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this NUp presentation direction option.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -337,9 +301,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents NUp presentation direction capability.
-    /// </summary>
     internal class NUpPresentationDirectionCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -352,10 +313,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents document NUp presentation
-        /// direction options supported by the device.
-        /// </summary>
         public Collection<NUpPresentationDirectionOption> PresentationDirections
         {
             get
@@ -471,16 +428,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents NUp setting.
-    /// </summary>
     internal abstract class NUpSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new NUp setting object.
-        /// </summary>
         internal NUpSetting(InternalPrintTicket ownerPrintTicket, string featureName) : base(ownerPrintTicket)
         {
             this._featureName = featureName;
@@ -496,15 +447,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the value of number of logical pages per physical sheet.
-        /// </summary>
-        /// <remarks>
-        /// If this setting is not specified yet, getter will return <see cref="PrintSchema.UnspecifiedIntValue"/>.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not a positive integer.
-        /// </exception>
         public int PagesPerSheet
         {
             get
@@ -523,9 +465,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="NUpPresentationDirectionSetting"/> object that specifies the document NUp presentation direction setting.
-        /// </summary>
         public NUpPresentationDirectionSetting PresentationDirection
         {
             get
@@ -547,10 +486,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the document NUp setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this document NUp setting.</returns>
         public override string ToString()
         {
             return PagesPerSheet.ToString(CultureInfo.CurrentCulture) + ", " +
@@ -566,9 +501,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Private Fields
     }
 
-    /// <summary>
-    /// Represents job NUp setting.
-    /// </summary>
     internal class JobNUpSetting : NUpSetting
     {
         #region Constructors
@@ -581,16 +513,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Constructors
     }
 
-    /// <summary>
-    /// Represents NUp presentation direction setting.
-    /// </summary>
     internal class NUpPresentationDirectionSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new NUp presentation direction setting object.
-        /// </summary>
         internal NUpPresentationDirectionSetting(InternalPrintTicket ownerPrintTicket)
             : base(ownerPrintTicket)
         {
@@ -609,15 +535,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the value of this NUp presentation direction setting.
-        /// </summary>
-        /// <remarks>
-        /// If the direction setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="PagesPerSheetDirection"/>.
-        /// </exception>
         public PagesPerSheetDirection Value
         {
             get
@@ -640,10 +557,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the NUp presentation direction setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this NUp presentation direction setting.</returns>
         public override string ToString()
         {
             return Value.ToString();

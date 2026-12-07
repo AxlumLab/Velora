@@ -203,11 +203,6 @@ namespace Microsoft.Build.Tasks.Windows
             }
         }
 
-        // <summary>
-        // Check if the item is localizable or not.
-        // </summary>
-        // <param name="fileItem"></param>
-        // <returns></returns>
         private bool IsItemLocalizable(ITaskItem fileItem)
         {
             // if the default culture is not set, by default all

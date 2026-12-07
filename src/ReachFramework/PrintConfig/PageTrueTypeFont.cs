@@ -18,9 +18,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents a TrueType font handling mode option.
-    /// </summary>
     internal class TrueTypeFontModeOption: PrintCapabilityOption
     {
         #region Constructors
@@ -34,9 +31,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the TrueType font handling mode's value.
-        /// </summary>
         public TrueTypeFontMode Value
         {
             get
@@ -49,10 +43,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the TrueType font handling mode to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this TrueType font handling mode.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -67,9 +57,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page TrueType font handling mode capability.
-    /// </summary>
     internal class PageTrueTypeFontModeCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -83,10 +70,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents TrueType font handling modes
-        /// supported by the device.
-        /// </summary>
         public Collection<TrueTypeFontModeOption> TrueTypeFontModes
         {
             get
@@ -203,16 +186,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page TrueType font handling mode setting.
-    /// </summary>
     internal class PageTrueTypeFontModeSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new page TrueType font handling mode setting object.
-        /// </summary>
         internal PageTrueTypeFontModeSetting(InternalPrintTicket ownerPrintTicket)
             : base(ownerPrintTicket)
         {
@@ -231,15 +208,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the value of the page TrueType font handling mode setting.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="TrueTypeFontMode"/>.
-        /// </exception>
         public TrueTypeFontMode Value
         {
             get
@@ -262,10 +230,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page TrueType font handling mode setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this page TrueType font handling mode setting.</returns>
         public override string ToString()
         {
             return Value.ToString();

@@ -6,16 +6,6 @@ using System.Runtime.InteropServices.ComTypes;
 
 namespace System.Windows.Xps.Serialization.RCW
 {
-    /// <summary>
-    /// RCW for xpsobjectmodel.idl found in Windows SDK
-    /// This is generated code with minor manual edits.
-    /// i.  Generate TLB
-    ///      MIDL /TLB xpsobjectmodel.tlb xpsobjectmodel.IDL //xpsobjectmodel.IDL found in Windows SDK
-    /// ii. Generate RCW in a DLL
-    ///      TLBIMP xpsobjectmodel.tlb // Generates xpsobjectmodel.dll
-    /// iii.Decompile the DLL and copy out the RCW by hand.
-    ///      ILDASM xpsobjectmodel.dll
-    /// </summary>
     [Guid("67BD7D69-1EEF-4BB1-B5E7-6F4F87BE8ABE"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     [ComImport]
     internal interface IXpsOMColorProfileResource : IXpsOMResource

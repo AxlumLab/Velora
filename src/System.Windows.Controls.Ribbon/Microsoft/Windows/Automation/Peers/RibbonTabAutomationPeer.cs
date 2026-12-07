@@ -21,9 +21,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    /// AutomationPeer for a RibbonTab
-    /// </summary>
     public class RibbonTabAutomationPeer : ItemsControlAutomationPeer
     {
         public RibbonTabAutomationPeer(RibbonTab owner)

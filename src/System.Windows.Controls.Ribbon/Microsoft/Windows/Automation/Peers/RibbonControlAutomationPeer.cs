@@ -17,9 +17,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    /// AutomationPeer for RibbonControl
-    /// </summary>
     public class RibbonControlAutomationPeer : FrameworkElementAutomationPeer
     {
         public RibbonControlAutomationPeer(FrameworkElement owner)

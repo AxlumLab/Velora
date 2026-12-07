@@ -27,25 +27,10 @@ namespace System.Windows.Xps.Packaging
 {
     #region IXpsFixedDocumentSequenceReader interface definition
 
-    /// <summary>
-    /// Interface for reading document sequence parts from a Xps package.
-    /// </summary>
-    /// <remarks>Class will be internal until reading/de-serialization is implemented.</remarks>
     public interface IXpsFixedDocumentSequenceReader
     {
         #region Public methods
 
-        /// <summary>
-        /// This method retrieves a fixed document part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="documentSource">
-        /// The URI of the fixed document to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an interface to an IXpsFixedDocumentReader to read
-        /// the requested fixed document.
-        /// </returns>
         IXpsFixedDocumentReader
         GetFixedDocument(
             Uri         documentSource
@@ -55,31 +40,11 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// Gets the PrintTicket associated with this document sequence.
-        /// </summary>
-        /// <value>Value can be a PrintTicket or null.</value>
-        /// <exception cref="SR.ReachPackaging_PrintTicketAlreadyCommitted">PrintTicket has already been committed.</exception>
-        /// <exception cref="SR.ReachPackaging_NotAPrintTicket">Property is not a valid PrintTicket instance.</exception>
         PrintTicket PrintTicket { get; }
 
-        /// <summary>
-        /// Gets the URI assigned to this document sequence part.
-        /// </summary>
-        /// <value>Value is a URI for the Metro part.</value>
         Uri Uri { get; }
 
-        /// <summary>
-        /// Gets a collection of all fixed documents that are contained within
-        /// this document sequence.
-        /// </summary>
-        /// <value>
-        /// Value is a Collection containing IXpsFixedDocumentReader interfaces.
-        /// </value>
         ReadOnlyCollection<IXpsFixedDocumentReader>  FixedDocuments { get; }
-        /// <summary>
-        /// thumbnail image associated with this sequence
-        /// </summary>
         XpsThumbnail
         Thumbnail{ get; }
 
@@ -90,43 +55,19 @@ namespace System.Windows.Xps.Packaging
 
     #region IXpsFixedDocumentSequenceWriter interface definition
 
-    /// <summary>
-    /// Interface for writing a document sequence to the Xps package.
-    /// </summary>
     public interface IXpsFixedDocumentSequenceWriter
     {
         #region Public methods
 
-        /// <summary>
-        /// This method adds a fixed document part to the Xps package
-        /// and associates it with the current document sequence.
-        /// </summary>
-        /// <returns>
-        /// Returns an interface to the newly created fixed document.
-        /// </returns>
-        /// <exception cref="SR.ReachPackaging_PanelOrSequenceAlreadyOpen">Current DocumentSequence not completed.</exception>
         IXpsFixedDocumentWriter
         AddFixedDocument(
             );
 
-        /// <summary>
-        /// This method adds a thumbnail to the current DocumentSequence.
-        ///
-        /// There can only be one thumbnail attached to the DocumentSequence.
-        ///  Calling this method when there
-        /// is already a starting part causes InvalidOperationException to be
-        /// thrown.
-        /// </summary>
         XpsThumbnail
         AddThumbnail(
             XpsImageType  imageType
             );
 
-        /// <summary>
-        /// This method commits any changes not already committed for this
-        /// document sequence.
-        ///
-        /// </summary>
         void
         Commit(
             );
@@ -135,24 +76,8 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// Sets the PrintTicket associated with this document sequence.
-        /// </summary>
-        /// <value>
-        /// The value must be a valid PrintTicket instance.
-        ///
-        /// Note:  The PrintTicket can only be assigned to prior to if being
-        /// committed to the package.  The commit happens when a valid PrintTicket
-        /// is set and a subsequent flush on the document occurs.
-        /// </value>
-        /// <exception cref="SR.ReachPackaging_PrintTicketAlreadyCommitted">PrintTicket has already been committed.</exception>
-        /// <exception cref="SR.ReachPackaging_NotAPrintTicket">Property is not a valid PrintTicket instance.</exception>
         PrintTicket PrintTicket { set; }
 
-        /// <summary>
-        /// Gets the URI assigned to this document sequence part.
-        /// </summary>
-        /// <value>Value is a URI for the Metro part.</value>
         Uri Uri { get; }
 
         #endregion Public properties
@@ -160,10 +85,6 @@ namespace System.Windows.Xps.Packaging
 
     #endregion IXpsFixedDocumentSequenceWriter interface definition
 
-    /// <summary>
-    /// This class implements the reading and writing functionality for
-    /// a document sequence within a Xps package.
-    /// </summary>
     internal sealed class XpsFixedDocumentSequenceReaderWriter : XpsPartBase,
                         IXpsFixedDocumentSequenceReader,
                         IXpsFixedDocumentSequenceWriter,
@@ -172,21 +93,6 @@ namespace System.Windows.Xps.Packaging
     {
         #region Constructors
 
-        /// <summary>
-        /// Internal constructor for the XpsFixedDocumentSequenceReaderWriter class.
-        /// This class is created internally so we can keep the Xps hierarchy
-        /// completely under control when using these APIs.
-        /// </summary>
-        /// <param name="xpsManager">
-        /// The XpsManager for the current Xps package.
-        /// </param>
-        /// <param name="parent">
-        /// The parent node of this document.
-        /// </param>
-        /// <param name="part">
-        /// The internal Metro part that represents this document sequence.
-        /// </param>
-        /// <exception cref="ArgumentNullException">part is null.</exception>
         internal
         XpsFixedDocumentSequenceReaderWriter(
             XpsManager    xpsManager,
@@ -210,17 +116,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// Gets or sets the PrintTicket to be stored with this document
-        /// sequence.
-        ///
-        /// NOTE:  The PrintTicket can only be assigned to prior to if being
-        /// committed to the package.  The commit happens when a valid PrintTicket
-        /// is set and a subsequent flush on the document occurs.
-        /// </summary>
-        /// <value>Value can be a PrintTicket or null.</value>
-        /// <exception cref="SR.ReachPackaging_PrintTicketAlreadyCommitted">PrintTicket has already been committed.</exception>
-        /// <exception cref="SR.ReachPackaging_NotAPrintTicket">Property is not a valid PrintTicket instance.</exception>
         public PrintTicket PrintTicket
         {
             get
@@ -252,16 +147,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Gets a collection of all fixed documents that are contained within
-        /// this document sequence.
-        /// </summary>
-        /// <value>
-        /// Value is a Collection containing IXpsFixedDocumentReader interfaces.
-        /// </value>
-        /// <remarks>
-        /// This is only internal until it is implemented.
-        /// </remarks>
         public ReadOnlyCollection<IXpsFixedDocumentReader> FixedDocuments
         {
             get
@@ -271,9 +156,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// thumbnail image associated with this sequence
-        /// </summary>
         public
         XpsThumbnail
         Thumbnail
@@ -288,14 +170,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public methods
 
-        /// <summary>
-        /// This method adds a fixed document part to the Xps package
-        /// and associates it with the current document sequence.
-        /// </summary>
-        /// <returns>
-        /// Returns an interface to the newly created fixed document.
-        /// </returns>
-        /// <exception cref="SR.ReachPackaging_PanelOrSequenceAlreadyOpen">Current DocumentSequence not completed.</exception>
         public
         IXpsFixedDocumentWriter
         AddFixedDocument(
@@ -321,15 +195,6 @@ namespace System.Windows.Xps.Packaging
             return fixedDocument;
         }
 
-        /// <summary>
-        /// This method adds a thumbnail to the current DocumentSequence.
-        ///
-        /// There can only be one thumbnail attached to the DocumentSequence.
-        ///  Calling this method when there
-        /// is already a starting part causes InvalidOperationException to be
-        /// thrown.
-        /// </summary>
-        /// <returns>Returns a XpsThumbnail instance.</returns>
         public
         XpsThumbnail
         AddThumbnail(
@@ -344,17 +209,6 @@ namespace System.Windows.Xps.Packaging
             return _thumbnail;
         }
 
-        /// <summary>
-        /// This method retrieves a fixed document part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="documentUri">
-        /// The URI of the fixed document to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an interface to an IXpsFixedDocumentReader to read
-        /// the requested fixed document.
-        /// </returns>
         public
         IXpsFixedDocumentReader
         GetFixedDocument(
@@ -376,13 +230,6 @@ namespace System.Windows.Xps.Packaging
             return fixedDocument;
         }
 
-        /// <summary>
-        /// This method commits any changes not already committed for this
-        /// document sequence.
-        ///
-        /// NOTE:  This commits changes on all child objects underneath this
-        /// branch.  No further changes will be allowed.
-        /// </summary>
         public
         void
         Commit(
@@ -391,10 +238,6 @@ namespace System.Windows.Xps.Packaging
             CommitInternal();
         }
 
-        /// <summary>
-        /// This method closes streams and frees memory for this
-        /// document sequence.
-        /// </summary>
         internal
         override
         void
@@ -424,12 +267,6 @@ namespace System.Windows.Xps.Packaging
 
 
 
-        /// <summary>
-        /// Adds itself and and its reationship if it exists
-        /// Adds dependent part Uris to the passed list following
-        /// the passed restrictions dependents
-        /// include pages, annotaions, properties, and signatures
-        /// </summary>
         internal
         void
         CollectSelfAndDependents(
@@ -489,10 +326,6 @@ namespace System.Windows.Xps.Packaging
             xmlWriter.WriteEndElement();
         }
 
-        /// <summary>
-        /// This method writes the PrintTicket associated with
-        /// this document sequence to the Metro package.
-        /// </summary>
         private
         void
         CommitPrintTicket(
@@ -515,10 +348,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Test if the document cache has initialized and
-        /// Updates if necessary
-        /// </summary>
         private
         void
         UpdateDocumentCache()
@@ -530,10 +359,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// This method parses the part pulling out the Document Referneces
-        /// and populates the _documentCache
-        /// </summary>
         private
         void
         ParseDocuments()
@@ -570,9 +395,6 @@ namespace System.Windows.Xps.Packaging
 
         }
 
-        /// <summary>
-        /// Adds dependent part Uris to the passed list
-        /// </summary>
         private
         void
         CollectDependents(
@@ -678,10 +500,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Internal properties
 
-        /// <summary>
-        /// Gets a reference to the XmlWriter for the internal Metro
-        /// part that represents this document sequence.
-        /// </summary>
         internal System.Xml.XmlWriter XmlWriter
         {
             get

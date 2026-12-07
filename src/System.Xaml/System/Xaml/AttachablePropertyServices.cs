@@ -121,9 +121,6 @@ public static class AttachablePropertyServices
             return 0;
         }
 
-        // <summary>
-        // Remove the property 'name'. If the property doesn't exist it returns false.
-        // </summary>
         public bool RemoveProperty(object instance, AttachableMemberIdentifier name)
         {
             if (instanceStorage.IsValueCreated)
@@ -136,9 +133,6 @@ public static class AttachablePropertyServices
             return false;
         }
 
-        // <summary>
-        // Set the property 'name' value to 'value', if the property doesn't currently exist this will add the property
-        // </summary>
         public void SetProperty(object instance, AttachableMemberIdentifier name, object value)
         {
             if (!instanceStorage.Value.TryGetValue(instance, out var instanceProperties))
@@ -167,9 +161,6 @@ public static class AttachablePropertyServices
             }
         }
 
-        // <summary>
-        // Retrieve the value of the attached property 'name'. If there is not attached property then return false.
-        // </summary>
         public bool TryGetProperty<T>(object instance, AttachableMemberIdentifier name, out T value)
         {
             if (instanceStorage.IsValueCreated)

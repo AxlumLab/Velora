@@ -7,9 +7,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Identifies a grid that has header information.
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class TablePattern: GridPattern
 #else
@@ -41,16 +38,12 @@ namespace System.Windows.Automation
 
         #region Public Constants and Readonly Fields
 
-        /// <summary>Table pattern</summary>
         public static new readonly AutomationPattern Pattern = TablePatternIdentifiers.Pattern;
 
-        /// <summary>Property ID: RowHeaders - Collection of all row headers for this table</summary>
         public static readonly AutomationProperty RowHeadersProperty = TablePatternIdentifiers.RowHeadersProperty;
 
-        /// <summary>Property ID: ColumnHeaders - Collection of all column headers for this table</summary>
         public static readonly AutomationProperty ColumnHeadersProperty = TablePatternIdentifiers.ColumnHeadersProperty;
 
-        /// <summary>Property ID: RowOrColumnMajor - Indicates if the data is best presented by row or column</summary>
         public static readonly AutomationProperty RowOrColumnMajorProperty = TablePatternIdentifiers.RowOrColumnMajorProperty;
 
         #endregion Public Constants and Readonly Fields
@@ -64,21 +57,6 @@ namespace System.Windows.Automation
 
         #region Public Properties
 
-        /// <summary>
-        /// This member allows access to previously requested
-        /// cached properties for this element. The returned object
-        /// has accessors for each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// Cached property values must have been previously requested
-        /// using a CacheRequest. If you try to access a cached
-        /// property that was not previously requested, an InvalidOperation
-        /// Exception will be thrown.
-        ///
-        /// To get the value of a property at the current point in time,
-        /// access the property via the Current accessor instead of
-        /// Cached.
-        /// </remarks>
         public new TablePatternInformation Cached
         {
             get
@@ -88,22 +66,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// This member allows access to current property values
-        /// for this element. The returned object has accessors for
-        /// each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// This pattern must be from an AutomationElement with a
-        /// Full reference in order to get current values. If the
-        /// AutomationElement was obtained using AutomationElementMode.None,
-        /// then it contains only cached data, and attempting to get
-        /// the current value of any property will throw an InvalidOperationException.
-        ///
-        /// To get the cached value of a property that was previously
-        /// specified using a CacheRequest, access the property via the
-        /// Cached accessor instead of Current.
-        /// </remarks>
         public new TablePatternInformation Current
         {
             get
@@ -153,11 +115,6 @@ namespace System.Windows.Automation
 
         #region Nested Classes
 
-        /// <summary>
-        /// This class provides access to either Cached or Current
-        /// properties on a pattern via the pattern's .Cached or
-        /// .Current accessors.
-        /// </summary>
         public struct TablePatternInformation
         {
             //------------------------------------------------------
@@ -185,21 +142,16 @@ namespace System.Windows.Automation
 
             #region Public Properties
 
-            /// <summary>Collection of all row headers for this table</summary>
             public AutomationElement[] GetRowHeaders()
             {
                 return (AutomationElement[])_el.GetPatternPropertyValue(RowHeadersProperty, _useCache);
             }
 
-            /// <summary>Collection of all column headers for this table</summary>
             public AutomationElement[] GetColumnHeaders()
             {
                 return (AutomationElement[])_el.GetPatternPropertyValue(ColumnHeadersProperty, _useCache);
             }
 
-            /// <summary>
-            /// number of rows in the grid
-            /// </summary>
             public int RowCount
             {
                 get
@@ -208,9 +160,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            /// <summary>
-            /// number of columns in the grid
-            /// </summary>
             public int ColumnCount
             {
                 get
@@ -219,7 +168,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            /// <summary>Indicates if the data is best presented by row or column</summary>
             public RowOrColumnMajor RowOrColumnMajor
             {
                 get

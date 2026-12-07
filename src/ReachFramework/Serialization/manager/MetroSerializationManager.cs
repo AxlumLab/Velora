@@ -22,23 +22,11 @@ using System.Printing;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// This class defines all necessary interfaces (with a stub
-    /// implementation to some of them) that are necessary to provide
-    /// serialization services for persisting an AVALON root object
-    /// into a package. It glues together all necessary serializers and
-    /// type converters for different type of objects to produce the correct
-    /// serialized content in the package.
-    /// </summary>
     public abstract class PackageSerializationManager :
                           IDisposable
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructor to create and initialize the base
-        /// PackageSerializationManager class.
-        /// </summary>
         protected
         PackageSerializationManager(
             )
@@ -52,13 +40,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <summary>
-        /// Saves the given object instance to the underlying packaging
-        /// as S0 representation
-        /// </summary>
-        /// <param name="serializedObject">
-        /// object instance to serialize.
-        /// </param>
         public
         abstract
         void
@@ -82,13 +63,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        /// Returns the namespace for the object instance
-        /// being serialized
-        /// </summary>
-        /// <param name="objectType">
-        /// The Type of the object instance being serialized.
-        /// </param>
         internal
         abstract
         String
@@ -97,12 +71,6 @@ namespace System.Windows.Xps.Serialization
             );
 
 
-        /// <summary>
-        /// Retrieves the serializer for a given object instance
-        /// </summary>
-        /// <param name="serializedObject">
-        /// The object instance being serialized.
-        /// </param>
         internal
         virtual
         ReachSerializer
@@ -117,12 +85,6 @@ namespace System.Windows.Xps.Serialization
             return reachSerializer;
         }
 
-        /// <summary>
-        /// Retrieves the type of the serializer for a given object instance type.
-        /// </summary>
-        /// <param name="objectType">
-        /// The type of the object instance being serialized.
-        /// </param>
         internal
         virtual
         Type
@@ -135,12 +97,6 @@ namespace System.Windows.Xps.Serialization
             return serializerType;
         }
 
-        /// <summary>
-        /// Retrieves the TypeConverter for a given object instance.
-        /// </summary>
-        /// <param name="serializedObject">
-        /// The object instance being serialized.
-        /// </param>
         internal
         virtual
         TypeConverter
@@ -153,12 +109,6 @@ namespace System.Windows.Xps.Serialization
             return TypeDescriptor.GetConverter(serializedObject.GetType());
         }
 
-        /// <summary>
-        /// Retrieves the TypeConverter for a given object instance type.
-        /// </summary>
-        /// <param name="serializedObjectType">
-        /// The type of the object instance being serialized.
-        /// </param>
         internal
         virtual
         TypeConverter
@@ -169,13 +119,6 @@ namespace System.Windows.Xps.Serialization
             return TypeDescriptor.GetConverter(serializedObjectType);
         }
 
-        /// <summary>
-        /// Retrieves the XmlWriter for a given type.
-        /// </summary>
-        /// <param name="writerType">
-        /// The type of object that consequently dictates the type of
-        /// writer.
-        /// </param>
         internal
         abstract
         XmlWriter
@@ -183,13 +126,6 @@ namespace System.Windows.Xps.Serialization
             Type    writerType
             );
 
-        /// <summary>
-        /// Releases the XmlWriter already retreived for a given type.
-        /// </summary>
-        /// <param name="writerType">
-        /// The type of object that consequently dictates the type of
-        /// writer.
-        /// </param>
         internal
         abstract
         void
@@ -197,15 +133,6 @@ namespace System.Windows.Xps.Serialization
             Type    writerType
             );
 
-        /// <summary>
-        /// Retrieves the stream for a given resource type. This stream
-        /// would be filled in by the resource data during the serialization
-        /// process
-        /// </summary>
-        /// <param name="resourceType">
-        /// The type of resource that consequently dictates the type of
-        /// stream.
-        /// </param>
         internal
         abstract
         XpsResourceStream
@@ -213,19 +140,6 @@ namespace System.Windows.Xps.Serialization
             Type    resourceType
             );
 
-        /// <summary>
-        /// Retrieves the stream for a given resource type. This stream
-        /// would be filled in by the resource data during the serialization
-        /// process
-        /// </summary>
-        /// <param name="resourceType">
-        /// The type of resource that consequently dictates the type of
-        /// stream.
-        /// </param>
-        /// <param name="resourceID">
-        /// The ID of resource and that is used internally for caching
-        /// and sharing resources across multiple parts.
-        /// </param>
         internal
         abstract
         XpsResourceStream
@@ -234,15 +148,6 @@ namespace System.Windows.Xps.Serialization
             String  resourceID
             );
 
-        /// <summary>
-        /// Releases the stream for a given resource type. Releasing a stream
-        /// means that the stream would be flushed and committed to the underlying
-        /// packaging infrasturcutre
-        /// </summary>
-        /// <param name="resourceType">
-        /// The type of resource that consequently dictates the type of
-        /// part being flushed.
-        /// </param>
         internal
         abstract
         void
@@ -250,19 +155,6 @@ namespace System.Windows.Xps.Serialization
             Type    resourceType
             );
 
-        /// <summary>
-        /// Releases the stream for a given resource type. Releasing a stream
-        /// means that the stream would be flushed and committed to the underlying
-        /// packaging infrasturcutre
-        /// </summary>
-        /// <param name="resourceType">
-        /// The type of resource that consequently dictates the type of
-        /// part being flushed.
-        /// </param>
-        /// <param name="resourceID">
-        /// The ID of resource and that is used internally for caching
-        /// and sharing resources across multiple parts.
-        /// </param>
         internal
         abstract
         void
@@ -321,10 +213,6 @@ namespace System.Windows.Xps.Serialization
             get;
         }
 
-        /// <summary>
-        /// Queries or Sets the StackContext that hosts all
-        /// the nodes within the graph of the serialized object
-        /// </summary>
         internal
         ContextStack
         GraphContextStack
@@ -341,9 +229,6 @@ namespace System.Windows.Xps.Serialization
 
         }
 
-        /// <summary>
-        /// Queries the cache manager
-        /// </summary>
         internal
         SerializersCacheManager
         CacheManager
@@ -354,9 +239,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Queries root object of the current serialization run.
-        /// </summary>
         internal
         SerializableObjectContext
         RootSerializableObjectContext
@@ -371,9 +253,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Queries the cache manager
-        /// </summary>
         internal
         SerializersCacheManager
         SerializersCacheManager
@@ -436,9 +315,6 @@ namespace System.Windows.Xps.Serialization
         #endregion Private Data Members
     };
 
-    /// <summary>
-    ///
-    /// </summary>
     public
     delegate
     void
@@ -448,27 +324,10 @@ namespace System.Windows.Xps.Serialization
         );
 
 
-    /// <summary>
-    /// This class is a cache repository for different items
-    /// that couold be repeatedly used in the serialization
-    /// process.This actually control the caching for the
-    /// following :
-    /// - Types
-    /// - Serializers on Types
-    /// - Type Converters on Types
-    /// </summary>
     internal class SerializersCacheManager
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructor to create and initialize the base
-        /// SerializersCacheManager class.
-        /// </summary>
-        /// <param name="serializationManager">
-        /// The instance of the serilization manager for this current
-        /// run that information is being cached for
-        /// </param>
         public
         SerializersCacheManager(
             PackageSerializationManager   serializationManager
@@ -488,12 +347,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <summary>
-        /// Retrieves the serializer for a given object instance
-        /// </summary>
-        /// <param name="serializedObject">
-        /// The object instance being serialized.
-        /// </param>
         public
         ReachSerializer
         GetSerializer(
@@ -532,12 +385,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        /// Retrieves the serializable clr properties for a given object instance
-        /// </summary>
-        /// <param name="serializableObject">
-        /// The object instance being serialized.
-        /// </param>
         internal
         TypePropertyCache[]
         GetClrSerializableProperties(
@@ -600,13 +447,6 @@ namespace System.Windows.Xps.Serialization
             return clrSerializableProperties;
         }
 
-        /// <summary>
-        /// Retrieves the serializable dependency properties for a
-        /// given object instance
-        /// </summary>
-        /// <param name="serializableObject">
-        /// The object instance being serialized.
-        /// </param>
         internal
         TypeDependencyPropertyCache[]
         GetSerializableDependencyProperties(
@@ -679,15 +519,6 @@ namespace System.Windows.Xps.Serialization
             return serializableDependencyProperties;
         }
 
-        /// <summary>
-        /// Retrieves the Cache for a certain type. The idea here
-        /// is that most of the information for a given type are
-        /// cached up the first time the type is encountered and then
-        /// reused in consequence type serializaiton.
-        /// </summary>
-        /// <param name="serializableObject">
-        /// The object instance being serialized.
-        /// </param>
         internal
         TypeCacheItem
         GetTypeCacheItem(
@@ -739,14 +570,6 @@ namespace System.Windows.Xps.Serialization
             return typeCacheItem;
         }
 
-        /// <summary>
-        /// Retrieves the cached dependency properties for a given object instance.
-        /// The dependency properties for any type are discovered only once and then
-        /// they are reused from the cache later on.
-        /// </summary>
-        /// <param name="serializableObject">
-        /// The object instance being serialized.
-        /// </param>
         internal
         TypeDependencyPropertiesCacheItem
         GetTypeDependencyPropertiesCacheItem(
@@ -925,15 +748,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// Retrieves the Cache for a certain type. The idea here
-        /// is that most of the information for a given type are
-        /// cached up the first time the type is encountered and then
-        /// reused in consequence type serializaiton.
-        /// </summary>
-        /// <param name="serializableObjectType">
-        /// The type of the object instance being serialized.
-        /// </param>
         internal
         TypeCacheItem
         GetTypeCacheItem(
@@ -987,10 +801,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Properties
 
-        /// <summary>
-        /// Queries the SerializationManager for which this
-        /// cache is being used
-        /// </summary>
         internal
         PackageSerializationManager
         SerializationManger
@@ -1005,16 +815,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Private Methods
 
-        /// <summary>
-        ///     This function makes the following checks
-        ///     1. If the property is readonly it will not be serialized
-        ///         unless ShouldSerialize{PropertyName} or
-        ///         DesignerSerializationVisibility.Content override this behavior
-        ///     2. If there is no DefaultValue attribute it will always be serialized
-        ///          unless ShouldSerialize{PropertyName} overrides this behavior
-        ///     3. If there is a DefaultValue attribute it will be serialized if the
-        ///         current property value does not equal the specified default.
-        /// </summary>
         private
         bool
         CanSerializeValue(
@@ -1108,18 +908,9 @@ namespace System.Windows.Xps.Serialization
 
         #endregion Private Data Members
     };
-    /// <summary>
-    ///
-    /// </summary>
     public enum SerializationState
     {
-        /// <summary>
-        ///
-        /// </summary>
         Normal,
-        /// <summary>
-        ///
-        /// </summary>
         Stop
     };
 }

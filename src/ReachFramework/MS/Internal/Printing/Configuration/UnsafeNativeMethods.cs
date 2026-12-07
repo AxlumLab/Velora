@@ -14,25 +14,9 @@ All rights reserved.
 --*/
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Internal proxy class that makes P/Invoke calls into the unmanaged stub provider prntvpt.dll.
-    /// </summary>
-    /// <remarks>all input parameters to NativeMethods functions are from trusted source</remarks>
     internal static class UnsafeNativeMethods
     {
 #region Public Methods
-        /// <summary>
-        /// Binds proxy to the specified printer device
-        /// </summary>
-        /// <param name = "deviceName">printer device name</param>
-        /// <param name = "maxVersion">max schema version supported by client</param>
-        /// <param name = "prefVersion">schema version preferred by client</param>
-        /// <param name = "handle">device handle proxy is bound to</param>
-        /// <param name = "usedVersion">schema version proxy will use</param>
-        /// <returns>HRESULT code</returns>
-        /// <exception cref = "PrintingNotSupportedException">
-        /// Printing components are not installed on the client
-        /// </exception>
         public static uint PTOpenProviderEx(string deviceName, int maxVersion, int prefVersion, out SafePTProviderHandle handle, out int usedVersion)
         {
             try
@@ -60,17 +44,6 @@ namespace MS.Internal.Printing.Configuration
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
         }
 
-        /// <summary>
-        /// Gets the PrintCapabilities relative to the given PrintTicket
-        /// </summary>
-        /// <param name = "handle">device handle</param>
-        /// <param name = "printTicket">Stream that contains XML PrintTicket</param>
-        /// <param name = "printCapabilities">Stream that XML PrintCapabilities will be written to</param>
-        /// <param name = "errorMsg">error message if the operation failed</param>
-        /// <returns>HRESULT code</returns>
-        /// <exception cref = "PrintingNotSupportedException">
-        /// Printing components are not installed on the client
-        /// </exception>
         public static uint PTGetPrintCapabilities(SafePTProviderHandle handle, IStream printTicket, IStream printCapabilities, out string errorMsg)
         {
             try
@@ -83,19 +56,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Merges delta PrintTicket onto base PrintTicket and then validates the merged PrintTicket
-        /// </summary>
-        /// <param name = "handle">device handle</param>
-        /// <param name = "baseTicket">Stream that contains base XML PrintTicket</param>
-        /// <param name = "deltaTicket">Stream that contains delta XML PrintTicket</param>
-        /// <param name = "scope">scope that delta PrintTicket and result PrintTicket will be limited to</param>
-        /// <param name = "resultTicket">Stream the validated XML PrintTicket it written to</param>
-        /// <param name = "errorMsg">error message if the operation failed</param>
-        /// <returns>HRESULT code</returns>
-        /// <exception cref = "PrintingNotSupportedException">
-        /// Printing components are not installed on the client
-        /// </exception>
         public static uint PTMergeAndValidatePrintTicket(SafePTProviderHandle handle, IStream baseTicket, IStream deltaTicket, uint scope, IStream resultTicket, out string errorMsg)
         {
             try
@@ -108,18 +68,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Converts the given Win32 DEVMODE into PrintTicket
-        /// </summary>
-        /// <param name = "handle">device handle</param>
-        /// <param name = "devMode">buffer that contains the Win32 DEVMODE</param>
-        /// <param name = "dmSize">size of devMode buffer in bytes</param>
-        /// <param name = "scope">scope that the result PrintTicket will be limited to</param>
-        /// <param name = "printTicket">Stream that the converted XML PrintTicket will be written to</param>
-        /// <returns>HRESULT code</returns>
-        /// <exception cref = "PrintingNotSupportedException">
-        /// Printing components are not installed on the client
-        /// </exception>
         public static uint PTConvertDevModeToPrintTicket(SafePTProviderHandle handle, uint dmSize, HandleRef devMode, uint scope, IStream printTicket)
         {
             try
@@ -132,20 +80,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Converts the given PrintTicket into Win32 DEVMODE
-        /// </summary>
-        /// <param name = "handle">device handle</param>
-        /// <param name = "printTicket">Stream that contains the XML PrintTicket</param>
-        /// <param name = "baseType">type of default DEVMODE to use as base of conversion</param>
-        /// <param name = "scope">scope that the input PrintTicket will be limited to</param>
-        /// <param name = "devMode">buffer that contains the converted Win32 DEVMODE</param>
-        /// <param name = "dmSize">size of devMode buffer in bytes</param>
-        /// <param name = "errorMsg">error message if the operation failed</param>
-        /// <returns>HRESULT code</returns>
-        /// <exception cref = "PrintingNotSupportedException">
-        /// Printing components are not installed on the client
-        /// </exception>
         public static uint PTConvertPrintTicketToDevMode(SafePTProviderHandle handle, IStream printTicket, uint baseType, uint scope, out uint dmSize, out IntPtr devMode, out string errorMsg)
         {
             try
@@ -158,14 +92,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Releases buffers associated with print tickets and print capabilities
-        /// </summary>
-        /// <param name = "pBuffer">A pointer to a buffer allocated during a call to a print ticket API.</param>
-        /// <returns>If the operation succeeds, the return value is S_OK, otherwise the HRESULT contains an error code</returns>
-        /// <exception cref = "PrintingNotSupportedException">
-        /// Printing components are not installed on the client
-        /// </exception>
         public static uint PTReleaseMemory(HandleRef devMode)
         {
             try

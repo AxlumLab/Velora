@@ -24,16 +24,10 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    ///   An automation peer class which automates InRibbonGallery control.
-    /// </summary>
     class InRibbonGalleryAutomationPeer : RibbonMenuButtonAutomationPeer
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initialize Automation Peer for InRibbonGallery
-        /// </summary>
         public InRibbonGalleryAutomationPeer(InRibbonGallery owner)
             : base(owner)
         {

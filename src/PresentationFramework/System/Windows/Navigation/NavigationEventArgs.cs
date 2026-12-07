@@ -15,10 +15,6 @@ namespace System.Windows.Navigation;
 public class NavigationEventArgs : EventArgs
 {
     // Internal constructor
-    // <param name="uri">URI of the content navigated to.</param>
-    // <param name="content">Root of the element tree being navigated to.</param>
-    // <param name="isNavigationInitiator">Indicates whether this navigator is 
-    //        initiating the navigation or whether a parent </param>
     internal NavigationEventArgs(Uri uri, object content, object extraData, WebResponse response, object Navigator,
         bool isNavigationInitiator)
     {

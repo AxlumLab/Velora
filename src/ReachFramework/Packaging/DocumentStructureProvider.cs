@@ -12,16 +12,9 @@
 --*/
 namespace System.Windows.Xps.Packaging
 {
-    /// <summary>
-    /// This interface declares methods to add document structure.
-    /// </summary>
     public interface IDocumentStructureProvider
     {
     #region Public methods
-        /// <summary>
-        ///
-        /// </summary>
-        /// <returns></returns>
         XpsStructure
         AddDocumentStructure(
             );
@@ -29,16 +22,9 @@ namespace System.Windows.Xps.Packaging
     #endregion Public methods
     }
 
-     /// <summary>
-    /// This interface declares methods to add story fragments structure
-    /// </summary>
     public interface IStoryFragmentProvider
     {
     #region Public methods
-        /// <summary>
-        ///
-        /// </summary>
-        /// <returns></returns>
         XpsStructure
         AddStoryFragment(
             );

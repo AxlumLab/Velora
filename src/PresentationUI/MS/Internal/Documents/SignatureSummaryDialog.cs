@@ -21,12 +21,6 @@ namespace MS.Internal.Documents
         //  Constructors
         //
         //------------------------------------------------------
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name = "IList<SignatureResources>">Ad</param>
-        /// <param name = "docSigManager">The DocSigManager ref so dialog can call sign method.</param>
-        /// <returns></returns>
         internal SignatureSummaryDialog(IList<SignatureResources> signatureResourcesList, DocumentSignatureManager docSigManager, bool showRequestDialog)
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");

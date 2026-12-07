@@ -29,9 +29,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 {
     #endregion
 
-    /// <summary>
-    ///   RibbonMenuButton is an ItemsControl which on clicking displays a Menu. Its Items could be either RibbonMenuItems, RibbonGallerys or Separators.
-    /// </summary>
     [TemplatePart(Name = RibbonMenuButton.ResizeThumbTemplatePartName, Type = typeof(Thumb))]
     [TemplatePart(Name = RibbonMenuButton.ToggleButtonTemplatePartName, Type = typeof(RibbonToggleButton))]
     [TemplatePart(Name = RibbonMenuButton.PopupTemplatePartName, Type = typeof(Popup))]
@@ -41,10 +38,6 @@ namespace Microsoft.Windows.Controls.Ribbon
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonMenuButton class.  Here we override the default
-        ///   style, a coerce callback, and allow tooltips to be shown for disabled commands.
-        /// </summary>
         static RibbonMenuButton()
         {
             Type ownerType = typeof(RibbonMenuButton);
@@ -87,135 +80,81 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region RibbonControlService Properties
 
-        /// <summary>
-        ///     DependencyProperty for LargeImageSource property.
-        /// </summary>
         public static readonly DependencyProperty LargeImageSourceProperty =
             RibbonControlService.LargeImageSourceProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     ImageSource property which is normally a 32X32 icon.
-        /// </summary>
         public ImageSource LargeImageSource
         {
             get { return RibbonControlService.GetLargeImageSource(this); }
             set { RibbonControlService.SetLargeImageSource(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for SmallImageSource property.
-        /// </summary>
         public static readonly DependencyProperty SmallImageSourceProperty =
             RibbonControlService.SmallImageSourceProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     ImageSource property which is normally a 16X16 icon.
-        /// </summary>
         public ImageSource SmallImageSource
         {
             get { return RibbonControlService.GetSmallImageSource(this); }
             set { RibbonControlService.SetSmallImageSource(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for Label property.
-        /// </summary>
         public static readonly DependencyProperty LabelProperty =
             RibbonControlService.LabelProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     Primary label text for the control.
-        /// </summary>
         public string Label
         {
             get { return RibbonControlService.GetLabel(this); }
             set { RibbonControlService.SetLabel(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipTitle property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipTitleProperty =
             RibbonControlService.ToolTipTitleProperty.AddOwner(typeof(RibbonMenuButton), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Title text for the tooltip of the control.
-        /// </summary>
         public string ToolTipTitle
         {
             get { return RibbonControlService.GetToolTipTitle(this); }
             set { RibbonControlService.SetToolTipTitle(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipDescription property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipDescriptionProperty =
             RibbonControlService.ToolTipDescriptionProperty.AddOwner(typeof(RibbonMenuButton), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Description text for the tooltip of the control.
-        /// </summary>
         public string ToolTipDescription
         {
             get { return RibbonControlService.GetToolTipDescription(this); }
             set { RibbonControlService.SetToolTipDescription(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipImageSource property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipImageSourceProperty =
             RibbonControlService.ToolTipImageSourceProperty.AddOwner(typeof(RibbonMenuButton), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Image source for the tooltip of the control.
-        /// </summary>
         public ImageSource ToolTipImageSource
         {
             get { return RibbonControlService.GetToolTipImageSource(this); }
             set { RibbonControlService.SetToolTipImageSource(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipFooterTitle property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipFooterTitleProperty =
             RibbonControlService.ToolTipFooterTitleProperty.AddOwner(typeof(RibbonMenuButton), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Title text for the footer of tooltip of the control.
-        /// </summary>
         public string ToolTipFooterTitle
         {
             get { return RibbonControlService.GetToolTipFooterTitle(this); }
             set { RibbonControlService.SetToolTipFooterTitle(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipFooterDescription property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipFooterDescriptionProperty =
             RibbonControlService.ToolTipFooterDescriptionProperty.AddOwner(typeof(RibbonMenuButton), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Description text for the footer of the tooltip of the control.
-        /// </summary>
         public string ToolTipFooterDescription
         {
             get { return RibbonControlService.GetToolTipFooterDescription(this); }
             set { RibbonControlService.SetToolTipFooterDescription(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipFooterImageSource property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipFooterImageSourceProperty =
             RibbonControlService.ToolTipFooterImageSourceProperty.AddOwner(typeof(RibbonMenuButton), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Image source for the footer of the tooltip of the control.
-        /// </summary>
         public ImageSource ToolTipFooterImageSource
         {
             get { return RibbonControlService.GetToolTipFooterImageSource(this); }
@@ -226,60 +165,36 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region PseudoInheritedProperties
 
-        /// <summary>
-        ///     DependencyProperty for ControlSizeDefinition property.
-        /// </summary>
         public static readonly DependencyProperty ControlSizeDefinitionProperty =
             RibbonControlService.ControlSizeDefinitionProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     Size definition, including image size and visibility of label and image, for this control
-        /// </summary>
         public RibbonControlSizeDefinition ControlSizeDefinition
         {
             get { return RibbonControlService.GetControlSizeDefinition(this); }
             set { RibbonControlService.SetControlSizeDefinition(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for IsInControlGroup property.
-        /// </summary>
         public static readonly DependencyProperty IsInControlGroupProperty =
             RibbonControlService.IsInControlGroupProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     This property indicates whether the control is part of a RibbonControlGroup.
-        /// </summary>
         public bool IsInControlGroup
         {
             get { return RibbonControlService.GetIsInControlGroup(this); }
             internal set { RibbonControlService.SetIsInControlGroup(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for QuickAccessToolBarControlSizeDefinition property.
-        /// </summary>
         public static readonly DependencyProperty QuickAccessToolBarControlSizeDefinitionProperty =
             RibbonControlService.QuickAccessToolBarControlSizeDefinitionProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     Size definition to apply to this control when it's placed in a QuickAccessToolBar.
-        /// </summary>
         public RibbonControlSizeDefinition QuickAccessToolBarControlSizeDefinition
         {
             get { return RibbonControlService.GetQuickAccessToolBarControlSizeDefinition(this); }
             set { RibbonControlService.SetQuickAccessToolBarControlSizeDefinition(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for IsInQuickAccessToolBar property.
-        /// </summary>
         public static readonly DependencyProperty IsInQuickAccessToolBarProperty =
             RibbonControlService.IsInQuickAccessToolBarProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     This property indicates whether the control is part of a QuickAccessToolBar.
-        /// </summary>
         public bool IsInQuickAccessToolBar
         {
             get { return RibbonControlService.GetIsInQuickAccessToolBar(this); }
@@ -304,104 +219,62 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Visual States
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     This property is used to access visual style brushes defined on the Ribbon class.
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for MouseOverBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty MouseOverBorderBrushProperty =
             RibbonControlService.MouseOverBorderBrushProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     Outer border brush used in a "hover" state of the RibbonMenuButton.
-        /// </summary>
         public Brush MouseOverBorderBrush
         {
             get { return RibbonControlService.GetMouseOverBorderBrush(this); }
             set { RibbonControlService.SetMouseOverBorderBrush(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for MouseOverBackground property.
-        /// </summary>
         public static readonly DependencyProperty MouseOverBackgroundProperty =
             RibbonControlService.MouseOverBackgroundProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     Control background brush used in a "hover" state of the RibbonMenuButton.
-        /// </summary>
         public Brush MouseOverBackground
         {
             get { return RibbonControlService.GetMouseOverBackground(this); }
             set { RibbonControlService.SetMouseOverBackground(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for PressedBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty PressedBorderBrushProperty =
             RibbonControlService.PressedBorderBrushProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     Outer border brush used in a "pressed" state of the RibbonMenuButton.
-        /// </summary>
         public Brush PressedBorderBrush
         {
             get { return RibbonControlService.GetPressedBorderBrush(this); }
             set { RibbonControlService.SetPressedBorderBrush(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for PressedBackground property.
-        /// </summary>
         public static readonly DependencyProperty PressedBackgroundProperty =
             RibbonControlService.PressedBackgroundProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     Control background brush used in a "pressed" state of the RibbonMenuButton.
-        /// </summary>
         public Brush PressedBackground
         {
             get { return RibbonControlService.GetPressedBackground(this); }
             set { RibbonControlService.SetPressedBackground(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for FocusedBackground property.
-        /// </summary>
         public static readonly DependencyProperty FocusedBackgroundProperty =
             RibbonControlService.FocusedBackgroundProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     Control background brush used in a "Focused" state of the RibbonMenuButton.
-        /// </summary>
         public Brush FocusedBackground
         {
             get { return RibbonControlService.GetFocusedBackground(this); }
             set { RibbonControlService.SetFocusedBackground(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for FocusedBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty FocusedBorderBrushProperty =
             RibbonControlService.FocusedBorderBrushProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     Control border brush used to paint a "Focused" state of the RibbonMenuButton.
-        /// </summary>
         public Brush FocusedBorderBrush
         {
             get { return RibbonControlService.GetFocusedBorderBrush(this); }
@@ -412,14 +285,8 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region DropDownProperties
 
-        /// <summary>
-        ///     DropDown Open event
-        /// </summary>
         public event EventHandler DropDownOpened;
 
-        /// <summary>
-        ///     DropDown Close event
-        /// </summary>
         public event EventHandler DropDownClosed;
 
 
@@ -441,10 +308,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                                                                                                             new CoerceValueCallback(CoerceDropDownHeightProperty)),
                                                                                                         new ValidateValueCallback(IsHeightValid));
 
-        /// <summary>
-        /// Gets or Sets the height of the Popup that is displayed when this button is invoked
-        /// Applicable only when Items collection has atleast one RibbonGallery.
-        /// </summary>
         public double DropDownHeight
         {
             get { return (double)GetValue(DropDownHeightProperty); }
@@ -458,10 +321,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                                                                                                             null,
                                                                                                             new CoerceValueCallback(CoerceCanUserResizeProperty)));
 
-        /// <summary>
-        /// Gets or sets whether user is allowed to resize this button's dropdown Popup vertically
-        /// Applicable only when Items collection has atleast one RibbonGallery.
-        /// </summary>
         public bool CanUserResizeVertically
         {
             get { return (bool)GetValue(CanUserResizeVerticallyProperty); }
@@ -475,11 +334,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                                                                                                             null,
                                                                                                             new CoerceValueCallback(CoerceCanUserResizeProperty)));
 
-        /// <summary>
-        /// Gets or sets whether user is allowed to resize this button's dropdown Popup horizontally
-        /// Applicable only when Items collection has atleast one RibbonGallery
-        /// and when CanUserResizeVertically is also set to true
-        /// </summary>
         public bool CanUserResizeHorizontally
         {
             get { return (bool)GetValue(CanUserResizeHorizontallyProperty); }
@@ -494,9 +348,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         public static readonly DependencyProperty HasGalleryProperty = HasGalleryPropertyKey.DependencyProperty;
 
-        /// <summary>
-        /// Indicates that there is atleast one RibbonGallery in Items collection.
-        /// </summary>
         public bool HasGallery
         {
             get { return (bool)GetValue(HasGalleryProperty); }
@@ -510,10 +361,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         public static readonly DependencyProperty IsDropDownPositionedAboveProperty = IsDropDownPositionedAbovePropertyKey.DependencyProperty;
 
-        /// <summary>
-        /// Indicates whether the Dropdown Popup position has been flipped to top
-        /// because Popup was near a screen edge.
-        /// </summary>
         public bool IsDropDownPositionedAbove
         {
             get { return (bool)GetValue(IsDropDownPositionedAboveProperty); }
@@ -612,9 +459,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         }
 
 #if !RIBBON_IN_FRAMEWORK
-        /// <summary>
-        ///     DependencyProperty for ItemContainerTemplateSelector property.
-        /// </summary>
         public static readonly DependencyProperty ItemContainerTemplateSelectorProperty =
             DependencyProperty.Register(
                 "ItemContainerTemplateSelector",
@@ -622,27 +466,18 @@ namespace Microsoft.Windows.Controls.Ribbon
                 typeof(RibbonMenuButton),
                 new FrameworkPropertyMetadata(new DefaultItemContainerTemplateSelector()));
 
-        /// <summary>
-        ///     ItemContainerTemplateSelector property which provides the DataTemplate to be used to create an instance of the ItemContainer.
-        /// </summary>
         public ItemContainerTemplateSelector ItemContainerTemplateSelector
         {
             get { return (ItemContainerTemplateSelector)GetValue(ItemContainerTemplateSelectorProperty); }
             set { SetValue(ItemContainerTemplateSelectorProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for UsesItemContainerTemplateSelector property.
-        /// </summary>
         public static readonly DependencyProperty UsesItemContainerTemplateProperty =
             DependencyProperty.Register(
                 "UsesItemContainerTemplate",
                 typeof(bool),
                 typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     UsesItemContainerTemplate property which says whether the ItemContainerTemplateSelector property is to be used.
-        /// </summary>
         public bool UsesItemContainerTemplate
         {
             get { return (bool)GetValue(UsesItemContainerTemplateProperty); }
@@ -872,17 +707,9 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Selection
 
-        /// <summary>
-        /// Event raised by either RibbonMenuItem or RibbonGallery to indicate to its parent that it is currently selected.
-        ///
-        ///     We use the Ribbon prefix to disambiguate this property from MenuBase.IsSelectedChangedEvent.
-        /// </summary>
         internal static readonly RoutedEvent RibbonIsSelectedChangedEvent = EventManager.RegisterRoutedEvent(
                                                                     "RibbonIsSelectedChanged", RoutingStrategy.Bubble, typeof(RoutedPropertyChangedEventHandler<bool>), typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     Called when RibbonIsSelected changed on this element or any descendant.
-        /// </summary>
         private static void OnRibbonIsSelectedChanged(object sender, RoutedPropertyChangedEventArgs<bool> e)
         {
             FrameworkElement selectionItem = e.OriginalSource as FrameworkElement;
@@ -916,12 +743,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Currently selected item in this menu or submenu.
-        ///
-        ///     We use the Ribbon prefix to disambiguate this property from MenuBase.CurrentSelection.
-        /// </summary>
-        /// <value></value>
         internal FrameworkElement RibbonCurrentSelection
         {
             get
@@ -1001,12 +822,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             e.Handled = true;
         }
 
-        /// <summary>
-        /// Called from UIA Peers.
-        /// </summary>
-        /// <param name="newWidth"></param>
-        /// <param name="newHeight"></param>
-        /// <returns></returns>
         internal bool ResizePopupInternal(double newWidth, double newHeight)
         {
             if (double.IsNaN(_itemsPresenter.Width) || double.IsNaN(_itemsPresenter.Height))
@@ -1363,9 +1178,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region DismissPopup
 
-        /// <summary>
-        /// Expose toggle button to the derived classes
-        /// </summary>
         internal RibbonToggleButton PartToggleButton
         {
             get
@@ -1374,10 +1186,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        /// base exits MenuMode on any Mouse clicks. We want to prevent that.
-        /// </summary>
-        /// <param name="e"></param>
         protected override void HandleMouseButton(MouseButtonEventArgs e)
         {
             FrameworkElement source = e.OriginalSource as FrameworkElement;
@@ -1527,10 +1335,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Helper method to call the base.OnIsKeyboardFocusWithinChanged
-        ///     method the first time after deferal.
-        /// </summary>
         private void BaseOnIsKeyboardFocusWithin()
         {
             if (!PseudoIsKeyboardFocusWithin && IsKeyboardFocusWithin)
@@ -1586,32 +1390,20 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region QAT
 
-        /// <summary>
-        ///   DependencyProperty for QuickAccessToolBarId property.
-        /// </summary>
         public static readonly DependencyProperty QuickAccessToolBarIdProperty =
             RibbonControlService.QuickAccessToolBarIdProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///   This property is used as a unique identifier to link a control in the Ribbon with its counterpart in the QAT.
-        /// </summary>
         public object QuickAccessToolBarId
         {
             get { return RibbonControlService.GetQuickAccessToolBarId(this); }
             set { RibbonControlService.SetQuickAccessToolBarId(this, value); }
         }
 
-        /// <summary>
-        ///   DependencyProperty for CanAddToQuickAccessToolBarDirectly property.
-        /// </summary>
         public static readonly DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty =
             RibbonControlService.CanAddToQuickAccessToolBarDirectlyProperty.AddOwner(typeof(RibbonMenuButton),
             new FrameworkPropertyMetadata(true));
 
 
-        /// <summary>
-        ///   Property determining whether a control can be added to the RibbonQuickAccessToolBar directly.
-        /// </summary>
         public bool CanAddToQuickAccessToolBarDirectly
         {
             get { return RibbonControlService.GetCanAddToQuickAccessToolBarDirectly(this); }
@@ -1622,15 +1414,9 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region KeyTips
 
-        /// <summary>
-        ///     DependencyProperty for KeyTip property.
-        /// </summary>
         public static readonly DependencyProperty KeyTipProperty =
             KeyTipService.KeyTipProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>
-        ///     KeyTip string for the control.
-        /// </summary>
         public string KeyTip
         {
             get { return KeyTipService.GetKeyTip(this); }

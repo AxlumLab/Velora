@@ -18,9 +18,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents a duplex option.
-    /// </summary>
     internal class DuplexOption: PrintCapabilityOption
     {
         #region Constructors
@@ -34,9 +31,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the duplexing option's value.
-        /// </summary>
         public Duplexing Value
         {
             get
@@ -49,10 +43,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the duplex option to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this duplex option.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -67,9 +57,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents duplex capability.
-    /// </summary>
     internal abstract class DuplexCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -82,9 +69,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents duplex options supported by the device.
-        /// </summary>
         public Collection<DuplexOption> DuplexOptions
         {
             get
@@ -187,9 +171,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents job duplex capability.
-    /// </summary>
     internal class JobDuplexCapability : DuplexCapability
     {
         #region Constructors
@@ -227,16 +208,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Properties
     }
 
-    /// <summary>
-    /// Represents duplex setting.
-    /// </summary>
     internal abstract class DuplexSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new duplex setting object.
-        /// </summary>
         internal DuplexSetting(InternalPrintTicket ownerPrintTicket, string featureName)
             : base(ownerPrintTicket)
         {
@@ -255,15 +230,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the value of this duplex setting.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="Duplexing"/>.
-        /// </exception>
         public Duplexing Value
         {
             get
@@ -286,10 +252,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the duplex setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this duplex setting.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -298,9 +260,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Public Methods
     }
 
-    /// <summary>
-    /// Represents job duplex setting.
-    /// </summary>
     internal class JobDuplexSetting : DuplexSetting
     {
         #region Constructors

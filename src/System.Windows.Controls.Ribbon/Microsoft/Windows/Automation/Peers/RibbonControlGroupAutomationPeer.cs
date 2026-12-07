@@ -20,9 +20,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    /// AutomationPeer for a RibbonControlGroup
-    /// </summary>
     public class RibbonControlGroupAutomationPeer : ItemsControlAutomationPeer
     {
         public RibbonControlGroupAutomationPeer(RibbonControlGroup owner)

@@ -309,6 +309,7 @@ namespace MS.Internal.Text.TextInterface
             object pfnGetNumberSubstitution,
             object pfnCreateTextAnalysisSource)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("TextAnalyzer.Itemize");
             return new List<Span>();
         }
 
@@ -319,6 +320,7 @@ namespace MS.Internal.Text.TextInterface
             ushort* glyphIndices,
             uint* glyphProps, int* pfCanGlyphAlone, out uint actualGlyphCount)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("TextAnalyzer.GetGlyphs");
             actualGlyphCount = 0;
         }
 
@@ -330,6 +332,7 @@ namespace MS.Internal.Text.TextInterface
             TextFormattingMode textFormattingMode, ItemProps itemProps, float pixelsPerDip, int* glyphAdvances,
             out GlyphOffset[] glyphOffsets)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("TextAnalyzer.GetGlyphPlacements");
             glyphOffsets = [];
         }
 
@@ -802,22 +805,26 @@ namespace Windows.Win32
     {
         public static HRESULT OleGetClipboard(System.Com.IDataObject** ppDataObj)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("PInvokeCore.OleGetClipboard");
             if (ppDataObj != null) *ppDataObj = null;
             return HRESULT.S_OK;
         }
 
         public static HRESULT OleSetClipboard(System.Com.IDataObject* pDataObj)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("PInvokeCore.OleSetClipboard");
             return HRESULT.S_OK;
         }
 
         public static HRESULT OleFlushClipboard()
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("PInvokeCore.OleFlushClipboard");
             return HRESULT.S_OK;
         }
 
         public static void ReleaseStgMedium(ref System.Com.STGMEDIUM pmedium)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("PInvokeCore.ReleaseStgMedium");
         }
     }
 
@@ -1265,33 +1272,39 @@ namespace System.Private.Windows.Ole
     {
         public static HRESULT Clear()
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("ClipboardCore.Clear");
             return HRESULT.S_OK;
         }
 
         public static HRESULT Flush()
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("ClipboardCore.Flush");
             return HRESULT.S_OK;
         }
 
         public static HRESULT GetDataObject(out System.Windows.IDataObject? dataObject)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("ClipboardCore.GetDataObject");
             dataObject = null;
             return HRESULT.S_OK;
         }
 
         public static HRESULT GetDataObject<TDataObject, TInterface>(out TInterface? dataObject)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("ClipboardCore.GetDataObject");
             dataObject = default;
             return HRESULT.S_OK;
         }
 
         public static HRESULT SetData(object data, bool copy, int retryTimes = 10, int retryDelay = 100)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("ClipboardCore.SetData");
             return HRESULT.S_OK;
         }
 
         public static void SetFileDropList(StringCollection fileDropList)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("ClipboardCore.SetFileDropList");
         }
 
         public static bool IsDataObject(System.Windows.IDataObject dataObject)
@@ -1330,68 +1343,82 @@ namespace System.Private.Windows.Ole
 
         public object? GetData(string format, bool autoConvert)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.GetData");
             return null;
         }
 
         public object? GetData(string format)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.GetData");
             return null;
         }
 
         public object? GetData(Type format)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.GetData");
             return null;
         }
 
         public bool GetDataPresent(string format, bool autoConvert)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.GetDataPresent");
             return false;
         }
 
         public bool GetDataPresent(string format)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.GetDataPresent");
             return false;
         }
 
         public bool GetDataPresent(Type format)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.GetDataPresent");
             return false;
         }
 
         public string[] GetFormats(bool autoConvert)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.GetFormats");
             return [];
         }
 
         public string[] GetFormats()
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.GetFormats");
             return [];
         }
 
         public void SetData(string format, bool autoConvert, object? data)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.SetData");
         }
 
         public void SetData(string format, object? data)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.SetData");
         }
 
         public void SetData(Type format, object? data)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.SetData");
         }
 
         public void SetData(object? data)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.SetData");
         }
 
         public bool TryGetData<T>([NotNullWhen(true)] [MaybeNullWhen(false)] out T data)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.TryGetData");
             data = default;
             return false;
         }
 
         public bool TryGetData<T>(string format, [NotNullWhen(true)] [MaybeNullWhen(false)] out T data)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.TryGetData");
             data = default;
             return false;
         }
@@ -1399,6 +1426,7 @@ namespace System.Private.Windows.Ole
         public bool TryGetData<T>(string format, bool autoConvert,
             [NotNullWhen(true)] [MaybeNullWhen(false)] out T data)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.TryGetData");
             data = default;
             return false;
         }
@@ -1406,32 +1434,38 @@ namespace System.Private.Windows.Ole
         public bool TryGetData<T>(string format, Func<TypeName, Type?> resolver, bool autoConvert,
             [NotNullWhen(true)] [MaybeNullWhen(false)] out T data)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.TryGetData");
             data = default;
             return false;
         }
 
         public static Composition<TOleServices, TNrbfSerializer, TDataFormat> Create()
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.Create");
             return new Composition<TOleServices, TNrbfSerializer, TDataFormat>();
         }
 
         public static Composition<TOleServices, TNrbfSerializer, TDataFormat> Create<TData, TIface>()
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.Create");
             return new Composition<TOleServices, TNrbfSerializer, TDataFormat>();
         }
 
         public static Composition<TOleServices, TNrbfSerializer, TDataFormat> Create<TData, TIface>(object data)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.Create");
             return new Composition<TOleServices, TNrbfSerializer, TDataFormat>();
         }
 
         public static Composition<TOleServices, TNrbfSerializer, TDataFormat> Create(object data)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.Create");
             return new Composition<TOleServices, TNrbfSerializer, TDataFormat>();
         }
 
         public static Composition<TOleServices, TNrbfSerializer, TDataFormat> Create(IDataObject* dataObject)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.Create");
             return new Composition<TOleServices, TNrbfSerializer, TDataFormat>();
         }
 
@@ -1444,6 +1478,7 @@ namespace System.Private.Windows.Ole
 
         public HRESULT GetData(FORMATETC* pformatetcIn, STGMEDIUM* pmedium)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.GetData");
             return HRESULT.E_NOTIMPL;
         }
 
@@ -1464,6 +1499,7 @@ namespace System.Private.Windows.Ole
 
         public HRESULT SetData(FORMATETC* pformatetc, STGMEDIUM* pmedium, BOOL fRelease)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.SetData");
             return HRESULT.E_NOTIMPL;
         }
 
@@ -1497,6 +1533,7 @@ namespace System.Private.Windows.Ole
         public void GetData(ref Runtime.InteropServices.ComTypes.FORMATETC formatetc,
             out Runtime.InteropServices.ComTypes.STGMEDIUM medium)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.GetData");
             medium = default;
         }
 
@@ -1513,6 +1550,7 @@ namespace System.Private.Windows.Ole
         public void SetData(ref Runtime.InteropServices.ComTypes.FORMATETC pFormatetcIn,
             ref Runtime.InteropServices.ComTypes.STGMEDIUM pmedium, bool fRelease)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("Composition.SetData");
         }
 
         public Runtime.InteropServices.ComTypes.IEnumFORMATETC EnumFormatEtc(DATADIR direction)

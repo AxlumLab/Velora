@@ -7,21 +7,10 @@ namespace System.Windows.Controls.Ribbon.Primitives
 namespace Microsoft.Windows.Controls.Ribbon.Primitives
 #endif
 {
-    /// <summary>
-    ///     The interface is the star layout contract which provides
-    ///     the data needed to do the star layout.
-    /// </summary>
     public interface IProvideStarLayoutInfoBase
     {
-        /// <summary>
-        ///     The callback method which gets called every time before
-        ///     the star allocator (ISupportStarLayout) gets measured
-        /// </summary>
         void OnInitializeLayout();
 
-        /// <summary>
-        ///     The UIElement which this provider targets.
-        /// </summary>
         UIElement TargetElement { get; }
     }
 }

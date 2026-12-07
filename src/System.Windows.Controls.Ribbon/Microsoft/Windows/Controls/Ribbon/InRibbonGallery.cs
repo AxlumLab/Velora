@@ -37,16 +37,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion
 
-    /// <summary>
-    ///   InRibbonGallery is an ItemsControl which displays a primary RibbonGallery and potentially other items as well.
-    ///   It is similar to RibbonMenuButton, and uses RibbonMenuItemsPanel to lay out its items.
-    ///
-    ///   The first RibbonGallery found in its Items collection is the primary RibbonGallery, which will be
-    ///   shown inside the Ribbon for in-Ribbon Gallery mode.  While in drop-down mode, the primary RibbonGallery
-    ///   and all other items are shown in a drop-down.
-    ///
-    ///   Its additional Items may contain RibbonMenuItems, RibbonGalleries, and RibbonSeparators. 
-    /// </summary>
     [TemplatePart(Name = ItemsPresenterTemplatePartName, Type = typeof(ItemsPresenter))]
     [TemplatePart(Name = ContentPresenterTemplatePartName, Type = typeof(ContentPresenter))]
     [TemplatePart(Name = ScrollButtonsBorderTemplatePartName, Type = typeof(Border))]
@@ -74,14 +64,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Keyboard Navigation
         
-        /// <summary>
-        ///     When IsInInRibbonGalleryMode and PartToggleButton is focused, we need to do a little extra work
-        ///     to prevent circular keyboard navigation when a Tab key or arrow key is pressed.  The default handling of
-        ///     OnKeyDown may try to give keyboard focus to one of the RibbonGalleryItems, which will cause a loop with
-        ///     focus remaining on PartToggleButton.  Here we avoid such conditions and navigate out of the InRibbonGallery
-        ///     to the next/previous element as appropriate.
-        /// </summary>
-        /// <param name="e"></param>
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
@@ -181,9 +163,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             PrivateManageRibbonGalleryVisualParent();
         }
 
-        /// <summary>
-        /// Cache container reference and RibbonGallery for first gallery.
-        /// </summary>
         private void UpdateFirstGallery()
         {
             _firstGalleryItem = null;
@@ -236,21 +215,12 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Properties
 
-        /// <summary>
-        /// WidthStylePadding is the padding used to specify extra bodrer thicknesses/margins/paddings in direction of width
-        /// apart from the main content (Items) in _firstGallery. ControlSizeDefinition of InRibbonGallery does corresponds to
-        /// only the main content. Hence this prperty becomes useful in smooth calculations. By Default it is equal to what is 
-        /// used in default Layout.
-        /// </summary>
         public double WidthStylePadding
         {
             get;
             set;
         }
 
-        /// <summary>
-        ///     Indicates whether this InRibbonGallery is collapsed or expanded.
-        /// </summary>
         public static readonly DependencyProperty IsCollapsedProperty =
                         DependencyProperty.Register(
                                                 "IsCollapsed",
@@ -261,9 +231,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                                                                 new PropertyChangedCallback(OnIsCollapsedChanged),
                                                                 new CoerceValueCallback(CoerceIsCollapsed)));
 
-        /// <summary>
-        ///     Indicates whether this InRibbonGallery is collapsed or expanded. Default value is false which corresponds to expanded.
-        /// </summary>
         public bool IsCollapsed
         {
             get { return (bool)GetValue(IsCollapsedProperty); }

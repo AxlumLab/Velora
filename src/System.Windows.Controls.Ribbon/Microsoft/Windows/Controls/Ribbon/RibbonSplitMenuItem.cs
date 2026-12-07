@@ -16,10 +16,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 {
     #endregion
 
-    /// <summary>
-    /// A variation of RibbonMenuItem which shows Checked state differently. 
-    /// Its Submenu can be opened or closed independent of IsCheckable.
-    /// </summary>
     [TemplatePart(Name = RibbonSplitMenuItem.ArrowButtonTemplatePart, Type = typeof(RibbonToggleButton))]
     [TemplatePart(Name = RibbonSplitMenuItem.HeaderButtonTemplatePart, Type = typeof(RibbonButton))]
     [TemplatePart(Name = RibbonMenuItem.SideBarBorderTemplatePartName, Type = typeof(Border))]
@@ -39,102 +35,66 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region ToolTip Properties
 
-        /// <summary>
-        ///     DependencyProperty for DropDownToolTipTitle property.
-        /// </summary>
         public static readonly DependencyProperty DropDownToolTipTitleProperty =
             RibbonSplitButton.DropDownToolTipTitleProperty.AddOwner(
             typeof(RibbonSplitMenuItem),
             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnDropDownToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Title text for the tooltip on the DropDown portion of the RibbonSplitMenuItem
-        /// </summary>
         public string DropDownToolTipTitle
         {
             get { return (string)GetValue(DropDownToolTipTitleProperty); }
             set { SetValue(DropDownToolTipTitleProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for DropDownToolTipDescription property.
-        /// </summary>
         public static readonly DependencyProperty DropDownToolTipDescriptionProperty =
             RibbonSplitButton.DropDownToolTipDescriptionProperty.AddOwner(
             typeof(RibbonSplitMenuItem),
             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnDropDownToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Description text for the tooltip on the DropDown portion of the RibbonSplitMenuItem
-        /// </summary>
         public string DropDownToolTipDescription
         {
             get { return (string)GetValue(DropDownToolTipDescriptionProperty); }
             set { SetValue(DropDownToolTipDescriptionProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for DropDownToolTipImageSource property.
-        /// </summary>
         public static readonly DependencyProperty DropDownToolTipImageSourceProperty =
             RibbonSplitButton.DropDownToolTipImageSourceProperty.AddOwner(
             typeof(RibbonSplitMenuItem),
             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnDropDownToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Image source for the tooltip on the DropDown portion of the RibbonSplitMenuItem
-        /// </summary>
         public ImageSource DropDownToolTipImageSource
         {
             get { return (ImageSource)GetValue(DropDownToolTipImageSourceProperty); }
             set { SetValue(DropDownToolTipImageSourceProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for DropDownToolTipFooterTitle property.
-        /// </summary>
         public static readonly DependencyProperty DropDownToolTipFooterTitleProperty =
             RibbonSplitButton.DropDownToolTipFooterTitleProperty.AddOwner(
             typeof(RibbonSplitMenuItem),
             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnDropDownToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Title text for the footer of tooltip on the DropDown portion of the RibbonSplitMenuItem
-        /// </summary>
         public string DropDownToolTipFooterTitle
         {
             get { return (string)GetValue(DropDownToolTipFooterTitleProperty); }
             set { SetValue(DropDownToolTipFooterTitleProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for DropDownToolTipFooterDescription property.
-        /// </summary>
         public static readonly DependencyProperty DropDownToolTipFooterDescriptionProperty =
             RibbonSplitButton.DropDownToolTipFooterDescriptionProperty.AddOwner(
             typeof(RibbonSplitMenuItem),
             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnDropDownToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Description text for the footer of the tooltip on the DropDown portion of the RibbonSplitMenuItem
-        /// </summary>
         public string DropDownToolTipFooterDescription
         {
             get { return (string)GetValue(DropDownToolTipFooterDescriptionProperty); }
             set { SetValue(DropDownToolTipFooterDescriptionProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for DropDownToolTipFooterImageSource property.
-        /// </summary>
         public static readonly DependencyProperty DropDownToolTipFooterImageSourceProperty =
             RibbonSplitButton.DropDownToolTipFooterImageSourceProperty.AddOwner(
             typeof(RibbonSplitMenuItem),
             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnDropDownToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Image source for the footer of the tooltip on the DropDown portion of the RibbonSplitMenuItem
-        /// </summary>
         public ImageSource DropDownToolTipFooterImageSource
         {
             get { return (ImageSource)GetValue(DropDownToolTipFooterImageSourceProperty); }
@@ -209,18 +169,9 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region QAT
 
-        /// <summary>
-        ///     The DependencyProperty for the HeaderQuickAccessToolBarId property.
-        ///     Flags:              None
-        ///     Default Value:      null
-        /// </summary>
         public static readonly DependencyProperty HeaderQuickAccessToolBarIdProperty =
                 RibbonSplitButton.HeaderQuickAccessToolBarIdProperty.AddOwner(typeof(RibbonSplitMenuItem));
 
-        /// <summary>
-        /// Identifier for the Header part of the RibbonSplitButton when in QuickAccessToolBar.
-        /// Set this property to allow Header to be added to QuickAccessToolBar by itself.
-        /// </summary>
         public object HeaderQuickAccessToolBarId
         {
             get { return GetValue(HeaderQuickAccessToolBarIdProperty); }
@@ -296,9 +247,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        /// A private read/write property which can bind to ToggleButton's IsPressedProperty.
-        /// </summary>
         private static readonly DependencyProperty IsPressedInternalProperty = DependencyProperty.Register("IsPressedInternal",
                                                                                                             typeof(bool),
                                                                                                             typeof(RibbonSplitMenuItem),

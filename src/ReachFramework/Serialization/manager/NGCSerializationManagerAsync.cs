@@ -18,19 +18,12 @@ using Microsoft.Internal.AlphaFlattener;
 //
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// NgcSerializationManager is a class to help print avalon content (element tree) to traditional printer
-    /// </summary>
     // [CLSCompliant(false)]
     internal sealed class NgcSerializationManagerAsync :
                           PackageSerializationManager
     {
         #region Constructor
 
-        /// <summary>
-        /// This constructor take PrintQueue parameter
-        /// </summary>
-        /// <exception cref="ArgumentNullException">queue is NULL.</exception>
         public
         NgcSerializationManagerAsync(
             PrintQueue   queue,
@@ -54,12 +47,6 @@ namespace System.Windows.Xps.Serialization
 
         #region PackageSerializationManager override
 
-        /// <summary>
-        /// The function will serializer the avalon content to the printer spool file.
-        /// SaveAsXaml is not a propriate name. Maybe it should be "Print"
-        /// </summary>
-        /// <exception cref="ArgumentNullException">serializedObject is NULL.</exception>
-        /// <exception cref="XpsSerializationException">serializedObject is not a supported type.</exception>
         public
         override
         void
@@ -193,11 +180,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <remarks>
-        /// The logic in the method IsAsyncWorkPending *MUST* mirror the logic in InvokeSaveAsXamlBatchWorkItem
-        /// IsAsyncWorkPending must return true when the manager is in a state that
-        /// causes InvokeSaveAsXamlBatchWorkItem to process pending items.
-        /// <remarks>
         internal
         Object
         InvokeSaveAsXamlBatchWorkItem(
@@ -313,9 +295,6 @@ namespace System.Windows.Xps.Serialization
             return null;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         void
         CancelAsync(
@@ -338,9 +317,6 @@ namespace System.Windows.Xps.Serialization
             PostSerializationTask(new DispatcherOperationCallback(OnNGCSerializationCompleted), e);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         void
         Commit(
@@ -366,32 +342,18 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         event
         XpsSerializationCompletedEventHandler               XpsSerializationCompleted;
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         event
         XpsSerializationPrintTicketRequiredEventHandler     XpsSerializationPrintTicketRequired;
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         event
         XpsSerializationProgressChangedEventHandler         XpsSerializationProgressChanged;
 
-        /// <summary>
-        /// This function GetXmlNSForType and the other four XML writer functiosn (like AcquireXmlWriter)
-        /// and the two stream function (like ReleaseResourceStream) should be removed from
-        /// the base PackageSerializationManager class.
-        /// </summary>
         internal
         override
         String
@@ -402,9 +364,6 @@ namespace System.Windows.Xps.Serialization
             return null;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         ReachSerializer
@@ -422,9 +381,6 @@ namespace System.Windows.Xps.Serialization
             return reachSerializer;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         Type
@@ -583,9 +539,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Properties
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         PrintQueue
         PrintQueue
@@ -634,10 +587,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        ///
-        /// </summary>
-        ///
         internal
         void
         StartDocument(
@@ -670,10 +619,6 @@ namespace System.Windows.Xps.Serialization
             _startDocCnt++;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
-        ///
         internal
         void
         EndDocument()
@@ -681,10 +626,6 @@ namespace System.Windows.Xps.Serialization
             EndDocument(false);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
-        ///
         internal
         void
         EndDocument(bool abort)
@@ -706,10 +647,6 @@ namespace System.Windows.Xps.Serialization
             _startDocCnt--;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
-        ///
         internal
         bool
         StartPage()
@@ -736,10 +673,6 @@ namespace System.Windows.Xps.Serialization
             return bManulStartDoc;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
-        ///
         internal
         void
         EndPage()
@@ -796,10 +729,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
-        ///
         internal
         void
         WalkVisual(
@@ -988,11 +917,6 @@ namespace System.Windows.Xps.Serialization
             while (IsAsyncWorkPending());
         }
 
-        /// <remarks>
-        /// The logic in the method IsAsyncWorkPending *MUST* mirror the logic in InvokeSaveAsXamlBatchWorkItem
-        /// IsAsyncWorkPending must return true when the manager is in a state that
-        /// causes InvokeSaveAsXamlBatchWorkItem to process pending items.
-        /// <remarks>
         private
         bool
         IsAsyncWorkPending(

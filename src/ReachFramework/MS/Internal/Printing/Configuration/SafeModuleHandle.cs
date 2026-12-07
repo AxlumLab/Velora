@@ -12,9 +12,6 @@
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    ///     Represents a module handle (HMODULE) used in API's like LoadLibrary
-    /// </summary>
     internal class SafeModuleHandle : Microsoft.Win32.SafeHandles.SafeHandleZeroOrMinusOneIsInvalid
     {
         private SafeModuleHandle()

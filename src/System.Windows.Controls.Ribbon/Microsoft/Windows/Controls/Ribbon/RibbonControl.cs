@@ -20,9 +20,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion Using declarations
 
-    /// <summary>
-    ///  A container for controls placed on the ribbon.
-    /// </summary>
     [TemplatePart(Name = PART_ContentPresenter, Type = typeof(RibbonContentPresenter))]
     public class RibbonControl : ContentControl
     {
@@ -36,10 +33,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonControl class.  Here we override the
-        ///   default style, and add a couple callbacks.
-        /// </summary>
         static RibbonControl()
         {
             Type ownerType = typeof(RibbonControl);
@@ -73,45 +66,27 @@ namespace Microsoft.Windows.Controls.Ribbon
         internal static readonly DependencyProperty ItemForItemContainerProperty =
             ItemContainerGenerator.ItemForItemContainerProperty.AddOwner(typeof(RibbonControl));
 
-        /// <summary>
-        ///     DependencyProperty for ControlSizeDefinition property.
-        /// </summary>
         public static readonly DependencyProperty ControlSizeDefinitionProperty = 
             RibbonControlService.ControlSizeDefinitionProperty.AddOwner(typeof(RibbonControl));
 
-        /// <summary>
-        ///     Size definition for control hosted by this RibbonControl. 
-        /// </summary>
         public RibbonControlSizeDefinition ControlSizeDefinition
         {
             get { return RibbonControlService.GetControlSizeDefinition(this); }
             set { RibbonControlService.SetControlSizeDefinition(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for IsInControlGroup property.
-        /// </summary>
         public static readonly DependencyProperty IsInControlGroupProperty = 
             RibbonControlService.IsInControlGroupProperty.AddOwner(typeof(RibbonControl));
 
-        /// <summary>
-        ///     This property indicates whether the control is part of a RibbonControlGroup.
-        /// </summary>
         public bool IsInControlGroup
         {
             get { return RibbonControlService.GetIsInControlGroup(this); }
             internal set { RibbonControlService.SetIsInControlGroup(this, value); }
         }
         
-        /// <summary>
-        ///     DependencyProperty for IsInQuickAccessToolBar property.
-        /// </summary>
         public static readonly DependencyProperty IsInQuickAccessToolBarProperty =
             RibbonControlService.IsInQuickAccessToolBarProperty.AddOwner(typeof(RibbonControl));
 
-        /// <summary>
-        ///     This property indicates whether the control and it's child is part of a QuickAccessToolBar.
-        /// </summary>
         public bool IsInQuickAccessToolBar
         {
             get { return RibbonControlService.GetIsInQuickAccessToolBar(this); }
@@ -141,10 +116,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return new RibbonControlAutomationPeer(this);
         }
 
-        /// <summary>
-        /// Whenever an item is linked to a RibbonControl we want to set the RibbonControl as a controller for the item's 
-        /// position in set and size of set, this enables controls set directly under RibbonGroup and RibbonControlGroup to correctly report these properties.
-        /// </summary>
         private static void OnItemForItemContainerChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (e.OldValue != null)

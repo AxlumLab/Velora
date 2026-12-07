@@ -6,10 +6,6 @@ using System.Windows.Documents;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Leverages the functionality in XpsOMDocumentPageSerializer
-    /// to serialize a Document Page asynchronously
-    /// </summary>
     internal class XpsOMDocumentPageSerializerAsync :
                    ReachSerializerAsync
     {
@@ -102,10 +98,6 @@ namespace System.Windows.Xps.Serialization
             _syncSerializer.SerializeChild(dp.Visual, serializableObjectContext);
         }
 
-        /// <remarks>
-        /// Redirect calls to this override coming from
-        /// the serialization engine to the baseSerializer
-        /// </remarks>
         public
         override
         XmlWriter

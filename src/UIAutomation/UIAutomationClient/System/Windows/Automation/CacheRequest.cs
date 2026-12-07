@@ -11,40 +11,14 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Specified type of reference to use when returning AutomationElements
-    /// </summary>
-    /// <remarks>
-    /// AutomationElementMode.Full is the default, and specified that returned AutomationElements
-    /// contain a full reference to the underlying UI.
-    ///
-    /// AutomationElementMode.None specifies taht the returned AutomationElements have no
-    /// reference to the underlying UI, and contain only cached information.
-    ///
-    /// Certain operations on AutomationElements, such as GetCurrentProperty
-    /// or SetFocus require a full reference; attempting to perform these on an
-    /// AutomationElement that has AutomationElementMode.None will result in an
-    /// InvalidOperationException being thrown.
-    ///
-    /// Using AutomationElementMode.None can be more efficient when only properties are needed,
-    /// as it avoids the overhead involved in setting up full references.
-    /// </remarks>
 #if (INTERNAL_COMPILE)
     internal enum AutomationElementMode
 #else
     public enum AutomationElementMode
 #endif
     {
-        /// <summary>
-        /// Specifies that returned AutomationElements have no reference to the
-        /// underlying UI, and contain only cached information.
-        /// </summary>
         None,
 
-        /// <summary>
-        /// Specifies that returned AutomationElements have a full reference to the
-        /// underlying UI.
-        /// </summary>
         Full
     }
 
@@ -59,10 +33,6 @@ namespace System.Windows.Automation
     // of the stack and which cannot be moved - is not actually part of the
     // stack. Instead, current returns it whever the stack is empty.
 
-    /// <summary>
-    /// Class used to specify the properties and patterns that should be
-    /// prefetched by UIAutomation when returning AutomationElements.
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal sealed class CacheRequest
 #else
@@ -77,20 +47,6 @@ namespace System.Windows.Automation
 
         #region Constructors
 
-        /// <summary>
-        /// Create a new CacheRequest with default values.
-        /// </summary>
-        /// <remarks>
-        /// A Thread's current CacheRequest determins which properties,
-        /// patterns and relative elements - if any - are pre-fetched by
-        /// AutomationElement.
-        ///
-        /// A default cache request works on the Control view of the tree,
-        /// and does not prefetch any properties or patterns.
-        ///
-        /// Use .Push or .Activate to make the CacheRequest the current active
-        /// CacheRequest for the current thread.
-        /// </remarks>
         public CacheRequest()
         {
             _instanceLock = new object();
@@ -134,19 +90,6 @@ namespace System.Windows.Automation
 
         #region Public Methods
 
-        /// <summary>
-        /// Push this CacheRequest onto this thread's stack of CacheRequests,
-        /// making it the current CacheRequest for this thread.
-        /// </summary>
-        /// <remarks>
-        /// Use Pop to remove this CacheRequest from the stack, making the previously
-        /// active CacheRequest active again. CacheRequests can be pushed multiple times,
-        /// and on multiple threads; but for each thread, must be popped off in the
-        /// same order as they were pushed.
-        ///
-        /// A CacheRequest cannot be modified while it is pushed on any thread; attempting
-        /// to modify it will generate an InvalidOperationException.
-        /// </remarks>
         public void Push()
         {
             // pushing multiple times is legal,
@@ -177,18 +120,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// Pop this CacheRequest from the current thread's stack of CacheRequests,
-        /// restoring the previously active CacheRequest.
-        /// </summary>
-        /// <remarks>
-        /// Only the currently active CacheRequest can be popped, attempting to pop
-        /// a CacheRequest which is not the current one will result in an InvalidOperation
-        /// Exception.
-        ///
-        /// The CacheRequest stack initially contains a default CacheRequest, which
-        /// cannot be popped off the stack.
-        /// </remarks>
         public void Pop()
         {
             // ensure that this is top of stack
@@ -206,37 +137,18 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// Make this the currenly active CacheRequest.
-        /// </summary>
-        /// <remarks>
-        /// Returns an IDisposable which should be disposed
-        /// when finished using this CacheRequest to deactivate it.
-        /// This method is designed for use within a 'using' clause.
-        /// </remarks>
         public IDisposable Activate()
         {
             Push();
             return new CacheRequestActivation(this);
         }
 
-        /// <summary>
-        /// Clone this CacheRequest
-        /// </summary>
-        /// <remarks>
-        /// The returned CacheRequest contains the same request information, but is not
-        /// pushed on the state of any thread.
-        /// </remarks>
         public CacheRequest Clone()
         {
             // New copy contains only temp state, not any locking state (_refCount)
             return new CacheRequest(_viewCondition, _scope, (ArrayList)_properties.Clone(), (ArrayList)_patterns.Clone(), _automationElementMode, _uiaCacheRequest);
         }
 
-        /// <summary>
-        /// Add an AutomationProperty to this CacheRequest
-        /// </summary>
-        /// <param name="property">The identifier of the property to add to this CacheRequest</param>
         public void Add(AutomationProperty property)
         {
             ArgumentNullException.ThrowIfNull(property);
@@ -251,10 +163,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// Add an AutomationPattern to this CacheRequest
-        /// </summary>
-        /// <param name="pattern">The identifier of the pattern to add to this CacheRequest</param>
         public void Add(AutomationPattern pattern)
         {
             ArgumentNullException.ThrowIfNull(pattern);
@@ -280,15 +188,6 @@ namespace System.Windows.Automation
 
         #region Public Properties
 
-        /// <summary>
-        /// Indicate which nodes should be pre-fetched
-        /// </summary>
-        /// <remarks>
-        /// At least one or more of of TreeScope.Element, TreeScope.Children or
-        /// TreeScope.Descendants must be specified.
-        ///
-        /// TreeScope.Parent and TreeScope.Ancestors are not supported.
-        /// </remarks>
         public TreeScope TreeScope
         {
             get
@@ -321,10 +220,6 @@ namespace System.Windows.Automation
         }
 
 
-        /// <summary>
-        /// Indicates the view to use when prefetching relative nodes
-        /// </summary>
-        /// <remarks>Defaults to Automation.ControlViewCondition</remarks>
         public Condition TreeFilter
         {
             get
@@ -347,10 +242,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// Specifies whether returned AutomationElements should contain
-        /// full references to the underlying UI, or only cached information.
-        /// </summary>
         public AutomationElementMode AutomationElementMode
         {
             get
@@ -373,10 +264,6 @@ namespace System.Windows.Automation
         }
 
 
-        /// <summary>
-        /// Return the most recent CacheRequest which has been activated
-        /// by teh calling thread.
-        /// </summary>
         public static CacheRequest Current
         {
             get

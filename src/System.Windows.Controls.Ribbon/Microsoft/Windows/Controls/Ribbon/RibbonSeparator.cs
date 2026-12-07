@@ -19,16 +19,10 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion Using declarations
 
-    /// <summary>
-    ///   A restyled Separator for the Ribbon.
-    /// </summary>
     public class RibbonSeparator : Separator
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonSeparator class.
-        /// </summary>
         static RibbonSeparator()
         {
             Type ownerType = typeof(RibbonSeparator);
@@ -40,15 +34,9 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Properties
 
-        /// <summary>
-        ///     DependencyProperty for Label property.
-        /// </summary>
         public static readonly DependencyProperty LabelProperty =
             RibbonControlService.LabelProperty.AddOwner(typeof(RibbonSeparator));
 
-        /// <summary>
-        ///     Primary label text for the control.
-        /// </summary>
         public string Label
         {
             get { return RibbonControlService.GetLabel(this); }
@@ -59,15 +47,9 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region VisualStates
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonSeparator));
 
-        /// <summary>
-        ///     This property is used to access visual state brushes defined on the Ribbon class.
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
@@ -83,10 +65,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region SharedSizeScope
 
-        /// <summary>
-        ///     Called when the parent of the Visual has changed.
-        /// </summary>
-        /// <param name="oldParent">Old parent or null if the Visual did not have a parent before.</param>
 #if RIBBON_IN_FRAMEWORK
         protected internal override void OnVisualParentChanged(DependencyObject oldParent)
 #else

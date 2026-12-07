@@ -8,9 +8,6 @@ namespace System.Windows.Controls
 namespace Microsoft.Windows.Controls
 #endif
 {
-    /// <summary>
-    ///     The Control used inside the KeyTip
-    /// </summary>
     public class KeyTipControl : Control
     {
         static KeyTipControl()
@@ -24,11 +21,6 @@ namespace Microsoft.Windows.Controls
 
         internal KeyTipAdorner KeyTipAdorner { get; set; }
 
-        /// <summary>
-        ///     Notify corresponding KeyTipAdorner regarding size change.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private static void OnSizeChanged(object sender, SizeChangedEventArgs e)
         {
             KeyTipControl keyTipControl = sender as KeyTipControl;

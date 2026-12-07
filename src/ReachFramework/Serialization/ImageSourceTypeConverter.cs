@@ -20,31 +20,10 @@ using MS.Utility;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// This class implements a type converter for converting
-    /// images to Uris.  It handles the writing of the image
-    /// to a Xps package and returns a package URI to the
-    /// caller.  It also handles reading an image from a
-    /// Xps package given a Uri.
-    /// </summary>
     public class ImageSourceTypeConverter : ExpandableObjectConverter
     {
         #region Public overrides for ExpandableObjectConverted
 
-        /// <summary>
-        /// Returns whether this converter can convert an object
-        /// of the given type to the type of this converter.
-        /// </summary>
-        /// <param name="context">
-        /// An ITypeDescriptorContext that provides a format context.
-        /// </param>
-        /// <param name="sourceType">
-        /// A Type that represents the type you want to convert from.
-        /// </param>
-        /// <returns>
-        /// true if this converter can perform the conversion;
-        /// otherwise, false.
-        /// </returns>
         public
         override
         bool
@@ -56,20 +35,6 @@ namespace System.Windows.Xps.Serialization
             return IsSupportedType(sourceType);
         }
 
-        /// <summary>
-        /// Returns whether this converter can convert the object
-        /// to the specified type.
-        /// </summary>
-        /// <param name="context">
-        /// An ITypeDescriptorContext that provides a format context.
-        /// </param>
-        /// <param name="destinationType">
-        /// A Type that represents the type you want to convert to.
-        /// </param>
-        /// <returns>
-        /// true if this converter can perform the conversion;
-        /// otherwise, false.
-        /// </returns>
         public
         override
         bool
@@ -81,21 +46,6 @@ namespace System.Windows.Xps.Serialization
             return IsSupportedType(destinationType);
         }
 
-        /// <summary>
-        /// Converts the given value to the type of this converter.
-        /// </summary>
-        /// <param name="context">
-        /// An ITypeDescriptorContext that provides a format context.
-        /// </param>
-        /// <param name="culture">
-        /// The CultureInfo to use as the current culture.
-        /// </param>
-        /// <param name="value">
-        /// The Object to convert.
-        /// </param>
-        /// <returns>
-        /// An Object that represents the converted value.
-        /// </returns>
         public
         override
         object
@@ -115,26 +65,6 @@ namespace System.Windows.Xps.Serialization
             throw new NotImplementedException();
         }
 
-        /// <summary>
-        /// Converts the given value object to the specified type,
-        /// using the arguments.
-        /// </summary>
-        /// <param name="context">
-        /// An ITypeDescriptorContext that provides a format context.
-        /// </param>
-        /// <param name="culture">
-        /// A CultureInfo object. If null is passed, the current
-        /// culture is assumed.
-        /// </param>
-        /// <param name="value">
-        /// The Object to convert.
-        /// </param>
-        /// <param name="destinationType">
-        /// The Type to convert the value parameter to.
-        /// </param>
-        /// <returns>
-        /// The Type to convert the value parameter to.
-        /// </returns>
         public
         override
         object
@@ -265,24 +195,6 @@ namespace System.Windows.Xps.Serialization
             return imageUri;
         }
 
-        /// <summary>
-        /// Gets a collection of properties for the type of object
-        /// specified by the value parameter.
-        /// </summary>
-        /// <param name="context">
-        /// An ITypeDescriptorContext that provides a format context.
-        /// </param>
-        /// <param name="value">
-        /// An Object that specifies the type of object to get the
-        /// properties for.
-        /// </param>
-        /// <param name="attributes">
-        /// An array of type Attribute that will be used as a filter.
-        /// </param>
-        /// <returns>
-        /// A PropertyDescriptorCollection with the properties that are
-        /// exposed for the component, or null if there are no properties.
-        /// </returns>
         public
         override
         PropertyDescriptorCollection
@@ -299,17 +211,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Private static helper methods
 
-        /// <summary>
-        /// Looks up the type in a table to determine
-        /// whether this type is supported by this
-        /// class.
-        /// </summary>
-        /// <param name="type">
-        /// Type to lookup in table.
-        /// </param>
-        /// <returns>
-        /// True is supported; otherwise false.
-        /// </returns>
         private
         static
         bool
@@ -363,16 +264,6 @@ namespace System.Windows.Xps.Serialization
             encoder.Save(stream);
 }
 
-        /// <summary>
-        /// Calculates a Crc32 value for a given BitmapSource.
-        /// </summary>
-        /// <param name="bitmapSource">
-        /// BitmapSource containing image data to calculate
-        /// the Crc32 value for.
-        /// </param>
-        /// <returns>
-        /// A 32-bit unsigned integer Crc32 value.
-        /// </returns>
         private
         static
         UInt32
@@ -511,9 +402,6 @@ namespace System.Windows.Xps.Serialization
 
         private static readonly int _readBlockSize = 1048576; //1MB
 
-        /// <summary>
-        /// Cached hash values for image tables
-        /// </summary>
         private int _uriHashValue;
         private UInt32 _crc32HashValue;
         #endregion Private static data

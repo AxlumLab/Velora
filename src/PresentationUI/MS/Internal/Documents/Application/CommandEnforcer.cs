@@ -10,17 +10,8 @@ using System.Windows.Input;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// A PolicyBinding represents a binding between a Command and the RMPolicy required to
-    /// Invoke said command.
-    /// </summary>
     internal sealed class PolicyBinding
     {
-        /// <summary>
-        /// Constructor for a PolicyBinding.
-        /// </summary>
-        /// <param name="command">The Command to bind the permission to.</param>
-        /// <param name="policy">The RMPolicy to be bound to the above Command.</param>
         public PolicyBinding(RoutedUICommand command, RightsManagementPolicy policy)
         {
             ArgumentNullException.ThrowIfNull(command);
@@ -29,17 +20,11 @@ namespace MS.Internal.Documents.Application
             _policy = policy;
         }
 
-        /// <summary>
-        /// The Command associated with this binding.
-        /// </summary>
         public RoutedUICommand Command
         {
             get { return _command; }
         }
 
-        /// <summary>
-        /// The RMPolicy associated with this binding.
-        /// </summary>
         public RightsManagementPolicy Policy
         {
             get { return _policy; }
@@ -49,16 +34,8 @@ namespace MS.Internal.Documents.Application
         private RightsManagementPolicy _policy;
     }
 
-    /// <summary>
-    /// The CommandEnforcer class provides a very simple central repository for RM enforced
-    /// Commands used by Mongoose.
-    /// </summary>
     internal sealed class CommandEnforcer
     {
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name="docViewer">The DocumentApplicationDocumentViewer parent.</param>
         internal CommandEnforcer(DocumentApplicationDocumentViewer docViewer)
         {
             //Create our bindings List.
@@ -66,22 +43,12 @@ namespace MS.Internal.Documents.Application
             _docViewer = docViewer;
         }
 
-        /// <summary>
-        /// Finalizer
-        /// </summary>
         ~CommandEnforcer()
         {
             // Ensure that PrintScreen is re-enabled in native code
             DisablePrintScreen(false);
         }
 
-        /// <summary>
-        /// Adds a new binding to the Enforcer.
-        /// NOTE: CommandEnforcer does not check for duplicate entries, so be warned
-        /// that if you have duplicate entries, the newest duplicate will be the one whose
-        /// enforcement is honored.
-        /// </summary>
-        /// <param name="bind">The binding to add</param>
         internal void AddBinding(PolicyBinding bind)
         {
             ArgumentNullException.ThrowIfNull(bind);
@@ -89,11 +56,6 @@ namespace MS.Internal.Documents.Application
             _bindings.Add(bind);
         }
 
-        /// <summary>
-        /// Enforces the RMPolicy by walking through the PolicyBinding and setting the
-        /// IsBlockedByRM property on the associated Commands as appropriate.
-        /// </summary>
-        /// <param name="policyToEnforce"></param>
         internal void Enforce()
         {
             Invariant.Assert(
@@ -121,10 +83,6 @@ namespace MS.Internal.Documents.Application
             DisablePrintScreen(disablePrintScreen);
         }
 
-        /// <summary>
-        /// Disable all PrintScreen related functions in the system.
-        /// </summary>
-        /// <param name="disable">True if PrintScreen should be disabled, false otherwise.</param>
         private void DisablePrintScreen(bool disable)
         {
             // To ensure that everytime PrintScreen is disabled it is also re-enabled we
@@ -166,35 +124,17 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// The list of bindings to enforce.
-        /// </summary>
         private List<PolicyBinding> _bindings;
 
         private DocumentApplicationDocumentViewer _docViewer;
         private const int _initialBindCount = 10; //We allocate space for 10 bindings initially.
-        /// <summary>
-        /// _printScreenDisabled is used to track the current PrintScreen state.  It begins with
-        /// false since PrintScreen is initially enabled, and tracks changes from there.
-        /// </summary>
         private bool _printScreenDisabled; // Trusted to be initialized to false
-        /// <summary>
-        /// _isRMMissing is used to track if a successful call has been made to native RM.
-        /// This is used for performance, to limit the number of Exceptions being caught.
-        /// </summary>
         private bool _isRMMissing; // Initially assumed that RM is installed and working.
 
         #region UnsafeNativeMethods (Private Class)
-        /// <summary>
-        /// This class is used to provide access to unmanaged code in order to disable
-        /// the native PrintScreen support.
-        /// </summary>
         private static class UnsafeNativeMethods
         {
             public static int DRMRegisterContent(bool register){ throw new global::System.PlatformNotSupportedException("Velora native implementation pending: CommandEnforcer.cs::DRMRegisterContent"); }
-            /// <summary>
-            /// Non-success value.
-            /// </summary>
             //  This value can be anything other than S_OK
             internal const int FAIL = -1;
         }

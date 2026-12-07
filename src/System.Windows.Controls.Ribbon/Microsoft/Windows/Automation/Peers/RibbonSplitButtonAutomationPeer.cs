@@ -20,16 +20,10 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    ///   An automation peer class which automates RibbonSplitButton control.
-    /// </summary>
     public class RibbonSplitButtonAutomationPeer : RibbonMenuButtonAutomationPeer, IToggleProvider, IInvokeProvider
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initialize Automation Peer for RibbonSplitButton
-        /// </summary>
         public RibbonSplitButtonAutomationPeer(RibbonSplitButton owner)
             : base(owner)
         {

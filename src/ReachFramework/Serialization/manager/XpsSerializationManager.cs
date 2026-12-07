@@ -14,13 +14,6 @@ using MS.Utility;
 namespace System.Windows.Xps.Serialization
 {
 
-    /// <summary>
-    /// This class defines all necessary methods that are necessary to provide
-    /// serialization services for persisting an AVALON root object
-    /// into an XPS package. It glues together all necessary serializers and
-    /// type converters for different type of objects to produce the correct
-    /// serialized content in the package.
-    /// </summary>
     public class XpsSerializationManager :
                         PackageSerializationManager,
                         IXpsSerializationManager
@@ -28,9 +21,6 @@ namespace System.Windows.Xps.Serialization
         #region Constructor
 
 
-        /// <summary>
-        /// Constructor to create and initialize the XpsSerializationManager
-        /// </summary>
         public
         XpsSerializationManager(
             BasePackagingPolicy  packagingPolicy,
@@ -73,11 +63,6 @@ namespace System.Windows.Xps.Serialization
 
         #endregion Constructor
 
-        /// <summary>
-        ///
-        /// </summary>
-        /// <exception cref="ArgumentNullException">serializedObject is NULL.</exception>
-        /// <exception cref="XpsSerializationException">serializedObject is not a supported type.</exception>
         public
         override
         void
@@ -157,9 +142,6 @@ namespace System.Windows.Xps.Serialization
             Toolbox.EmitEvent(EventTrace.Event.WClientDRXSaveXpsEnd);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         virtual
         void
@@ -178,10 +160,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Sets the Font subsetting policy on the
-        /// Font Subset service
-        /// </summary>
         public
         void
         SetFontSubsettingPolicy(FontSubsetterCommitPolicies policy)
@@ -195,12 +173,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Sets the Font subsetting count policy on the
-        /// Font Subset service.  This is used to determine
-        /// how many page or document signals are required before
-        /// the subsetted font is flushed
-        /// </summary>
         public
         void
         SetFontSubsettingCountPolicy(int countPolicy)
@@ -214,43 +186,25 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         event
         XpsSerializationPrintTicketRequiredEventHandler     XpsSerializationPrintTicketRequired;
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         event
         XpsSerializationProgressChangedEventHandler         XpsSerializationProgressChanged;
 
-        /// <summary>
-        /// XpsDriverDocEventManager subscribes for this event to take the PT that the app supplied and
-        /// call XpsDocEvent into the XPS driver.
-        /// This will might back with a different PT
-        /// </summary>
         internal
         event
         XpsSerializationPrintTicketRequiredEventHandler XpsSerializationPrintTicketRequiredOnXpsDriverDocEvent;
 
 
-        /// <summary>
-        /// PrintQueue will register for this event to get the PT which the app send in and cann XpsDocEvent
-        /// into the XPS driver
-        /// </summary>
         internal
         event
         XpsSerializationXpsDriverDocEventHandler            XpsSerializationXpsDriverDocEvent;
 
 
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         String
@@ -261,9 +215,6 @@ namespace System.Windows.Xps.Serialization
             return (String)_reachSerializationServices.TypesXmlNSMapping[objectType];
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         ReachSerializer
@@ -281,9 +232,6 @@ namespace System.Windows.Xps.Serialization
             return reachSerializer;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         Type
@@ -349,9 +297,6 @@ namespace System.Windows.Xps.Serialization
             return serializerType;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         TypeConverter
@@ -381,9 +326,6 @@ namespace System.Windows.Xps.Serialization
             return typeConverter;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         TypeConverter
@@ -810,16 +752,6 @@ namespace System.Windows.Xps.Serialization
             return canSerialize;
         }
 
-        /// <summary>
-        /// This method adds a relationship to the current active
-        /// page using the specified target and relationship name.
-        /// </summary>
-        /// <param name="targetUri">
-        /// Uri to Target for relationship.
-        /// </param>
-        /// <param name="relationshipName">
-        /// Relationship name to add.
-        /// </param>
         internal
         override
         void
@@ -978,9 +910,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         bool
         IsBatchMode

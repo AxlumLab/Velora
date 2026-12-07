@@ -13,22 +13,11 @@ using System.Printing;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Class defining common functionality required to
-    /// serialize a PrintTicket.
-    /// </summary>
     internal class PrintTicketSerializer :
                    ReachSerializer
     {
         #region Constructor
 
-        /// <summary>
-        /// Constructor for class PrintTicketSerializer
-        /// </summary>
-        /// <param name="manager">
-        /// The serialization manager, the services of which are
-        /// used later in the serialization process of the type.
-        /// </param>
         public
         PrintTicketSerializer(
             PackageSerializationManager manager
@@ -41,12 +30,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <summary>
-        /// The main method that is called to serialize a PrintTicket.
-        /// </summary>
-        /// <param name="serializedObject">
-        /// Instance of object to be serialized.
-        /// </param>
         public
         override
         void
@@ -78,16 +61,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        /// The main method that is called to serialize the PrintTicket
-        /// and that is usually called from within the serialization manager
-        /// when a node in the graph of objects is at a turn where it should
-        /// be serialized.
-        /// </summary>
-        /// <param name="serializedProperty">
-        /// The context of the property being serialized at this time and
-        /// it points internally to the object encapsulated by that node.
-        /// </param>
         internal
         override
         void
@@ -101,10 +74,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// Persists the object for the print ticket but in this case it is
-        /// not utilized
-        /// </summary>
         internal
         override
         void

@@ -16,9 +16,6 @@ using System.Xml;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Specifies the imageable area of the canvas.
-    /// </summary>
     internal class CanvasImageableArea
     {
         #region Constructors
@@ -33,9 +30,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Specifies the horizontal origin of the imageable area relative to the application media size, in 1/96 inch unit.
-        /// </summary>
         public double OriginWidth
         {
             get
@@ -44,9 +38,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Specifies the vertical origin of the imageable area relative to the application media size, in 1/96 inch unit.
-        /// </summary>
         public double OriginHeight
         {
             get
@@ -55,10 +46,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Specifies the horizontal distance between the origin and
-        /// the bounding limit of the application media size, in 1/96 inch unit.
-        /// </summary>
         public double ExtentWidth
         {
             get
@@ -67,10 +54,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Specifies the vertical distance between the origin and
-        /// the bounding limit of the application media size, in 1/96 inch unit.
-        /// </summary>
         public double ExtentHeight
         {
             get
@@ -83,10 +66,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the imageable area to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this imageable area.</returns>
         public override string ToString()
         {
             return "[ImageableArea: Origin (" + OriginWidth + "," + OriginHeight + "), Extent (" + ExtentWidth + "x" + ExtentHeight + ")]";
@@ -107,9 +86,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents imageable size capability.
-    /// </summary>
     internal class ImageableSizeCapability : PrintCapabilityRootProperty
     {
         #region Constructors
@@ -123,9 +99,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Specifies the horizontal dimension of application media size relative to the PageOrientation, in 1/96 inch unit.
-        /// </summary>
         public double ImageableSizeWidth
         {
             get
@@ -134,9 +107,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Specifies the vertical dimension of the application media size relative to the PageOrientation, in 1/96 inch unit.
-        /// </summary>
         public double ImageableSizeHeight
         {
             get
@@ -145,9 +115,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Specifies the imageable area of the canvas.
-        /// </summary>
         public CanvasImageableArea ImageableArea
         {
             get
@@ -160,10 +127,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the imageable size capability object to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this imageable size capability object.</returns>
         public override string ToString()
         {
             return "ImageableSizeWidth=" + ImageableSizeWidth + ", ImageableSizeHeight=" + ImageableSizeHeight + " " +
@@ -174,7 +137,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Internal Methods
 
-        /// <exception cref="XmlException">XML parser finds non-well-formness of XML</exception>
         internal sealed override bool BuildProperty(XmlPrintCapReader reader)
         {
             #if _DEBUG

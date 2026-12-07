@@ -9,14 +9,8 @@ using System;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// Helper class for handling browser navigations.
-    /// </summary>
     internal static class NavigationHelper
     {
-        /// <summary>
-        /// Invokes a navigation to a new document
-        /// </summary>
         internal static void NavigateToDocument(Document document)
         {
             Trace.SafeWrite(
@@ -35,9 +29,6 @@ namespace MS.Internal.Documents.Application
             _navigate(document.Uri);
         }
 
-        /// <summary>
-        /// Invokes a top-level browserNavigation action to the specified Uri.
-        /// </summary>
         internal static void NavigateToExternalUri(Uri uri)
         {
             Trace.SafeWrite(
@@ -57,13 +48,6 @@ namespace MS.Internal.Documents.Application
         }
 
 
-        /// <summary>
-        /// A delegate that will navigate the root browser window.
-        /// </summary>
-        /// <remarks>
-        /// If we are going to add more functionality a IBrowserService interface
-        /// of some type should be defined and set vs many delegates.
-        /// </remarks>
         internal static NavigateDelegate Navigate
         {
             get => _navigate;

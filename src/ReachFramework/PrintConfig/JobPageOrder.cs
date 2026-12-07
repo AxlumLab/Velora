@@ -18,9 +18,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents a page order option.
-    /// </summary>
     internal class PageOrderOption: PrintCapabilityOption
     {
         #region Constructors
@@ -34,9 +31,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the page order option's value.
-        /// </summary>
         public PageOrder Value
         {
             get
@@ -49,10 +43,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page order option to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this page order option.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -67,9 +57,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents job page order capability.
-    /// </summary>
     internal class JobPageOrderCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -83,9 +70,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents page order options supported by the device.
-        /// </summary>
         public Collection<PageOrderOption> PageOrderOptions
         {
             get
@@ -201,16 +185,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents job page order setting.
-    /// </summary>
     internal class JobPageOrderSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new job page order setting object.
-        /// </summary>
         internal JobPageOrderSetting(InternalPrintTicket ownerPrintTicket)
             : base(ownerPrintTicket)
         {
@@ -229,15 +207,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the value of this job page order setting.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="PageOrder"/>.
-        /// </exception>
         public PageOrder Value
         {
             get
@@ -260,10 +229,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the job page order setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this job page order setting.</returns>
         public override string ToString()
         {
             return Value.ToString();

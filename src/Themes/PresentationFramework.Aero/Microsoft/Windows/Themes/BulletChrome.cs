@@ -10,12 +10,6 @@ using System;
 
 namespace Microsoft.Windows.Themes
 {
-    /// <summary>
-    /// The BulletChrome element
-    /// This element is a theme-specific type that is used as an optimization
-    /// for a common complex rendering used in Aero
-    ///   
-    /// </summary>
     public sealed class BulletChrome : FrameworkElement
     {
         #region Constructors
@@ -30,10 +24,6 @@ namespace Microsoft.Windows.Themes
             OnIsCheckedChanged(o, e);
         }
         
-        /// <summary>
-        /// Instantiates a new instance of a BulletChrome with no parent element.
-        /// </summary>
-        /// <ExternalAPI/>
         public BulletChrome()
         {
         }
@@ -42,9 +32,6 @@ namespace Microsoft.Windows.Themes
 
         #region Dynamic Properties
 
-        /// <summary>
-        /// DependencyProperty for <see cref="Background" /> property.
-        /// </summary>
         public static readonly DependencyProperty BackgroundProperty = 
                     Control.BackgroundProperty.AddOwner(
                             typeof(BulletChrome),
@@ -52,9 +39,6 @@ namespace Microsoft.Windows.Themes
                                     null,
                                     FrameworkPropertyMetadataOptions.AffectsRender));
 
-        /// <summary>
-        /// The Background property defines the brush used to fill the background of the button.
-        /// </summary>
         public Brush Background
         {
             get { return (Brush) GetValue(BackgroundProperty); }
@@ -62,9 +46,6 @@ namespace Microsoft.Windows.Themes
         }
 
 
-        /// <summary>
-        /// DependencyProperty for <see cref="BorderBrush" /> property.
-        /// </summary>
         public static readonly DependencyProperty BorderBrushProperty = 
                 Border.BorderBrushProperty.AddOwner(
                         typeof(BulletChrome),
@@ -72,18 +53,12 @@ namespace Microsoft.Windows.Themes
                                 null,
                                 FrameworkPropertyMetadataOptions.AffectsRender));
 
-        /// <summary>
-        /// The BorderBrush property defines the brush used to draw the outer border.
-        /// </summary>
         public Brush BorderBrush
         {
             get { return (Brush) GetValue(BorderBrushProperty); }
             set { SetValue(BorderBrushProperty, value); }
         }
 
-        /// <summary>
-        /// DependencyProperty for <see cref="RenderMouseOver" /> property.
-        /// </summary>
         public static readonly DependencyProperty RenderMouseOverProperty =
                  DependencyProperty.Register("RenderMouseOver",
                          typeof(bool),
@@ -92,9 +67,6 @@ namespace Microsoft.Windows.Themes
                                 false,
                                 new PropertyChangedCallback(OnRenderMouseOverChanged)));
 
-        /// <summary>
-        /// When true the chrome renders with a mouse over look.
-        /// </summary>
         public bool RenderMouseOver
         {
             get { return (bool)GetValue(RenderMouseOverProperty); }
@@ -307,9 +279,6 @@ namespace Microsoft.Windows.Themes
             stops[3].BeginAnimation(GradientStop.ColorProperty, ca);
         }
 
-        /// <summary>
-        /// DependencyProperty for <see cref="RenderPressed" /> property.
-        /// </summary>
         public static readonly DependencyProperty RenderPressedProperty =
                  DependencyProperty.Register("RenderPressed",
                          typeof(bool),
@@ -318,9 +287,6 @@ namespace Microsoft.Windows.Themes
                                 false,
                                 new PropertyChangedCallback(OnRenderPressedChanged)));
 
-        /// <summary>
-        /// When true the chrome renders with a pressed look.
-        /// </summary>
         public bool RenderPressed
         {
             get { return (bool)GetValue(RenderPressedProperty); }
@@ -466,9 +432,6 @@ namespace Microsoft.Windows.Themes
             }
         }
 
-        /// <summary>
-        /// DependencyProperty for <see cref="IsChecked" /> property.
-        /// </summary>
         public static readonly DependencyProperty IsCheckedProperty =
                  DependencyProperty.Register("IsChecked",
                          typeof(bool?),
@@ -477,9 +440,6 @@ namespace Microsoft.Windows.Themes
                                 ((bool?)false),
                                 new PropertyChangedCallback(OnIsCheckedChanged)));
 
-        /// <summary>
-        /// When true, the left border will have round corners, otherwise they will be square.
-        /// </summary>
         public bool? IsChecked
         {
             get { return (bool?)GetValue(IsCheckedProperty); }
@@ -560,9 +520,6 @@ namespace Microsoft.Windows.Themes
             }
         }
 
-        /// <summary>
-        /// DependencyProperty for <see cref="IsRound" /> property.
-        /// </summary>
         public static readonly DependencyProperty IsRoundProperty =
                  DependencyProperty.Register("IsRound",
                          typeof(bool),
@@ -580,9 +537,6 @@ namespace Microsoft.Windows.Themes
             OnIsCheckedChanged(o, e);
         }
 
-        /// <summary>
-        /// When true, the left border will have round corners, otherwise they will be square.
-        /// </summary>
         public bool IsRound
         {
             get { return (bool)GetValue(IsRoundProperty); }
@@ -594,11 +548,6 @@ namespace Microsoft.Windows.Themes
 
         #region Protected Methods
 
-        /// <summary>
-        /// Updates DesiredSize of the BulletChrome.  Called by parent UIElement.  This is the first pass of layout.
-        /// </summary>
-        /// <param name="availableSize">Available size is an "upper limit" that the return value should not exceed.</param>
-        /// <returns>The BulletChrome's desired size.</returns>
         protected override Size MeasureOverride(Size availableSize)
         {
             if (IsRound)
@@ -608,9 +557,6 @@ namespace Microsoft.Windows.Themes
         }
 
         
-        /// <summary>
-        /// Render callback.  
-        /// </summary>
         protected override void OnRender(DrawingContext drawingContext)
         {
             Rect bounds = new Rect(0, 0, ActualWidth, ActualHeight);

@@ -34,10 +34,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion
 
-    /// <summary>
-    ///   RibbonGallery inherits from ItemsControl. It contains RibbonGalleryCategory instances which in turn contain
-    ///   RibbonGalleryItem instances.
-    /// </summary>
     [StyleTypedProperty(Property = "AllFilterItemContainerStyle", StyleTargetType = typeof(RibbonMenuItem))]
     [StyleTypedProperty(Property = "FilterItemContainerStyle", StyleTargetType = typeof(RibbonMenuItem))]
     [StyleTypedProperty(Property = "GalleryItemStyle", StyleTargetType = typeof(RibbonGalleryItem))]
@@ -50,9 +46,6 @@ namespace Microsoft.Windows.Controls.Ribbon
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonGallery class.
-        /// </summary>
         static RibbonGallery()
         {
             Type ownerType = typeof(RibbonGallery);
@@ -77,9 +70,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             EventManager.RegisterClassHandler(ownerType, UnloadedEvent, new RoutedEventHandler(OnUnloaded));
         }
 
-        /// <summary>
-        ///   Initializes an instance of the RibbonGallery class.
-        /// </summary>
         public RibbonGallery()
         {
             this.ItemContainerGenerator.StatusChanged += new EventHandler(OnItemContainerGeneratorStatusChanged);
@@ -149,15 +139,9 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region CurrentFilter
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for CurrentFilter.  This enables animation, styling, binding, etc...
-        /// </summary>
         private static readonly DependencyProperty CurrentFilterProperty =
             DependencyProperty.Register("CurrentFilter", typeof(object), typeof(RibbonGallery), new FrameworkPropertyMetadata(_allFilter, OnCurrentFilterChanged));
 
-        /// <summary>
-        ///   Specifies the current filter.
-        /// </summary>
         private object CurrentFilter
         {
             get { return GetValue(CurrentFilterProperty); }
@@ -400,24 +384,12 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Layout
 
-        /// <summary>
-        /// MinColumnCount is the property defined on RibbonGallery. RibbonGalleryCategory also Adds
-        /// itself Owner to this property.
-        /// It's used by RibbonGalleryItemsPanel during Measure/Arrange which is default panel for RibbonGalleryCategory
-        /// Default is 0
-        /// </summary>
         public int MinColumnCount
         {
             get { return (int)GetValue(MinColumnCountProperty); }
             set { SetValue(MinColumnCountProperty, value); }
         }
 
-        /// <summary>
-        /// MinColumnCount is the property defined on RibbonGallery. RibbonGalleryCategory also Adds
-        /// itself Owner to this property.
-        /// It's used by RibbonGalleryItemsPanel during Measure/Arrange which is default panel for RibbonGalleryCategory
-        /// Default is 0
-        /// </summary>
         public static readonly DependencyProperty MinColumnCountProperty =
             DependencyProperty.Register(
                             "MinColumnCount",
@@ -425,24 +397,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RibbonGallery),
                             new FrameworkPropertyMetadata(1, FrameworkPropertyMetadataOptions.AffectsMeasure, new PropertyChangedCallback(OnLayoutPropertyChange)), new ValidateValueCallback(IsMinMaxColumnCountValid));
 
-        /// <summary>
-        /// MaxColumnCount is the property defined on RibbonGallery. RibbonGalleryCategory also Adds
-        /// itself Owner to this property.
-        /// It's used by RibbonGalleryItemsPanel during Measure/Arrange which is default panel for RibbonGalleryCategory
-        /// Default is int.MaxValue
-        /// </summary>
         public int MaxColumnCount
         {
             get { return (int)GetValue(MaxColumnCountProperty); }
             set { SetValue(MaxColumnCountProperty, value); }
         }
 
-        /// <summary>
-        /// MaxColumnCount is the property defined on RibbonGallery. RibbonGalleryCategory also Adds
-        /// itself Owner to this property.
-        /// It's used by RibbonGalleryItemsPanel during Measure/Arrange which is default panel for RibbonGalleryCategory
-        /// Default is int.MaxValue
-        /// </summary>
         public static readonly DependencyProperty MaxColumnCountProperty =
             DependencyProperty.Register(
                             "MaxColumnCount",
@@ -471,10 +431,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return (v > 0);
         }
 
-        /// <summary>
-        /// When ColumnsStretchToFill is true, RibbonGalleryItems are stretched during layout to occupy all the width available.
-        /// ColumnsStretchToFill is honored only when IsSharedColumnSizeScope is true.
-        /// </summary>
         public bool ColumnsStretchToFill
         {
             get { return (bool)GetValue(ColumnsStretchToFillProperty); }
@@ -486,22 +442,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                                                                                                         typeof(RibbonGallery),
                                                                                                         new FrameworkPropertyMetadata(false, new PropertyChangedCallback(OnLayoutPropertyChange)));
 
-        /// <summary>
-        ///   IsSharedColumnSizeScope: defined on RibbonGallery. RibbonGalleryCategory also adds itself owner to it.
-        ///   It's a boolean property where True means that I (the control on which the property is set) am the Scope for
-        ///   uniform layout of items. The truth table for this could be defined by:
-        ///     gallery     category    Scope
-        ///     -------     --------    --------
-        ///     T           T           category
-        ///     T           F           gallery
-        ///     F           T           category
-        ///     F           F           gallery*
-        ///         * The most correct thing for the F - F combination would be to have no shared size scope at all.  This would
-        ///           require us to make non-trivial changes to our measure and arrange algorithms for our panels, and since we
-        ///           don't envision a desired user scenario for this we simplify things and treat the F - F combo as gallery scope.
-        ///
-        ///   We want the default scope to be Gallery scope; hence the default value on Gallery is True and on Category it's false.
-        /// </summary>
         public bool IsSharedColumnSizeScope
         {
             get { return (bool)GetValue(IsSharedColumnSizeScopeProperty); }
@@ -547,29 +487,18 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RibbonGallery),
                             new FrameworkPropertyMetadata(0.0, new PropertyChangedCallback(OnLayoutPropertyChange)));
 
-        /// <summary>
-        /// The actual width at which a GalleryItem in a SharedScope is arranged.
-        /// Its calculated such that the remaining horizontal space in the parent panel is filled up.
-        /// ArrangeWidth is recalculated whenever MaxColumnWidth changes.
-        /// </summary>
         internal double ArrangeWidth
         {
             get;
             set;
         }
 
-        /// <summary>
-        /// Flag to indicate that ArrangeWidth should be recalculated because MaxColumnWidth changed.
-        /// </summary>
         internal bool IsArrangeWidthValid
         {
             get;
             set;
         }
 
-        /// <summary>
-        /// Flag to indicate that MaxColumnWidth should be recalculated. for e.g. when Items collection changes.
-        /// </summary>
         internal bool IsMaxColumnWidthValid
         {
             get;
@@ -609,15 +538,9 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Selection
 
-        /// <summary>
-        ///     Event fired when <see cref="SelectedItem"/> changes.
-        /// </summary>
         public static readonly RoutedEvent SelectionChangedEvent =
             EventManager.RegisterRoutedEvent("SelectionChanged", RoutingStrategy.Bubble, typeof(RoutedPropertyChangedEventHandler<object>), typeof(RibbonGallery));
 
-        /// <summary>
-        ///     Event fired when <see cref="SelectedItem"/> changes.
-        /// </summary>
         public event RoutedPropertyChangedEventHandler<object> SelectionChanged
         {
             add
@@ -631,11 +554,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Called when <see cref="SelectedItem"/> changes.
-        ///     Default implementation fires the <see cref="SelectionChanged"/> event.
-        /// </summary>
-        /// <param name="e">Event arguments.</param>
         protected virtual void OnSelectionChanged(RoutedPropertyChangedEventArgs<object> e)
         {
             RaiseEvent(e);
@@ -657,10 +575,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             set { _bits[(int)Bits.ShouldExecuteCommand] = value; }
         }
 
-        /// <summary>
-        ///     The DependencyProperty for the <see cref="SelectedItem"/> property.
-        ///     Default Value: null
-        /// </summary>
         public static readonly DependencyProperty SelectedItemProperty =
                     DependencyProperty.Register(
                                         "SelectedItem",
@@ -673,9 +587,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                                                 new CoerceValueCallback(CoerceSelectedItem)));
 
 
-        /// <summary>
-        ///     Specifies the selected item.
-        /// </summary>
         public object SelectedItem
         {
             get
@@ -761,10 +672,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return value;
         }
 
-        /// <summary>
-        ///     The DependencyProperty for the <see cref="SelectedValue"/> property.
-        ///     Default Value: null
-        /// </summary>
         public static readonly DependencyProperty SelectedValueProperty =
                     DependencyProperty.Register(
                                         "SelectedValue",
@@ -776,9 +683,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                                                 null,
                                                 new CoerceValueCallback(CoerceSelectedValue)));
 
-        /// <summary>
-        ///     Specifies the value on the selected item as defined by <see cref="SelectedValuePath" />.
-        /// </summary>
         public object SelectedValue
         {
             get
@@ -879,9 +783,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return value;
         }
 
-        /// <summary>
-        ///     SelectedValuePath DependencyProperty
-        /// </summary>
         public static readonly DependencyProperty SelectedValuePathProperty =
                 DependencyProperty.Register(
                         "SelectedValuePath",
@@ -891,9 +792,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                                 String.Empty,
                                 new PropertyChangedCallback(OnSelectedValuePathChanged)));
 
-        /// <summary>
-        ///  The path used to retrieve the SelectedValue from the SelectedItem
-        /// </summary>
         [Localizability(LocalizationCategory.NeverLocalize)] // not localizable
         public string SelectedValuePath
         {
@@ -916,12 +814,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             DependencyProperty.Register("IsSynchronizedWithCurrentItem", typeof(bool?), typeof(RibbonGallery),
             new FrameworkPropertyMetadata(null, new PropertyChangedCallback(OnIsSynchronizedWithCurrentItemChanged)));
 
-        /// <summary>
-        ///   This flag chooses the synchronization behavior between the
-        ///   SelectedItem and the CurrentItem for the associated CollectionView.
-        ///   When null we choose the automatic behavior of synchronizing only
-        ///   when bound to an explicit CollectionViewSource.
-        /// </summary>
         public bool? IsSynchronizedWithCurrentItem
         {
             get { return (bool?)GetValue(IsSynchronizedWithCurrentItemProperty); }
@@ -934,11 +826,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             gallery.UpdateIsSynchronizedWithCurrentItemInternal();
         }
 
-        /// <summary>
-        ///   Update the private flag IsSynchronizedWithCurrentItemInternal so that it
-        ///   honor the public property when set and chooses the automatic behavior
-        ///   which is synchornize currency only when bound to an explicit CollectionViewSource.
-        /// </summary>
         private void UpdateIsSynchronizedWithCurrentItemInternal()
         {
             bool oldValue = IsSynchronizedWithCurrentItemInternal;
@@ -1566,10 +1453,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Highlight
 
-        /// <summary>
-        ///     The DependencyProperty for the <see cref="HighlightedItem"/> property.
-        ///     Default Value: null
-        /// </summary>
         private static readonly DependencyPropertyKey HighlightedItemPropertyKey =
                     DependencyProperty.RegisterReadOnly(
                                         "HighlightedItem",
@@ -1580,18 +1463,10 @@ namespace Microsoft.Windows.Controls.Ribbon
                                                 new CoerceValueCallback(CoerceHighlightedItem)));
 
 
-        /// <summary>
-        ///     The DependencyProperty for the HighlightedItem property.
-        ///     Flags:              None
-        ///     Default Value:      null
-        /// </summary>
         public static readonly DependencyProperty HighlightedItemProperty =
                 HighlightedItemPropertyKey.DependencyProperty;
 
 
-        /// <summary>
-        ///     Specifies the highlighted item.
-        /// </summary>
         public object HighlightedItem
         {
             get { return GetValue(HighlightedItemProperty); }
@@ -1768,9 +1643,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Filtering
 
-        /// <summary>
-        ///   Command fired when the user changes the current Gallery filter.
-        /// </summary>
         public static RoutedCommand FilterCommand { get; private set; }
 
         // We only want to execute the FilterCommand if we are in the auto-filtering case and we have _filterMenuButton available.
@@ -1794,9 +1666,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             args.Handled = true;
         }
 
-        /// <summary>
-        ///   Gets/Sets a value indicating whether the Gallery is filterable.
-        /// </summary>
         public bool CanUserFilter
         {
             get { return (bool)GetValue(CanUserFilterProperty); }
@@ -1816,9 +1685,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         }
 #endif
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for CanUserFilter.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty CanUserFilterProperty =
 #if IN_RIBBON_GALLERY
             DependencyProperty.Register("CanUserFilter", typeof(bool), typeof(RibbonGallery), new FrameworkPropertyMetadata(false, null, new CoerceValueCallback(CoerceCanUserFilter)));
@@ -1826,33 +1692,21 @@ namespace Microsoft.Windows.Controls.Ribbon
             DependencyProperty.Register("CanUserFilter", typeof(bool), typeof(RibbonGallery), new FrameworkPropertyMetadata(false));
 #endif
 
-        /// <summary>
-        ///   Gets/Sets the FilterItemContainerStyle.  This is the container style for the filter items generated from RibbonGalleryCategory Headers.
-        /// </summary>
         public Style FilterItemContainerStyle
         {
             get { return (Style)GetValue(FilterItemContainerStyleProperty); }
             set { SetValue(FilterItemContainerStyleProperty, value); }
         }
 
-        /// <summary>
-        ///   Style to allow customization of the filter items containers.
-        /// </summary>
         public static readonly DependencyProperty FilterItemContainerStyleProperty =
             DependencyProperty.Register("FilterItemContainerStyle", typeof(Style), typeof(RibbonGallery), new FrameworkPropertyMetadata(OnFilterItemContainerStyleChanged));
 
-        /// <summary>
-        ///   Gets/Sets the AllFilterItemContainerStyle.  This is the container style for the "All" filter.
-        /// </summary>
         public Style AllFilterItemContainerStyle
         {
             get { return (Style)GetValue(AllFilterItemContainerStyleProperty); }
             set { SetValue(AllFilterItemContainerStyleProperty, value); }
         }
 
-        /// <summary>
-        ///   Style to allow customization of the "All" filter item's container.
-        /// </summary>
         public static readonly DependencyProperty AllFilterItemContainerStyleProperty =
             DependencyProperty.Register("AllFilterItemContainerStyle", typeof(Style), typeof(RibbonGallery), new FrameworkPropertyMetadata(OnFilterItemContainerStyleChanged));
 
@@ -1866,18 +1720,12 @@ namespace Microsoft.Windows.Controls.Ribbon
             gallery.SetHeaderBindingForCurrentFilterItem();
         }
 
-        /// <summary>
-        ///   Gets/Sets the FilterItemContainerStyleSelector.
-        /// </summary>
         public StyleSelector FilterItemContainerStyleSelector
         {
             get { return (StyleSelector)GetValue(FilterItemContainerStyleSelectorProperty); }
             set { SetValue(FilterItemContainerStyleSelectorProperty, value); }
         }
 
-        /// <summary>
-        ///   StyleSelector to allow customization of the filter item containers.
-        /// </summary>
         public static readonly DependencyProperty FilterItemContainerStyleSelectorProperty =
             DependencyProperty.Register("FilterItemContainerStyleSelector",
                                         typeof(StyleSelector),
@@ -1941,78 +1789,48 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///   Gets/Sets the FilterMenuButtonStyle.
-        /// </summary>
         public Style FilterMenuButtonStyle
         {
             get { return (Style)GetValue(FilterMenuButtonStyleProperty); }
             set { SetValue(FilterMenuButtonStyleProperty, value); }
         }
 
-        /// <summary>
-        ///   Style to allow customization of the Filter menu button.
-        /// </summary>
         public static readonly DependencyProperty FilterMenuButtonStyleProperty =
             DependencyProperty.Register("FilterMenuButtonStyle", typeof(Style), typeof(RibbonGallery), new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets/Sets the FilterPaneContent.
-        /// </summary>
         public object FilterPaneContent
         {
             get { return (object)GetValue(FilterPaneContentProperty); }
             set { SetValue(FilterPaneContentProperty, value); }
         }
 
-        /// <summary>
-        ///   Object to allow customization of the Filter pane.
-        /// </summary>
         public static readonly DependencyProperty FilterPaneContentProperty =
             DependencyProperty.Register("FilterPaneContent", typeof(object), typeof(RibbonGallery), new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets/Sets the FilterPaneContentTemplate.
-        /// </summary>
         public DataTemplate FilterPaneContentTemplate
         {
             get { return (DataTemplate)GetValue(FilterPaneContentTemplateProperty); }
             set { SetValue(FilterPaneContentTemplateProperty, value); }
         }
 
-        /// <summary>
-        ///   DataTemplate to allow customization of the Filter pane.
-        /// </summary>
         public static readonly DependencyProperty FilterPaneContentTemplateProperty =
             DependencyProperty.Register("FilterPaneContentTemplate", typeof(DataTemplate), typeof(RibbonGallery), new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets/Sets the FilterItemTemplate.  This specifies the template for filter items generated from RibbonGalleryCategory Headers.
-        /// </summary>
         public DataTemplate FilterItemTemplate
         {
             get { return (DataTemplate)GetValue(FilterItemTemplateProperty); }
             set { SetValue(FilterItemTemplateProperty, value); }
         }
 
-        /// <summary>
-        ///   DataTemplate to allow customization of the filter items.
-        /// </summary>
         public static readonly DependencyProperty FilterItemTemplateProperty =
             DependencyProperty.Register("FilterItemTemplate", typeof(DataTemplate), typeof(RibbonGallery), new FrameworkPropertyMetadata(OnFilterItemTemplateChanged));
 
-        /// <summary>
-        ///   Gets/Sets the AllFilterItemTemplate.  This specifies the template for the "All" filter item.
-        /// </summary>
         public DataTemplate AllFilterItemTemplate
         {
             get { return (DataTemplate)GetValue(AllFilterItemTemplateProperty); }
             set { SetValue(AllFilterItemTemplateProperty, value); }
         }
 
-        /// <summary>
-        ///   DataTemplate to allow customization of the "All" filter item.
-        /// </summary>
         public static readonly DependencyProperty AllFilterItemTemplateProperty =
             DependencyProperty.Register("AllFilterItemTemplate", typeof(DataTemplate), typeof(RibbonGallery), new FrameworkPropertyMetadata(OnFilterItemTemplateChanged));
 
@@ -2025,18 +1843,12 @@ namespace Microsoft.Windows.Controls.Ribbon
             gallery.CoerceValue(RibbonGallery.CurrentFilterTemplateProperty);
         }
 
-        /// <summary>
-        ///   Gets/Sets the FilterItemTemplateSelector.
-        /// </summary>
         public DataTemplateSelector FilterItemTemplateSelector
         {
             get { return (DataTemplateSelector)GetValue(FilterItemTemplateSelectorProperty); }
             set { SetValue(FilterItemTemplateSelectorProperty, value); }
         }
 
-        /// <summary>
-        ///   DataTemplateSelector to allow customization of the filter items.
-        /// </summary>
         public static readonly DependencyProperty FilterItemTemplateSelectorProperty =
             DependencyProperty.Register("FilterItemTemplateSelector",
                                         typeof(DataTemplateSelector),
@@ -2129,11 +1941,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return new RibbonGalleryCategory();
         }
 
-        /// <summary>
-        ///   Called when the container is being attached to the parent ItemsControl
-        /// </summary>
-        /// <param name="element"></param>
-        /// <param name="item"></param>
         protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
         {
             RibbonGalleryCategory category = (RibbonGalleryCategory)element;
@@ -2204,11 +2011,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                 null);
         }
 
-        /// <summary>
-        ///   Called when the container is being detached from the parent ItemsControl
-        /// </summary>
-        /// <param name="element"></param>
-        /// <param name="item"></param>
         protected override void ClearContainerForItemOverride(DependencyObject element, object item)
         {
             RibbonGalleryCategory category = (RibbonGalleryCategory)element;
@@ -2244,21 +2046,12 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region DropDownContainer
 
-        /// <summary>
-        ///     True if this is the current "Selection" of its parent.
-        ///     A gallery is selected when Keyboard focus is within or mouse enters.
-        ///
-        ///     We use the Ribbon prefix to disambiguate this property from MenuItem.IsSelected.
-        /// </summary>
         internal bool RibbonIsSelected
         {
             get { return (bool)GetValue(RibbonIsSelectedProperty); }
             set { SetValue(RibbonIsSelectedProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for RibbonIsSelected property.
-        /// </summary>
         internal static readonly DependencyProperty RibbonIsSelectedProperty = RibbonMenuItem.RibbonIsSelectedProperty.AddOwner(
                 typeof(RibbonGallery),
                 new FrameworkPropertyMetadata(false, new PropertyChangedCallback(OnRibbonIsSelectedChanged)));
@@ -2268,9 +2061,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             ((RibbonGallery)d).RaiseEvent(new RoutedPropertyChangedEventArgs<bool>((bool)e.OldValue, (bool)e.NewValue, RibbonMenuButton.RibbonIsSelectedChangedEvent));
         }
 
-        /// <summary>
-        /// Called when the focus changes within the subtree
-        /// </summary>
         protected override void OnIsKeyboardFocusWithinChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnIsKeyboardFocusWithinChanged(e);
@@ -2384,20 +2174,11 @@ namespace Microsoft.Windows.Controls.Ribbon
             gallery.CoerceValue(RibbonGallery.CurrentFilterTemplateProperty);
         }
 
-        /// <summary>
-        ///   The "All" item in a RibbonGallery filter.  This is a localized string.
-        ///
-        ///   Custom FilterItemTemplateSelector or FilterItemContainerStyleSelector implementations can use this to
-        ///   distinguish between the "All" filter item and normal filter items.
-        /// </summary>
         public static object AllFilterItem
         {
             get { return _allFilter; }
         }
 
-        /// <summary>
-        ///   This method is invoked when the Items property changes.
-        /// </summary>
         protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
         {
             switch (e.Action)
@@ -2427,13 +2208,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region CategoryTemplate
 
-        /// <summary>
-        ///     Equivalent of ItemTemplate.
-        /// </summary>
-        /// <remarks>
-        ///     If this property has a non-null value, it will override the value
-        ///     of ItemTemplate.
-        /// </remarks>
         [BindableAttribute(true)]
         public DataTemplate CategoryTemplate
         {
@@ -2441,9 +2215,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             set { SetValue(CategoryTemplateProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for the CategoryStyle property.
-        /// </summary>
         public static readonly DependencyProperty CategoryTemplateProperty =
             DependencyProperty.Register("CategoryTemplate", typeof(DataTemplate), typeof(RibbonGallery), new FrameworkPropertyMetadata(null, new PropertyChangedCallback(OnCategoryTemplateChanged)));
 
@@ -2463,22 +2234,12 @@ namespace Microsoft.Windows.Controls.Ribbon
             return baseValue;
         }
 
-        /// <summary>
-        ///     Equivalent of ItemContainerStyle.
-        /// </summary>
-        /// <remarks>
-        ///     If this property has a non-null value, it will override the value
-        ///     of ItemContainerStyle.
-        /// </remarks>
         public Style CategoryStyle
         {
             get { return (Style)GetValue(CategoryStyleProperty); }
             set { SetValue(CategoryStyleProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for the CategoryStyle property.
-        /// </summary>
         public static readonly DependencyProperty CategoryStyleProperty =
             DependencyProperty.Register("CategoryStyle", typeof(Style), typeof(RibbonGallery), new FrameworkPropertyMetadata(null, new PropertyChangedCallback(OnCategoryStyleChanged)));
 
@@ -2650,13 +2411,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         private Point? _localMousePosition;
 
-        /// <summary>
-        /// Gallery's ScrollViewer handles up/down arrow keys and marks the KeyDown event handled
-        /// even if the next focusable element is not its descendant.
-        /// The logic here enables navigation to outside the gallery
-        /// (for e.g. from the last/first galleryItem to gallery's sibling MenuItem).
-        /// </summary>
-        /// <param name="e"></param>
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             base.OnPreviewKeyDown(e);
@@ -2784,18 +2538,12 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Commanding
 
-        /// <summary>
-        ///   Gets or sets the Command that will be executed when the command source is invoked.
-        /// </summary>
         public ICommand Command
         {
             get { return (ICommand)GetValue(CommandProperty); }
             set { SetValue(CommandProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for CommandProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty CommandProperty =
                     DependencyProperty.Register(
                             "Command",
@@ -2803,18 +2551,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RibbonGallery),
                             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnCommandChanged)));
 
-        /// <summary>
-        ///   Gets or sets a user defined data value that can be passed to the command when it is executed.
-        /// </summary>
         public object CommandParameter
         {
             get { return (object)GetValue(CommandParameterProperty); }
             set { SetValue(CommandParameterProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for CommandParameterProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty CommandParameterProperty =
                     DependencyProperty.Register(
                             "CommandParameter",
@@ -2822,18 +2564,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RibbonGallery),
                             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnCommandParameterChanged)));
 
-        /// <summary>
-        ///   Gets or sets a user defined data value that can be passed to the command when it is previewed.
-        /// </summary>
         public object PreviewCommandParameter
         {
             get { return (object)GetValue(PreviewCommandParameterProperty); }
             set { SetValue(PreviewCommandParameterProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for PreviewCommandParameterProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty PreviewCommandParameterProperty =
                     DependencyProperty.Register(
                             "PreviewCommandParameter",
@@ -2841,18 +2577,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RibbonGallery),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets or sets the object that the command is being executed on.
-        /// </summary>
         public IInputElement CommandTarget
         {
             get { return (IInputElement)GetValue(CommandTargetProperty); }
             set { SetValue(CommandTargetProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for CommandTargetProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty CommandTargetProperty =
                     DependencyProperty.Register(
                             "CommandTarget",
@@ -2926,13 +2656,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             gallery.UpdateCanExecute();
         }
 
-        /// <summary>
-        ///     Fetches the value of the IsEnabled property
-        /// </summary>
-        /// <remarks>
-        ///     The reason this property is overridden is so that RibbonGallery
-        ///     can infuse the value for CanExecute into it.
-        /// </remarks>
         protected override bool IsEnabledCore
         {
             get
@@ -2959,120 +2682,72 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region RibbonControlService Properties
 
-        /// <summary>
-        ///     DependencyProperty for SmallImageSource property.
-        /// </summary>
         public static readonly DependencyProperty SmallImageSourceProperty =
             RibbonControlService.SmallImageSourceProperty.AddOwner(typeof(RibbonGallery));
 
-        /// <summary>
-        ///     ImageSource property which is normally a 16X16 icon.
-        /// </summary>
         public ImageSource SmallImageSource
         {
             get { return RibbonControlService.GetSmallImageSource(this); }
             set { RibbonControlService.SetSmallImageSource(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipTitle property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipTitleProperty =
             RibbonControlService.ToolTipTitleProperty.AddOwner(typeof(RibbonGallery), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Title text for the tooltip of the control.
-        /// </summary>
         public string ToolTipTitle
         {
             get { return RibbonControlService.GetToolTipTitle(this); }
             set { RibbonControlService.SetToolTipTitle(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipDescription property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipDescriptionProperty =
             RibbonControlService.ToolTipDescriptionProperty.AddOwner(typeof(RibbonGallery), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Description text for the tooltip of the control.
-        /// </summary>
         public string ToolTipDescription
         {
             get { return RibbonControlService.GetToolTipDescription(this); }
             set { RibbonControlService.SetToolTipDescription(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipImageSource property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipImageSourceProperty =
             RibbonControlService.ToolTipImageSourceProperty.AddOwner(typeof(RibbonGallery), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Image source for the tooltip of the control.
-        /// </summary>
         public ImageSource ToolTipImageSource
         {
             get { return RibbonControlService.GetToolTipImageSource(this); }
             set { RibbonControlService.SetToolTipImageSource(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipFooterTitle property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipFooterTitleProperty =
             RibbonControlService.ToolTipFooterTitleProperty.AddOwner(typeof(RibbonGallery), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Title text for the footer of tooltip of the control.
-        /// </summary>
         public string ToolTipFooterTitle
         {
             get { return RibbonControlService.GetToolTipFooterTitle(this); }
             set { RibbonControlService.SetToolTipFooterTitle(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipFooterDescription property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipFooterDescriptionProperty =
             RibbonControlService.ToolTipFooterDescriptionProperty.AddOwner(typeof(RibbonGallery), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Description text for the footer of the tooltip of the control.
-        /// </summary>
         public string ToolTipFooterDescription
         {
             get { return RibbonControlService.GetToolTipFooterDescription(this); }
             set { RibbonControlService.SetToolTipFooterDescription(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for ToolTipFooterImageSource property.
-        /// </summary>
         public static readonly DependencyProperty ToolTipFooterImageSourceProperty =
             RibbonControlService.ToolTipFooterImageSourceProperty.AddOwner(typeof(RibbonGallery), new FrameworkPropertyMetadata(new PropertyChangedCallback(RibbonHelper.OnRibbonToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Image source for the footer of the tooltip of the control.
-        /// </summary>
         public ImageSource ToolTipFooterImageSource
         {
             get { return RibbonControlService.GetToolTipFooterImageSource(this); }
             set { RibbonControlService.SetToolTipFooterImageSource(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonGallery));
 
-        /// <summary>
-        ///     This property is used to access visual style brushes defined on the Ribbon class.
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
@@ -3082,13 +2757,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Scrolling
 
-        /// <summary>
-        ///  This method allows a particular item to be scrolled into view
-        /// </summary>
-        /// <remarks>
-        ///   Note that this method currently does not support the virtualization
-        /// </remarks>
-        /// <param name="item"></param>
         public void ScrollIntoView(object item)
         {
             if (item != null)
@@ -3159,32 +2827,20 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region QAT
 
-        /// <summary>
-        ///   DependencyProperty for QuickAccessToolBarId property.
-        /// </summary>
         public static readonly DependencyProperty QuickAccessToolBarIdProperty =
             RibbonControlService.QuickAccessToolBarIdProperty.AddOwner(typeof(RibbonGallery));
 
-        /// <summary>
-        ///   This property is used as a unique identifier to link a control in the Ribbon with its counterpart in the QAT.
-        /// </summary>
         public object QuickAccessToolBarId
         {
             get { return RibbonControlService.GetQuickAccessToolBarId(this); }
             set { RibbonControlService.SetQuickAccessToolBarId(this, value); }
         }
 
-        /// <summary>
-        ///   DependencyProperty for CanAddToQuickAccessToolBarDirectly property.
-        /// </summary>
         public static readonly DependencyProperty CanAddToQuickAccessToolBarDirectlyProperty =
             RibbonControlService.CanAddToQuickAccessToolBarDirectlyProperty.AddOwner(typeof(RibbonGallery),
             new FrameworkPropertyMetadata(true));
 
 
-        /// <summary>
-        ///   Property determining whether a control can be added to the RibbonQuickAccessToolBar directly.
-        /// </summary>
         public bool CanAddToQuickAccessToolBarDirectly
         {
             get { return RibbonControlService.GetCanAddToQuickAccessToolBarDirectly(this); }

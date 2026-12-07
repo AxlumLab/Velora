@@ -11,9 +11,6 @@ using MS.Internal.Documents.Application;
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// SigningDialog is used for signing a XPS document
-    /// </summary>
     internal sealed partial class SigningDialog : DialogBaseForm
     {
         //------------------------------------------------------
@@ -21,9 +18,6 @@ namespace MS.Internal.Documents
         //  Constructors
         //
         //------------------------------------------------------
-        /// <summary>
-        /// The constructor
-        /// </summary>
         internal SigningDialog(X509Certificate2 x509Certificate2, DigitalSignature digitalSignatureRequest, DocumentSignatureManager docSigManager)
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
@@ -33,24 +27,15 @@ namespace MS.Internal.Documents
         //  Protected Methods
         //
         //------------------------------------------------------
-        /// <summary>
-        /// ApplyResources override.  Called to apply dialog resources.
-        /// </summary>
         protected void ApplyResources()
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
         }
 
-        /// <summary>
-        /// ApplyStyle
-        /// </summary>
         protected void ApplyStyle()
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
         }
-        /// <summary>
-        /// String field Intent.
-        /// </summary>
         internal string Intent
         {
             get
@@ -59,9 +44,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// String field Location.
-        /// </summary>
         internal string LocationText
         {
             get
@@ -70,9 +52,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Is Doc Props Restricted.
-        /// </summary>
         internal bool IsDocPropsRestricted
         {
             get
@@ -81,9 +60,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Is Dig Sigs Restricted.
-        /// </summary>
         internal bool IsDigSigRestricted
         {
             get

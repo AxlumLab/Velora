@@ -8,13 +8,6 @@ namespace System.Windows.Controls.Ribbon
 namespace Microsoft.Windows.Controls.Ribbon
 #endif
 {
-    /// <summary>
-    ///   Indicates what kind of value a RibbonControlLength is holding.
-    /// </summary>
-    /// <remarks>
-    ///   Note: Keep the RibbonControlLengthUnitType enum in sync with the string representation 
-    ///       of units (RibbonControlLengthConverter._unitStrings). 
-    /// </remarks>
     public enum RibbonControlLengthUnitType
     {
         Auto = 0,

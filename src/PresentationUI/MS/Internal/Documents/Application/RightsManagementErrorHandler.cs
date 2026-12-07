@@ -10,43 +10,19 @@ using System.Windows.TrustUI;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// Enumeration that represents the possible RM operations in which an
-    /// error could need to be handled. This is useful to display the proper UI
-    /// for each situation.
-    /// </summary>
     internal enum RightsManagementOperation : int
     {
-        /// <summary>
-        /// Initializing the RM system
-        /// </summary>
         Initialize,
 
-        /// <summary>
-        /// Opening (decrypting) an RM-protected document
-        /// </summary>
         Decrypt,
 
-        /// <summary>
-        /// Activating a passport account for RM
-        /// </summary>
         PassportActivation,
 
-        /// <summary>
-        /// Loading or signing using a template
-        /// </summary>
         TemplateAccess,
 
-        /// <summary>
-        /// Other (non-critical) operation
-        /// </summary>
         Other,
     }
 
-    /// <summary>
-    /// Handles all Rights Management subsystem errors and displays correct
-    /// error messages as necessary.
-    /// </summary>
     internal static class RightsManagementErrorHandler
     {
         #region Internal Methods
@@ -54,16 +30,6 @@ namespace MS.Internal.Documents.Application
         // Internal Methods
         //------------------------------------------------------
 
-        /// <summary>
-        /// Handles the given exception if possible, showing the correct UI if
-        /// necessary.  If the operation is a critical one (i.e. the
-        /// application cannot continue without performing the operation) and
-        /// the exception cannot be handled cleanly, the method rethrows an
-        /// appropriate exception.
-        /// </summary>
-        /// <param name="operation">The operation being performed</param>
-        /// <param name="exception">The exception to try to handle</param>
-        /// <returns>Whether or not the exception was handled</returns>
         internal static bool HandleOrRethrowException(
             RightsManagementOperation operation,
             Exception exception)
@@ -156,13 +122,6 @@ namespace MS.Internal.Documents.Application
         // Private Methods
         //------------------------------------------------------
 
-        /// <summary>
-        /// Checks whether or not the given operation is a critical one. A
-        /// critical operation is defined as an operation which should stop the
-        /// application if it does not complete cleanly.
-        /// </summary>
-        /// <param name="operation">The operation to check</param>
-        /// <returns></returns>
         private static bool IsCriticalOperation(
             RightsManagementOperation operation)
         {
@@ -170,24 +129,6 @@ namespace MS.Internal.Documents.Application
             return operation != RightsManagementOperation.Other;
         }
 
-        /// <summary>
-        /// Gets the appropriate error message corresponding to an exception
-        /// and detects whether the failure is fatal to the current operation
-        /// (i.e. the user cannot take any action to circumvent the failure).
-        /// If the user should be given the option to take action to circumvent
-        /// the failure, true will be returned as the askUser parameter. If the
-        /// user declines to take action, the exception is fatal if the fatal
-        /// parameter is true. This function basically dispatches exceptions to
-        /// a more specific ParseException function.
-        /// </summary>
-        /// <param name="operation">The current operation</param>
-        /// <param name="exception">The exception to parse</param>
-        /// <param name="askUser">Whether or not the user should be given a
-        /// choice to take action to prevent the failure</param>
-        /// <param name="fatal">Whether or not the failure represented is fatal
-        /// </param>
-        /// <returns>A user-friendly message corresponding to the exception
-        /// </returns>
         private static string ParseException(
             RightsManagementOperation operation,
             Exception exception,
@@ -225,18 +166,6 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// Determines the error that has happened, and the appropriate
-        /// message to display.
-        /// </summary>
-        /// <param name="operation">The current operation</param>
-        /// <param name="exception">The exception to parse</param>
-        /// <param name="askUser">Whether or not the user should be given a
-        /// choice to take action to prevent the failure</param>
-        /// <param name="fatal">Whether or not the failure represented is fatal
-        /// </param>
-        /// <returns>A user-friendly message corresponding to the exception
-        /// </returns>
         private static string ParseTemplateExceptions(
             Exception exception,
             out bool askUser,
@@ -288,20 +217,6 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// Gets the error message corresponding to a Rights Management
-        /// exception and detects whether it is fatal and whether the user
-        /// should be offered a mitigation. This is a specialized version of
-        /// the ParseException function.
-        /// </summary>
-        /// <param name="operation">The current operation</param>
-        /// <param name="exception">The exception to parse</param>
-        /// <param name="askUser">Whether or not the user should be given a
-        /// choice to take action to prevent the failure</param>
-        /// <param name="fatal">Whether or not the failure represented is fatal
-        /// </param>
-        /// <returns>A user-friendly message corresponding to the exception
-        /// </returns>
         private static string ParseRightsManagementException(
             RightsManagementOperation operation,
             RightsManagementException rmException,

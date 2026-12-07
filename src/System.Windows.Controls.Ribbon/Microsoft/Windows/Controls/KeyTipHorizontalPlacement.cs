@@ -8,10 +8,6 @@ namespace System.Windows.Controls
 namespace Microsoft.Windows.Controls
 #endif
 {
-    /// <summary>
-    ///     Enumeration for horizontal placement of keytip
-    ///     with respect to its placement target.
-    /// </summary>
     public enum KeyTipHorizontalPlacement
     {
         KeyTipLeftAtTargetLeft = 0,

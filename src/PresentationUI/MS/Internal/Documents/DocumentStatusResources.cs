@@ -3,16 +3,8 @@
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// A set of resources that describe overall document status
-    /// for a particular layer (RM, DigSig, etc.) designed to be directly
-    /// injected into the UI.
-    /// </summary>
     internal struct DocumentStatusResources
     {
-        /// <summary>
-        /// The image representing the current document status for the UI.
-        /// </summary>
         internal System.Windows.Media.DrawingBrush Image
         {
             get
@@ -25,9 +17,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// The text representing the current document status for the UI.
-        /// </summary>
         internal string Text
         {
             get
@@ -40,10 +29,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// The ToolTip text for the hover states of any controls representing this status
-        /// for the UI.
-        /// </summary>
         internal string ToolTip
         {
             get

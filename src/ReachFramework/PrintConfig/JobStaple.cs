@@ -20,9 +20,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents an output stapling option.
-    /// </summary>
     internal class StaplingOption: PrintCapabilityOption
     {
         #region Constructors
@@ -36,9 +33,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the output stapling option's value.
-        /// </summary>
         public Stapling Value
         {
             get
@@ -51,10 +45,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the output stapling option to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this output stapling option.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -69,9 +59,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents output stapling capability.
-    /// </summary>
     internal abstract class StapleCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -85,9 +72,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents output stapling options supported by the device.
-        /// </summary>
         public Collection<StaplingOption> StaplingOptions
         {
             get
@@ -150,7 +134,6 @@ namespace MS.Internal.Printing.Configuration
             return;
         }
 
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         internal sealed override bool OptionPropCallback(PrintCapabilityOption baseOption, XmlPrintCapReader reader)
         {
             // no option property to handle
@@ -191,9 +174,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents job output stapling capability.
-    /// </summary>
     internal class JobStapleCapability : StapleCapability
     {
         #region Constructors
@@ -232,16 +212,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Properties
     }
 
-    /// <summary>
-    /// Represents output stapling setting.
-    /// </summary>
     internal abstract class StapleSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new output stapling setting object.
-        /// </summary>
         internal StapleSetting(InternalPrintTicket ownerPrintTicket, string featureName)
             : base(ownerPrintTicket)
         {
@@ -260,15 +234,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the output stapling setting's value.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="Stapling"/>.
-        /// </exception>
         public Stapling Value
         {
             get
@@ -291,10 +256,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the output stapling setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this output stapling setting.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -303,9 +264,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Public Methods
     }
 
-    /// <summary>
-    /// Represents job output stapling setting.
-    /// </summary>
     internal class JobStapleSetting : StapleSetting
     {
         #region Constructors

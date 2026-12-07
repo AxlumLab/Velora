@@ -47,7 +47,8 @@ public enum BlendMode : uint
     Clear = 1,
     Source = 2,
     Multiply = 3,
-    Screen = 4
+    Screen = 4,
+    DestinationIn = 5
 }
 
 public enum FillRuleKind : uint
@@ -141,6 +142,8 @@ public interface IDisplayListBuilder : IDisposable
 {
     void Save();
     void SaveLayer(in RectF bounds, float opacity);
+    void SaveLayer(in RectF bounds, float opacity, float blurRadius,
+        BlendMode blendMode = BlendMode.SourceOver, ColorF? tint = null) => SaveLayer(bounds, opacity);
     void Restore();
     void Translate(float dx, float dy);
     void Scale(float sx, float sy);

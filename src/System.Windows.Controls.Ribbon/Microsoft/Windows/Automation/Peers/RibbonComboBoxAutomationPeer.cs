@@ -22,16 +22,10 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    ///   An automation peer class which automates RibbonComboBox control.
-    /// </summary>
     public class RibbonComboBoxAutomationPeer : RibbonMenuButtonAutomationPeer, IValueProvider
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initialize Automation Peer for RibbonComboBox
-        /// </summary>
         public RibbonComboBoxAutomationPeer(RibbonComboBox owner)
             : base(owner)
         {

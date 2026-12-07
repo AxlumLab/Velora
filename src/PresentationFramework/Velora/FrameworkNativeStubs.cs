@@ -191,6 +191,7 @@ namespace System.Private.Windows.BinaryFormat
     {
         public static bool TryWriteFrameworkObject(Stream stream, object value)
         {
+            MS.Win32.VeloraStubTrace.WarnOnce("BinaryFormatWriter.TryWriteFrameworkObject");
             return false;
         }
     }

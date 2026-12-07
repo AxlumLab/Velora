@@ -5,16 +5,6 @@ using System.Runtime.InteropServices;
 
 namespace System.Windows.Xps.Serialization.RCW
 {
-    /// <summary>
-    /// RCW for documenttarget.idl found in Windows SDK
-    /// This is generated code with minor manual edits.
-    /// i.  Generate TLB
-    ///      MIDL /TLB documenttarget.tlb documenttarget.IDL //documenttarget.IDL found in Windows SDK
-    /// ii. Generate RCW in a DLL
-    ///      TLBIMP documenttarget.tlb // Generates documenttarget.dll
-    /// iii.Decompile the DLL and copy out the RCW by hand.
-    ///      ILDASM documenttarget.dll
-    /// </summary>
     [Guid("1B8EFEC4-3019-4C27-964E-367202156906"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     [ComImport]
     internal interface IPrintDocumentPackageTarget

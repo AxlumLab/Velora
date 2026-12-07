@@ -11,19 +11,8 @@ using System.Windows.Media.Animation;
 
 namespace Microsoft.Windows.Themes
 {
-    /// <summary>
-    /// The ProgressBarHighlightConverter class
-    /// </summary>
     public class ProgressBarHighlightConverter : IMultiValueConverter
     {
-        /// <summary>
-        ///      Creates the brush for the ProgressBar
-        /// </summary>
-        /// <param name="values">ForegroundBrush, IsIndeterminate, Width, Height</param>
-        /// <param name="targetType"></param>
-        /// <param name="parameter"></param>
-        /// <param name="culture"></param>
-        /// <returns>Brush for the ProgressBar</returns>
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             //
@@ -107,14 +96,6 @@ namespace Microsoft.Windows.Themes
             return newBrush;
         }
 
-        /// <summary>
-        /// Not Supported
-        /// </summary>
-        /// <param name="value">value, as produced by target</param>
-        /// <param name="targetTypes">target types</param>
-        /// <param name="parameter">converter parameter</param>
-        /// <param name="culture">culture information</param>
-        /// <returns>Nothing</returns>
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
         {
             return null;

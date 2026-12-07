@@ -3,10 +3,6 @@
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Leverages the functionality in XpsOMFixedDocumentSerializer
-    /// to serialize a Fixed Document asynchronously
-    /// </summary>
     internal class XpsOMFixedDocumentSerializerAsync :
                    ReachSerializerAsync
     {

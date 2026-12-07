@@ -23,17 +23,11 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    ///   An automation peer class which automates RibbonTextBox control.
-    /// </summary>
     public  class RibbonTextBoxAutomationPeer : TextBoxAutomationPeer, IInvokeProvider
     {
 
         #region Constructors
 
-        /// <summary>
-        ///   Initialize Automation Peer for RibbonTextBox.
-        /// </summary>
         public RibbonTextBoxAutomationPeer(RibbonTextBox owner): base(owner)
         {
         }
@@ -42,9 +36,6 @@ namespace Microsoft.Windows.Automation.Peers
 
         #region AutomationPeer overrides
 
-        /// <summary>
-        ///   Get KeyTip of the owner control.
-        /// </summary>
         protected override string GetAccessKeyCore()
         {
             string accessKey = ((RibbonTextBox)Owner).KeyTip;
@@ -55,18 +46,12 @@ namespace Microsoft.Windows.Automation.Peers
             return accessKey;
         }
 
-        /// <summary>
-        ///   Return class name for automation clients to display.
-        /// </summary> 
         protected override string GetClassNameCore()
         {
             return "RibbonTextBox";
         }
 
 
-        /// <summary>
-        ///   Returns name for automation clients to display
-        /// </summary>
         protected override string GetNameCore()
         {
             string name = base.GetNameCore();
@@ -78,9 +63,6 @@ namespace Microsoft.Windows.Automation.Peers
             return name;
         }
 
-        /// <summary>
-        ///   Returns help text 
-        /// </summary>
         protected override string GetHelpTextCore()
         {
             string helpText = base.GetHelpTextCore();
@@ -96,9 +78,6 @@ namespace Microsoft.Windows.Automation.Peers
             return helpText;
         }
 
-        /// <summary>
-        ///   Returns command's input gesture as the accelerator key
-        /// </summary>
         protected override string GetAcceleratorKeyCore()
         {
             string acceleratorKey = base.GetAcceleratorKeyCore();
@@ -113,9 +92,6 @@ namespace Microsoft.Windows.Automation.Peers
             return acceleratorKey;
         }
 
-        /// <summary>
-        ///   Return paterns for automation clients to execute.
-        /// </summary> 
         public override object GetPattern(PatternInterface patternInterface)
         {
             if (patternInterface == PatternInterface.Invoke)

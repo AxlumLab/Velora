@@ -6,10 +6,6 @@ using System.Windows.Documents;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Leverages the functionality in XpsOMFixedPageSerializer
-    /// to serialize a Fixed Page asynchronously
-    /// </summary>
     internal class XpsOMFixedPageSerializerAsync :
                    ReachSerializerAsync
     {
@@ -119,10 +115,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <remarks>
-        /// Redirect calls to this override coming from
-        /// the serialization engine to the baseSerializer
-        /// </remarks>
         internal
         override
         void
@@ -137,9 +129,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Properties
 
-        /// <summary>
-        /// Queries / Set the XmlWriter for a FixedPage.
-        /// </summary>
         public
         override
         XmlWriter

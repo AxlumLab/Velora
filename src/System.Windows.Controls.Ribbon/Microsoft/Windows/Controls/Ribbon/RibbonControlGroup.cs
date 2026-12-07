@@ -18,16 +18,10 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion
 
-    /// <summary>
-    ///   Groups a set of Ribbon controls into a visual and conceptual unit.
-    /// </summary>
     public class RibbonControlGroup : ItemsControl
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonControlGroup class.
-        /// </summary>
         static RibbonControlGroup()
         {
             Type ownerType = typeof(RibbonControlGroup);
@@ -58,15 +52,9 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Resizing
 
-        /// <summary>
-        ///     DependencyProperty for ControlSizeDefinition property.
-        /// </summary>
         public static readonly DependencyProperty ControlSizeDefinitionProperty =
             RibbonControlService.ControlSizeDefinitionProperty.AddOwner(typeof(RibbonControlGroup), new FrameworkPropertyMetadata(OnControlSizeDefinitionChanged));
 
-        /// <summary>
-        ///     Size definition for controls contained within this RibbonControlGroup. 
-        /// </summary>
         public RibbonControlSizeDefinition ControlSizeDefinition
         {
             get { return RibbonControlService.GetControlSizeDefinition(this); }
@@ -182,15 +170,9 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region VisualStates
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonControlGroup));
 
-        /// <summary>
-        ///     This property is used to access visual style brushes defined on the Ribbon class.
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }

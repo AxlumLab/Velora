@@ -34,20 +34,6 @@ namespace Microsoft.Windows.Controls
                 null);
         }
 
-        /// <summary>
-        ///     Computes the value of a given property based on the property transfer rules.
-        /// </summary>
-        /// <remarks>
-        ///     This is intended to be called from within the coercion of the baseProperty.
-        /// </remarks>
-        /// <param name="baseObject">The target object which recieves the transferred property</param>
-        /// <param name="baseValue">The baseValue that was passed into the coercion delegate</param>
-        /// <param name="baseProperty">The property that is being coerced</param>
-        /// <param name="parentObject">The object that contains the parentProperty</param>
-        /// <param name="parentProperty">A property who's value should be transfered (via coercion) to the baseObject if it has a higher precedence.</param>
-        /// <param name="grandParentObject">Same as parentObject but evaluated at a lower presedece for a given BaseValueSource</param>
-        /// <param name="grandParentProperty">Same as parentProperty but evaluated at a lower presedece for a given BaseValueSource</param>
-        /// <returns></returns>
         public static object GetCoercedTransferPropertyValue(
             DependencyObject baseObject,
             object baseValue,
@@ -98,15 +84,6 @@ namespace Microsoft.Windows.Controls
             return coercedValue;
         }
 
-        /// <summary>
-        ///     Causes the given DependencyProperty to be coerced in transfer mode.
-        /// </summary>
-        /// <remarks>
-        ///     This should be called from within the target object's NotifyPropertyChanged.  It MUST be called in
-        ///     response to a change in the target property.
-        /// </remarks>
-        /// <param name="d">The DependencyObject which contains the property that needs to be transfered.</param>
-        /// <param name="p">The DependencyProperty that is the target of the property transfer.</param>
         public static void TransferProperty(DependencyObject d, DependencyProperty p)
         {
             var transferEnabledMap = GetPropertyTransferEnabledMapForObject(d);
@@ -144,10 +121,6 @@ namespace Microsoft.Windows.Controls
             return false;
         }
 
-        /// <summary>
-        ///     Tracks which properties are currently being transfered.  This information is needed when GetPropertyTransferEnabledMapForObject
-        ///     is called inside of Coercion.
-        /// </summary>
         private static WeakHashtable _propertyTransferEnabledMap = new WeakHashtable();
     }
 }

@@ -514,6 +514,11 @@ impeller_api! {
         join: ImpellerStrokeJoin,
     );
     required paint_set_stroke_miter => ImpellerPaintSetStrokeMiter(paint: ImpellerPaint, miter: f32);
+    required image_filter_create_blur_new => ImpellerImageFilterCreateBlurNew(
+        x_sigma: f32, y_sigma: f32, tile_mode: ImpellerTileMode,
+    ) -> ImpellerImageFilter;
+    required image_filter_release => ImpellerImageFilterRelease(filter: ImpellerImageFilter);
+    required paint_set_image_filter => ImpellerPaintSetImageFilter(paint: ImpellerPaint, filter: ImpellerImageFilter);
     required paint_set_color_filter => ImpellerPaintSetColorFilter(
         paint: ImpellerPaint,
         color_filter: ImpellerColorFilter,

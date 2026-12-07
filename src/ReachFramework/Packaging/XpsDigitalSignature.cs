@@ -17,22 +17,8 @@ using System.Collections.ObjectModel;
 using System.Xml;
 namespace System.Windows.Xps.Packaging
 {
-    /// <summary>
-    /// Wrapper class for  the Pacakge Digital Signature
-    /// Provides binding information between the Xps Package and the Digital Signature
-    /// </summary>
     public class XpsDigitalSignature
     {
-        /// <summary>
-        /// Constructs a XpsDigitalSignature instance to determine
-        /// what was singed by the signature and if it is valid.
-        /// </summary>
-        /// <param name="packageSignature">
-        /// The associated PacakgeDigitalSignature
-        /// </param>
-        /// <param name="package">
-        /// The associated package
-        /// </param>
         public
         XpsDigitalSignature(
             PackageDigitalSignature packageSignature,
@@ -45,13 +31,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// The  Document Sequence Reader for
-        /// the signed Document seqeuence part.
-        /// If this is NULL it idicates that this signature
-        /// only signed pages
-        /// </summary>
-        /// <value>Value is the IXpsFixedDocumentSequenceReader for the signed Docuement Sequence Part</value>
         public
         IXpsFixedDocumentSequenceReader
         SignedDocumentSequence
@@ -90,9 +69,6 @@ namespace System.Windows.Xps.Packaging
 
 
 
-        /// <summary>
-        /// returns true if changing the Signature Origin breaks the signature
-        /// </summary>
         public
         bool
         SignatureOriginRestricted
@@ -112,9 +88,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// returns true if changing the Document Properties breaks the signature
-        /// </summary>
         public
         bool
         DocumentPropertiesRestricted
@@ -135,9 +108,6 @@ namespace System.Windows.Xps.Packaging
         }
 
 
-        /// <summary>
-        /// Id of the signature
-        /// </summary>
         public
         Guid?
         Id
@@ -233,10 +203,6 @@ namespace System.Windows.Xps.Packaging
             return false;
         }
 
-        /// <summary>
-        /// Certificate of signer embedded in container
-        /// </summary>
-        /// <value>null if certificate was not embedded</value>
         public
         X509Certificate
         SignerCertificate
@@ -248,10 +214,6 @@ namespace System.Windows.Xps.Packaging
          }
 
 
-        /// <summary>
-        /// Time signature was created - not a trusted TimeStamp
-        /// </summary>
-        /// <value></value>
         public
         DateTime
         SigningTime
@@ -263,10 +225,6 @@ namespace System.Windows.Xps.Packaging
         }
 
 
-        /// <summary>
-        /// encrypted hash value
-        /// </summary>
-        /// <value></value>
         public
         byte[]
         SignatureValue
@@ -277,9 +235,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Content Type of signature
-        /// </summary>
         public
         String
         SignatureType
@@ -290,9 +245,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// True if the package contains the signatures certificate.
-        /// </summary>
        public
         bool
         IsCertificateAvailable
@@ -308,11 +260,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public methods
 
-        /// <summary>
-        /// Verify
-        /// </summary>
-        /// <remarks>cannot use this overload with signatures created without embedding their certs</remarks>
-        /// <returns></returns>
         public
         VerifyResult
         Verify()
@@ -320,14 +267,6 @@ namespace System.Windows.Xps.Packaging
             return _packageSignature.Verify();
         }
 
-        /// <summary>
-        /// Verify
-        /// </summary>
-        /// <remarks>cannot use this overload with signatures created without embedding their certs</remarks>
-        /// <returns></returns>
-        /// <param name="certificate">
-        /// Certificate to be used to verify
-        /// </param>
         public
         VerifyResult
         Verify(X509Certificate certificate)
@@ -335,22 +274,12 @@ namespace System.Windows.Xps.Packaging
             return _packageSignature.Verify(certificate);
         }
 
-        /// <summary>
-        /// Verify Certificate
-        /// Uses the certificate stored the signature
-        /// </summary>
-        /// <returns>the first error encountered when inspecting the certificate chain or NoError if the certificate is valid</returns>
         public
         X509ChainStatusFlags
         VerifyCertificate()
         {
             return VerifyCertificate(_packageSignature.Signer);
         }
-        /// <summary>
-        /// Verify Certificate
-        /// </summary>
-        /// <param name="certificate">certificate to inspect</param>
-        /// <returns>the first error encountered when inspecting the certificate chain or NoError if the certificate is valid</returns>
         public
         static
         X509ChainStatusFlags
@@ -402,24 +331,12 @@ namespace System.Windows.Xps.Packaging
             return contained;
         }
 
-        /// <summary>
-        /// This returns true if the part can optionally be signed
-        /// XML Paper Specification 10.2.1.1 Signing rules
-        /// </summary>
         private bool IsOptional( Uri uri )
         {
            string contentType =  _package.CurrentXpsManager.MetroPackage.GetPart(uri).ContentType;
            return( OptionalSignedParts.ContainsKey( contentType ) );
         }
 
-        /// <summary>
-        /// This determines if the contained collection is a subset of the containting collection
-        /// For each Source Uri in the Containging collection there must be the coorisponding
-        /// selection criteria (relationship types)
-        /// </summary>
-        /// <param name="containingCollection">The super set collection</param>
-        /// <param name="containedCollection">The sub set collection</param>
-        /// <returns>returns true if is the contained collection is a subset of the containing collection</returns>
         private bool SelectorListContainsSelectorList(
             ReadOnlyCollection<PackageRelationshipSelector> containingCollection,
             List<PackageRelationshipSelector> containedCollection
@@ -512,29 +429,12 @@ namespace System.Windows.Xps.Packaging
         #endregion Private data
     }
 
-    /// <summary>
-    /// Flags indicating which parts are to be exluded
-    /// from a digital signature
-    /// May be or'ed together
-    /// </summary>
     [FlagsAttribute]
     public enum XpsDigSigPartAlteringRestrictions
     {
-        /// <summary>
-        /// all depedent parts will be signed
-        /// </summary>
         None                    = 0x00000000,
-        /// <summary>
-        /// Meta data will be exluded
-        /// </summary>
         CoreMetadata            = 0x00000001,
-        /// <summary>
-        /// Annotations will be exluded
-        /// </summary>
         Annotations             = 0x00000002,
-        /// <summary>
-        /// The signature will be exluded
-        /// </summary>
         SignatureOrigin         = 0x00000004
     };
 }

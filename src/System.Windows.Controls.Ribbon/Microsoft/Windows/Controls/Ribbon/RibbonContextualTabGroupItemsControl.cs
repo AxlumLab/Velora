@@ -18,9 +18,6 @@ namespace Microsoft.Windows.Controls.Ribbon
     using Microsoft.Windows.Controls.Ribbon.Primitives;
 #endif
 
-    /// <summary>
-    ///     The itemscontrol which host contextual tab group headers for Ribbon.
-    /// </summary>
     public class RibbonContextualTabGroupItemsControl : ItemsControl
     {
         #region Constructors
@@ -44,15 +41,9 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Properties
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonContextualTabGroupItemsControl));
 
-        /// <summary>
-        ///     This property is used to access visual style brushes defined on the Ribbon class.
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
@@ -62,9 +53,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Internal Properties
 
-        /// <summary>
-        ///     Items panel instance of this ItemsControl
-        /// </summary>
         internal Panel InternalItemsHost
         {
             get
@@ -77,9 +65,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        /// First visible ContextualTabGroupHeader
-        /// </summary>
         internal RibbonContextualTabGroup FirstContextualTabHeader
         {
             get
@@ -88,9 +73,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        /// Last visible ContextualTabGroupHeader
-        /// </summary>
         internal RibbonContextualTabGroup LastContextualTabHeader
         {
             get

@@ -12,9 +12,6 @@ using System.Windows.Shapes;
 namespace MS.Internal.Documents.Application
 {
 
-    /// <summary>
-    /// The type of StatusInfoItem (DigSig, RM)
-    /// </summary>
     internal enum StatusInfoItemType
     {
         Unknown,
@@ -22,9 +19,6 @@ namespace MS.Internal.Documents.Application
         RM,
     }
 
-    /// <summary>
-    /// Class used to control an item of the InfoBar, and the relevant ToolBar Button.
-    /// </summary>
     internal class StatusInfoItem
     {
         //------------------------------------------------------
@@ -32,12 +26,6 @@ namespace MS.Internal.Documents.Application
         //  Constructors
         //
         //------------------------------------------------------
-        /// <summary>
-        /// Constructs a new StatusInfoItem
-        /// </summary>
-        /// <param name="type">Type of Item</param>
-        /// <param name="infoBarButton">InfoBar button to update</param>
-        /// <param name="toolBarButton">ToolBar button to update</param>
         public StatusInfoItem(StatusInfoItemType type, Button infoBarButton, Control toolBarControl)
         {
             // Set Type
@@ -63,9 +51,6 @@ namespace MS.Internal.Documents.Application
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// Controls the visibility of the InfoBar button.
-        /// </summary>
         public Visibility Visibility
         {
             get
@@ -90,10 +75,6 @@ namespace MS.Internal.Documents.Application
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// Fired whenever the visibility has been set on the StatusInfoItem, useful for determining
-        /// if the InfoBar should be hidden.
-        /// </summary>
         public event EventHandler InfoBarVisibilityChanged;
 
         //------------------------------------------------------
@@ -102,11 +83,6 @@ namespace MS.Internal.Documents.Application
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// Used to be notified of possible DigSig status changes.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="args"></param>
         public void OnStatusChange(object sender, DocumentSignatureManager.SignatureStatusEventArgs args)
         {
             if ((args != null) && (_type == StatusInfoItemType.DigSig))
@@ -125,11 +101,6 @@ namespace MS.Internal.Documents.Application
             }
         }
 
-        /// <summary>
-        /// Used to be notified of possible RM status changes.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="args"></param>
         public void OnStatusChange(object sender, DocumentRightsManagementManager.RightsManagementStatusEventArgs args)
         {
             if ((args != null) && (_type == StatusInfoItemType.RM))
@@ -154,10 +125,6 @@ namespace MS.Internal.Documents.Application
         //
         //------------------------------------------------------
 
-        /// <summary>
-        /// Used to change the Icons and Text of the InfoBarItems and ToolBarButton.
-        /// </summary>
-        /// <param name="resources"></param>
         private void UpdateUI(DocumentStatusResources resources)
         {
             // Set the InfoBar Image

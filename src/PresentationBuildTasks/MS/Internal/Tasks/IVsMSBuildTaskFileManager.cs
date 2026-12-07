@@ -8,12 +8,6 @@ using System.Runtime.InteropServices;
 
 namespace MS.Internal
 {
-    // <summary>
-    // Internal interface used for Interop in VS.NET hosting scenarios.
-    // VS.NET project system prepares the hostobject instance which implements
-    // this interface, The markupcompiler task wants to call this interface
-    // to get file content from editor buffer and get last modification time.
-    // </summary>
     [ComImport]
     [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     [Guid("33372170-A08F-47F9-B1AE-CD9F2C3BB7C9")]
@@ -23,10 +17,6 @@ namespace MS.Internal
         // on disk if not in-memory.
         string GetFileContents([In, MarshalAs(UnmanagedType.LPWStr)] string wszFilename);
  
-        // <summary>
-        // Returns the live punkDocData object for the file if it is registered in the RDT,
-        // else returns NULL.
-        // </summary>
         [return:MarshalAs(UnmanagedType.IUnknown)]
         object GetFileDocData([In, MarshalAs(UnmanagedType.LPWStr)] string wszFilename);
 

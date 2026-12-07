@@ -8,9 +8,6 @@ using System.Collections;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// A read-only collection of AutomationElement objects
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class AutomationElementCollection: ICollection
 #else
@@ -41,9 +38,6 @@ namespace System.Windows.Automation
 
         #region Public Properties
 
-        /// <summary>
-        /// Returns the specified item in this collection
-        /// </summary>
         public AutomationElement this[int index]
         {
             get
@@ -64,25 +58,16 @@ namespace System.Windows.Automation
 
         #region Interface ICollection
 
-        /// <summary>
-        /// Copies all the elements of the current collection to the specified one-dimensional Array.
-        /// </summary>
         public virtual void CopyTo( Array array, int index )
         {
             _elements.CopyTo( array, index );
         }
 
-        /// <summary>
-        /// Copies all the elements of the current collection to the specified one-dimensional Array.
-        /// </summary>
         public void CopyTo(AutomationElement[] array, int index)
         {
             ((ICollection)this).CopyTo(array, index);
         }
 
-        /// <summary>
-        /// Returns the number of elements in this collection
-        /// </summary>
         public int Count
         {
             get
@@ -91,9 +76,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// Gets an object that can be used to synchronize access to the collection.
-        /// </summary>
         public virtual Object SyncRoot
         {
             get
@@ -104,9 +86,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// Gets a value indicating whether access to the collection is synchronized (thread-safe).
-        /// </summary>
         public virtual bool IsSynchronized
         {
             get
@@ -115,9 +94,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// Returns an IEnumerator for the collection
-        /// </summary>
         public IEnumerator GetEnumerator()
         {
             return _elements.GetEnumerator();

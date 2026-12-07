@@ -11,16 +11,8 @@ using System.Xml;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Xml Stream base API for writing print capability documents
-    /// </summary>
     internal class PrintCapabilitiesWriter
     {
-        /// <remarks>
-        /// We do not accept an XmlWriter because we need to control specific XML features
-        /// Encode with UTF-8
-        /// Include XML declaration
-        /// </remarks>
         public PrintCapabilitiesWriter(Stream stream, string privateQname, string privateNamespace, bool indent)
         {
             ArgumentNullException.ThrowIfNull(stream);
@@ -82,9 +74,6 @@ namespace MS.Internal.Printing.Configuration
             this._writer.Flush();
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Chapter 11.1.2 - Page Imagable Size
-        /// </summary>
         public void WritePageImageableSizeProperty(
             int imageableWidth, int imageableHeight,
             int originWidth, int originHeight,
@@ -106,9 +95,6 @@ namespace MS.Internal.Printing.Configuration
             WriteEndProperty();
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.1 - Document Collation
-        /// </summary>
         public void WriteDocumentCollateFeature()
         {
             WriteStartFeature(
@@ -122,9 +108,6 @@ namespace MS.Internal.Printing.Configuration
             WriteEndFeature();
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.2 - Page Color
-        /// </summary>
         public void WritePageOutputColorFeature(bool supportsColor)
         {
             WriteStartFeature(
@@ -141,9 +124,6 @@ namespace MS.Internal.Printing.Configuration
             WriteEndFeature();
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.3 - Job Copies
-        /// </summary>
         public void WriteJobCopiesAllDocumentsParameterDef(int minCopies, int maxCopies, int defaultCopies)
         {
             WriteStartParameterDef(PrintSchemaNamespaces.StandardKeywordSet, "JobCopiesAllDocuments", COMPSTUISR.IDS_CPSUI_NUM_OF_COPIES);
@@ -191,9 +171,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.4 - Job Duplexing
-        /// </summary>
         public void WriteJobDuplexAllDocumentsContiguouslyFeature(bool canDuplex)
         {
             if (canDuplex)
@@ -211,9 +188,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.5 - Page ICM Rendering Intent
-        /// </summary>
         public void WritePageICMRenderingIntentFeature()
         {
             WriteStartFeature(
@@ -229,9 +203,6 @@ namespace MS.Internal.Printing.Configuration
             WriteEndFeature();
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.6 - Page Color Management
-        /// </summary>
         public void WritePageColorManagementFeature()
         {
             WriteStartFeature(
@@ -247,9 +218,6 @@ namespace MS.Internal.Printing.Configuration
             WriteEndFeature();
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.7 - Job/Document/Page Input Bin
-        /// </summary>
         public void WriteJobInputBinFeature(IList<short> bins, IList<string> binDisplayNames)
         {
             if (bins.Count > 0)
@@ -313,9 +281,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.8 - Page Media Size
-        /// </summary>
         public void WritePageMediaSizeFeature(
             IList<short> paperSizeCodes,
             IList<string> paperSizeDisplayNames,
@@ -374,9 +339,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.9 - Page Media Type
-        /// </summary>
         public void WritePageMediaTypeFeature(IList<uint> mediaTypes, IList<string> mediaTypeDisplayNames)
         {
             if (mediaTypes.Count > 0 && mediaTypeDisplayNames.Count > 0)
@@ -453,9 +415,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.10 - Page Orientation
-        /// </summary>
         public void WritePageOrientationFeature(int landscapeOrientation)
         {
             WriteStartFeature(
@@ -482,9 +441,6 @@ namespace MS.Internal.Printing.Configuration
             WriteEndFeature();
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.11 - Page Output Quality
-        /// </summary>
         public void WritePageResolutionFeature(IList<DC_RESOLUTION> resolutions)
         {
             if(resolutions.Count > 0)
@@ -536,9 +492,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.12 - Page Scaling
-        /// </summary>
         public void WritePageScalingFeature(int minScale, int maxScale, int defaultScale)
         {
             WriteStartFeature(
@@ -575,9 +528,6 @@ namespace MS.Internal.Printing.Configuration
             WriteParameterInit(PrintSchemaNamespaces.StandardKeywordSet, "PageScalingScale", "xsd:string", "100");
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.13 Page True Type Font Mode
-        /// </summary>
         public void WritePageTrueTypeFontModeFeature()
         {
             WriteStartFeature(
@@ -592,9 +542,6 @@ namespace MS.Internal.Printing.Configuration
             WriteEndFeature();
         }
 
-        /// <summary>
-        /// Print Schema Reference Guide v1.0 Appendix E.3.13 Page True Type Font Mode
-        /// </summary>
         public void WritePageDeviceFontSubstitutionFeature()
         {
             WriteStartFeature(

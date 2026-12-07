@@ -6,66 +6,21 @@ using System.Printing;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Xps Document events definition
-    /// </summary>
     internal enum XpsDocumentEventType
     {
-        /// <summary>
-        /// No value
-        /// </summary>
         None  = 0,
-        /// <summary>
-        /// Xps Document events AddFixedDocumentSequencePre
-        /// </summary>
         AddFixedDocumentSequencePre = 1,
-        /// <summary>
-        /// Xps Document events AddFixedDocumentSequencePost
-        /// </summary>
         AddFixedDocumentSequencePost = 13,
-        /// <summary>
-        /// Xps Document events AddFixedDocumentPre
-        /// </summary>
         AddFixedDocumentPre = 2,
-        /// <summary>
-        /// Xps Document events AddFixedDocumentPost
-        /// </summary>
         AddFixedDocumentPost = 5,
-        /// <summary>
-        /// Xps Document events AddFixedPagePre
-        /// </summary>
         AddFixedPagePre = 3,
-        /// <summary>
-        /// Xps Document events AddFixedPagePost
-        /// </summary>
         AddFixedPagePost = 4,
-        /// <summary>
-        /// Xps Document events AddFixedDocumentSequencePrintTicketPre
-        /// </summary>
         AddFixedDocumentSequencePrintTicketPre = 7,
-        /// <summary>
-        /// Xps Document events AddFixedDocumentSequencePrintTicketPost
-        /// </summary>
         AddFixedDocumentSequencePrintTicketPost = 12,
-        /// <summary>
-        /// Xps Document events AddFixedDocumentPrintTicketPre
-        /// </summary>
         AddFixedDocumentPrintTicketPre = 8,
-        /// <summary>
-        /// Xps Document events AddFixedDocumentPrintTicketPost
-        /// </summary>
         AddFixedDocumentPrintTicketPost = 11,
-        /// <summary>
-        /// Xps Document events AddFixedPagePrintTicketPre
-        /// </summary>
         AddFixedPagePrintTicketPre = 9,
-        /// <summary>
-        /// Xps Document events AddFixedPagePrintTicketPost
-        /// </summary>
         AddFixedPagePrintTicketPost = 10,
-        /// <summary>
-        /// Xps serialization cancelled
-        /// </summary>
         XpsDocumentCancel = 6,
 
     };
@@ -73,9 +28,6 @@ namespace System.Windows.Xps.Serialization
     internal class XpsDriverDocEventManager
     {
         #region Constructor
-        /// <summary>
-        /// Constructor to create and initialize the XpsDriverDocEventManager
-        /// </summary>
         public
         XpsDriverDocEventManager(
             XpsSerializationManager     manager
@@ -269,10 +221,6 @@ namespace System.Windows.Xps.Serialization
 
     };
 
-    /// <summary>
-    /// To be used to subscribe for get the PT which the app sends in and call XpsDocEvent
-    /// into the XPS driver
-    /// </summary>
     internal
     delegate
     void
@@ -281,15 +229,9 @@ namespace System.Windows.Xps.Serialization
         XpsSerializationXpsDriverDocEventArgs e
         );
 
-    /// <summary>
-    ///  EventArgs for XpsSerializationXpsDriverDocEvent
-    /// </summary>
     internal class XpsSerializationXpsDriverDocEventArgs :
                    EventArgs
     {
-        /// <summary>
-        /// ctr for XpsSerializationXpsDriverDocEventArgs
-        /// </summary>
         public
         XpsSerializationXpsDriverDocEventArgs(
             XpsDocumentEventType    documentEvent,
@@ -303,9 +245,6 @@ namespace System.Windows.Xps.Serialization
             _modified = false;
         }
 
-        /// <summary>
-        /// Current Page/Doc Index
-        /// </summary>
         public
         int
         CurrentCount
@@ -316,9 +255,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// PrintTicket
-        /// </summary>
         public
         PrintTicket
         PrintTicket
@@ -335,9 +271,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// DocumentEvent
-        /// </summary>
         public
         XpsDocumentEventType
         DocumentEvent
@@ -348,9 +281,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Modified
-        /// </summary>
         internal
         bool
         Modified

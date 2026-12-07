@@ -9,39 +9,12 @@ using System.Windows.Media.Imaging;
 
 namespace Microsoft.Internal.AlphaFlattener
 {
-    /// <summary>
-    /// Decode ImageSource into PARGB32 format, keep in managed memory to allow multiple blending,
-    /// finally generate ImageSource when needed to interface with Avalon.
-    /// Avalon ImageSource converts data to unmanaged memory.
-    /// </summary>
     internal class ImageProxy
     {
-        /// <summary>
-        /// Maximum ratio between pixel count of requested clip rectangle and actual image rectangle
-        /// for clipping of image data to be performed.
-        /// </summary>
-        /// <remarks>
-        /// The flattening process draws primitive intersection regions by blending brushes together,
-        /// then clipping to that region. The problem is when blending image primitive with something:
-        /// the entire image is drawn regardless of the intersection region size. This can significantly
-        /// increase spool file size.
-        ///
-        /// The solution is to detect such cases and clip image data down prior to blending and drawing
-        /// the intersection. This ratio controls when this clipping occurs.
-        /// </remarks>
         private const double MaximumClipRatio = 0.9;
 
-        /// <summary>
-        /// Minimum ratio between this image's size and brush size when blending before we magnify
-        /// this image. Without magnification, the brush will lose detail due to being scaled down
-        /// to image's size.
-        /// </summary>
         private const double MinimumBlendRatio = 0.5;
 
-        /// <summary>
-        /// Maximum size to use when magnify image if scale is less than MinimumBlendRatio, to avoid
-        /// huge image
-        /// </summary>
         private const int    MaximumOpacityMaskViewport = 1024;
 
         protected int          _pixelWidth;
@@ -92,11 +65,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Scales the image.
-        /// </summary>
-        /// <param name="scaleX"></param>
-        /// <param name="scaleY"></param>
         public void Scale(double scaleX, double scaleY)
         {
             _image = new TransformedBitmap(
@@ -117,11 +85,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Decodes a subimage, returning the decoded pixels.
-        /// </summary>
-        /// <param name="bounds">Bounds of subimage to decode</param>
-        /// <returns>Returns critical pixels</returns>
         private byte[] GetDecodedPixels(Int32Rect bounds)
         {
             Debug.Assert(
@@ -146,10 +109,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return pixels;
         }
 
-        /// <param name="opacity"></param>
-        /// <param name="opacityMask"></param>
-        /// <param name="rect">Image destination rectangle</param>
-        /// <param name="trans">Transformation from image to final destination</param>
         public void PushOpacity(double opacity, BrushProxy opacityMask, Rect rect, Matrix trans)
         {
             if (opacityMask != null)
@@ -249,12 +208,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Render a brush on top of current image
-        /// </summary>
-        /// <param name="opacityOnly"></param>
-        /// <param name="brush"></param>
-        /// <param name="trans"></param>
         public void BlendUnderBrush(bool opacityOnly, BrushProxy brush, Matrix trans)
         {
             if (brush.Brush is SolidColorBrush)
@@ -273,23 +226,11 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Rasterize a brush into a bitmap
-        /// </summary>
-        /// <param name="brush">Brush to rasterize</param>
-        /// <param name="trans"></param>
-        /// <returns>Pbgra32 pixel byte array</returns>
         private Byte[] RasterizeBrush(BrushProxy brush, Matrix trans)
         {
             return brush.CreateBrushImage(trans, _pixelWidth, _pixelHeight);
         }
 
-        /// <summary>
-        /// Render a brush under current image
-        /// </summary>
-        /// <param name="opacityOnly"></param>
-        /// <param name="brush"></param>
-        /// <param name="trans"></param>
         public void BlendOverBrush(bool opacityOnly, BrushProxy brush, Matrix trans)
         {
             if (IsOpaque())
@@ -383,10 +324,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return true;
         }
 
-        /// <summary>
-        /// Check if an image is totally transparent
-        /// </summary>
-        /// <returns></returns>
         public bool IsTransparent()
         {
             if (_image == null)
@@ -427,19 +364,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Creates a BitmapSource that has image clipped to the specified bounds.
-        /// </summary>
-        /// <param name="bounds">Desired clipping bounds in image DPI</param>
-        /// <param name="clipBounds">Receives actual bounds to which image was clipped</param>
-        /// <remarks>
-        /// clipBounds may be one of following:
-        /// - Empty: Entire image was clipped.
-        /// - Equal to original image size: No image clipping performed.
-        /// - Other: Some clipping performed.
-        ///
-        /// Clipping is not always performed; see MaximumClipRatio.
-        /// </remarks>
         public BitmapSource GetClippedImage(Rect bounds, out Rect clipBounds)
         {
             BitmapSource result = null; // default to entire image clipped away

@@ -6,9 +6,6 @@ using System.IO.Packaging;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// Extends StreamDocument with EncryptedPackageEnvelope for use by RightsController.
-    /// </summary>
     internal class RightsDocument : StreamDocument<StreamProxy>
 {
     #region Constructors
@@ -16,10 +13,6 @@ namespace MS.Internal.Documents.Application
     // Constructors
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Constructs a FileDocument allowing for a dependency.
-    /// </summary>
-    /// <param name="dependency">The Document this object depends on.</param>
     internal RightsDocument(Document dependency)
         : base(dependency) { }
     #endregion Constructors
@@ -29,9 +22,6 @@ namespace MS.Internal.Documents.Application
     // Internal Methods
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Returns true when the destination stream is an encrypted package envelope.
-    /// </summary>
     internal bool IsDestinationProtected()
     {
         if (DestinationPackage != null)
@@ -45,9 +35,6 @@ namespace MS.Internal.Documents.Application
                 destinationStream);
     }
 
-    /// <summary>
-    /// Returns true when the source stream is an encrypted package envelope.
-    /// </summary>
     internal bool IsSourceProtected()
     {
         if (SourcePackage != null)
@@ -67,10 +54,6 @@ namespace MS.Internal.Documents.Application
     // Internal Properties
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// The EncryptedPackageEnvelope used for the destination document.
-    /// This value may be null when the document is not rights protected.
-    /// </summary>
     internal EncryptedPackageEnvelope DestinationPackage
     {
         get { return _destination; }
@@ -78,10 +61,6 @@ namespace MS.Internal.Documents.Application
         set { _destination = value; }
     }
 
-    /// <summary>
-    /// The EncryptedPackageEnvelope used for the source document.
-    /// This value may be null when the document is not rights protected.
-    /// </summary>
     internal EncryptedPackageEnvelope SourcePackage
     {
         get { return _source; }
@@ -89,10 +68,6 @@ namespace MS.Internal.Documents.Application
         set { _source = value; }
     }
 
-    /// <summary>
-    /// The EncryptedPackageEnvelope used for the working document.
-    /// This value may be null when the document is not rights protected.
-    /// </summary>
     internal EncryptedPackageEnvelope WorkspacePackage
     {
         get { return _workspace; }
@@ -106,9 +81,6 @@ namespace MS.Internal.Documents.Application
     // IDisposable Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.Document"/>
-    /// </summary>
     protected override void Dispose(bool disposing)
     {
         try

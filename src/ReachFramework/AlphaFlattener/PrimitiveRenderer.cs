@@ -8,9 +8,6 @@ using System.Windows.Media.Imaging;    // for BitmapSource
 
 namespace Microsoft.Internal.AlphaFlattener
 {
-    /// <summary>
-    /// Render a primitive to IProxyDrawingContext
-    /// </summary>
     internal class PrimitiveRenderer
     {
         #region Public Methods

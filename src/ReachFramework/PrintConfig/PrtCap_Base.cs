@@ -15,19 +15,10 @@ using System.Xml;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <internalonly/>
-    /// <summary>
-    /// Do not use.
-    /// Abstract base class of <see cref="InternalPrintCapabilities"/> feature.
-    /// </summary>
     internal abstract class PrintCapabilityFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new instance of the PrintCapabilityFeature class.
-        /// </summary>
-        /// <param name="ownerPrintCap">The <see cref="InternalPrintCapabilities"/> object this feature belongs to.</param>
         protected PrintCapabilityFeature(InternalPrintCapabilities ownerPrintCap)
         {
             this.OwnerPrintCap = ownerPrintCap;
@@ -39,34 +30,16 @@ namespace MS.Internal.Printing.Configuration
 
         // derived types must implement following abstract methods
 
-        /// <summary>
-        /// Standard PrintCapabilities feature add-new-option callback.
-        /// </summary>
         internal abstract bool AddOptionCallback(PrintCapabilityOption option);
 
-        /// <summary>
-        /// Standard PrintCapabilities feature add-sub-feature callback.
-        /// </summary>
         internal abstract void AddSubFeatureCallback(PrintCapabilityFeature subFeature);
 
-        /// <summary>
-        /// Standard PrintCapabilities feature feature-property calllback.
-        /// </summary>
         internal abstract bool FeaturePropCallback(PrintCapabilityFeature feature, XmlPrintCapReader reader);
 
-        /// <summary>
-        /// Standard PrintCapabilities feature new-option callback.
-        /// </summary>
         internal abstract PrintCapabilityOption NewOptionCallback(PrintCapabilityFeature baseFeature);
 
-        /// <summary>
-        /// Standard PrintCapabilities feature option-attribute callback.
-        /// </summary>
         internal abstract void OptionAttrCallback(PrintCapabilityOption option, XmlPrintCapReader reader);
 
-        /// <summary>
-        /// Standard PrintCapabilities feature option-property callback.
-        /// </summary>
         internal abstract bool OptionPropCallback(PrintCapabilityOption option, XmlPrintCapReader reader);
 
         #endregion Internal Methods
@@ -110,19 +83,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal/Private Fields
     }
 
-    /// <internalonly/>
-    /// <summary>
-    /// Do not use.
-    /// Abstract base class of <see cref="PrintCapabilityFeature"/> option.
-    /// </summary>
     internal abstract class PrintCapabilityOption
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new instance of the PrintCapabilityOption class.
-        /// </summary>
-        /// <param name="ownerFeature">The <see cref="PrintCapabilityFeature"/> object this option belongs to.</param>
         protected PrintCapabilityOption(PrintCapabilityFeature ownerFeature)
         {
             this.OwnerFeature = ownerFeature;
@@ -155,18 +119,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal/Private Fields
     }
 
-    /// <internalonly/>
-    /// <summary>
-    /// Do not use.
-    /// Abstract base class of <see cref="InternalPrintCapabilities"/> parameter definition.
-    /// </summary>
     internal abstract class ParameterDefinition
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new instance of the ParameterDefinition class.
-        /// </summary>
         protected ParameterDefinition()
         {
         }
@@ -177,9 +133,6 @@ namespace MS.Internal.Printing.Configuration
 
         // derived types must implement following abstract methods
 
-        /// <summary>
-        /// Standard PrintCapabilities parameter-def property callback.
-        /// </summary>
         internal abstract bool ParamDefPropCallback(ParameterDefinition baseParam, XmlPrintCapReader reader);
 
         #endregion Internal Methods
@@ -213,18 +166,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal/Private Fields
     }
 
-    /// <internalonly/>
-    /// <summary>
-    /// Do not use.
-    /// Derived class from <see cref="ParameterDefinition"/> for parameter definition with non-negative integer value.
-    /// </summary>
     internal class NonNegativeIntParameterDefinition : ParameterDefinition
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new instance of the NonNegativeIntParameterDefinition class.
-        /// </summary>
         internal NonNegativeIntParameterDefinition() : base()
         {
             _minValue = _maxValue = _defaultValue = PrintSchema.UnspecifiedIntValue;
@@ -234,9 +179,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the parameter's maximum integer value.
-        /// </summary>
         public int MaxValue
         {
             get
@@ -245,9 +187,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the parameter's minimum integer value.
-        /// </summary>
         public int MinValue
         {
             get
@@ -256,9 +195,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the parameter's default integer value.
-        /// </summary>
         public int DefaultValue
         {
             get
@@ -271,10 +207,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts this <see cref="NonNegativeIntParameterDefinition"/> object to a human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this <see cref="NonNegativeIntParameterDefinition"/> object.</returns>
         public override string ToString()
         {
             return ParameterName + ": min=" + MinValue + ", max=" + MaxValue +
@@ -288,7 +220,6 @@ namespace MS.Internal.Printing.Configuration
         // With current design, all parameter-def properties are generic to any specific parameters,
         // so we just need to implement the prop-callback at the base class level and all derived
         // classes will inherit the implementation.
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         internal sealed override bool ParamDefPropCallback(ParameterDefinition baseParam, XmlPrintCapReader reader)
         {
             NonNegativeIntParameterDefinition param = baseParam as NonNegativeIntParameterDefinition;
@@ -402,18 +333,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <internalonly/>
-    /// <summary>
-    /// Do not use.
-    /// Derived class from <see cref="NonNegativeIntParameterDefinition"/> for parameter definition with non-negative double value.
-    /// </summary>
     internal class LengthParameterDefinition : NonNegativeIntParameterDefinition
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new instance of the LengthParameterDefinition class.
-        /// </summary>
         internal LengthParameterDefinition() : base()
         {
         }
@@ -422,9 +345,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the parameter's maximum value, in 1/96 inch unit.
-        /// </summary>
         public new double MaxValue
         {
             get
@@ -433,9 +353,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the parameter's minimum value, in 1/96 inch unit.
-        /// </summary>
         public new double MinValue
         {
             get
@@ -444,9 +361,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the parameter's default value, in 1/96 inch unit.
-        /// </summary>
         public new double DefaultValue
         {
             get
@@ -459,10 +373,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts this <see cref="LengthParameterDefinition"/> object to a human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this <see cref="LengthParameterDefinition"/> object.</returns>
         public override string ToString()
         {
             return ParameterName + ": min=" + MinValue + ", max=" + MaxValue +
@@ -472,18 +382,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Public Methods
     }
 
-    /// <internalonly/>
-    /// <summary>
-    /// Do not use.
-    /// Abstract base class of <see cref="InternalPrintCapabilities"/> root-level property.
-    /// </summary>
     internal abstract class PrintCapabilityRootProperty
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new instance of the PrintCapabilityRootProperty class.
-        /// </summary>
         protected PrintCapabilityRootProperty()
         {
         }
@@ -493,9 +395,6 @@ namespace MS.Internal.Printing.Configuration
         #region Internal Methods
 
         // derived types must implement following abstract method
-        /// <summary>
-        /// Standard PrintCapabilities root-level property's callback to parse and build itself.
-        /// </summary>
         internal abstract bool BuildProperty(XmlPrintCapReader reader);
 
         #endregion Internal Methods

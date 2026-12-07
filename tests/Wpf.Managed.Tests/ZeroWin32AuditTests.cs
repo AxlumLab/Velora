@@ -24,7 +24,12 @@ public sealed class ZeroWin32AuditTests
         "PresentationFramework.Fluent.dll",
         "PresentationFramework.Luna.dll",
         "PresentationFramework.Royale.dll",
-        "System.Windows.Controls.Ribbon.dll"
+        "System.Windows.Controls.Ribbon.dll",
+        "ReachFramework.dll",
+        "PresentationUI.dll",
+        "System.Printing.dll",
+        "System.Windows.Input.Manipulations.dll",
+        "UIAutomationClient.dll"
     ];
 
     [Theory]

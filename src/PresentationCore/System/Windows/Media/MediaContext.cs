@@ -1833,15 +1833,10 @@ internal partial class MediaContext : DispatcherObject, IDisposable, IClock
     }
 
 #if WPF_XPLAT
-    internal static event Action? VeloraAnimationInvalidated;
+    internal event Action? VeloraAnimationInvalidated;
 
     private bool _xplatTicking;
 
-    /// <summary>
-    /// Advances WPF TimeManager animations and VisualStateManager storyboards on WPF_XPLAT
-    /// (where MIL/UCE Channel is null so RenderMessageHandlerCore does not run).
-    /// Returns the delay in milliseconds until the next animation tick, or null if idle.
-    /// </summary>
     internal int? VeloraTickAnimations()
     {
         if (_isDisposed || _xplatTicking || TimeManager == null) return null;
@@ -1866,19 +1861,22 @@ internal partial class MediaContext : DispatcherObject, IDisposable, IClock
                 }
             } while (TimeManager.IsDirty);
 
-            TimeManager.UnlockTickTime();
-
-            var nextTick = TimeManager.GetNextTickNeeded();
-            if (Rendering != null) return 16;
-            if (nextTick < TimeSpan.Zero) return null;
-
-            var ms = (int)Math.Ceiling(nextTick.TotalMilliseconds);
-            return Math.Clamp(ms, 16, 1000);
+            return VeloraGetAnimationTickDelay();
         }
         finally
         {
+            TimeManager.UnlockTickTime();
             _xplatTicking = false;
         }
+    }
+
+    internal int? VeloraGetAnimationTickDelay()
+    {
+        if (_isDisposed || TimeManager == null) return null;
+        var nextTick = TimeManager.GetNextTickNeeded();
+        if (Rendering != null) return 16;
+        if (nextTick < TimeSpan.Zero) return null;
+        return (int)Math.Clamp(Math.Ceiling(nextTick.TotalMilliseconds), 16, 1000);
     }
 #endif
 

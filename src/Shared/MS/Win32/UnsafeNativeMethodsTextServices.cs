@@ -842,7 +842,6 @@ internal partial class UnsafeNativeMethods
     [Guid("aa80e7f4-2021-11d2-93e0-0060b067b86e")]
     public interface ITfDocumentMgr
     {
-        // <summary></summary>
         //HRESULT CreateContext([in] TfClientId tidOwner,
         //                      [in] DWORD dwFlags,
         //                      [in, unique] IUnknown *punk,
@@ -851,11 +850,9 @@ internal partial class UnsafeNativeMethods
         void CreateContext(int clientId, CreateContextFlags flags, [MarshalAs(UnmanagedType.Interface)] object obj,
             out ITfContext context, out int editCookie);
 
-        // <summary></summary>
         //HRESULT Push([in] ITfContext *pic);
         void Push(ITfContext context);
 
-        // <summary></summary>
         //HRESULT Pop([in] DWORD dwFlags);
         void Pop(PopFlags flags);
 
@@ -1066,7 +1063,6 @@ internal partial class UnsafeNativeMethods
     [Guid("bb08f7a9-607a-4384-8623-056892b64371")]
     public interface ITfCompartment
     {
-        // <summary></summary>
         //HRESULT SetValue([in] TfClientId tid,
         //                 [in] const VARIANT *pvarValue);
         [PreserveSig]
@@ -1089,7 +1085,6 @@ internal partial class UnsafeNativeMethods
     [Guid("7dcf57ac-18ad-438b-824d-979bffb74b7c")]
     public interface ITfCompartmentMgr
     {
-        // <summary></summary>
         //HRESULT GetCompartment([in] REFGUID rguid,
         //                       [out] ITfCompartment **ppcomp);
         void GetCompartment(ref Guid guid, out ITfCompartment comp);
@@ -1107,15 +1102,12 @@ internal partial class UnsafeNativeMethods
     [Guid("aa80e801-2021-11d2-93e0-0060b067b86e")]
     internal interface ITfThreadMgr
     {
-        // <summary></summary>
         //HRESULT Activate([out] TfClientId *ptid);
         void Activate(out int clientId);
 
-        // <summary></summary>
         //HRESULT Deactivate();
         void Deactivate();
 
-        // <summary></summary>
         //HRESULT CreateDocumentMgr([out] ITfDocumentMgr **ppdim);
         void CreateDocumentMgr(out ITfDocumentMgr docMgr);
 
@@ -1125,7 +1117,6 @@ internal partial class UnsafeNativeMethods
         //HRESULT GetFocus([out] ITfDocumentMgr **ppdimFocus);
         void GetFocus(out ITfDocumentMgr docMgr);
 
-        // <summary></summary>
         //HRESULT SetFocus([in] ITfDocumentMgr *pdimFocus);
         void SetFocus(ITfDocumentMgr docMgr);
 
@@ -1392,7 +1383,6 @@ internal partial class UnsafeNativeMethods
     [Guid("4ea48a35-60ae-446f-8fd6-e6a8d82459f7")]
     public interface ITfSource
     {
-        // <summary></summary>
         //HRESULT AdviseSink([in] REFIID riid,
         //                   [in, iid_is(riid)] IUnknown *punk,
         //                   [out] DWORD *pdwCookie);
@@ -1419,28 +1409,24 @@ internal partial class UnsafeNativeMethods
         //HRESULT GetForeground([out] CLSID *pclsid);
         void GetForeground(out Guid clsid);
 
-        // <summary></summary>
         //HRESULT TestKeyDown([in] WPARAM wParam,
         //                    [in] LPARAM lParam,
         //                    [out] BOOL *pfEaten);
         // int should be ok here, bit fields are well defined for this call as 32 bit, no pointers
         void TestKeyDown(int wParam, int lParam, [MarshalAs(UnmanagedType.Bool)] out bool eaten);
 
-        // <summary></summary>
         //HRESULT TestKeyUp([in] WPARAM wParam,
         //                  [in] LPARAM lParam,
         //                  [out] BOOL *pfEaten);
         // int should be ok here, bit fields are well defined for this call as 32 bit, no pointers
         void TestKeyUp(int wParam, int lParam, [MarshalAs(UnmanagedType.Bool)] out bool eaten);
 
-        // <summary></summary>
         //HRESULT KeyDown([in] WPARAM wParam,
         //                [in] LPARAM lParam,
         //                [out] BOOL *pfEaten);
         // int should be ok here, bit fields are well defined for this call as 32 bit, no pointers
         void KeyDown(int wParam, int lParam, [MarshalAs(UnmanagedType.Bool)] out bool eaten);
 
-        // <summary></summary>
         //HRESULT KeyUp([in] WPARAM wParam,
         //              [in] LPARAM lParam,
         //              [out] BOOL *pfEaten);

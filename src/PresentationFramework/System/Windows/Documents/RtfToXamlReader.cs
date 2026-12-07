@@ -4340,12 +4340,6 @@ internal class DocumentNodeArray : ArrayList
     }
 
 
-    // <Summary>
-    //      The PreCoalesce process for a ListItem involves seeing if I can migrate the left indent
-    //      from contained paragraphs to the ListItem itself.  This results in better bullet placement
-    //      in the generated XAML.
-    // </Summary>
-
     private void PreCoalesceListItem(DocumentNode dn)
     {
         var nAt = dn.Index;
@@ -4372,12 +4366,6 @@ internal class DocumentNodeArray : ArrayList
             if (ddn.Type == DocumentNodeType.dnParagraph) ddn.NearMargin -= nMargin;
         }
     }
-
-    // <Summary>
-    //      The PreCoalesce process for a List involves promoting the flowdirection if at all possible
-    //      from contained paragraphs to the list itself.  This ensures that Avalon displays the list
-    //      bullets in the proper location.
-    // </Summary>
 
     private void PreCoalesceList(DocumentNode dn)
     {
@@ -4406,14 +4394,6 @@ internal class DocumentNodeArray : ArrayList
                 if (ddn.Type is DocumentNodeType.dnList or DocumentNodeType.dnListItem) ddn.FormatState.DirPara = ds;
             }
     }
-
-    // <Summary>
-    //      Table column handling.  RTF tables allow each row to be arbitrarily aligned.  XAML (like HTML)
-    //      doesn't allow that.  You can achieve that effect in HTML by inserting extra rows with spurious
-    //      cells propped to a specific width, but I'm not going to do that.  Instead, I'm going to split
-    //      the rows into separate tables when combining some set of rows into a table would force me
-    //      to fabricate a column that doesn't contain any defined cell.
-    // </Summary>
 
     private int PreCoalesceTable(DocumentNode dn)
     {
@@ -4853,13 +4833,6 @@ internal class RtfToXamlReader
         else
             _outerXamlBuilder.Append("</Span>");
     }
-
-    // <summary>
-    //  ProcessField is called when the \field group is closed.  There should be content in this group with the
-    //  field instruction and the field result.  All of these distinct content areas are wrapped by
-    //  dnField nodes.  The RtfDestination in the FormatState of the DocumentNode specifies which field
-    //  property.
-    // </summary>
 
     internal void ProcessField()
     {

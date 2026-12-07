@@ -15,96 +15,33 @@ using System.IO.Packaging;
 
 namespace System.Windows.Xps.Packaging
 {
-    /// <summary>
-    /// Enumerates the vairous types of interlaving provided
-    /// by the XpsInterleavingPolicy
-    /// </summary>
     public
     enum
     PackageInterleavingOrder
     {
-        /// <summary>
-        /// No interleaving.   Nodes are flushed when committed
-        /// </summary>
         None = 0,
-        /// <summary>
-        /// When mark up references a dependedent the depenedent has been
-        /// streamed out out first
-        /// Resources, pages, documents, document sequence
-        /// </summary>
         ResourceFirst,
-        /// <summary>
-        /// Knowledge of how the resource is to be used is streamed first.
-        /// Document sequence, documents, pages resources
-        /// </summary>
         ResourceLast,
-        /// <summary>
-        /// Most depenedents are made availble first except images
-        /// so that text can be displayed before the often larger images
-        /// has been streamed
-        /// </summary>
         ImagesLast
     }
 
-    /// <summary>
-    /// Types of events that occur on the package
-    /// </summary>
     public enum PackagingAction
     {
-        /// <summary>
-        /// No action was taken
-        /// </summary>
         None = 0,
-        /// <summary>
-        /// A Document Sequence has been added
-        /// </summary>
         AddingDocumentSequence = 1,
-        /// <summary>
-        /// A Document Sequence has been completed
-        /// </summary>
         DocumentSequenceCompleted  = 2,
-        /// <summary>
-        /// A Document has been added
-        /// </summary>
         AddingFixedDocument    = 3,
-        /// <summary>
-        ///
-        /// </summary>
         FixedDocumentCompleted     = 4,
-        /// <summary>
-        /// A Page has been added
-        /// </summary>
         AddingFixedPage        = 5,
-        /// <summary>
-        ///
-        /// </summary>
         FixedPageCompleted     = 6,
-        /// <summary>
-        /// A resource has been added
-        /// </summary>
         ResourceAdded          = 7,
-        /// <summary>
-        /// A font has been added
-        /// </summary>
         FontAdded              = 8,
-        /// <summary>
-        /// A Image has been added
-        /// </summary>
         ImageAdded             = 9,
-        /// <summary>
-        /// The Xps Document has been commited
-        /// </summary>
         XpsDocumentCommitted   = 10
     };
-    /// <summary>
-    ///
-    /// </summary>
     public class PackagingProgressEventArgs :
                  EventArgs
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         PackagingProgressEventArgs(
             PackagingAction action,
@@ -115,9 +52,6 @@ namespace System.Windows.Xps.Packaging
             _action = action;
         }
 
-        /// <summary>
-        /// Number of Pages Completed
-        /// </summary>
         public
         int
         NumberCompleted
@@ -128,9 +62,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Number of Pages Completed
-        /// </summary>
         public
         PackagingAction
         Action
@@ -144,8 +75,6 @@ namespace System.Windows.Xps.Packaging
         private PackagingAction _action;
         private int             _numberCompleted;
     };
-    /// <summary>
-    /// </summary>
     public
     delegate
     void
@@ -154,22 +83,10 @@ namespace System.Windows.Xps.Packaging
         PackagingProgressEventArgs     e
         );
 
-    /// <summary>
-    /// This class implements the base of the interleaving policy
-    /// for all Xps packages written using the XpsPackage class.
-    /// The purpose of the class is to define an order in which the
-    /// nodes currently being written to the package will be flushed
-    /// to the package.
-    /// </summary>
     internal class XpsInterleavingPolicy
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a XpsInterleavingPolicy which is used to
-        /// control the flushing order of all parts added to a
-        /// package.
-        /// </summary>
         public
         XpsInterleavingPolicy(
             PackageInterleavingOrder type,
@@ -212,17 +129,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public methods
 
-        /// <summary>
-        /// This method registers a given Type with the supplied
-        /// flush order.  The higher the order, the sooner the
-        /// Type is flushed during a commit operation.
-        /// </summary>
-        /// <param name="flushOrder">
-        /// The flush order of the given Type.
-        /// </param>
-        /// <param name="classType">
-        /// The class Type to register.
-        /// </param>
         public
         void
         RegisterFlushOrder(
@@ -233,9 +139,6 @@ namespace System.Windows.Xps.Packaging
             _flushOrderItems.Add(classType, new FlushItem(flushOrder, classType));
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         event
         PackagingProgressEventHandler PackagingProgressEvent;
@@ -244,11 +147,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Internal methods
 
-        /// <summary>
-        /// This signals that subsetting is complete
-        /// and if the interleaving is depenedent on subsetting
-        /// the nodes can be flushed
-        /// </summary>
         internal
         void
         SignalSubsetComplete()
@@ -258,15 +156,6 @@ namespace System.Windows.Xps.Packaging
                 Flush();            }
         }
 
-        /// <summary>
-        /// This method flushes all nodes in the tree using
-        /// the supplied node to walk up and down the tree.
-        /// The flush order is based on the registered types.
-        /// </summary>
-        /// <param name="node">
-        /// The node used to walk up and down the tree to
-        /// build the node flush list.
-        /// </param>
         internal
         void
         Commit(
@@ -529,9 +418,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Tests wether a part can be flushed with out being committed
-        /// </summary>
         private
         bool
         IsPartialFlushAllowed( InterleavingNode n )
@@ -625,10 +511,6 @@ namespace System.Windows.Xps.Packaging
         #endregion Public methods
     }
 
-    /// <summary>
-    /// Helper class to bind flush order with a specific type
-    /// Used by the Node Comparer in ordering Nodes by type and Flush Order
-    /// </summary>
     internal class FlushItem
     {
         #region Constructors
@@ -647,12 +529,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// Gets FlushOrder for this item.
-        /// </summary>
-        /// <value>
-        /// A FlushOrder value.
-        /// </value>
         internal FlushOrder FlushOrder
         {
             get
@@ -661,12 +537,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Gets the class Type of this item.
-        /// </summary>
-        /// <value>
-        /// A Type value.
-        /// </value>
         public Type ClassType
         {
             get
@@ -750,38 +620,14 @@ namespace System.Windows.Xps.Packaging
         private INode   _parent;
         private bool    _commited;
 }
-    /// <summary>
-    ///
-    /// </summary>
     internal enum FlushOrder
     {
-        /// <summary>
-        ///
-        /// </summary>
         None = 0,
-        /// <summary>
-        ///
-        /// </summary>
         FirstOrder      = 1,
-        /// <summary>
-        ///
-        /// </summary>
         SecondOrder     = 2,
-        /// <summary>
-        ///
-        /// </summary>
         ThirdOrder      = 3,
-        /// <summary>
-        ///
-        /// </summary>
         FourthOrder     = 4,
-        /// <summary>
-        ///
-        /// </summary>
         FifthOrder      = 5,
-        /// <summary>
-        ///
-        /// </summary>
         SixthOrder      = 6
     }
 }

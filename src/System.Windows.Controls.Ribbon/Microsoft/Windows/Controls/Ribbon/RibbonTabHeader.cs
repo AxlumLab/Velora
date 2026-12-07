@@ -21,9 +21,6 @@ namespace Microsoft.Windows.Controls.Ribbon
     using Microsoft.Windows.Automation.Peers;
 #endif
 
-    /// <summary>
-    ///     Header control for RibbonTab
-    /// </summary>
     [TemplatePart(Name = RibbonTabHeader.OuterBorderTemplatePartName, Type = typeof(Border))]
     public class RibbonTabHeader : ContentControl
     {
@@ -58,18 +55,11 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Properties
 
-        /// <summary>
-        ///     Dependency property backing IsRibbonTabSelected
-        /// </summary>
         internal static readonly DependencyPropertyKey IsRibbonTabSelectedPropertyKey =
             DependencyProperty.RegisterReadOnly("IsRibbonTabSelected", typeof(bool), typeof(RibbonTabHeader), new FrameworkPropertyMetadata(false, new PropertyChangedCallback(OnIsRibbonTabSelectedChanged), new CoerceValueCallback(OnCoerceIsRibbonTabSelected)));
 
         public static readonly DependencyProperty IsRibbonTabSelectedProperty = IsRibbonTabSelectedPropertyKey.DependencyProperty;
 
-        /// <summary>
-        ///     Boolean property which indicates that the RibbonTab
-        ///     corresponding to this RibbonTabHeader is selected
-        /// </summary>
         public bool IsRibbonTabSelected
         {
             get { return (bool)GetValue(IsRibbonTabSelectedProperty); }
@@ -98,23 +88,14 @@ namespace Microsoft.Windows.Controls.Ribbon
             private set { SetValue(IsContextualTabPropertyKey, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonTabHeader));
 
-        /// <summary>
-        ///     This property is used to access Ribbon
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
         }
 
-        /// <summary>
-        ///     The corresponding RibbonTab for this RibbonTabHeader
-        /// </summary>
         internal RibbonTab RibbonTab
         {
             get
@@ -130,9 +111,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     The padding which was set initially. It is used as max padding for a RibbonTabHeader
-        /// </summary>
         internal Thickness DefaultPadding
         {
             get
@@ -146,9 +124,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Indicates whether its default tooltip should be shown or not.
-        /// </summary>
         internal bool ShowLabelToolTip
         {
             get { return RibbonHelper.GetIsContentTooltip(VisualChild, Content); }
@@ -167,90 +142,54 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Visual States
 
-        /// <summary>
-        ///     DependencyProperty for MouseOverBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty MouseOverBorderBrushProperty =
             RibbonControlService.MouseOverBorderBrushProperty.AddOwner(typeof(RibbonTabHeader));
 
-        /// <summary>
-        ///     Outer border brush used in a "hover" state of the RibbonButton.
-        /// </summary>
         public Brush MouseOverBorderBrush
         {
             get { return RibbonControlService.GetMouseOverBorderBrush(this); }
             set { RibbonControlService.SetMouseOverBorderBrush(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for MouseOverBackground property.
-        /// </summary>
         public static readonly DependencyProperty MouseOverBackgroundProperty =
             RibbonControlService.MouseOverBackgroundProperty.AddOwner(typeof(RibbonTabHeader));
 
-        /// <summary>
-        ///     Control background brush used in a "hover" state of the RibbonButton.
-        /// </summary>
         public Brush MouseOverBackground
         {
             get { return RibbonControlService.GetMouseOverBackground(this); }
             set { RibbonControlService.SetMouseOverBackground(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for FocusedBackground property.
-        /// </summary>
         public static readonly DependencyProperty FocusedBackgroundProperty =
             RibbonControlService.FocusedBackgroundProperty.AddOwner(typeof(RibbonTabHeader));
 
-        /// <summary>
-        ///     Control background brush used in a "Focused" state of the RibbonButton.
-        /// </summary>
         public Brush FocusedBackground
         {
             get { return RibbonControlService.GetFocusedBackground(this); }
             set { RibbonControlService.SetFocusedBackground(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for FocusedBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty FocusedBorderBrushProperty =
             RibbonControlService.FocusedBorderBrushProperty.AddOwner(typeof(RibbonTabHeader));
 
-        /// <summary>
-        ///     Control border brush used to paint a "Focused" state of the RibbonButton.
-        /// </summary>
         public Brush FocusedBorderBrush
         {
             get { return RibbonControlService.GetFocusedBorderBrush(this); }
             set { RibbonControlService.SetFocusedBorderBrush(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for CheckedBackground property.
-        /// </summary>
         public static readonly DependencyProperty CheckedBackgroundProperty =
             RibbonControlService.CheckedBackgroundProperty.AddOwner(typeof(RibbonTabHeader));
 
-        /// <summary>
-        ///     Control background brush used in a "Checked" state of the RibbonToggleButton.
-        /// </summary>
         public Brush CheckedBackground
         {
             get { return RibbonControlService.GetCheckedBackground(this); }
             set { RibbonControlService.SetCheckedBackground(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for CheckedBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty CheckedBorderBrushProperty =
             RibbonControlService.CheckedBorderBrushProperty.AddOwner(typeof(RibbonTabHeader));
 
-        /// <summary>
-        ///     Control border brush used to paint a "Checked" RibbonToggleButton.
-        /// </summary>
         public Brush CheckedBorderBrush
         {
             get { return RibbonControlService.GetCheckedBorderBrush(this); }
@@ -270,9 +209,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         private Border _outerBorder;
         private const string OuterBorderTemplatePartName = "PART_OuterBorder";
 
-        /// <summary>
-        ///     Render callback
-        /// </summary>
         protected override void OnRender(DrawingContext drawingContext)
         {
             base.OnRender(drawingContext);
@@ -314,9 +250,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return new RibbonTabHeaderAutomationPeer(this);
         }
 
-        /// <summary>
-        ///     Notifies Ribbon when a mouse left button down happens on self.
-        /// </summary>
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
             Ribbon ribbon = Ribbon;
@@ -386,9 +319,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Internal Methods
 
-        /// <summary>
-        ///     Prepares self for its usage as itemcontainer of RibbonTabHeaderItemsControl.
-        /// </summary>
         internal void PrepareRibbonTabHeader()
         {
             CoerceValue(IsContextualTabProperty);
@@ -470,12 +400,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return baseValue;
         }
 
-        /// <summary>
-        ///     Coercion callback for IsSelected property
-        /// </summary>
-        /// <param name="d"></param>
-        /// <param name="baseValue"></param>
-        /// <returns></returns>
         private static object OnCoerceIsRibbonTabSelected(DependencyObject d, object baseValue)
         {
             RibbonTabHeader header = (RibbonTabHeader)d;
@@ -487,12 +411,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return baseValue;
         }
 
-        /// <summary>
-        ///     Coercion callback for IsEnabled property
-        /// </summary>
-        /// <param name="d"></param>
-        /// <param name="baseValue"></param>
-        /// <returns></returns>
         private static object OnCoerceIsEnabled(DependencyObject d, object baseValue)
         {
             RibbonTabHeader header = (RibbonTabHeader)d;

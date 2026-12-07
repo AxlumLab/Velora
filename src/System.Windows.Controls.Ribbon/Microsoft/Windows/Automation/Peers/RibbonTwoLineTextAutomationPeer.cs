@@ -21,20 +21,11 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    ///   An automation peer class which automates the RibbonTwoLineText control.
-    /// </summary>
     public class RibbonTwoLineTextAutomationPeer : FrameworkElementAutomationPeer
     {
-        /// <summary>
-        ///   Initialize automation peer for RibbonTwoLineText.
-        /// </summary>
         public RibbonTwoLineTextAutomationPeer(RibbonTwoLineText owner) : base(owner)
         { }
 
-        /// <summary>
-        ///   Return class name for automation clients to display
-        /// </summary> 
         protected override string GetClassNameCore()
         {
             return Owner.GetType().Name;
@@ -59,9 +50,6 @@ namespace Microsoft.Windows.Automation.Peers
             return false;
         }
 
-        /// <summary>
-        ///   Returns name for automation clients to display
-        /// </summary>
         protected override string GetNameCore()
         {
             string name = base.GetNameCore();

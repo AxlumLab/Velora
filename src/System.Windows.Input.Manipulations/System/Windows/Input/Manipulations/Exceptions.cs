@@ -6,94 +6,43 @@ using System.Globalization;
 
 namespace System.Windows.Input.Manipulations
 {
-    /// <summary>
-    /// Provides all exceptions thrown from this assembly.
-    /// </summary>
     internal static class Exceptions
     {
-        /// <summary>
-        /// Gets an exception for when an argument that should be finite, isn't.
-        /// </summary>
-        /// <param name="paramName"></param>
-        /// <param name="value"></param>
-        /// <returns></returns>
         public static Exception ValueMustBeFinite(string paramName, object value)
         {
             return ArgumentOutOfRange(paramName, value, SR.ValueMustBeFinite);
         }
 
-        /// <summary>
-        /// Gets an exception indicating that an argument needs to be either NaN or finite.
-        /// </summary>
-        /// <param name="paramName"></param>
-        /// <param name="value"></param>
-        /// <returns></returns>
         public static Exception ValueMustBeFiniteOrNaN(string paramName, object value)
         {
             return ArgumentOutOfRange(paramName, value, SR.ValueMustBeFiniteOrNaN);
         }
 
-        /// <summary>
-        /// Gets an exception indicating that an argument needs to be finite and non-negative.
-        /// </summary>
-        /// <param name="paramName"></param>
-        /// <param name="value"></param>
-        /// <returns></returns>
         public static Exception ValueMustBeFiniteNonNegative(string paramName, object value)
         {
             return ArgumentOutOfRange(paramName, value, SR.ValueMustBeFiniteNonNegative);
         }
 
-        /// <summary>
-        /// Gets an exception for an illegal pivot radius.
-        /// </summary>
-        /// <param name="paramName"></param>
-        /// <param name="value"></param>
-        /// <returns></returns>
         public static Exception IllegalPivotRadius(string paramName, object value)
         {
             return ArgumentOutOfRange(paramName, value, SR.IllegalPivotRadius);
         }
 
-        /// <summary>
-        /// Gets an exception for an illegal inertia processor radius.
-        /// </summary>
-        /// <param name="paramName"></param>
-        /// <param name="value"></param>
-        /// <returns></returns>
         public static Exception IllegialInertiaRadius(string paramName, object value)
         {
             return ArgumentOutOfRange(paramName, value, SR.InertiaProcessorInvalidRadius);
         }
 
-        /// <summary>
-        /// Gets an exception for an invalid timestamp.
-        /// </summary>
-        /// <param name="paramName"></param>
-        /// <param name="value"></param>
-        /// <returns></returns>
         public static Exception InvalidTimestamp(string paramName, long value)
         {
             return ArgumentOutOfRange(paramName, value, SR.InvalidTimestamp);
         }
 
-        /// <summary>
-        /// Gets a generic argument-out-of-range exception.
-        /// </summary>
-        /// <param name="paramName"></param>
-        /// <param name="value"></param>
-        /// <returns></returns>
         public static Exception ArgumentOutOfRange(string paramName, object value)
         {
             return ArgumentOutOfRange(paramName, value, SR.ArgumentOutOfRange);
         }
 
-        /// <summary>
-        /// Gets an exception indicating that only proportional expansion is supported.
-        /// </summary>
-        /// <param name="paramName1"></param>
-        /// <param name="paramName2"></param>
-        /// <returns></returns>
         public static Exception OnlyProportionalExpansionSupported(
             string paramName1,
             string paramName2)
@@ -106,12 +55,6 @@ namespace System.Windows.Input.Manipulations
                 paramName2));
         }
 
-        /// <summary>
-        /// Gets an exception indicating that an inertia parameter needs to be specified.
-        /// </summary>
-        /// <param name="paramName1"></param>
-        /// <param name="paramName2"></param>
-        /// <returns></returns>
         public static Exception InertiaParametersUnspecified2(
             string paramName1,
             string paramName2)
@@ -124,13 +67,6 @@ namespace System.Windows.Input.Manipulations
                 paramName2));
         }
 
-        /// <summary>
-        /// Gets an exception indicating that an inertia parameter needs to be specified.
-        /// </summary>
-        /// <param name="paramName1"></param>
-        /// <param name="paramName2a"></param>
-        /// <param name="paramName2b"></param>
-        /// <returns></returns>
         public static Exception InertiaParametersUnspecified1and2(
             string paramName1,
             string paramName2a,
@@ -146,12 +82,6 @@ namespace System.Windows.Input.Manipulations
                 paramName2b));
         }
 
-        /// <summary>
-        /// Gets an exception indicating that an inertia parameter cannot be changed
-        /// while the inertia processor is running.
-        /// </summary>
-        /// <param name="paramName"></param>
-        /// <returns></returns>
         public static Exception CannotChangeParameterDuringInertia(string paramName)
         {
             return new InvalidOperationException(Format(
@@ -159,16 +89,6 @@ namespace System.Windows.Input.Manipulations
                 paramName));
         }
 
-        /// <summary>
-        /// Gets an exception indicating that inertia can't occur unless at least
-        /// one velocity is specified.
-        /// </summary>
-        /// <param name="linearVelocityXParamName"></param>
-        /// <param name="linearVelocityYParamName"></param>
-        /// <param name="angularVelocityParamName"></param>
-        /// <param name="expansionVelocityXParamName"></param>
-        /// <param name="expansionVelocityYParamName"></param>
-        /// <returns></returns>
         public static Exception NoInertiaVelocitiesSpecified(
             string linearVelocityXParamName,
             string linearVelocityYParamName,
@@ -185,12 +105,6 @@ namespace System.Windows.Input.Manipulations
                 expansionVelocityYParamName));
         }
 
-        /// <summary>
-        /// Gets an argument-out-of-range exception with the specified message.
-        /// </summary>
-        /// <param name="paramName"></param>
-        /// <param name="value"></param>
-        /// <param name="messageFormat"></param>
         private static ArgumentOutOfRangeException ArgumentOutOfRange(
             string paramName,
             object value,
@@ -207,12 +121,6 @@ namespace System.Windows.Input.Manipulations
             return new ArgumentOutOfRangeException(valueName, value, message);
         }
 
-        /// <summary>
-        /// Determines whether the specified string is a property name, as opposed
-        /// to a value name.
-        /// </summary>
-        /// <param name="paramName"></param>
-        /// <returns></returns>
         private static bool IsPropertyName(string paramName)
         {
             Debug.Assert(paramName != null);
@@ -227,12 +135,6 @@ namespace System.Windows.Input.Manipulations
             return (firstLetter >= 'A') && (firstLetter <= 'Z');
         }
 
-        /// <summary>
-        /// Formats a string.
-        /// </summary>
-        /// <param name="format"></param>
-        /// <param name="args"></param>
-        /// <returns></returns>
         private static string Format(string format, params ReadOnlySpan<object> args)
         {
             Debug.Assert(format != null);

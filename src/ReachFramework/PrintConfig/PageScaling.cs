@@ -20,9 +20,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents a scaling option.
-    /// </summary>
     internal class ScalingOption: PrintCapabilityOption
     {
         #region Constructors
@@ -41,9 +38,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the page scaling option's value.
-        /// </summary>
         public PageScaling Value
         {
             get
@@ -52,12 +46,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the <see cref="ScalingScaleWidthCapability"/> object that specifies the custom scaling option's scaling percentage capability in the width direction.
-        /// </summary>
-        /// <remarks>
-        /// For non-custom scaling options, this property's value is always null.
-        /// </remarks>
         public ScalingScaleWidthCapability CustomScaleWidth
         {
             get
@@ -73,12 +61,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the <see cref="ScalingScaleHeightCapability"/> object that specifies the custom scaling option's scaling percentage capability in the height direction.
-        /// </summary>
-        /// <remarks>
-        /// For non-custom scaling options, this property's value is always null.
-        /// </remarks>
         public ScalingScaleHeightCapability CustomScaleHeight
         {
             get
@@ -109,10 +91,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the scaling option to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this scaling option.</returns>
         public override string ToString()
         {
             return Value.ToString() + ": " +
@@ -132,9 +110,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page scaling capability.
-    /// </summary>
     internal class PageScalingCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -147,9 +122,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents page scaling options supported by the device.
-        /// </summary>
         public Collection<ScalingOption> ScalingOptions
         {
             get
@@ -273,7 +245,6 @@ namespace MS.Internal.Printing.Configuration
             return;
         }
 
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         internal sealed override bool OptionPropCallback(PrintCapabilityOption baseOption, XmlPrintCapReader reader)
         {
             bool handled = false;
@@ -393,16 +364,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page scaling setting.
-    /// </summary>
     internal class PageScalingSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new page scaling setting object.
-        /// </summary>
         internal PageScalingSetting(InternalPrintTicket ownerPrintTicket) : base(ownerPrintTicket)
         {
             this._featureName = PrintSchemaTags.Keywords.PageScalingKeys.Self;
@@ -435,13 +400,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the value of the page scaling setting.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, the return value will be
-        /// <see cref="PageScaling.Unspecified"/>.
-        /// </remarks>
         public PageScaling Value
         {
             get
@@ -450,13 +408,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the custom page scaling setting's scaling percentage in the width direction.
-        /// </summary>
-        /// <remarks>
-        /// If current page scaling setting is not <see cref="PageScaling.Custom"/>,
-        /// the return value will be <see cref="PrintSchema.UnspecifiedIntValue"/>.
-        /// </remarks>
         public int CustomScaleWidth
         {
             get
@@ -468,13 +419,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the custom page scaling setting's scaling percentage in the height direction.
-        /// </summary>
-        /// <remarks>
-        /// If current page scaling setting is not <see cref="PageScaling.Custom"/>,
-        /// the return value will be <see cref="PrintSchema.UnspecifiedIntValue"/>.
-        /// </remarks>
         public int CustomScaleHeight
         {
             get
@@ -486,13 +430,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets the custom square page scaling setting's scaling percentage.
-        /// </summary>
-        /// <remarks>
-        /// If current page scaling setting is not <see cref="PageScaling.CustomSquare"/>,
-        /// the return value will be <see cref="PrintSchema.UnspecifiedIntValue"/>.
-        /// </remarks>
         public int CustomSquareScale
         {
             get
@@ -508,13 +445,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Sets page scaling setting to custom square scaling.
-        /// </summary>
-        /// <param name="squareScale">custom square scaling percentage</param>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// "squareScale" is not non-negative value.
-        /// </exception>
         public void SetCustomSquareScaling(int squareScale)
         {
             // Scaling percentage value must be non-negative. We do allow negative scaling offset values.
@@ -533,10 +463,6 @@ namespace MS.Internal.Printing.Configuration
             this[PrintSchemaTags.Keywords.PageScalingKeys.CustomSquareScale] = squareScale;
         }
 
-        /// <summary>
-        /// Converts the page scaling setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this page scaling setting.</returns>
         public override string ToString()
         {
             if ((Value != PageScaling.Custom) || (Value != PageScaling.CustomSquare))

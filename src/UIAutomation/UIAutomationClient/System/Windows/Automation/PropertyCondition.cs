@@ -6,9 +6,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Flags that affect how a property value is compared in a PropertyCondition
-    /// </summary>
     [Flags]
 #if (INTERNAL_COMPILE)
     internal enum PropertyConditionFlags
@@ -16,16 +13,11 @@ namespace System.Windows.Automation
     public enum PropertyConditionFlags
 #endif
     {
-        ///<summary>Properties are to be compared using default options (eg. case-sensitive comparison for strings)</summary>
         None = 0x00,
-        ///<summary>For string comparisons, specifies that a case-insensitive comparison should be used</summary>
         IgnoreCase = 0x01,
     }
 
 
-    /// <summary>
-    /// Condition that checks whether a property has the specified value
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class PropertyCondition : Condition
 #else
@@ -40,22 +32,11 @@ namespace System.Windows.Automation
 
         #region Constructors
 
-        /// <summary>
-        /// Constructor to create a condition that checks whether a property has the specified value
-        /// </summary>
-        /// <param name="property">The property to check</param>
-        /// <param name="value">The value to check the property for</param>
         public PropertyCondition( AutomationProperty property, object value )
         {
             Init(property, value, PropertyConditionFlags.None);
         }
 
-        /// <summary>
-        /// Constructor to create a condition that checks whether a property has the specified value
-        /// </summary>
-        /// <param name="property">The property to check</param>
-        /// <param name="value">The value to check the property for</param>
-        /// <param name="flags">Flags that affect the comparison</param>
         public PropertyCondition( AutomationProperty property, object value, PropertyConditionFlags flags )
         {
             Init(property, value, flags);
@@ -73,9 +54,6 @@ namespace System.Windows.Automation
 
         #region Public Properties
 
-        /// <summary>
-        /// Returns the property that this condition is checking for
-        /// </summary>
         public AutomationProperty Property
         {
             get
@@ -84,9 +62,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// Returns the value of the property that this condition is checking for
-        /// </summary>
         public object Value
         {
             get
@@ -95,9 +70,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// Returns the flags used in this property comparison
-        /// </summary>
         public PropertyConditionFlags Flags
         {
             get

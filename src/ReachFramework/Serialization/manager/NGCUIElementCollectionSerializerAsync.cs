@@ -14,22 +14,11 @@ using System.Windows.Media;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Class defining common functionality required to
-    /// serialize a UIElementCollection.
-    /// </summary>
     internal class NgcUIElementCollectionSerializerAsync :
                    NGCSerializerAsync
     {
         #region Constructor
 
-        /// <summary>
-        /// Constructor for class ReachUIElementCollectionSerializer
-        /// </summary>
-        /// <param name="manager">
-        /// The serialization manager, the services of which are
-        /// used later in the serialization process of the type.
-        /// </param>
         public
         NgcUIElementCollectionSerializerAsync(
             PackageSerializationManager manager
@@ -84,12 +73,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// The main method that is called to serialize a UIElementCollection.
-        /// </summary>
-        /// <param name="serializedObject">
-        /// Instance of object to be serialized.
-        /// </param>
         public
         override
         void
@@ -104,13 +87,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serialization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void
@@ -138,10 +114,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Private Methods
 
-        /// <summary>
-        /// This is being called to serialize the Page Content items
-        /// contained within the collection
-        /// </summary>
         private
         void
         SerializeUIElements(
@@ -188,9 +160,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Called to serialize a single UIElement
-        /// </summary>
         private
         void
         SerializeUIElement(

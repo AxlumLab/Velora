@@ -72,9 +72,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     The name collection representing the order in which groups should be reduced.
-        /// </summary>
         [TypeConverter(typeof(StringCollectionConverter))]
         public StringCollection GroupSizeReductionOrder
         {
@@ -82,9 +79,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             set { SetValue(GroupSizeReductionOrderProperty, value); }
         }
 
-        /// <summary>
-        ///     Dependency property backing GroupSizeReductionOrder
-        /// </summary>
         public static readonly DependencyProperty GroupSizeReductionOrderProperty =
                 DependencyProperty.Register(
                             "GroupSizeReductionOrder",
@@ -92,36 +86,24 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RibbonTab),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///     Boolean indicating whether this RibbonTab is selected
-        /// </summary>
         public bool IsSelected
         {
             get { return (bool)GetValue(IsSelectedProperty); }
             set { SetValue(IsSelectedProperty, value); }
         }
 
-        /// <summary>
-        ///     Dependency property backing IsSelected
-        /// </summary>
         public static readonly DependencyProperty IsSelectedProperty =
                 Selector.IsSelectedProperty.AddOwner(typeof(RibbonTab),
                         new FrameworkPropertyMetadata(false,
                                 FrameworkPropertyMetadataOptions.BindsTwoWayByDefault | FrameworkPropertyMetadataOptions.AffectsParentMeasure | FrameworkPropertyMetadataOptions.Journal,
                                 new PropertyChangedCallback(OnIsSelectedChanged)));
 
-        /// <summary>
-        ///     Name of the ContextualTabGroupHeader to which this RibbonTab belongs.
-        /// </summary>
         public object ContextualTabGroupHeader
         {
             get { return GetValue(ContextualTabGroupHeaderProperty); }
             set { SetValue(ContextualTabGroupHeaderProperty, value); }
         }
 
-        /// <summary>
-        ///     Using a DependencyProperty as the backing store for ContextualTabGroupHeader.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty ContextualTabGroupHeaderProperty =
             DependencyProperty.Register("ContextualTabGroupHeader", typeof(object), typeof(RibbonTab), new UIPropertyMetadata(null, new PropertyChangedCallback(OnContextualTabGroupHeaderChanged)));
 
@@ -146,23 +128,14 @@ namespace Microsoft.Windows.Controls.Ribbon
         public static readonly DependencyProperty HeaderStyleProperty =
             DependencyProperty.Register("HeaderStyle", typeof(Style), typeof(RibbonTab), new FrameworkPropertyMetadata(null, OnNotifyHeaderPropertyChanged, CoerceHeaderStyle));
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonTab));
 
-        /// <summary>
-        ///     This property is used to access Ribbon
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
         }
 
-        /// <summary>
-        ///     Boolean indicating if this RibbonTab is a contextual tab.
-        /// </summary>
         internal bool IsContextualTab
         {
             get
@@ -171,9 +144,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Property which returns the corresponding RibbonTabHeader for this RibbonTab
-        /// </summary>
         internal RibbonTabHeader RibbonTabHeader
         {
             get
@@ -200,9 +170,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         public static readonly DependencyProperty TabHeaderLeftProperty = TabHeaderLeftPropertyKey.DependencyProperty;
 
-        /// <summary>
-        ///     This is position of the left edge of the corresponding RibbonTabHeader in the coordinate space of this RibbonTab
-        /// </summary>
         public double TabHeaderLeft
         {
             get { return (double)GetValue(TabHeaderLeftProperty); }
@@ -214,9 +181,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         public static readonly DependencyProperty TabHeaderRightProperty = TabHeaderRightPropertyKey.DependencyProperty;
 
-        /// <summary>
-        ///     This is position of the right edge of the corresponding RibbonTabHeader in the coordinate space of this RibbonTab
-        /// </summary>
         public double TabHeaderRight
         {
             get { return (double)GetValue(TabHeaderRightProperty); }
@@ -227,17 +191,11 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Protected Methods
         
-        /// <summary>
-        ///     Returns a new RibbonGroup as the item container
-        /// </summary>
         protected override DependencyObject GetContainerForItemOverride()
         {
             return new RibbonGroup();
         }
 
-        /// <summary>
-        ///     An item is its own container if it is RibbonGroup.
-        /// </summary>
         protected override bool IsItemItsOwnContainerOverride(object item)
         {
             return (item is RibbonGroup);
@@ -293,19 +251,11 @@ namespace Microsoft.Windows.Controls.Ribbon
             ribbonGroup?.ClearRibbonGroup();
         }
 
-        /// <summary>
-        ///     Raises event indicating that the IsSelected property is now true.
-        /// </summary>
-        /// <param name="e">Event arguments</param>
         protected virtual void OnSelected(RoutedEventArgs e)
         {
             RaiseEvent(e);
         }
 
-        /// <summary>
-        ///     Raises event indicating that the IsSelected property is now false.
-        /// </summary>
-        /// <param name="e">Event arguments</param>
         protected virtual void OnUnselected(RoutedEventArgs e)
         {
             RaiseEvent(e);
@@ -388,20 +338,12 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Resizing Logic
 
-        /// <summary>
-        ///     Method which finds the next group to
-        ///     increase size of and increases it.
-        /// </summary>
         internal bool IncreaseNextGroupSize()
         {
             RibbonGroup nextGroup = null;
             return IncreaseNextGroupSize(true, out nextGroup);
         }
 
-        /// <summary>
-        ///     Method which finds the next group to 
-        ///     increase the size of.
-        /// </summary>
         internal RibbonGroup GetNextIncreaseSizeGroup()
         {
             RibbonGroup nextGroup = null;
@@ -409,14 +351,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return nextGroup;
         }
 
-        /// <summary>
-        ///     If the application developer has specified a GroupSizeReductionOrder, this
-        ///     takes the next group in that order and tells it to increase to its next size.
-        ///     If no GroupSizeReductionOrder was specified, or if we collapsed RibbonGroups
-        ///     beyond what was specified by the developer, we expand groups in reverse order
-        ///     of their reduction.
-        /// </summary>
-        /// <returns>True if a group was able to be expanded in size, false otherwise.</returns>
         private bool IncreaseNextGroupSize(bool update, out RibbonGroup nextRibbonGroup)
         {
             nextRibbonGroup = null;
@@ -487,16 +421,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return resizeSuccessful;
         }
 
-        /// <summary>
-        ///     If the application developer has specified a GroupSizeReductionOrder, this
-        ///     takes the next group in that order and tells it to reduce to its next size.
-        ///     If no GroupSizeReductionOrder was specified, or if we need to collapse RibbonGroups
-        ///     beyond what was specified by the developer, we reduce groups from right-to-left,
-        ///     step by step in cyclical order.
-        /// </summary>
-        /// <returns>
-        ///     Returns true if a group was located and resized successfully, false otherwise.
-        /// </returns>
         internal bool DecreaseNextGroupSize()
         {
             bool resizeSuccessful = false;
@@ -530,12 +454,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return resizeSuccessful;
         }
 
-        /// <summary>
-        ///     From right-to-left, finds the next group who can be reduced in size.  If the leftmost
-        ///     group is encountered reduction will continue in a cyclical fashion back at the rightmost
-        ///     RibbonGroup.
-        /// </summary>
-        /// <returns>True if a group was successfully located and reduced in size, false otherwise.</returns>
         private bool DefaultCyclicalReduceGroup()
         {
             bool resizeSuccessful = false;
@@ -676,9 +594,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Property changed callback for Header property
-        /// </summary>
         private static void OnHeaderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             RibbonTab tab = (RibbonTab)d;
@@ -687,9 +602,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             OnNotifyHeaderPropertyChanged(d, e);
         }
 
-        /// <summary>
-        ///     Property changed called back for IsSelected property
-        /// </summary>
         private static void OnIsSelectedChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
         {
             RibbonTab ribbonTab = (RibbonTab)sender;
@@ -713,9 +625,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Property changed callback for IsEnabled property.
-        /// <summary>
         private static void OnIsEnabledChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
         {
             RibbonTab ribbonTab = (RibbonTab)sender;
@@ -723,9 +632,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             header?.CoerceValue(RibbonTabHeader.IsEnabledProperty);
         }
 
-        /// <summary>
-        ///     Property changed callback for ContextualTabGroupHeader property
-        /// </summary>
         private static void OnContextualTabGroupHeaderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             RibbonTab ribbonTab = (RibbonTab)d;
@@ -817,15 +723,9 @@ namespace Microsoft.Windows.Controls.Ribbon
             tabHeader?.CoerceValue(KeyTipService.KeyTipProperty);
         }
 
-        /// <summary>
-        ///     DependencyProperty for KeyTip property.
-        /// </summary>
         public static readonly DependencyProperty KeyTipProperty =
             KeyTipService.KeyTipProperty.AddOwner(typeof(RibbonTab));
 
-        /// <summary>
-        ///     KeyTip string for the control.
-        /// </summary>
         public string KeyTip
         {
             get { return KeyTipService.GetKeyTip(this); }

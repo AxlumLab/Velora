@@ -8,9 +8,6 @@ All rights reserved.
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <remarks>
-    /// From http://msdn.microsoft.com/en-us/library/dd144877(VS.85).aspx
-    /// </remarks>
     internal enum DeviceCap : int
     {
         HORZRES         = 8,

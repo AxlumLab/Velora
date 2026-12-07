@@ -6,9 +6,6 @@ using System.Windows.TrustUI;
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// RMEnrollmentPage2
-    /// </summary>
     internal sealed partial class RMEnrollmentPage2 : DialogBaseForm
     {
         //------------------------------------------------------
@@ -16,9 +13,6 @@ namespace MS.Internal.Documents
         //  Constructors
         //
         //------------------------------------------------------
-        /// <summary>
-        /// The constructor
-        /// </summary>
         internal RMEnrollmentPage2()
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
@@ -28,9 +22,6 @@ namespace MS.Internal.Documents
         //  Public properties
         //
         //------------------------------------------------------
-        /// <summary>
-        /// Windows Account has been selected.
-        /// </summary>
         public EnrollmentAccountType AccountTypeSelected
         {
             get
@@ -43,9 +34,6 @@ namespace MS.Internal.Documents
         //  Protected Methods
         //
         //------------------------------------------------------
-        /// <summary>
-        /// ApplyResources override.  Called to apply dialog resources.
-        /// </summary>
         protected void ApplyResources()
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");

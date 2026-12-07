@@ -1,8 +1,8 @@
 //! Flutter Impeller C API rendering backend.
 //!
-//! Dynamically binds to `libimpeller` via [`impeller_ffi::ImpellerApi`], creates an
-//! OpenGL ES 3.0 window surface via `glutin` / `glutin-winit`, and translates all 15
-//! `DisplayListCommand` variants 1-to-1 into Impeller C API calls.
+//! Binds the Impeller C API in either link mode. The encoder is shared by Vulkan,
+//! Metal and GLES surfaces. Validated VDLB batches are traversed twice using
+//! borrowed views: first to warm the glyph atlas, then to encode native commands.
 
 use std::collections::HashMap;
 use std::ffi::{CStr, c_char, c_void};
@@ -14,9 +14,7 @@ use std::sync::Arc;
 #[cfg(not(target_os = "macos"))]
 use glutin::config::{Api as ConfigApi, ConfigTemplateBuilder};
 #[cfg(not(target_os = "macos"))]
-use glutin::context::{
-    ContextApi, ContextAttributesBuilder, PossiblyCurrentContext, Version,
-};
+use glutin::context::{ContextApi, ContextAttributesBuilder, PossiblyCurrentContext, Version};
 #[cfg(not(target_os = "macos"))]
 use glutin::display::{Display, DisplayApiPreference};
 #[cfg(not(target_os = "macos"))]
@@ -34,7 +32,11 @@ use crate::ffi::types::{
     NativeColorF, NativeMatrix3x2F, NativePaintDesc, NativeRectF, NativeRoundedRectF, WpfResult,
 };
 use crate::image::ImageSubsystem;
-use crate::render::display_list::{DisplayList, DisplayListCommand, GradientDesc, PathOp};
+#[cfg(test)]
+use crate::render::display_list::DisplayListCommand;
+use crate::render::display_list::{
+    CommandView, DisplayList, Glyphs, GradientView, PathOp, PathOps,
+};
 use crate::render::glyph_atlas::GlyphAtlas;
 use crate::render::impeller_ffi::{
     IMPELLER_VERSION, IMPELLER_VERSION_MAJOR, IMPELLER_VERSION_VARIANT, ImpellerApi,
@@ -69,6 +71,8 @@ pub(crate) struct ImpellerResourceCache {
     glyph_atlas_textures: Vec<ImpellerTexture>,
     solid_paint: ImpellerPaint,
     glyph_paint: ImpellerPaint,
+    gradient_colors: Vec<ImpellerColor>,
+    gradient_stops: Vec<f32>,
 }
 
 impl Default for ImpellerResourceCache {
@@ -80,6 +84,8 @@ impl Default for ImpellerResourceCache {
             glyph_atlas_textures: Vec::new(),
             solid_paint: std::ptr::null_mut(),
             glyph_paint: std::ptr::null_mut(),
+            gradient_colors: Vec::new(),
+            gradient_stops: Vec::new(),
         }
     }
 }
@@ -238,8 +244,12 @@ impl ImpellerSurface {
         })?;
 
         let context_version = negotiate_impeller_version(api)?;
-        let create_context = api.context_create_opengles_new.ok_or(WpfResult::BackendError)?;
-        let wrap_fbo = api.surface_create_wrapped_fbo_new.ok_or(WpfResult::BackendError)?;
+        let create_context = api
+            .context_create_opengles_new
+            .ok_or(WpfResult::BackendError)?;
+        let wrap_fbo = api
+            .surface_create_wrapped_fbo_new
+            .ok_or(WpfResult::BackendError)?;
 
         let width = width.max(1);
         let height = height.max(1);
@@ -260,23 +270,23 @@ impl ImpellerSurface {
             .as_raw();
 
         let preference = display_api_preference();
-        let gl_display = Box::new(
-            unsafe { Display::new(raw_display, preference) }.map_err(|e| {
+        let gl_display = Box::new(unsafe { Display::new(raw_display, preference) }.map_err(
+            |e| {
                 tracing::warn!("glutin Display::new failed: {}", e);
                 WpfResult::BackendError
-            })?,
-        );
+            },
+        )?);
 
         let gl_config = pick_gl_config(&gl_display)?;
 
         let attrs_es3 = ContextAttributesBuilder::new()
             .with_context_api(ContextApi::Gles(Some(Version::new(3, 0))))
             .build(Some(raw_window));
-        let not_current = unsafe { gl_display.create_context(&gl_config, &attrs_es3) }
-        .map_err(|e| {
-            tracing::warn!("glutin create_context failed: {}", e);
-            WpfResult::BackendError
-        })?;
+        let not_current =
+            unsafe { gl_display.create_context(&gl_config, &attrs_es3) }.map_err(|e| {
+                tracing::warn!("glutin create_context failed: {}", e);
+                WpfResult::BackendError
+            })?;
 
         let surface_attrs = window
             .build_surface_attributes(Default::default())
@@ -300,9 +310,8 @@ impl ImpellerSurface {
         gl_surface.resize(&current_ctx, nw, nh);
 
         let display_ptr = (&*gl_display as *const Display) as *mut c_void;
-        let imp_context = unsafe {
-            create_context(context_version, gl_proc_address_callback, display_ptr)
-        };
+        let imp_context =
+            unsafe { create_context(context_version, gl_proc_address_callback, display_ptr) };
         if imp_context.is_null() {
             tracing::warn!("ImpellerContextCreateOpenGLESNew returned NULL");
             return Err(WpfResult::BackendError);
@@ -312,14 +321,8 @@ impl ImpellerSurface {
             width: width as i64,
             height: height as i64,
         };
-        let imp_surface = unsafe {
-            wrap_fbo(
-                imp_context,
-                0,
-                ImpellerPixelFormat::RGBA8888,
-                &fbo_size,
-            )
-        };
+        let imp_surface =
+            unsafe { wrap_fbo(imp_context, 0, ImpellerPixelFormat::RGBA8888, &fbo_size) };
         if imp_surface.is_null() {
             unsafe { (api.context_release)(imp_context) };
             tracing::warn!("ImpellerSurfaceCreateWrappedFBONew returned NULL");
@@ -427,7 +430,9 @@ impl RenderSurfaceBackend for ImpellerSurface {
                 )
             };
             if new_surface.is_null() {
-                tracing::error!("ImpellerSurfaceCreateWrappedFBONew failed on resize({width}, {height})");
+                tracing::error!(
+                    "ImpellerSurfaceCreateWrappedFBONew failed on resize({width}, {height})"
+                );
                 return Err(WpfResult::BackendError);
             }
             let old_surface = std::mem::replace(&mut this.imp_surface, new_surface);
@@ -469,7 +474,9 @@ impl RenderSurfaceBackend for ImpellerSurface {
             unsafe { (api.dl_release)(imp_dl) };
 
             if !drawn || !presented {
-                tracing::error!("ImpellerSurface draw/present failed (drawn={drawn}, presented={presented})");
+                tracing::error!(
+                    "ImpellerSurface draw/present failed (drawn={drawn}, presented={presented})"
+                );
                 return Err(WpfResult::BackendError);
             }
 
@@ -522,13 +529,9 @@ fn pick_gl_config(gl_display: &Display) -> Result<glutin::config::Config, WpfRes
 
     for template in templates {
         if let Ok(configs) = unsafe { gl_display.find_configs(template) } {
-            if let Some(best) = configs.max_by_key(|c| {
-                (
-                    c.num_samples().min(4),
-                    c.stencil_size(),
-                    c.alpha_size(),
-                )
-            }) {
+            if let Some(best) =
+                configs.max_by_key(|c| (c.num_samples().min(4), c.stencil_size(), c.alpha_size()))
+            {
                 tracing::info!(
                     "Impeller GLES config selected: samples={}, stencil={}, alpha={}",
                     best.num_samples(),
@@ -565,6 +568,113 @@ fn prune_stale_images(
     });
 }
 
+// Fixed storage for validated batch save depth. The legacy command API may use
+// deeper nesting, so only that exceptional case spills to the heap.
+struct ScaleStack {
+    entries: [(f32, f32); super::display_list::MAX_SAVE_DEPTH],
+    len: usize,
+    overflow: Vec<(f32, f32)>,
+}
+impl ScaleStack {
+    fn new() -> Self {
+        Self {
+            entries: [(1.0, 1.0); super::display_list::MAX_SAVE_DEPTH],
+            len: 1,
+            overflow: Vec::new(),
+        }
+    }
+    fn len(&self) -> usize {
+        self.len + self.overflow.len()
+    }
+    fn last(&self) -> Option<&(f32, f32)> {
+        self.overflow
+            .last()
+            .or_else(|| self.entries.get(self.len - 1))
+    }
+    fn last_mut(&mut self) -> Option<&mut (f32, f32)> {
+        if self.overflow.is_empty() {
+            self.entries.get_mut(self.len - 1)
+        } else {
+            self.overflow.last_mut()
+        }
+    }
+    fn push(&mut self, v: (f32, f32)) {
+        if self.len < self.entries.len() {
+            self.entries[self.len] = v;
+            self.len += 1;
+        } else {
+            self.overflow.push(v);
+        }
+    }
+    fn pop(&mut self) {
+        if !self.overflow.is_empty() {
+            self.overflow.pop();
+        } else if self.len > 1 {
+            self.len -= 1;
+        }
+    }
+}
+
+fn save_layer(
+    api: &ImpellerApi,
+    builder: ImpellerDisplayListBuilder,
+    bounds: NativeRectF,
+    opacity: f32,
+    blur_radius: f32,
+    blend_mode: u32,
+    tint: Option<NativeColorF>,
+) {
+    unsafe {
+        let paint = (api.paint_new)();
+        if paint.is_null() {
+            (api.dl_builder_save)(builder);
+            return;
+        }
+        let color = ImpellerColor {
+            red: 1.0,
+            green: 1.0,
+            blue: 1.0,
+            alpha: opacity.clamp(0.0, 1.0),
+            color_space: ImpellerColorSpace::SRGB,
+        };
+        (api.paint_set_color)(paint, &color);
+        (api.paint_set_blend_mode)(paint, to_impeller_blend_mode(blend_mode));
+        // WPF blur radius is a finite support radius; Gaussian support is ~3 sigma.
+        let filter = if blur_radius > 0.0 {
+            (api.image_filter_create_blur_new)(
+                blur_radius / 3.0,
+                blur_radius / 3.0,
+                ImpellerTileMode::Decal,
+            )
+        } else {
+            std::ptr::null_mut()
+        };
+        if !filter.is_null() {
+            (api.paint_set_image_filter)(paint, filter);
+        }
+        let color_filter = tint
+            .map(|t| {
+                (api.color_filter_create_blend_new)(
+                    &to_impeller_color(t),
+                    ImpellerBlendMode::SourceIn,
+                )
+            })
+            .unwrap_or(std::ptr::null_mut());
+        if !color_filter.is_null() {
+            (api.paint_set_color_filter)(paint, color_filter);
+        }
+        let rect = to_impeller_rect(bounds);
+        (api.dl_builder_save_layer)(builder, &rect, paint, std::ptr::null_mut());
+        if !filter.is_null() {
+            (api.image_filter_release)(filter);
+        }
+        if !color_filter.is_null() {
+            (api.color_filter_release)(color_filter);
+        }
+        (api.paint_release)(paint);
+    }
+}
+
 fn encode_display_list(
     api: &ImpellerApi,
     imp_context: ImpellerContext,
@@ -575,94 +685,90 @@ fn encode_display_list(
 ) {
     prepare_glyph_atlas(api, imp_context, display_list, resources.text, cache);
 
-    let mut scale_stack: Vec<(f32, f32)> = vec![(1.0, 1.0)];
+    let mut scale_stack = ScaleStack::new();
 
-    for cmd in &display_list.commands {
+    for cmd in display_list.iter() {
         match cmd {
-            DisplayListCommand::Save => unsafe {
+            CommandView::Save => unsafe {
                 let top = *scale_stack.last().unwrap_or(&(1.0, 1.0));
                 scale_stack.push(top);
                 (api.dl_builder_save)(builder);
             },
-            DisplayListCommand::SaveLayer { bounds, opacity } => unsafe {
-                let top = *scale_stack.last().unwrap_or(&(1.0, 1.0));
-                scale_stack.push(top);
-                let paint = (api.paint_new)();
-                if !paint.is_null() {
-                    let color = ImpellerColor {
-                        red: 1.0,
-                        green: 1.0,
-                        blue: 1.0,
-                        alpha: opacity.clamp(0.0, 1.0),
-                        color_space: ImpellerColorSpace::SRGB,
-                    };
-                    (api.paint_set_color)(paint, &color);
-                    let rect = to_impeller_rect(*bounds);
-                    (api.dl_builder_save_layer)(builder, &rect, paint, std::ptr::null_mut());
-                    (api.paint_release)(paint);
-                }
-            },
-            DisplayListCommand::Restore => unsafe {
+            CommandView::SaveLayer { bounds, opacity } => {
+                scale_stack.push(*scale_stack.last().unwrap());
+                save_layer(api, builder, bounds, opacity, 0.0, 0, None);
+            }
+            CommandView::SaveLayerFiltered {
+                bounds,
+                opacity,
+                blur_radius,
+                blend_mode,
+                tint,
+            } => {
+                scale_stack.push(*scale_stack.last().unwrap());
+                save_layer(api, builder, bounds, opacity, blur_radius, blend_mode, tint);
+            }
+            CommandView::Restore => unsafe {
                 if scale_stack.len() > 1 {
                     scale_stack.pop();
                 }
                 (api.dl_builder_restore)(builder);
             },
-            DisplayListCommand::Translate { dx, dy } => unsafe {
-                (api.dl_builder_translate)(builder, *dx, *dy);
+            CommandView::Translate { dx, dy } => unsafe {
+                (api.dl_builder_translate)(builder, dx, dy);
             },
-            DisplayListCommand::Scale { sx, sy } => unsafe {
+            CommandView::Scale { sx, sy } => unsafe {
                 if let Some(top) = scale_stack.last_mut() {
                     top.0 *= sx.abs();
                     top.1 *= sy.abs();
                 }
-                (api.dl_builder_scale)(builder, *sx, *sy);
+                (api.dl_builder_scale)(builder, sx, sy);
             },
-            DisplayListCommand::Transform(matrix) => unsafe {
+            CommandView::Transform(matrix) => unsafe {
                 if let Some(top) = scale_stack.last_mut() {
                     let sx = (matrix.m11 * matrix.m11 + matrix.m12 * matrix.m12).sqrt();
                     let sy = (matrix.m21 * matrix.m21 + matrix.m22 * matrix.m22).sqrt();
                     top.0 *= sx;
                     top.1 *= sy;
                 }
-                let m = to_impeller_matrix(*matrix);
+                let m = to_impeller_matrix(matrix);
                 (api.dl_builder_transform)(builder, &m);
             },
-            DisplayListCommand::ClipRect { rect, clip_op } => unsafe {
-                let r = to_impeller_rect(*rect);
-                let op = to_impeller_clip_op(*clip_op);
+            CommandView::ClipRect { rect, clip_op } => unsafe {
+                let r = to_impeller_rect(rect);
+                let op = to_impeller_clip_op(clip_op);
                 (api.dl_builder_clip_rect)(builder, &r, op);
             },
-            DisplayListCommand::ClipRoundedRect { rrect, clip_op } => unsafe {
+            CommandView::ClipRoundedRect { rrect, clip_op } => unsafe {
                 let r = to_impeller_rect(rrect.rect);
-                let radii = to_impeller_radii(rrect);
-                let op = to_impeller_clip_op(*clip_op);
+                let radii = to_impeller_radii(&rrect);
+                let op = to_impeller_clip_op(clip_op);
                 (api.dl_builder_clip_rounded_rect)(builder, &r, &radii, op);
             },
-            DisplayListCommand::ClipPath {
+            CommandView::ClipPath {
                 ops,
                 fill_rule,
                 clip_op,
             } => {
-                let path = build_impeller_path(api, ops, *fill_rule);
+                let path = build_impeller_path(api, ops, fill_rule);
                 if !path.is_null() {
                     unsafe {
-                        (api.dl_builder_clip_path)(builder, path, to_impeller_clip_op(*clip_op));
+                        (api.dl_builder_clip_path)(builder, path, to_impeller_clip_op(clip_op));
                         (api.path_release)(path);
                     }
                 }
             }
-            DisplayListCommand::Clear(color) => unsafe {
+            CommandView::Clear(color) => unsafe {
                 let paint = cache.acquire_solid_paint(api);
                 if !paint.is_null() {
-                    let c = to_impeller_color(*color);
+                    let c = to_impeller_color(color);
                     (api.paint_set_color)(paint, &c);
                     (api.paint_set_blend_mode)(paint, ImpellerBlendMode::Source);
                     (api.paint_set_draw_style)(paint, ImpellerDrawStyle::Fill);
                     (api.dl_builder_draw_paint)(builder, paint);
                 }
             },
-            DisplayListCommand::DrawRect {
+            CommandView::DrawRect {
                 rect,
                 paint,
                 gradient,
@@ -670,17 +776,17 @@ fn encode_display_list(
                 let (imp_paint, cs, owned) = acquire_impeller_paint_with_gradient(
                     api,
                     cache,
-                    *paint,
+                    paint,
                     gradient.as_ref(),
                     false,
                 );
                 if !imp_paint.is_null() {
-                    let r = to_impeller_rect(*rect);
+                    let r = to_impeller_rect(rect);
                     (api.dl_builder_draw_rect)(builder, &r, imp_paint);
                     release_impeller_paint(api, imp_paint, cs, owned);
                 }
             },
-            DisplayListCommand::DrawRoundedRect {
+            CommandView::DrawRoundedRect {
                 rrect,
                 paint,
                 gradient,
@@ -688,18 +794,18 @@ fn encode_display_list(
                 let (imp_paint, cs, owned) = acquire_impeller_paint_with_gradient(
                     api,
                     cache,
-                    *paint,
+                    paint,
                     gradient.as_ref(),
                     false,
                 );
                 if !imp_paint.is_null() {
                     let r = to_impeller_rect(rrect.rect);
-                    let radii = to_impeller_radii(rrect);
+                    let radii = to_impeller_radii(&rrect);
                     (api.dl_builder_draw_rounded_rect)(builder, &r, &radii, imp_paint);
                     release_impeller_paint(api, imp_paint, cs, owned);
                 }
             },
-            DisplayListCommand::DrawLine {
+            CommandView::DrawLine {
                 p0,
                 p1,
                 paint,
@@ -708,7 +814,7 @@ fn encode_display_list(
                 let (imp_paint, cs, owned) = acquire_impeller_paint_with_gradient(
                     api,
                     cache,
-                    *paint,
+                    paint,
                     gradient.as_ref(),
                     true,
                 );
@@ -719,7 +825,7 @@ fn encode_display_list(
                     release_impeller_paint(api, imp_paint, cs, owned);
                 }
             },
-            DisplayListCommand::DrawPath {
+            CommandView::DrawPath {
                 path_id,
                 ops,
                 fill_rule,
@@ -730,14 +836,14 @@ fn encode_display_list(
                     api,
                     builder,
                     cache,
-                    *path_id,
+                    path_id,
                     ops,
-                    *fill_rule,
-                    *paint,
+                    fill_rule,
+                    paint,
                     gradient.as_ref(),
                 );
             }
-            DisplayListCommand::DrawImage {
+            CommandView::DrawImage {
                 image_id,
                 src_rect,
                 dst_rect,
@@ -749,13 +855,13 @@ fn encode_display_list(
                     builder,
                     cache,
                     resources.image,
-                    *image_id,
-                    *src_rect,
-                    *dst_rect,
-                    *opacity,
+                    image_id,
+                    src_rect,
+                    dst_rect,
+                    opacity,
                 );
             }
-            DisplayListCommand::DrawGlyphRun {
+            CommandView::DrawGlyphRun {
                 font_face_id,
                 font_size,
                 origin_x,
@@ -772,26 +878,26 @@ fn encode_display_list(
                     builder,
                     cache,
                     resources.text,
-                    *font_face_id,
-                    *font_size,
+                    font_face_id,
+                    font_size,
                     effective_scale,
-                    *origin_x,
-                    *origin_y,
+                    origin_x,
+                    origin_y,
                     glyphs,
-                    *paint,
+                    paint,
                 );
             }
         }
     }
 }
 
-fn build_impeller_path(api: &ImpellerApi, ops: &[PathOp], fill_rule: u32) -> ImpellerPath {
+fn build_impeller_path(api: &ImpellerApi, ops: PathOps<'_>, fill_rule: u32) -> ImpellerPath {
     let pb = unsafe { (api.path_builder_new)() };
     if pb.is_null() {
         return std::ptr::null_mut();
     }
-    for op in ops {
-        match *op {
+    for op in ops.iter() {
+        match op {
             PathOp::MoveTo { x, y } => unsafe {
                 let pt = ImpellerPoint { x, y };
                 (api.path_builder_move_to)(pb, &pt);
@@ -839,10 +945,10 @@ fn draw_path_impeller(
     builder: ImpellerDisplayListBuilder,
     cache: &mut ImpellerResourceCache,
     path_id: u64,
-    ops: &[PathOp],
+    ops: PathOps<'_>,
     fill_rule: u32,
     paint: NativePaintDesc,
-    gradient: Option<&GradientDesc>,
+    gradient: Option<&GradientView<'_>>,
 ) {
     if ops.is_empty() {
         return;
@@ -912,9 +1018,7 @@ fn upload_rgba_sync(
         length: data_len,
         on_release: Some(release_boxed_vec),
     };
-    unsafe {
-        (api.texture_create_with_contents_new)(imp_context, &descriptor, &mapping, user_data)
-    }
+    unsafe { (api.texture_create_with_contents_new)(imp_context, &descriptor, &mapping, user_data) }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1045,27 +1149,29 @@ fn prepare_glyph_atlas(
     }
 
     let lut = glyph_gamma_lut();
-    let mut scale_stack: Vec<(f32, f32)> = vec![(1.0, 1.0)];
+    let mut scale_stack = ScaleStack::new();
     let mut has_any_glyph = false;
 
-    for cmd in &display_list.commands {
+    for cmd in display_list.iter() {
         match cmd {
-            DisplayListCommand::Save | DisplayListCommand::SaveLayer { .. } => {
+            CommandView::Save
+            | CommandView::SaveLayer { .. }
+            | CommandView::SaveLayerFiltered { .. } => {
                 let top = *scale_stack.last().unwrap_or(&(1.0, 1.0));
                 scale_stack.push(top);
             }
-            DisplayListCommand::Restore => {
+            CommandView::Restore => {
                 if scale_stack.len() > 1 {
                     scale_stack.pop();
                 }
             }
-            DisplayListCommand::Scale { sx, sy } => {
+            CommandView::Scale { sx, sy } => {
                 if let Some(top) = scale_stack.last_mut() {
                     top.0 *= sx.abs();
                     top.1 *= sy.abs();
                 }
             }
-            DisplayListCommand::Transform(matrix) => {
+            CommandView::Transform(matrix) => {
                 if let Some(top) = scale_stack.last_mut() {
                     let sx = (matrix.m11 * matrix.m11 + matrix.m12 * matrix.m12).sqrt();
                     let sy = (matrix.m21 * matrix.m21 + matrix.m22 * matrix.m22).sqrt();
@@ -1073,7 +1179,7 @@ fn prepare_glyph_atlas(
                     top.1 *= sy;
                 }
             }
-            DisplayListCommand::DrawGlyphRun {
+            CommandView::DrawGlyphRun {
                 font_face_id,
                 font_size,
                 glyphs,
@@ -1085,13 +1191,13 @@ fn prepare_glyph_atlas(
                 has_any_glyph = true;
                 let &(sx, sy) = scale_stack.last().unwrap_or(&(1.0, 1.0));
                 let effective_scale = ((sx + sy) * 0.5).clamp(0.5, 4.0);
-                let phys_font_size = *font_size * effective_scale;
+                let phys_font_size = font_size * effective_scale;
                 let size_q = (phys_font_size * 64.0).round().max(1.0) as u32;
-                for glyph in glyphs {
-                    let key = (*font_face_id, size_q, glyph.glyph_id as u16);
+                for glyph in glyphs.iter() {
+                    let key = (font_face_id, size_q, glyph.glyph_id as u16);
                     if cache.glyph_atlas.get(&key).is_none() {
                         if let Some(raster) = text.rasterize_glyph(
-                            *font_face_id,
+                            font_face_id,
                             phys_font_size,
                             glyph.glyph_id as u16,
                         ) {
@@ -1161,7 +1267,7 @@ fn draw_glyph_run_impeller(
     effective_scale: f32,
     origin_x: f32,
     origin_y: f32,
-    glyphs: &[crate::ffi::types::NativePositionedGlyph],
+    glyphs: Glyphs<'_>,
     paint: NativePaintDesc,
 ) {
     if glyphs.is_empty() || imp_context.is_null() {
@@ -1191,7 +1297,7 @@ fn draw_glyph_run_impeller(
     let mut pen_x = origin_x;
     let pen_y = origin_y;
 
-    for glyph in glyphs {
+    for glyph in glyphs.iter() {
         let key = (font_face_id, size_q, glyph.glyph_id as u16);
         if let Some(slot) = cache.glyph_atlas.get(&key) {
             let atlas_tex = cache
@@ -1203,10 +1309,10 @@ fn draw_glyph_run_impeller(
                 pen_x += glyph.advance_x;
                 continue;
             }
-            let gx = ((pen_x + glyph.offset_x) * effective_scale + slot.left as f32).round()
-                * inv_scale;
-            let gy = ((pen_y - glyph.offset_y) * effective_scale - slot.top as f32).round()
-                * inv_scale;
+            let gx =
+                ((pen_x + glyph.offset_x) * effective_scale + slot.left as f32).round() * inv_scale;
+            let gy =
+                ((pen_y - glyph.offset_y) * effective_scale - slot.top as f32).round() * inv_scale;
             let src = ImpellerRect {
                 x: slot.x as f32,
                 y: slot.y as f32,
@@ -1277,7 +1383,7 @@ fn acquire_impeller_paint_with_gradient(
     api: &ImpellerApi,
     cache: &mut ImpellerResourceCache,
     desc: NativePaintDesc,
-    gradient: Option<&GradientDesc>,
+    gradient: Option<&GradientView<'_>>,
     force_stroke: bool,
 ) -> (ImpellerPaint, ImpellerColorSource, bool) {
     if let Some(g) = gradient {
@@ -1286,7 +1392,7 @@ fn acquire_impeller_paint_with_gradient(
             return (paint, std::ptr::null_mut(), false);
         }
         configure_impeller_paint(api, paint, desc, force_stroke);
-        let cs = create_gradient_color_source(api, g);
+        let cs = create_gradient_color_source(api, cache, g);
         if !cs.is_null() {
             unsafe { (api.paint_set_color_source)(paint, cs) };
         }
@@ -1317,13 +1423,19 @@ fn release_impeller_paint(
     }
 }
 
-fn create_gradient_color_source(api: &ImpellerApi, grad: &GradientDesc) -> ImpellerColorSource {
+fn create_gradient_color_source(
+    api: &ImpellerApi,
+    cache: &mut ImpellerResourceCache,
+    grad: &GradientView<'_>,
+) -> ImpellerColorSource {
     if grad.stops.is_empty() {
         return std::ptr::null_mut();
     }
-    let mut colors = Vec::with_capacity(grad.stops.len());
-    let mut stops = Vec::with_capacity(grad.stops.len());
-    for s in &grad.stops {
+    let colors = &mut cache.gradient_colors;
+    let stops = &mut cache.gradient_stops;
+    colors.clear();
+    stops.clear();
+    for s in grad.stops.iter() {
         colors.push(to_impeller_color(s.color));
         stops.push(s.offset.clamp(0.0, 1.0));
     }
@@ -1460,6 +1572,7 @@ pub(crate) fn to_impeller_blend_mode(blend_mode: u32) -> ImpellerBlendMode {
         BLEND_SOURCE => ImpellerBlendMode::Source,
         BLEND_MULTIPLY => ImpellerBlendMode::Multiply,
         BLEND_SCREEN => ImpellerBlendMode::Screen,
+        5 => ImpellerBlendMode::DestinationIn,
         _ => ImpellerBlendMode::SourceOver,
     }
 }
@@ -1664,6 +1777,7 @@ mod tests {
                 DisplayListCommand::Restore,
                 DisplayListCommand::Restore,
             ],
+            ..Default::default()
         };
 
         let cull = ImpellerRect {
@@ -1732,6 +1846,7 @@ mod tests {
                     gradient: None,
                 },
             ],
+            ..Default::default()
         };
         surface.present(&dl, &RenderResources::default()).unwrap();
         let pixels = surface.read_rgba8().unwrap();
@@ -1739,7 +1854,10 @@ mod tests {
         let background = pixel(4, 4);
         let center = pixel(32, 32);
         assert!(
-            background[2] >= 245 && background[0] <= 10 && background[1] <= 10 && background[3] >= 245,
+            background[2] >= 245
+                && background[0] <= 10
+                && background[1] <= 10
+                && background[3] >= 245,
             "unexpected background pixel {background:?}"
         );
         assert!(

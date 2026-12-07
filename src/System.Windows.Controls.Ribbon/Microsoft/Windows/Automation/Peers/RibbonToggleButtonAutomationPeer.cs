@@ -19,17 +19,11 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    ///   An automation peer class which automates RibbonToggleButton control.
-    /// </summary>
     public class RibbonToggleButtonAutomationPeer : ToggleButtonAutomationPeer
     {
 
         #region Constructors
 
-        /// <summary>
-        ///   Defer to the base class for initialization
-        /// </summary>
         public RibbonToggleButtonAutomationPeer(RibbonToggleButton owner): base(owner)
         {
         }
@@ -38,9 +32,6 @@ namespace Microsoft.Windows.Automation.Peers
 
         #region AutomationPeer overrides
 
-        /// <summary>
-        ///   Get KeyTip of owner control
-        /// </summary>
         protected override string GetAccessKeyCore()
         {
             string accessKey = ((RibbonToggleButton)Owner).KeyTip;
@@ -51,18 +42,12 @@ namespace Microsoft.Windows.Automation.Peers
             return accessKey;
         }
 
-        /// <summary>
-        ///   Return class name for automation clients to display
-        /// </summary>
         protected override string GetClassNameCore()
         {
             return "RibbonToggleButton";
         }
 
 
-        /// <summary>
-        ///   Returns name for automation clients to display
-        /// </summary>
         protected override string GetNameCore()
         {
             string name = base.GetNameCore();
@@ -74,9 +59,6 @@ namespace Microsoft.Windows.Automation.Peers
             return name;
         }
 
-        /// <summary>
-        ///   Returns help text 
-        /// </summary>
         protected override string GetHelpTextCore()
         {
             string helpText = base.GetHelpTextCore();

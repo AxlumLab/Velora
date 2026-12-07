@@ -20,9 +20,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents an output quality option.
-    /// </summary>
     internal class OutputQualityOption: PrintCapabilityOption
     {
         #region Constructors
@@ -36,9 +33,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the output quality option's value.
-        /// </summary>
         public OutputQuality Value
         {
             get
@@ -51,10 +45,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the output quality option to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this output quality option.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -69,9 +59,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page output quality capability.
-    /// </summary>
     internal class PageOutputQualityCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -85,9 +72,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents output quality options supported by the device.
-        /// </summary>
         public Collection<OutputQualityOption> OutputQualityOptions
         {
             get
@@ -203,16 +187,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page output quality setting.
-    /// </summary>
     internal class PageOutputQualitySetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new page output quality setting object.
-        /// </summary>
         internal PageOutputQualitySetting(InternalPrintTicket ownerPrintTicket)
             : base(ownerPrintTicket)
         {
@@ -231,15 +209,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the value of this page output quality setting.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="OutputQuality"/>.
-        /// </exception>
         public OutputQuality Value
         {
             get
@@ -262,10 +231,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page output quality setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this page output quality setting.</returns>
         public override string ToString()
         {
             return Value.ToString();

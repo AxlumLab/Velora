@@ -14,10 +14,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 #if RIBBON_IN_FRAMEWORK
 #endif
 
-    /// <summary>
-    ///   RibbonControlLength is used to represent widths in RibbonControlSizeDefinition for layout
-    ///   purposes. This class is similar to GridLength in the framework.
-    /// </summary>
     [TypeConverter(typeof(RibbonControlLengthConverter))]
     public struct RibbonControlLength : IEquatable<RibbonControlLength>
     {
@@ -31,18 +27,11 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Constructors
 
-        /// <summary>
-        ///   Constructor, initializes the RibbonControlLength as absolute value in pixels.
-        /// </summary>
         public RibbonControlLength(double pixels)
             : this(pixels, RibbonControlLengthUnitType.Pixel)
         {
         }
 
-        /// <summary>
-        ///   Constructor, initializes the RibbonControlLength and specifies what kind of value 
-        ///   it will hold.
-        /// </summary>
         public RibbonControlLength(double value, RibbonControlLengthUnitType type)
         {
             if (double.IsNaN(value))
@@ -71,27 +60,18 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Methods
 
-        /// <summary>
-        ///   Overloaded operator, compares 2 RibbonControlLengths.
-        /// </summary>
         public static bool operator ==(RibbonControlLength length1, RibbonControlLength length2)
         {
             return (length1.RibbonControlLengthUnitType == length2.RibbonControlLengthUnitType &&
                 length1.Value == length2.Value);
         }
 
-        /// <summary>
-        ///   Overloaded operator, compares 2 RibbonControlLengths.
-        /// </summary>
         public static bool operator !=(RibbonControlLength length1, RibbonControlLength length2)
         {
             return (length1.RibbonControlLengthUnitType != length2.RibbonControlLengthUnitType ||
                 length1.Value != length2.Value);
         }
 
-        /// <summary>
-        ///   Compares this instance of RibbonControlLength with another object.
-        /// </summary>
         public override bool Equals(object obj)
         {
             if (obj is RibbonControlLength length)
@@ -104,25 +84,16 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///   Compares this instance of RibbonControlLength with another instance.
-        /// </summary>
         public bool Equals(RibbonControlLength other)
         {
             return (this == other);
         }
 
-        /// <summary>
-        ///   <see cref="Object.GetHashCode"/>
-        /// </summary>
         public override int GetHashCode()
         {
             return ((int)_unitValue + (int)_unitType);
         }
 
-        /// <summary>
-        ///   Returns the string representation of this object.
-        /// </summary>
         public override string ToString()
         {
             return RibbonControlLengthConverter.ToString(this, CultureInfo.InvariantCulture);
@@ -132,52 +103,31 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Properties
 
-        /// <summary>
-        ///   Returns <c>true</c> if this RibbonControlLength instance holds 
-        ///   an absolute (pixel or logical) value.
-        /// </summary>
         public bool IsAbsolute
         {
             get { return (_unitType == RibbonControlLengthUnitType.Pixel || _unitType == RibbonControlLengthUnitType.Item); } 
         }
 
-        /// <summary>
-        ///   Returns <c>true</c> if this RibbonControlLength instance is 
-        ///   automatic (not specified).
-        /// </summary>
         public bool IsAuto
         {
             get { return (_unitType == RibbonControlLengthUnitType.Auto); } 
         }
 
-        /// <summary>
-        ///   Returns <c>true</c> if this RibbonControlLength instance holds weighted proportion 
-        ///   of available space.
-        /// </summary>
         public bool IsStar
         {
             get { return (_unitType == RibbonControlLengthUnitType.Star); } 
         }
 
-        /// <summary>
-        ///   Returns value part of this RibbonControlLength instance.
-        /// </summary>
         public double Value 
         {
             get { return ((_unitType == RibbonControlLengthUnitType.Auto) ? 1.0 : _unitValue); }
         }
 
-        /// <summary>
-        ///   Returns unit type of this RibbonControlLength instance.
-        /// </summary>
         public RibbonControlLengthUnitType RibbonControlLengthUnitType 
         {
             get { return _unitType; } 
         }
 
-        /// <summary>
-        ///   Returns initialized Auto RibbonControlLength value.
-        /// </summary>
         public static RibbonControlLength Auto 
         {
             get { return _auto; } 

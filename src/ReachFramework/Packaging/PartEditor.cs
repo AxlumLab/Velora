@@ -21,17 +21,10 @@ using System.Xml;
 
 namespace System.Windows.Xps.Packaging
 {
-    /// <summary>
-    /// Provides access to the stream of a Metro part
-    /// </summary>
     internal class PartEditor : IDisposable
     {
         #region Constructors
 
-        /// <summary>
-        /// Attach an editor to a part
-        /// </summary>
-        /// <param name="metroPart"></param>
         internal
         PartEditor(
             PackagePart     metroPart
@@ -58,10 +51,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Internal properties
 
-        /// <summary>
-        /// Return a data stream for the part
-        /// </summary>
-        /// <value></value>
         internal Stream DataStream
         {
             get
@@ -86,9 +75,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Internal methods
 
-        /// <summary>
-        /// Close the part data stream
-        /// </summary>
         internal
         virtual
         void
@@ -107,9 +93,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Forcibly flush the part data stream
-        /// </summary>
         internal
         virtual
         void
@@ -140,17 +123,10 @@ namespace System.Windows.Xps.Packaging
         #endregion IDisposable implementation
     }
 
-    /// <summary>
-    /// Part editor with XML content
-    /// </summary>
     internal class XmlPartEditor : PartEditor
     {
         #region Constructors
 
-        /// <summary>
-        /// Attach an editor to an existing part
-        /// </summary>
-        /// <param name="metroPart"></param>
         internal
         XmlPartEditor(
             PackagePart     metroPart
@@ -215,9 +191,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Internal methods
 
-        /// <summary>
-        /// Setup for writing
-        /// </summary>
         internal
         void
         OpenDocumentForRead(
@@ -233,9 +206,6 @@ namespace System.Windows.Xps.Packaging
             _xmlReader = new XmlTextReader(stream);
         }
 
-        /// <summary>
-        /// Setup for writing
-        /// </summary>
         internal
         void
         OpenDocumentForWrite(
@@ -278,9 +248,6 @@ namespace System.Windows.Xps.Packaging
 
 
 
-        /// <summary>
-        /// Flush any XML written so far for sequence (does not end Sequence tag)
-        /// </summary>
         internal
         override
         void
@@ -290,9 +257,6 @@ namespace System.Windows.Xps.Packaging
             _xmlWriter?.Flush();
         }
 
-        /// <summary>
-        /// Close XML written for sequence (adds end Sequence tag)
-        /// </summary>
         internal
         override
         void

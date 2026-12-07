@@ -8,35 +8,6 @@ using System.Diagnostics;
 
 namespace System.Windows.Input.Manipulations
 {
-    /// <summary>
-    /// Implements the extrapolation of a manipulation's position, orientation, and average radius.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// An <strong>InertiaProcessor2D</strong> object enables your application to extrapolate an
-    /// element's location, orientation, and other properties by simulating real-world behavior.
-    /// </para>
-    /// <para>
-    /// For instance, when a user moves an element and then releases it,
-    /// the element can continue moving, decelerate, and then slowly stop.
-    /// An inertia processor implements this behavior by causing the affine 2-D values
-    /// (origin, scale, translation, and rotation) to change over a specified time at a
-    /// specified deceleration rate.
-    /// </para>
-    /// <para>
-    /// An inertia processor by itself does not cause an element to move and decelerate. Your
-    /// application receives information from an inertia processor and applies the values
-    /// as needed to an application-specific element. Typically, an application uses the
-    /// information received from an inertia processor to change the location, size or
-    /// orientation of an element.
-    /// </para>
-    /// <para>
-    /// Inertia processing is typically used in conjunction with manipulation processing.
-    /// For more information, see the
-    /// <strong><see cref="System.Windows.Input.Manipulations.ManipulationProcessor2D"/></strong>
-    /// class.
-    /// </para>
-    /// </remarks>
     public class InertiaProcessor2D
     {
         private const double timestampTicksPerMillisecond = ManipulationProcessor2D.TimestampTicksPerMillisecond;
@@ -89,9 +60,6 @@ namespace System.Windows.Input.Manipulations
 
         #region Constructors
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="InertiaProcessor2D"/> class.
-        /// </summary>
         public InertiaProcessor2D()
         {
             // do not allow expansion be less than 1
@@ -109,20 +77,6 @@ namespace System.Windows.Input.Manipulations
 
 
         #region Public Properties
-        /// <summary>
-        /// Gets or sets the x-coordinate for the initial origin, in coordinate units.
-        /// </summary>
-        /// <remarks>
-        /// <para>
-        /// The origin point represented by the <strong>InitialOriginX</strong> and
-        /// <strong><see cref="InitialOriginY"/></strong>
-        /// properties is the average position of all manipulators associated with an element.
-        /// </para>
-        /// <para>
-        ///  A valid value for <strong>InitialOriginX</strong> is any finite number.
-        ///  The default value is 0.0.
-        /// </para>
-        /// </remarks>
         public float InitialOriginX
         {
             get
@@ -138,20 +92,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Gets or sets the y-coordinate for the initial origin, in coordinate units.
-        /// </summary>
-        /// <remarks>
-        /// <para>
-        /// The origin point represented by the <strong><see cref="InitialOriginX"/></strong> and
-        /// <strong>InitialOriginY</strong>
-        /// properties is the average position of all manipulators associated with an element.
-        /// </para>
-        /// <para>
-        ///  A valid value for <strong>InitialOriginY</strong> is any finite number.
-        ///  The default value is 0.0.
-        /// </para>
-        /// </remarks>
         public float InitialOriginY
         {
             get
@@ -167,29 +107,11 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Gets whether inertia is currently in progress.
-        /// </summary>
-        /// <example>
-        /// <para>
-        /// In the following example, an event handler for the
-        /// <strong><see cref="System.Windows.Input.Manipulations.ManipulationProcessor2D.Started">ManipulationProcessor2D.Started</see></strong>
-        /// event checks to see if inertia processing is running and, if so, stops it by calling the
-        /// <strong><see cref="Complete">InertiaProcessor2D.Complete</see></strong> method.
-        /// </para>
-        /// <code lang="cs">
-        ///  <code source="MPIP\ManipulationAPI\ManipulationItem.xaml.cs" region="OnManipulationStarted"/>
-        ///  <code source="MPIP\ManipulationAPI\ManipulationItem.xaml.cs" region="Timestamp"/>
-        /// </code>
-        /// </example>
         public bool IsRunning
         {
             get { return this.processorState == ProcessorState.Running; }
         }
 
-        /// <summary>
-        /// Gets or sets the translation behavior of the inertia processor.
-        /// </summary>
         public InertiaTranslationBehavior2D TranslationBehavior
         {
             get { return this.translationBehavior; }
@@ -203,16 +125,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Gets or sets the rotation behavior of the inertia processor.
-        /// </summary>
-        /// <example>
-        /// In the following example, the
-        /// <strong><see cref="P:System.Windows.Input.Manipulations.InertiaRotationBehavior2D.DesiredRotation"/></strong>
-        /// property is set to enable inertia processing to rotate an object
-        /// three-and-one-half times from its starting orientation.
-        /// <code source="MPIP\ManipulationAPI\ManipulationItem.xaml.cs" region="SetDesiredRotation"/>
-        /// </example>
         public InertiaRotationBehavior2D RotationBehavior
         {
             get { return this.rotationBehavior; }
@@ -226,9 +138,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Gets or sets the expansion behavior of the inertia processor.
-        /// </summary>
         public InertiaExpansionBehavior2D ExpansionBehavior
         {
             get { return this.expansionBehavior; }
@@ -247,23 +156,8 @@ namespace System.Windows.Input.Manipulations
 
         #region Public Events
 
-        /// <summary>
-        /// Occurs when the extrapolation origin has changed or when translation, scaling, or rotation have occurred.
-        /// </summary>
-        /// <remarks>
-        /// The <strong>InertiaProcessor2D.Delta</strong> event and the
-        /// <strong><see cref="E:System.Windows.Input.Manipulations.ManipulationProcessor2D.Delta">ManipulationProcessor2D.Delta</see></strong>
-        /// event are the same type. Typically, you can use the same event handler
-        /// for both events.
-        /// </remarks>
-        /// <example>
-        /// <code source="MPIP\ManipulationAPI\ManipulationItem.xaml.cs" region="OnManipulationOrInertiaDelta" lang="cs"/>
-        /// </example>
         public event EventHandler<Manipulation2DDeltaEventArgs> Delta;
 
-        /// <summary>
-        /// Occurs when extrapolation has completed.
-        /// </summary>
         public event EventHandler<Manipulation2DCompletedEventArgs> Completed;
 
         #endregion Public Events
@@ -271,57 +165,17 @@ namespace System.Windows.Input.Manipulations
 
         #region Public Methods
 
-        /// <summary>
-        /// Extrapolates the manipulation's position, orientation, and average radius at the specified
-        /// time.
-        /// </summary>
-        /// <param name="timestamp">The timestamp to perform extrapolation, in 100-nanosecond ticks.</param>
-        /// <returns><strong>true</strong> if extrapolation is in progress; otherwise, <strong>false</strong>
-        /// if extrapolation has completed.</returns>
-        /// <exception cref="System.ArgumentOutOfRangeException">The timestamp parameter
-        /// is less than the initial or previous timestamp.
-        /// </exception>
-        /// <remarks>
-        /// Timestamps are in 100-nanosecond units.
-        /// </remarks>
         public bool Process(Int64 timestamp)
         {
             return Process(timestamp, false/*forceCompleted*/);
         }
 
-        /// <summary>
-        /// Completes final extrapolation by using the specified timestamp and raises the
-        /// <strong><see cref="Completed"/></strong> event.
-        /// </summary>
-        /// <param name="timestamp">The timestamp to complete extrapolation, in 100-nanosecond ticks.</param>
-        /// <exception cref="System.ArgumentOutOfRangeException">The timestamp parameter
-        /// is less than the initial or previous timestamp.
-        /// </exception>
-        /// <remarks>
-        /// Timestamps are in 100-nanosecond units.
-        /// </remarks>
-        /// <example>
-        /// <para>
-        /// In the following example, an event handler for the
-        /// <strong><see cref="System.Windows.Input.Manipulations.ManipulationProcessor2D.Started">ManipulationProcessor2D.Started</see></strong>
-        /// event checks to see if inertia processing is running and if so, stops it by calling the
-        /// <strong>Complete</strong> method.
-        /// </para>
-        /// <code lang="cs">
-        ///  <code source="MPIP\ManipulationAPI\ManipulationItem.xaml.cs" region="OnManipulationStarted"/>
-        ///  <code source="MPIP\ManipulationAPI\ManipulationItem.xaml.cs" region="Timestamp"/>
-        /// </code>
-        /// </example>
         public void Complete(Int64 timestamp)
         {
             bool result = Process(timestamp, true/*forceCompleted*/);
             Debug.Assert(!result, "Complete method is supposed to raise Completed event.");
         }
 
-        /// <summary>
-        /// Set parameters on the inertia processor.
-        /// </summary>
-        /// <param name="parameters">Parameters to set.</param>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public void SetParameters(InertiaParameters2D parameters)
         {
@@ -352,9 +206,6 @@ namespace System.Windows.Input.Manipulations
 
         #region Private Methods & Properties
 
-        /// <summary>
-        /// Sets the initial timestamp.
-        /// </summary>
         private void SetInitialTimestamp(Int64 timestamp)
         {
             Debug.Assert(!IsRunning);
@@ -366,9 +217,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Resets the processor to the initial state.
-        /// </summary>
         private void Reset()
         {
             if (this.processorState != ProcessorState.NotInitialized)
@@ -382,11 +230,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Called when a parameter is changed that is not allowed to change
-        /// while inertia is running.
-        /// </summary>
-        /// <param name="paramName"></param>
         private void CheckNotRunning(string paramName)
         {
             if (IsRunning)
@@ -395,14 +238,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Sets acceleration behavior.
-        /// </summary>
-        /// <typeparam name="TBehavior"></typeparam>
-        /// <param name="currentBehavior"></param>
-        /// <param name="newBehavior"></param>
-        /// <param name="handler"></param>
-        /// <param name="propertyName"></param>
         private void SetBehavior<TBehavior>(
             ref TBehavior currentBehavior,
             TBehavior newBehavior,
@@ -426,11 +261,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Here when the translation behavior changes.
-        /// </summary>
-        /// <param name="parameters"></param>
-        /// <param name="paramName"></param>
         private void OnTranslationBehaviorChanged(
             InertiaParameters2D parameters,
             string paramName)
@@ -446,11 +276,6 @@ namespace System.Windows.Input.Manipulations
             this.initialTranslationY.Velocity = behavior.InitialVelocityY;
         }
 
-        /// <summary>
-        /// Here when the rotation behavior changes.
-        /// </summary>
-        /// <param name="parameters"></param>
-        /// <param name="paramName"></param>
         private void OnRotationBehaviorChanged(
             InertiaParameters2D parameters,
             string paramName)
@@ -465,11 +290,6 @@ namespace System.Windows.Input.Manipulations
             this.initialOrientation.Velocity = behavior.InitialVelocity;
         }
 
-        /// <summary>
-        /// Here when the expansion behavior changes.
-        /// </summary>
-        /// <param name="parameters"></param>
-        /// <param name="paramName"></param>
         private void OnExpansionBehaviorChanged(
             InertiaParameters2D parameters,
             string paramName)
@@ -490,13 +310,6 @@ namespace System.Windows.Input.Manipulations
             this.initialExpansion.Velocity = (behavior == null) ? float.NaN : behavior.InitialVelocityX;
         }
 
-        /// <summary>
-        /// Given some inertia parameters, get an appropriate behavior object.
-        /// If the parameters are null, gets a default.
-        /// </summary>
-        /// <typeparam name="TBehavior"></typeparam>
-        /// <param name="parameters"></param>
-        /// <returns></returns>
         private static TBehavior GetBehavior<TBehavior>(
             InertiaParameters2D parameters) where TBehavior : InertiaParameters2D, new()
         {
@@ -510,10 +323,6 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Gets the velocities for the processor.
-        /// </summary>
-        /// <returns></returns>
         private ManipulationVelocities2D GetVelocities()
         {
             switch (this.processorState)
@@ -541,15 +350,6 @@ namespace System.Windows.Input.Manipulations
                 this.expansion.GetVelocity(timeDelta));
         }
 
-        /// <summary>
-        /// Gets incremental delta since last event.
-        /// </summary>
-        /// <param name="translationX"></param>
-        /// <param name="translationY"></param>
-        /// <param name="orientation"></param>
-        /// <param name="expansion"></param>
-        /// <param name="scaleDelta"></param>
-        /// <returns></returns>
         private static ManipulationDelta2D GetIncrementalDelta(
             ExtrapolatedValue translationX,
             ExtrapolatedValue translationY,
@@ -567,15 +367,6 @@ namespace System.Windows.Input.Manipulations
                 (float)expansion.Delta);
         }
 
-        /// <summary>
-        /// Gets cumulative delta since inertia began.
-        /// </summary>
-        /// <param name="translationX"></param>
-        /// <param name="translationY"></param>
-        /// <param name="orientation"></param>
-        /// <param name="expansion"></param>
-        /// <param name="totalScale"></param>
-        /// <returns></returns>
         private static ManipulationDelta2D GetCumulativeDelta(
             ExtrapolatedValue translationX,
             ExtrapolatedValue translationY,
@@ -593,9 +384,6 @@ namespace System.Windows.Input.Manipulations
                 (float)expansion.Total);
         }
 
-        /// <summary>
-        /// Prepares extrapolation.
-        /// </summary>
         private void Prepare()
         {
 #if DEBUG
@@ -647,9 +435,6 @@ namespace System.Windows.Input.Manipulations
         }
 
 
-        /// <summary>
-        /// Prepares extrapolation state for the specified dimension.
-        /// </summary>
         private ExtrapolationState Prepare(
             InitialState initialState,
             string dimension)
@@ -731,10 +516,6 @@ namespace System.Windows.Input.Manipulations
             return state;
         }
 
-        /// <summary>
-        /// Extrapolates and raises an event.
-        /// </summary>
-        /// <returns>returns false if extrapolation is completed.</returns>
         private bool ExtrapolateAndRaiseEvents(Int64 timestamp, bool forceCompleted)
         {
             Debug.Assert(this.processorState == ProcessorState.Running);
@@ -887,14 +668,6 @@ namespace System.Windows.Input.Manipulations
             return !completed;
         }
 
-        /// <summary>
-        /// Gets extrapolated value.
-        /// </summary>
-        /// <param name="initialValue"></param>
-        /// <param name="initialVelocity"></param>
-        /// <param name="deceleration"></param>
-        /// <param name="timeDelta"></param>
-        /// <returns></returns>
         private static double GetExtrapolatedValue(double initialValue, double initialVelocity, double deceleration, double timeDelta)
         {
             Debug.Assert(!double.IsNaN(initialVelocity) && !double.IsInfinity(initialValue));
@@ -906,12 +679,6 @@ namespace System.Windows.Input.Manipulations
             return result;
         }
 
-        /// <summary>
-        /// Gets extrapolated value.
-        /// </summary>
-        /// <param name="state"></param>
-        /// <param name="timeDelta">in timestamp units (100-nanoseconds)</param>
-        /// <returns></returns>
         private static ExtrapolatedValue GetExtrapolatedValueAndUpdateState(ExtrapolationState state, double timeDelta)
         {
             Debug.Assert(!double.IsNaN(timeDelta) && !double.IsInfinity(timeDelta) && timeDelta >= 0);
@@ -965,12 +732,6 @@ namespace System.Windows.Input.Manipulations
             return value;
         }
 
-        /// <summary>
-        /// Performs extrapolation.
-        /// </summary>
-        /// <param name="timestamp"></param>
-        /// <param name="forceCompleted"></param>
-        /// <returns></returns>
         private bool Process(Int64 timestamp, bool forceCompleted)
         {
             switch (this.processorState)
@@ -1027,12 +788,6 @@ namespace System.Windows.Input.Manipulations
             return result;
         }
 
-        /// <summary>
-        /// Returns NaN if 'value' is NaN, or 0 - if 'value' is 0 or 'scale' - otherwise.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <param name="scale"></param>
-        /// <returns></returns>
         private static double ScaleValue(double value, double scale)
         {
             Debug.Assert(!double.IsInfinity(value));
@@ -1047,10 +802,6 @@ namespace System.Windows.Input.Manipulations
             return scale;
         }
 
-        /// <summary>
-        /// Returns an absolute vector with a given length along the base vector.
-        /// The result of this method is used by InitialState.AbsolureOffset and InitialState.AbsolureDeceleration.
-        /// </summary>
         private static VectorD GetAbsoluteVector(double length, VectorD baseVector)
         {
             Debug.Assert(!double.IsNaN(length) && length >= 0 && !double.IsInfinity(length));
@@ -1073,21 +824,12 @@ namespace System.Windows.Input.Manipulations
             return result;
         }
 
-        /// <summary>
-        /// Checks if the given value is valid.
-        /// </summary>
-        /// <param name="value"></param>
-        /// <param name="paramName"></param>
         private static void CheckOriginalValue(float value, string paramName)
         {
             Validations.CheckFinite(value, paramName);
         }
 
 #if DEBUG
-        /// <summary>
-        /// Logs diagnostic trace.
-        /// </summary>
-        /// <param name="msg"></param>
         private void LogLine(string msg)
         {
             if (log.Length < 1000000)
@@ -1102,9 +844,6 @@ namespace System.Windows.Input.Manipulations
 
         #region Private Classes
 
-        /// <summary>
-        /// Initial state for a single dimension.
-        /// </summary>
         private class InitialState
         {
             // initial velocity, in coordinate units per millisecond
@@ -1146,20 +885,6 @@ namespace System.Windows.Input.Manipulations
 
         }
 
-        /// <summary>
-        /// Extrapolation state for a single dimension.
-        ///
-        /// Input:
-        /// - InitialVelocity
-        /// - InitialValue
-        /// - Offset or Deceleration
-        /// Optional:
-        /// - Bounds
-        ///
-        /// The inertia processor will use liner extrapolation and calculate duration of the whole extrapolation,
-        /// detect collision with the boundary and calculate CollisionTime and Velocity/Deceleration after collision.
-        ///
-        /// </summary>
         private class ExtrapolationState
         {
             // initial state of the extrapolation
@@ -1185,11 +910,6 @@ namespace System.Windows.Input.Manipulations
             }
 
 
-            /// <summary>
-            /// Limits the given value to allowed bounds.
-            /// </summary>
-            /// <param name="value"></param>
-            /// <returns></returns>
             public double LimitValue(double value)
             {
                 return DoubleUtil.Limit(
@@ -1237,11 +957,6 @@ namespace System.Windows.Input.Manipulations
                 this.ExtrapolationResult = double.IsNaN(this.InitialVelocity) ? ExtrapolationResult.Skip : ExtrapolationResult.Continue;
             }
 
-            /// <summary>
-            /// Gets the velocity at the specified point in time.
-            /// </summary>
-            /// <param name="elapsedTimeSinceInitialTimestamp">Timestamp ticks that have elapsed since the initial timestamp.</param>
-            /// <returns></returns>
             public float GetVelocity(long elapsedTimeSinceInitialTimestamp)
             {
                 Debug.Assert(elapsedTimeSinceInitialTimestamp >= 0);
@@ -1296,9 +1011,6 @@ namespace System.Windows.Input.Manipulations
 #endif
         }
 
-        /// <summary>
-        /// Extrapolation result for a single dimension.
-        /// </summary>
         private enum ExtrapolationResult
         {
             // ignore value
@@ -1311,9 +1023,6 @@ namespace System.Windows.Input.Manipulations
             Stop
         }
 
-        /// <summary>
-        /// Extrapolated value for a single dimension.
-        /// </summary>
         private struct ExtrapolatedValue
         {
             // the current value
@@ -1340,34 +1049,14 @@ namespace System.Windows.Input.Manipulations
             }
         }
 
-        /// <summary>
-        /// Processor state.
-        /// </summary>
         private enum ProcessorState
         {
-            /// <summary>
-            /// instance created by Initialize() method is not called yet,
-            /// attempt to call Process() or Complete() will result in an Exception.
-            /// </summary>
             NotInitialized,
 
-            /// <summary>
-            /// Initialize() method has been called, user can call Process() or Complete().
-            /// </summary>
             Running,
 
-            /// <summary>
-            /// Extrapolation is about to complete, this is intermediate state, it's set before raising Completed event,
-            /// and will be transitioning to Completed by the end of the Process/Complete method call.
-            /// This state is introduced in order to make IsRunning property return 'false' but
-            /// GetVelocity method return non 0 value when Completed event handler gets raised.
-            /// </summary>
             Completing,
 
-            /// <summary>
-            /// Extrapolation is completed, subsequent calls Process() or Complete() will result in Completed event.
-            /// To reset the processor, the user needs to call Initialize().
-            /// </summary>
             Completed,
         }
 

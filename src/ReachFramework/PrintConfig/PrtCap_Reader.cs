@@ -18,18 +18,10 @@ using System.Globalization;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Reader class of XML PrintCapabilities
-    /// </summary>
     internal class XmlPrintCapReader
     {
         #region Constructors
 
-        /// <summary>
-        /// Instantiates a reader object for the given XML PrintCapabilities
-        /// </summary>
-        /// <remarks>Constructor verifies the root element is valid</remarks>
-        /// <exception cref="FormatException">thrown if XML PrintCapabilities is not well-formed</exception>
         public XmlPrintCapReader(Stream xmlStream)
         {
             // Internally the XML PrintCapabilities reader uses XmlTextReader
@@ -103,15 +95,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Moves the reader cursor to the next Print Schema Framework element at the given depth.
-        /// (The element could be Feature, ParameterDefinition, Option, ScoredProperty or Property)
-        /// </summary>
-        /// <param name="depth">client-requested traversing depth</param>
-        /// <param name="typeFilterFlags">flags to indicate client interested node types</param>
-        /// <returns>True if next Framework element is ready to read.
-        /// False if no more Framework element at the given depth.</returns>
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         public bool MoveToNextSchemaElement(int depth, PrintSchemaNodeTypes typeFilterFlags)
         {
             bool foundElement = false;
@@ -264,10 +247,6 @@ namespace MS.Internal.Printing.Configuration
             return foundElement;
         }
 
-        /// <summary>
-        /// Generic processing of option-element XML attributes
-        /// </summary>
-        /// <exception>none</exception>
         public void OptionAttributeGenericHandler(PrintCapabilityOption option)
         {
             // Currently we support these option-element attributes:
@@ -277,11 +256,6 @@ namespace MS.Internal.Printing.Configuration
             option._optionName = this.CurrentElementNameAttrValue;
         }
 
-        /// <summary>
-        /// Gets current Property/ScoredProperty's full text value from its "Value" child-element.
-        /// </summary>
-        /// <exception cref="FormatException">can't find the value</exception>
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         public string GetCurrentPropertyFullValueWithException()
         {
             // No need to loop here. We just need to look for the first <Value> child-element
@@ -297,11 +271,6 @@ namespace MS.Internal.Printing.Configuration
             return CurrentElementTextValue;
         }
 
-        /// <summary>
-        /// Gets current Property/ScoredProperty's integer value from its "Value" child-element
-        /// </summary>
-        /// <exception cref="FormatException">either can't find the value or find invalid value number</exception>
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         public int GetCurrentPropertyIntValueWithException()
         {
             // Do the assignment outside of try-catch so the FormatException of value-not-found could be thrown properly.
@@ -326,12 +295,6 @@ namespace MS.Internal.Printing.Configuration
             return intValue;
         }
 
-        /// <summary>
-        /// Gets current Property/ScoredProperty's QName LocalName value from its "Value" child-element.
-        /// The returned property QName value is guaranteed to be in the standard keyword set namespace.
-        /// </summary>
-        /// <exception cref="FormatException">either can't find the value or value is private</exception>
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         public string GetCurrentPropertyQNameValueWithException()
         {
             string QName = GetCurrentPropertyFullValueWithException();
@@ -351,12 +314,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets current Property/ScoredProperty's ParameterRef name from its "ParameterRef" child-element.
-        /// The returned ParameterRef name is guaranteed to be in the standard keyword set namespace.
-        /// </summary>
-        /// <exception cref="FormatException">either can't find the child-element or its name is private</exception>
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         public string GetCurrentPropertyParamRefNameWithException()
         {
             if (!MoveToNextSchemaElement(CurrentElementDepth + 1, PrintSchemaNodeTypes.ParameterRef))
@@ -375,9 +332,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Current element's Print Schema node type
-        /// </summary>
         public PrintSchemaNodeTypes CurrentElementNodeType
         {
             get
@@ -386,9 +340,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Current element's depth
-        /// </summary>
         public int CurrentElementDepth
         {
             get
@@ -397,9 +348,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Checks if current element is an empty XML element
-        /// </summary>
         public bool CurrentElementIsEmpty
         {
             get
@@ -408,13 +356,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Current element's "name" XML attribute value in Print Schema Keyword namespace.
-        /// </summary>
-        /// <remarks>
-        /// The value is the localname part of a QName whose namespace is the standard
-        /// Print Schema Keyword namespace.
-        /// </remarks>
         public string CurrentElementNameAttrValue
         {
             get
@@ -423,9 +364,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Current 'Value' element's text value
-        /// </summary>
         public string CurrentElementTextValue
         {
             get
@@ -434,13 +372,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Current element's "name" XML attribute value in Print Schema Framework namespace.
-        /// </summary>
-        /// <remarks>
-        /// The value is the localname part of a QName whose namespace is the standard
-        /// Print Schema Framework namespace.
-        /// </remarks>
         public string CurrentElementPSFNameAttrValue
         {
             get
@@ -460,9 +391,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Private Methods
 
-        /// <summary>
-        /// Resets reader's internal schema-element state so we are ready for next element
-        /// </summary>
         private void ResetCurrentElementState()
         {
             _currentElementNodeType = PrintSchemaNodeTypes.None;
@@ -473,22 +401,11 @@ namespace MS.Internal.Printing.Configuration
             _currentElementPSFNameAttrValue = null;
         }
 
-        /// <summary>
-        /// Returns a new FormatException instance for not-well-formed PrintCapabilities XML.
-        /// </summary>
-        /// <param name="detailMsg">detailed message about the violation of well-formness</param>
-        /// <returns>the new FormatException instance</returns>
         private static FormatException NewPrintCapFormatException(string detailMsg)
         {
             return InternalPrintCapabilities.NewPrintCapFormatException(detailMsg);
         }
 
-        /// <summary>
-        /// Returns a new FormatException instance for not-well-formed PrintCapabilities XML.
-        /// </summary>
-        /// <param name="detailMsg">detailed message about the violation of well-formness</param>
-        /// <param name="innerException">the exception that causes the violation of well-formness</param>
-        /// <returns>the new FormatException instance</returns>
         private static FormatException NewPrintCapFormatException(string detailMsg, Exception innerException)
         {
             return InternalPrintCapabilities.NewPrintCapFormatException(detailMsg, innerException);
@@ -508,9 +425,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Private Fields
     }
 
-    /// <summary>
-    /// QName helper class for XMLTextReader
-    /// </summary>
     internal class XmlReaderQName
     {
         #region Constructors
@@ -522,13 +436,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Gets URI of the QName
-        /// </summary>
-        /// <param name="xmlReader">the XmlTextReader object</param>
-        /// <param name="QName">the qualified name</param>
-        /// <returns>URI of the QName (null if no matching namespace is found)</returns>
-        /// <exception>none</exception>
         public static string GetURI(XmlTextReader xmlReader, string QName)
         {
             int colonIndex = QName.IndexOf(":", StringComparison.Ordinal);
@@ -540,12 +447,6 @@ namespace MS.Internal.Printing.Configuration
             return xmlReader.LookupNamespace(prefix);
         }
 
-        /// <summary>
-        /// Gets local name of the QName
-        /// </summary>
-        /// <param name="QName">the qualified name</param>
-        /// <returns>local name of the QName</returns>
-        /// <exception>none</exception>
         public static string GetLocalName(string QName)
         {
             int colonIndex = QName.IndexOf(":", StringComparison.Ordinal);

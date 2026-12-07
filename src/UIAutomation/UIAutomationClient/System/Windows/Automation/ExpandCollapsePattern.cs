@@ -7,7 +7,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    ///<summary>wrapper class for ExpandCollapse pattern </summary>
 #if (INTERNAL_COMPILE)
     internal class ExpandCollapsePattern: BasePattern
 #else
@@ -40,10 +39,8 @@ namespace System.Windows.Automation
 
         #region Public Constants and Readonly Fields
 
-        /// <summary>Scroll pattern</summary>
         public static readonly AutomationPattern Pattern = ExpandCollapsePatternIdentifiers.Pattern;
 
-        /// <summary>Property ID: ExpandCollapseState - Current Collapsed or Expanded state</summary>
         public static readonly AutomationProperty ExpandCollapseStateProperty = ExpandCollapsePatternIdentifiers.ExpandCollapseStateProperty;
 
         #endregion Public Constants and Readonly Fields
@@ -57,17 +54,11 @@ namespace System.Windows.Automation
 
         #region Public Methods
 
-        /// <summary>
-        /// Blocking method that returns after the element has been expanded
-        /// </summary>
         public void Expand()
         {
             UiaCoreApi.ExpandCollapsePattern_Expand(_hPattern);
         }
 
-        /// <summary>
-        /// Blocking method that returns after the element has been collapsed
-        /// </summary>
         public void Collapse()
         {
             UiaCoreApi.ExpandCollapsePattern_Collapse(_hPattern);
@@ -83,21 +74,6 @@ namespace System.Windows.Automation
         //------------------------------------------------------
 
         #region Public Properties
-        /// <summary>
-        /// This member allows access to previously requested
-        /// cached properties for this element. The returned object
-        /// has accessors for each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// Cached property values must have been previously requested
-        /// using a CacheRequest. If you try to access a cached
-        /// property that was not previously requested, an InvalidOperation
-        /// Exception will be thrown.
-        ///
-        /// To get the value of a property at the current point in time,
-        /// access the property via the Current accessor instead of
-        /// Cached.
-        /// </remarks>
         public ExpandCollapsePatternInformation Cached
         {
             get
@@ -107,22 +83,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// This member allows access to current property values
-        /// for this element. The returned object has accessors for
-        /// each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// This pattern must be from an AutomationElement with a
-        /// Full reference in order to get current values. If the
-        /// AutomationElement was obtained using AutomationElementMode.None,
-        /// then it contains only cached data, and attempting to get
-        /// the current value of any property will throw an InvalidOperationException.
-        ///
-        /// To get the cached value of a property that was previously
-        /// specified using a CacheRequest, access the property via the
-        /// Cached accessor instead of Current.
-        /// </remarks>
         public ExpandCollapsePatternInformation Current
         {
             get
@@ -174,11 +134,6 @@ namespace System.Windows.Automation
 
         #region Nested Classes
 
-        /// <summary>
-        /// This class provides access to either Cached or Current
-        /// properties on a pattern via the pattern's .Cached or
-        /// .Current accessors.
-        /// </summary>
         public struct ExpandCollapsePatternInformation
         {
             //------------------------------------------------------
@@ -206,7 +161,6 @@ namespace System.Windows.Automation
 
             #region Public Properties
 
-            ///<summary>indicates an element's current Collapsed or Expanded state</summary>
             public ExpandCollapseState ExpandCollapseState
             {
                 get

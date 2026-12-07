@@ -18,10 +18,6 @@ using System.IO.Packaging;
 
 namespace System.Windows.Xps.Packaging
 {
-    /// <summary>
-    /// Base class for all Xps Resources
-    /// </summary>
-    /// <exception cref="ArgumentNullException">part is null.</exception>
     public class XpsResource : XpsPartBase, INode, IDisposable
     {
         #region Constructors
@@ -48,16 +44,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public methods
 
-        /// <summary>
-        /// This method retrieves the relative Uri for this resource
-        /// based on a supplied absolute resource.
-        /// </summary>
-        /// <param name="inUri">
-        /// Absolute Uri used for conversion.
-        /// </param>
-        /// <returns>
-        /// A Uri to this resource relative to the supplied resource.
-        /// </returns>
         public
         Uri
         RelativeUri(
@@ -68,14 +54,6 @@ namespace System.Windows.Xps.Packaging
             return new Uri(XpsManager.MakeRelativePath(this.Uri, inUri), UriKind.Relative);
         }
 
-        /// <summary>
-        /// This method retrieves a reference to the Stream that can
-        /// be used to read and/or write data to/from this resource
-        /// within the Metro package.
-        /// </summary>
-        /// <returns>
-        /// A reference to a writable/readable stream.
-        /// </returns>
         public
         virtual
         Stream
@@ -85,9 +63,6 @@ namespace System.Windows.Xps.Packaging
             return _partEditor.DataStream;
         }
 
-        /// <summary>
-        /// This method commits all changes for this resource
-        /// </summary>
         public
         void
         Commit(
@@ -96,10 +71,6 @@ namespace System.Windows.Xps.Packaging
             CommitInternal();
         }
 
-        /// <summary>
-        /// This method closes this resource part and frees all
-        /// associated memory.
-        /// </summary>
         internal
         override
         void

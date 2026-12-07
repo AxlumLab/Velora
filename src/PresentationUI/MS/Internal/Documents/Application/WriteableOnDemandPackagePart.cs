@@ -15,29 +15,6 @@ using System.Windows.TrustUI;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// This class acts as a type of proxy; it is responsible for forwarding all
-    /// PackagePart requests to the active PackagePart.  Unlike a proxy it is
-    /// controls which part is active.  Initially the active part is the stream
-    /// provided on construction, at the time of the first write operation the
-    /// active part is replaced with one provided by a delegate.The class will
-    /// get a writing PackagePart only when needed.
-    /// </summary>
-    /// <remarks>
-    /// When GetStreamCore is called instead of returning the stream directly we
-    /// return a WriteableOnDemandStream a proxy.  We provide this stream proxy
-    /// a read only stream from the active part and a factory method for
-    /// creating a writeable stream.
-    ///
-    /// When the WriteableStreamFactory method is called, if our active part is
-    /// writable we simply forward a GetStream request to our active part.
-    ///
-    /// Our active part becomes writeable on the first call to our
-    /// WriteableStreamFactory method, we use the delegate provide at our
-    /// construction to get a writeable part and set it as the active part.
-    ///
-    /// Currently this is the only way our active part becomes writeable.
-    /// </remarks>
     internal sealed class WriteableOnDemandPackagePart : PackagePart
 {
     #region Constructors
@@ -45,15 +22,6 @@ namespace MS.Internal.Documents.Application
     // Constructors
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Constructs the class with readingPart as the active PackagePart.
-    /// </summary>
-    /// <exception cref="System.ArgumentNullException"/>
-    /// <param name="container">The Package the PackagePart belongs to.
-    /// </param>
-    /// <param name="readingPart">The read only PackagePart.</param>
-    /// <param name="writeablePartFactory">The delegate used to create a
-    /// writing part when needed.</param>
     internal WriteableOnDemandPackagePart(
         Package container,
         PackagePart readingPart,
@@ -74,9 +42,6 @@ namespace MS.Internal.Documents.Application
     // Internal Properties
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Sets the target PackagePart for this proxy.
-    /// </summary>
     internal PackagePart Target
     {
         set
@@ -93,12 +58,6 @@ namespace MS.Internal.Documents.Application
     // Internal Delegates
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// This a delegate to get a writeable PackagePart.
-    /// </summary>
-    /// <param name="requestor">The active part that is requesting the
-    /// writeable part.</param>
-    /// <returns>A writable PackagePart.</returns>
     internal delegate PackagePart WriteablePackagePartFactoryDelegate(
         PackagePart requestor);
     #endregion Internal Delegates
@@ -114,10 +73,6 @@ namespace MS.Internal.Documents.Application
     // the calls to the active part.
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Gets the content type of this PackagePart.
-    /// </summary>
-    /// <returns>The content type of this PackagePart.</returns>
     protected override string GetContentTypeCore()
     {
         return _activePart.ContentType;
@@ -130,12 +85,6 @@ namespace MS.Internal.Documents.Application
     // to the active part.
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Returns a proxy to a stream.
-    /// </summary>
-    /// <param name="mode">Desired FileMode.</param>
-    /// <param name="access">Desired FileAccess.</param>
-    /// <returns>A stream.</returns>
     protected override System.IO.Stream GetStreamCore(
         System.IO.FileMode mode,
         System.IO.FileAccess access)
@@ -164,16 +113,6 @@ namespace MS.Internal.Documents.Application
     // Private Methods
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// This will return a writable stream with the desired access.
-    /// </summary>
-    /// <exception cref="System.IO.IOException" />
-    /// <remarks>
-    /// Regardless of mode & access a writable stream is returned.
-    /// </remarks>
-    /// <param name="mode">Desired FileMode.</param>
-    /// <param name="access">Desired FileAccess.</param>
-    /// <returns>A writeable stream.</returns>
     private Stream WriteableStreamFactory(
         FileMode mode,
         FileAccess access)
@@ -212,17 +151,8 @@ namespace MS.Internal.Documents.Application
     // Private Fields
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// The current comparee of this proxy.
-    /// </summary>
     private PackagePart _activePart;
-    /// <summary>
-    /// Is the active part a writing part?
-    /// </summary>
     private bool _isActiveWriteable;
-    /// <summary>
-    /// Will return a part we can use for writing.
-    /// </summary>
     private WriteablePackagePartFactoryDelegate _getWriteablePartInstance;
 
     #endregion Private Fields

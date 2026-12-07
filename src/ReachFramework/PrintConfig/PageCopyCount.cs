@@ -16,9 +16,6 @@ using System.Globalization;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents job copy count capability.
-    /// </summary>
     internal sealed class JobCopyCountCapability : NonNegativeIntParameterDefinition
     {
         #region Constructors
@@ -41,16 +38,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Methods
     }
 
-    /// <summary>
-    /// Represents job copy count setting.
-    /// </summary>
     internal class JobCopyCountSetting : PrintTicketParameter
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new job copy count setting object.
-        /// </summary>
         internal JobCopyCountSetting(InternalPrintTicket ownerPrintTicket)
             : base(ownerPrintTicket,
                    PrintSchemaTags.Keywords.ParameterDefs.JobCopyCount,
@@ -63,15 +54,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the value of job copy count.
-        /// </summary>
-        /// <remarks>
-        /// If this setting is not specified yet, getter will return <see cref="PrintSchema.UnspecifiedIntValue"/>.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not a positive integer.
-        /// </exception>
         public int Value
         {
             get
@@ -94,10 +76,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the job copy count setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this job copy count setting.</returns>
         public override string ToString()
         {
             return Value.ToString(CultureInfo.CurrentCulture);

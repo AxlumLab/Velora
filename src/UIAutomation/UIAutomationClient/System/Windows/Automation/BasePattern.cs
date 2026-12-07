@@ -8,9 +8,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Internal class
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class BasePattern
 #else
@@ -28,9 +25,6 @@ namespace System.Windows.Automation
             _hPattern = hPattern;
         }
 
-        /// <summary>
-        /// Overrides Object.Finalize
-        /// </summary>
         ~BasePattern()
         {
         }

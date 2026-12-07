@@ -25,9 +25,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion
 
-    /// <summary>
-    ///     Item container for RibbonContextualTabGroupItemsControl
-    /// </summary>
     [ContentProperty("Header")]
     public class RibbonContextualTabGroup : Control
     {
@@ -41,10 +38,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonContextualTabGroup class.  Also
-        ///   overrides the default style.
-        /// </summary>
         static RibbonContextualTabGroup()
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(RibbonContextualTabGroup), new FrameworkPropertyMetadata(typeof(RibbonContextualTabGroup)));
@@ -59,11 +52,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Properties
 
-        /// <summary>
-        ///     The DependencyProperty for the Header property.
-        ///     Flags:              None
-        ///     Default Value:      null
-        /// </summary>
         public static readonly DependencyProperty HeaderProperty =
                 DependencyProperty.Register(
                         "Header",
@@ -74,29 +62,18 @@ namespace Microsoft.Windows.Controls.Ribbon
                                 new PropertyChangedCallback(OnHeaderChanged)));
 
 
-        /// <summary>
-        ///     Header is the data used to for the header of each item in the control.
-        /// </summary>
         public object Header
         {
             get { return GetValue(HeaderProperty); }
             set { SetValue(HeaderProperty, value); }
         }
 
-        /// <summary>
-        ///     Called when HeaderProperty is invalidated on "d."
-        /// </summary>
         private static void OnHeaderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             RibbonContextualTabGroup ctrl = (RibbonContextualTabGroup) d;
             ctrl.OnHeaderChanged(e.OldValue, e.NewValue);
         }
 
-        /// <summary>
-        ///     This method is invoked when the Header property changes.
-        /// </summary>
-        /// <param name="oldHeader">The old value of the Header property.</param>
-        /// <param name="newHeader">The new value of the Header property.</param>
         protected virtual void OnHeaderChanged(object oldHeader, object newHeader)
         {
             RemoveLogicalChild(oldHeader);
@@ -104,11 +81,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             UpdateTabs(false /* clear */);
         }
 
-        /// <summary>
-        ///     The DependencyProperty for the HeaderTemplate property.
-        ///     Flags:              Can be used in style rules
-        ///     Default Value:      null
-        /// </summary>
         public static readonly DependencyProperty HeaderTemplateProperty =
                 DependencyProperty.Register(
                         "HeaderTemplate",
@@ -117,9 +89,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                         new FrameworkPropertyMetadata(
                                 (DataTemplate) null));
 
-        /// <summary>
-        ///     HeaderTemplate is the template used to display the <seealso cref="Header"/>.
-        /// </summary>
         public DataTemplate HeaderTemplate
         {
             get { return (DataTemplate) GetValue(HeaderTemplateProperty); }
@@ -127,11 +96,6 @@ namespace Microsoft.Windows.Controls.Ribbon
         }
 
 
-        /// <summary>
-        ///     The DependencyProperty for the HeaderTemplateSelector property.
-        ///     Flags:              none
-        ///     Default Value:      null
-        /// </summary>
         public static readonly DependencyProperty HeaderTemplateSelectorProperty =
                 DependencyProperty.Register(
                         "HeaderTemplateSelector",
@@ -140,24 +104,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                         new FrameworkPropertyMetadata(
                                 (DataTemplateSelector) null));
 
-        /// <summary>
-        ///     HeaderTemplateSelector allows the application writer to provide custom logic
-        ///     for choosing the template used to display the <seealso cref="Header"/>.
-        /// </summary>
-        /// <remarks>
-        ///     This property is ignored if <seealso cref="HeaderTemplate"/> is set.
-        /// </remarks>
         public DataTemplateSelector HeaderTemplateSelector
         {
             get { return (DataTemplateSelector) GetValue(HeaderTemplateSelectorProperty); }
             set { SetValue(HeaderTemplateSelectorProperty, value); }
         }
 
-        /// <summary>
-        ///     The DependencyProperty for the HeaderStringFormat property.
-        ///     Flags:              None
-        ///     Default Value:      null
-        /// </summary>
         public static readonly DependencyProperty HeaderStringFormatProperty =
                 DependencyProperty.Register(
                         "HeaderStringFormat",
@@ -167,25 +119,15 @@ namespace Microsoft.Windows.Controls.Ribbon
                                 (String) null));
 
 
-        /// <summary>
-        ///     HeaderStringFormat is the format used to display the header content as a string.
-        ///     This arises only when no template is available.
-        /// </summary>
         public String HeaderStringFormat
         {
             get { return (String) GetValue(HeaderStringFormatProperty); }
             set { SetValue(HeaderStringFormatProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonContextualTabGroup));
 
-        /// <summary>
-        ///     This property is used to access Ribbon
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
@@ -195,9 +137,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Internal Properties
 
-        /// <summary>
-        ///   Gets or sets a value indicating whether the contextual tab group's label should be shown.
-        /// </summary>
         internal bool ShowLabelToolTip
         {
             get { return RibbonHelper.GetIsContentTooltip(VisualChild, Header); }
@@ -243,47 +182,30 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///   Gets or sets the sum of DesiredSize.Width of TabHeaders of this group. 
-        /// </summary>
         internal double TabsDesiredWidth
         {
             get;
             set;
         }
 
-        /// <summary>
-        /// Gets or sets the width required to display the full Header without trimming. 
-        /// </summary>
         internal double IdealDesiredWidth
         {
             get;
             set;
         }
 
-        /// <summary>
-        /// Gets or sets Padding to be added to each TabHeader in this group, 
-        /// such that ContextualTabGroupHeader can be displayed in its full length.
-        /// Its computed as (IdealDesiredWidth - TabsDesiredWidth)/ (Number of visible Tabs in this group)
-        /// </summary>
         internal double DesiredExtraPaddingPerTab
         {
             get;
             set;
         }
 
-        /// <summary>
-        ///  Gets or sets the arrange width of the contextual tab group.
-        /// </summary>
         internal double ArrangeWidth
         {
             get;
             set;
         }
 
-        /// <summary>
-        ///   Gets or sets the arrange x-coordinate of the contextual tab group.
-        /// </summary>
         internal double ArrangeX
         {
             get;
@@ -299,11 +221,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return new RibbonContextualTabGroupAutomationPeer(this);
         }
 
-        /// <summary>
-        ///   Callback for mouse down.  Captures/Releases the mouse depending on whether
-        ///   the tab group was clicked.
-        /// </summary>
-        /// <param name="e">The event data.</param>
         protected override void OnMouseDown(MouseButtonEventArgs e)
         {
             if (e.ClickCount == 1 || e.ChangedButton == MouseButton.Right )
@@ -356,10 +273,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             base.OnMouseDown(e);
         }
 
-        /// <summary>
-        ///   Callback for mouse up, releases mouse capture and sends click notifications.
-        /// </summary>
-        /// <param name="e">The event data.</param>
         protected override void OnMouseUp(MouseButtonEventArgs e)
         {
             if (this.IsMouseCaptured)
@@ -440,11 +353,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return baseValue;
         }
 
-        /// <summary>
-        ///   Callback for Visibility property changed.  
-        /// </summary>
-        /// <param name="sender">The RibbonContextualTabGroup whose Visibility property changed.</param>
-        /// <param name="e">The event data.</param>
         private static void OnVisibilityChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
         {
             ((RibbonContextualTabGroup)sender).CoerceTabsVisibility();

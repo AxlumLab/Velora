@@ -17,9 +17,6 @@ namespace System.Windows.Controls
 namespace Microsoft.Windows.Controls
 #endif
 {
-    /// <summary>
-    ///     The adorner control which is used to render KeyTip
-    /// </summary>
     internal class KeyTipAdorner : Adorner
     {
         #region Constructor
@@ -83,10 +80,6 @@ namespace Microsoft.Windows.Controls
 
         #region KeyTipControl Management
 
-        /// <summary>
-        ///     Links the given KeyTipControl as the visual child of self.
-        ///     In the process sets various properties of the control.
-        /// </summary>
         public void LinkKeyTipControl(DependencyObject keyTipElement, KeyTipControl keyTipControl)
         {
             Debug.Assert(_keyTipControl == null && keyTipControl.KeyTipAdorner == null);
@@ -128,9 +121,6 @@ namespace Microsoft.Windows.Controls
             EnsureTransform();
         }
 
-        /// <summary>
-        ///     Unlinks the earlier linked KeyTipControl from visual tree.
-        /// </summary>
         public void UnlinkKeyTipControl()
         {
             if (_keyTipControl != null)
@@ -160,11 +150,6 @@ namespace Microsoft.Windows.Controls
         private UIElement PlacementTarget { get; set; }
         private RibbonGroup OwnerRibbonGroup { get; set; }
 
-        /// <summary>
-        ///     Invalidate X/Y properties of keytip transform
-        ///     when size of KeyTipControl changes accordingly.
-        /// </summary>
-        /// <param name="e"></param>
         internal void OnKeyTipControlSizeChanged(SizeChangedEventArgs e)
         {
             if (e.WidthChanged)
@@ -183,9 +168,6 @@ namespace Microsoft.Windows.Controls
             EnsureTransformY();
         }
 
-        /// <summary>
-        ///     Updates X of keytip transform.
-        /// </summary>
         private void EnsureTransformX()
         {
             UIElement placementTarget = PlacementTarget;
@@ -231,9 +213,6 @@ namespace Microsoft.Windows.Controls
             }
         }
 
-        /// <summary>
-        ///     Updates Y of keytip transform.
-        /// </summary>
         private void EnsureTransformY()
         {
             UIElement placementTarget = PlacementTarget;
@@ -284,10 +263,6 @@ namespace Microsoft.Windows.Controls
             }
         }
 
-        /// <summary>
-        ///     Helper method to nudge the vertical postion of keytip,
-        ///     to RibbonGroup's top/bottom axis if applicable.
-        /// </summary>
         private double NudgeToRibbonGroupAxis(UIElement placementTarget, double verticalPosition)
         {
             if (OwnerRibbonGroup != null)
@@ -322,10 +297,6 @@ namespace Microsoft.Windows.Controls
             return verticalPosition;
         }
 
-        /// <summary>
-        ///     Helper method to nudge the keytip into the
-        ///     boundary of the adorner layer.
-        /// </summary>
         internal void NudgeIntoAdornerLayerBoundary(AdornerLayer adornerLayer)
         {
             if (_keyTipControl != null && _keyTipControl.IsLoaded)

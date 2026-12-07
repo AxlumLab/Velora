@@ -11,17 +11,11 @@ using System.Windows.Media;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    ///
-    /// </summary>
     internal class DocumentPageSerializerAsync :
                    ReachSerializerAsync
     {
         #region Constructors
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         DocumentPageSerializerAsync(
             PackageSerializationManager manager
@@ -93,9 +87,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         XmlWriter
@@ -120,9 +111,6 @@ namespace System.Windows.Xps.Serialization
 
         #endregion Public Methods
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -140,9 +128,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void

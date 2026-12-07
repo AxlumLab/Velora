@@ -21,9 +21,6 @@ namespace MS.Internal.AppModel;
 // delgate to close stream. 
 internal static class AppModelKnownContentFactory
 {
-    // <summary>
-    // Creates an object instance from a Baml stream and it's Uri
-    // </summary>
     internal static object BamlConverter(Stream stream, Uri baseUri, bool canUseTopLevelBrowser,
         bool sandboxExternalContent, bool allowAsync, bool isJournalNavigation, out XamlReader asyncObjectConverter)
     {
@@ -59,9 +56,6 @@ internal static class AppModelKnownContentFactory
         return Application.LoadBamlStreamWithSyncInfo(stream, pc);
     }
 
-    // <summary>
-    // Creates an object instance from a Xaml stream and it's Uri
-    // </summary>
     internal static object XamlConverter(Stream stream, Uri baseUri, bool canUseTopLevelBrowser,
         bool sandboxExternalContent, bool allowAsync, bool isJournalNavigation, out XamlReader asyncObjectConverter)
     {

@@ -20,9 +20,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    /// AutomationPeer for a RibbonContextualTabGroup
-    /// </summary>
     public class RibbonContextualTabGroupAutomationPeer : FrameworkElementAutomationPeer
     {
         public RibbonContextualTabGroupAutomationPeer(RibbonContextualTabGroup owner)

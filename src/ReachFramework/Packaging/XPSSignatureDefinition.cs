@@ -21,25 +21,15 @@ using System.Windows.Markup;
 
 namespace System.Windows.Xps.Packaging
 {
-    /// <summary>
-    /// Helper class to group spot location data together
-    /// </summary>
     public
     class
     SpotLocation
     {
-        /// <summary>
-        /// Empty contructor
-        /// </summary>
         public
         SpotLocation(  )
         {
         }
 
-        /// <summary>
-        /// Specifies which page the signature spot should be
-        /// displayed in
-        /// </summary>
         public
         Uri
         PageUri
@@ -55,10 +45,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Specifies the x-coordinate of the point in the page where
-        /// the signature spot should be drawn starting from.
-        /// </summary>
         public
         double
         StartX
@@ -74,10 +60,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Specifies the y-coordinate of the point in the page where
-        /// the signature spot should be drawn starting from.
-        /// </summary>
         public
         double
         StartY
@@ -98,15 +80,8 @@ namespace System.Windows.Xps.Packaging
         private double      _startY;
     }
 
-    /// <summary>
-    /// This class provides de-serialization, access and serialization
-    /// to the core properties of a Xps Document
-    /// </summary>
     public class    XpsSignatureDefinition
     {
-        /// <summary>
-        /// Default creator
-        /// </summary>
         public
         XpsSignatureDefinition()
         {
@@ -117,14 +92,6 @@ namespace System.Windows.Xps.Packaging
             _spotId = null;
             _hasBeenModified = false;
 }
-        /// <summary>
-        /// Any string representing the identity of the individual
-        /// who is requested to sign this document
-        /// This property is OPTIONAL.
-        /// </summary>
-        /// <value>
-        /// Will return null if it has not been set.
-        /// </value>
         public
         string
         RequestedSigner
@@ -141,14 +108,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Specifies where the Xps document viewer should place a visual
-        /// to indicate to the user that a signature has been requested
-        /// This property is OPTIONAL.
-        /// </summary>
-        /// <value>
-        /// Will return null if it has not been set.
-        /// </value>
         public
         SpotLocation
         SpotLocation
@@ -165,14 +124,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// It holds the string value of the signature intention agreement
-        /// that the signer is signing against
-        /// This property is OPTIONAL.
-        /// </summary>
-        /// <value>
-        /// Will return null if it has not been set.
-        /// </value>
         public
         String
         Intent
@@ -189,14 +140,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// It specifies the date-time by which the requested signer must
-        /// sign the parts of the document specified.
-        /// This property is OPTIONAL.
-        /// </summary>
-        /// <value>
-        /// Will return null if it has not been set.
-        /// </value>
         public
         DateTime?
         SignBy
@@ -213,16 +156,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// It can be set by the original producer of the document or the
-        /// signer at the time of signing the document.
-        /// It specifies the location under whose legislature this document
-        /// is being signed
-        /// This property is OPTIONAL.
-        /// </summary>
-        /// <value>
-        /// Will return null if it has not been set.
-        /// </value>
         public
         string
         SigningLocale
@@ -239,14 +172,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// This attribute MAY be used to link an existing signature
-        /// to this SignatureDefinition element
-        /// This property is REQUIRED.
-        /// </summary>
-        /// <value>
-        /// Will return null if it has not been set.
-        /// </value>
         public
         Guid?
         SpotId
@@ -263,11 +188,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// This attribute MAY be used to link a Culture/Language
-        /// to the SignatureDefinition element
-        /// This property is OPTIONAL
-        /// </summary>
         public
         CultureInfo
         Culture
@@ -284,9 +204,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// True if this class has been modified but not flushed
-        /// </summary>
         public
         bool
         HasBeenModified
@@ -313,12 +230,6 @@ namespace System.Windows.Xps.Packaging
         private bool                    _hasBeenModified;
 
         #region Public methods
-        /// <summary>
-        /// Writes Signature Definition in XML format
-        /// </summary>
-        /// <param name="writer">
-        /// The XML Writer used to write the data
-        /// </param>
         internal
         void
         WriteXML(XmlWriter writer)
@@ -394,12 +305,6 @@ namespace System.Windows.Xps.Packaging
             _hasBeenModified = false;
         }
 
-        /// <summary>
-        /// Reads Signature Definition from XML format
-        /// </summary>
-        /// <param name="reader">
-        /// The XML Reader used to read the data
-        /// </param>
         internal
         void
         ReadXML( XmlReader reader )
@@ -590,10 +495,6 @@ namespace System.Windows.Xps.Packaging
             return data;
         }
 
-        /// <returns>
-        /// Returns true if it is the end of Signature Definition
-        /// the requested fixed page.
-        /// </returns>
         private
         bool
         ReadEndElement( XmlReader reader )

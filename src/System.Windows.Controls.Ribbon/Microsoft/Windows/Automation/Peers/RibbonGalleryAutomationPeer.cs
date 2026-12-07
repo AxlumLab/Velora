@@ -51,9 +51,6 @@ namespace Microsoft.Windows.Automation.Peers
             return "RibbonGallery";
         }
 
-        /// <summary>
-        ///   Returns help text 
-        /// </summary>
         protected override string GetHelpTextCore()
         {
             string helpText = base.GetHelpTextCore();
@@ -148,18 +145,11 @@ namespace Microsoft.Windows.Automation.Peers
 
         #region ISelectionProvider Members
 
-        /// <summary>
-        /// True
-        /// </summary>
         bool ISelectionProvider.CanSelectMultiple
         {
             get { return false; }
         }
 
-        /// <summary>
-        /// return SelectedContainers for SelectedItem
-        /// </summary>
-        /// <returns></returns>
         IRawElementProviderSimple[] ISelectionProvider.GetSelection()
         {
             List<IRawElementProviderSimple> selectedProviders = new List<IRawElementProviderSimple>();
@@ -187,9 +177,6 @@ namespace Microsoft.Windows.Automation.Peers
             return null;
         }
 
-        /// <summary>
-        /// False
-        /// </summary>
         bool ISelectionProvider.IsSelectionRequired
         {
             get { return false; }

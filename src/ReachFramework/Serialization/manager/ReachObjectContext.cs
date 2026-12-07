@@ -27,22 +27,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// Instantiates an ObjectContext
-        /// </summary>
-        /// <param name="name">
-        /// The name of type of the object.
-        /// </param>
-        /// <param name="prefix">
-        /// The perfix (namespace) of the type of the object.
-        /// </param>
-        /// <param name="target">
-        /// The instance of the object which contained this object as
-        /// one of its properties.
-        /// </param>
-        /// <param name="serializablePropertyContext">
-        /// The property from which this object was driven to serialization.
-        /// </param>
         public
         SerializableObjectContext(
             string name,
@@ -63,16 +47,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        ///     Instantiates an ObjectContext
-        /// </summary>
-        /// <param name="target">
-        /// The instance of the object which contained this object as
-        /// one of its properties.
-        /// </param>
-        /// <param name="serializablePropertyContext">
-        /// The property from which this object was driven to serialization.
-        /// </param>
         public
         SerializableObjectContext(
             object                      target,
@@ -86,22 +60,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        /// Factory method to create ObjectContexts
-        /// </summary>
-        /// <param name="serializationManager">
-        /// The manager controllig the serialization process.
-        /// </param>
-        /// <param name="serializableObject">
-        /// The instance of the object which contained this object as
-        /// one of its properties.
-        /// </param>
-        /// <param name="serializableObjectParentContext">
-        /// The ObjectContext of the parent object of this object.
-        /// </param>
-        /// <param name="serializablePropertyContext">
-        /// The property from which this object was driven to serialization.
-        /// </param>
         internal
         static
         SerializableObjectContext
@@ -187,13 +145,6 @@ namespace System.Windows.Xps.Serialization
             return serializableObjectContext;
         }
 
-        /// <summary>
-        /// To optimize, we build a cache of created contexts
-        /// and recycle them instead of desposing them.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// Context to recycle.
-        /// </param>
         internal
         static
         void
@@ -213,9 +164,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Properties
 
-        /// <summary>
-        /// Query target object
-        /// </summary>
         public
         object
         TargetObject
@@ -226,9 +174,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Query/Set namespace informaiton table
-        /// </summary>
         public
         MetroSerializationNamespaceTable
         NamespaceTable
@@ -245,10 +190,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// Query/Set the collection containing all
-        /// the properties of the current object
-        /// </summary>
         public
         SerializablePropertyCollection
         PropertiesCollection
@@ -263,10 +204,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Query/Set the type of the property / object being
-        /// considered for serialization.
-        /// </summary>
         public
         bool
         IsComplexValue
@@ -283,9 +220,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// Query / Set the readability type of the object
-        /// </summary>
         public
         bool
         IsReadOnlyValue
@@ -306,9 +240,6 @@ namespace System.Windows.Xps.Serialization
         #region Public Methods
 
 
-        /// <summary>
-        /// Initialize the context
-        /// </summary>
         public
         void
         Initialize(
@@ -333,9 +264,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Clear the Context
-        /// </summary>
         public
         override
         void

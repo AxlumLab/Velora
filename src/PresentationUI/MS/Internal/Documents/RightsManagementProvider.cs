@@ -16,13 +16,6 @@ using SR = System.Windows.TrustUI.SR;
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// RightsManagementProvider is used to connect DRP to RM APIs
-    /// </summary>
-    /// <remarks>
-    /// This class is a facade for the RM APIs. It is the model between the Manager
-    /// and the EncryptedPackageEnvelope and System.Security.RightsManagement classes.
-    /// </remarks>
     internal class RightsManagementProvider : IRightsManagementProvider, IDisposable
 {
     #region Constructors
@@ -30,11 +23,6 @@ namespace MS.Internal.Documents
     //  Constructors
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// A constructor that takes an encrypted package.  This
-    /// can be null
-    /// <<param name="package">The encrypted package</param>
-    /// </summary>
     public RightsManagementProvider(EncryptedPackageEnvelope encryptedPackage)
     {
         _encryptedPackageEnvelope = encryptedPackage;
@@ -47,9 +35,6 @@ namespace MS.Internal.Documents
     // IRightsManagementProvider
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Is the XPS document RM-protected?
-    /// </summary>
     bool IRightsManagementProvider.IsProtected
     {
         get
@@ -60,18 +45,11 @@ namespace MS.Internal.Documents
         }
     }
 
-    /// <summary>
-    /// Gets the rights granted in the current use license.
-    /// </summary>
     RightsManagementLicense IRightsManagementProvider.CurrentUseLicense
     {
         get { return _rmUseLicense; }
     }
 
-    /// <summary>
-    /// Gets or sets the publish license associated with the current package.
-    /// Setting the current publish license invalidates any saved use licenses.
-    /// </summary>
     PublishLicense IRightsManagementProvider.CurrentPublishLicense
     {
         get
@@ -89,19 +67,11 @@ namespace MS.Internal.Documents
         }
     }
 
-    /// <summary>
-    /// Gets the currently active user.
-    /// </summary>
     RightsManagementUser IRightsManagementProvider.CurrentUser
     {
         get { return _user; }
     }
 
-    /// <summary>
-    /// Enrolls a new user and sets up the secure environment.
-    /// </summary>
-    /// <param name="accountType">The account type to use to initialize the
-    /// secure environment</param>
     void IRightsManagementProvider.InitializeEnvironment(EnrollmentAccountType accountType)
     {
         InitializeMembers();
@@ -159,10 +129,6 @@ namespace MS.Internal.Documents
 
         SetUserFromSecureEnvironment();
     }
-    /// <summary>
-    /// Sets up the secure environment for a particular user.
-    /// </summary>
-    /// <param name="user">The user for whom to set up the environment.</param>
     void IRightsManagementProvider.InitializeEnvironment(RightsManagementUser user)
     {
         InitializeMembers();
@@ -180,12 +146,6 @@ namespace MS.Internal.Documents
         SetUserFromSecureEnvironment();
     }
 
-    /// <summary>
-    /// Loads a use license for the user from the package.
-    /// This requires InitializeEnvironment to have been called.
-    /// </summary>
-    /// <returns>Whether or not a use license could be loaded directly from the
-    /// package</returns>
     bool IRightsManagementProvider.LoadUseLicense()
     {
         if (!IsProtected)
@@ -208,11 +168,6 @@ namespace MS.Internal.Documents
         return (useLicense != null);
     }
 
-    /// <summary>
-    /// Acquires a use license for the package.
-    /// This requires InitializeEnvironment to have been called.
-    /// </summary>
-    /// <returns>Whether or not a use license could be acquired</returns>
     bool IRightsManagementProvider.AcquireUseLicense()
     {
         if (!IsProtected)
@@ -250,10 +205,6 @@ namespace MS.Internal.Documents
         return (useLicense != null);
     }
 
-    /// <summary>
-    /// Saves the current use license and embeds it in the package.
-    /// This requires a use license to have been acquired.
-    /// </summary>
     void IRightsManagementProvider.SaveUseLicense(EncryptedPackageEnvelope package)
     {
         if (!IsProtected)
@@ -285,11 +236,6 @@ namespace MS.Internal.Documents
         }
     }
 
-    /// <summary>
-    /// Binds the use license to the secure environment. This sets the
-    /// CurrentUseLicense property to the appropriate value.
-    /// This requires the use license to be set beforehand.
-    /// </summary>
     void IRightsManagementProvider.BindUseLicense()
     {
         if (!IsProtected)
@@ -355,10 +301,6 @@ namespace MS.Internal.Documents
         }
     }
 
-    /// <summary>
-    /// Gets a list of all credentials available to the current user.
-    /// </summary>
-    /// <returns>A list of all available credentials</returns>
     ReadOnlyCollection<RightsManagementUser> IRightsManagementProvider.GetAvailableCredentials()
     {
         ReadOnlyCollection<ContentUser> users;
@@ -376,10 +318,6 @@ namespace MS.Internal.Documents
         return new ReadOnlyCollection<RightsManagementUser>(rmUsers);
     }
 
-    /// <summary>
-    /// Gets the default credentials.
-    /// </summary>
-    /// <returns>Default credentials</returns>
     RightsManagementUser IRightsManagementProvider.GetDefaultCredentials()
     {
         RightsManagementUser defaultUser = null;
@@ -438,9 +376,6 @@ namespace MS.Internal.Documents
         return defaultUser;
     }
 
-    /// <summary>
-    /// Sets the default credentials.
-    /// </summary>
     void IRightsManagementProvider.SetDefaultCredentials(RightsManagementUser user)
     {
         ArgumentNullException.ThrowIfNull(user);
@@ -472,9 +407,6 @@ namespace MS.Internal.Documents
         }
     }
 
-    /// <summary>
-    /// Removes user from available credentials.
-    /// </summary>
     void IRightsManagementProvider.RemoveCredentials(RightsManagementUser user)
     {
         ArgumentNullException.ThrowIfNull(user);
@@ -482,11 +414,6 @@ namespace MS.Internal.Documents
         SecureEnvironment.RemoveActivatedUser(user);
     }
 
-    /// <summary>
-    /// Gets a dictionary of all users and grants stored in the package.
-    /// </summary>
-    /// <returns>All the users and licenses in the package, keyed by User.
-    /// </returns>
     IDictionary<RightsManagementUser, RightsManagementLicense>
     IRightsManagementProvider.GetAllAccessRights()
     {
@@ -561,9 +488,6 @@ namespace MS.Internal.Documents
         return _rightsDictionary;
     }
 
-    /// <summary>
-    /// Decrypt the encrypted package into a metro stream.
-    /// </summary>
     Stream IRightsManagementProvider.DecryptPackage()
     {
         if (_encryptedPackageEnvelope == null)
@@ -581,11 +505,6 @@ namespace MS.Internal.Documents
         return result;
     }
 
-    /// <summary>
-    /// Create an encrypted package from a stream using the current publish license.
-    /// </summary>
-    /// <param name="ciphered">The stream to encrypt</param>
-    /// <returns>An EncryptedPackageEnvelope around the stream.</returns>
     EncryptedPackageEnvelope IRightsManagementProvider.EncryptPackage(Stream ciphered)
     {
         // If the publish license is to not encrypt, return null
@@ -623,16 +542,6 @@ namespace MS.Internal.Documents
         return result;
     }
 
-    /// <summary>
-    /// Generates an unsigned publish license for the package from a collection
-    /// of licenses.
-    /// </summary>
-    /// <param name="licenses">
-    /// The list of licenses from which to generate a publish license</param>
-    /// <param name="validUntil">
-    /// The optional date until when the publish license will be valid</param>
-    /// <param name="referralUri">
-    /// A URI to contact to request additional permissions</param>
     void IRightsManagementProvider.GenerateUnsignedPublishLicense(
         IList<RightsManagementLicense> licenses)
     {
@@ -736,12 +645,6 @@ namespace MS.Internal.Documents
         _temporaryUnsignedPublishLicense = unsignedPublishLicense;
     }
 
-    /// <summary>
-    /// Generates an unsigned publish license for the package from
-    /// the template.
-    /// </summary>
-    /// <param name="template">
-    /// The template from which to generate a publish license</param>
     void IRightsManagementProvider.GenerateUnsignedPublishLicense(string template)
     {
         if (string.IsNullOrEmpty(template))
@@ -795,11 +698,6 @@ namespace MS.Internal.Documents
         _temporaryUnsignedPublishLicense = unsignedPublishLicense;
     }
 
-    /// <summary>
-    /// Signs the unsigned publish license and saves a corresponding updated use
-    /// license.
-    /// This requires GenerateUnsignedPublishLicense to have been called.
-    /// </summary>
     void IRightsManagementProvider.SignPublishLicense()
     {
         // If the document is already protected, only owners can republish it
@@ -843,9 +741,6 @@ namespace MS.Internal.Documents
         }
     }
 
-    /// <summary>
-    /// Saves the current set of licenses.
-    /// </summary>
     void IRightsManagementProvider.SaveCurrentLicenses()
     {
         // Save the current publish license and use licenses for rollback
@@ -855,9 +750,6 @@ namespace MS.Internal.Documents
         _lastSavedRightsDictionary = _rightsDictionary;
     }
 
-    /// <summary>
-    /// Reverts to the last saved set of licenses.
-    /// </summary>
     void IRightsManagementProvider.RevertToSavedLicenses()
     {
         CurrentPublishLicense = _lastSavedPublishLicense;
@@ -871,14 +763,6 @@ namespace MS.Internal.Documents
         _lastSavedRightsDictionary = null;
     }
 
-    /// <summary>
-    /// Sets the encapsulated EncryptedPackageEnvelope to a new value and loads
-    /// a new publish license from it.  If the new publish license is the same
-    /// as the old one, the function restores the old use license.
-    /// </summary>
-    /// <param name="newPackage">The new encrypted package</param>
-    /// <param name="publishLicenseChanged">Whether or not the new encrypted
-    /// package has a different publish license</param>
     void IRightsManagementProvider.SetEncryptedPackage(EncryptedPackageEnvelope newPackage, out bool publishLicenseChanged)
     {
         PublishLicense savedPublishLicense = null;
@@ -960,9 +844,6 @@ namespace MS.Internal.Documents
     // IDisposable Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Disposes everything that needs to be disposed.
-    /// </summary>
     public void Dispose()
     {
         if (_cryptoProviders != null)
@@ -987,18 +868,11 @@ namespace MS.Internal.Documents
     // Private Methods
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Destroys the RightsManagementProvider.
-    /// </summary>
     ~RightsManagementProvider()
     {
         Dispose();
     }
 
-    /// <summary>
-    /// Binds the current use license to the current secure environment to get
-    /// a new CryptoProvider.
-    /// </summary>
     private CryptoProvider GenerateCryptoProvider()
     {
         CryptoProvider cryptoProvider = null;
@@ -1024,24 +898,12 @@ namespace MS.Internal.Documents
         return cryptoProvider;
     }
 
-    /// <summary>
-    /// Checks whether the specified license has the specified permission.
-    /// </summary>
-    /// <param name="license">The license to check</param>
-    /// <param name="permission">The permission for which to check</param>
-    /// <returns>Whether or not the license has the permission</returns>
     private static bool HasPermission(
         RightsManagementLicense license, RightsManagementPermissions permission)
     {
         return license.HasPermission(permission);
     }
 
-    /// <summary>
-    /// Adds referral information read from the current publish license to a
-    /// use license.
-    /// </summary>
-    /// <param name="rmLicense">The use license (grant list) to which to add
-    /// referral information</param>
     private void AddReferralInfo(RightsManagementLicense rmLicense)
     {
         // If there is no publish license yet there is no information to add
@@ -1054,11 +916,6 @@ namespace MS.Internal.Documents
         rmLicense.ReferralInfoUri = CurrentPublishLicense.ReferralInfoUri;
     }
 
-    /// <summary>
-    /// Converts a collection of grants into a "license" that is usable
-    /// internally by this component.
-    /// </summary>
-    /// <param name="useLicense">The UseLicense to convert</param>
     private RightsManagementLicense ConvertGrantList(
         RightsManagementUser user,
         IList<ContentGrant> grantList)
@@ -1162,12 +1019,6 @@ namespace MS.Internal.Documents
         return rmLicense;
     }
 
-    /// <summary>
-    /// Generates a list of Grant objects corresponding to the data contained
-    /// in a RightsManagementLicense object.
-    /// </summary>
-    /// <param name="rmLicense">The RightsManagementLicense to transform</param>
-    /// <returns>A list of Grant objects</returns>
     private IList<ContentGrant> GetGrantsFromLicense(
         RightsManagementLicense rmLicense)
     {
@@ -1258,10 +1109,6 @@ namespace MS.Internal.Documents
         return grants;
     }
 
-    /// <summary>
-    /// Initializes the necessary member variables.  This can be called more
-    /// than once without ill effect.
-    /// </summary>
     private void InitializeMembers()
     {
         if (_encryptedPackageEnvelope != null &&
@@ -1284,41 +1131,23 @@ namespace MS.Internal.Documents
         }
     }
 
-    /// <summary>
-    /// Cleans up the SecureEnvironment member.
-    /// </summary>
     private void CleanUpSecureEnvironment()
     {
         _secureEnvironment?.Dispose();
         _secureEnvironment = null;
     }
 
-    /// <summary>
-    /// Sets the currently active user from the value stored in the saved
-    /// secure environment.
-    /// </summary>
     private void SetUserFromSecureEnvironment()
     {
         _user =
             RightsManagementUser.CreateUser(_secureEnvironment.User);
     }
 
-    /// <summary>
-    /// Creates a ContentGrant object with the given user and rights.
-    /// </summary>
-    /// <param name="user">The user for whom the grant applies</param>
-    /// <param name="right">The right to grant</param>
-    /// <returns>A new ContentGrant object</returns>
     private ContentGrant CreateGrant(RightsManagementUser user, ContentRight right, DateTime validFrom, DateTime validUntil)
     {
         return new ContentGrant(user, right, validFrom, validUntil);
     }
 
-    /// <summary>
-    /// Gets a collection of grants from an unsigned publish license.
-    /// </summary>
-    /// <param name="unsignedLicense">An unsigned publish license</param>
-    /// <returns>A collection of grants</returns>
     private ICollection<ContentGrant> GetGrantsFromUnsignedLicense(
         UnsignedPublishLicense unsignedLicense)
     {
@@ -1332,9 +1161,6 @@ namespace MS.Internal.Documents
         return grants;
     }
 
-    /// <summary>
-    /// Cleans up the SecureEnvironment member.
-    /// </summary>
     private string GetApplicationManifest()
     {
         //Get the current Process and MainModule.
@@ -1370,11 +1196,6 @@ namespace MS.Internal.Documents
     // Private Properties
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Gets whether the XPS document is RM protected. This is a convenient way
-    /// to use the IsProtected property without having to cast to an instance
-    /// of IRightsManagementProvider each time.
-    /// </summary>
     private bool IsProtected
     {
         get
@@ -1383,12 +1204,6 @@ namespace MS.Internal.Documents
         }
     }
 
-    /// <summary>
-    /// Gets or sets the current publish license that will be used for saving
-    /// an encrypted document.  This is a convenient way to use the
-    /// CurrentPublishLicense property without having to cast to an instance of
-    /// IRightsManagementProvider each time.
-    /// </summary>
     private PublishLicense CurrentPublishLicense
     {
         get
@@ -1402,10 +1217,6 @@ namespace MS.Internal.Documents
         }
     }
 
-    /// <summary>
-    /// Indicates whether the current Use License allows caching of the license
-    /// back to the container.
-    /// </summary>
     private bool AllowLicenseCaching
     {
         get
@@ -1431,89 +1242,36 @@ namespace MS.Internal.Documents
         // Private Fields
         //--------------------------------------------------------------------------
 
-        /// <summary>
-        /// The underlying EncryptedPackageEnvelope class from the RM APIs.
-        /// </summary>
         private EncryptedPackageEnvelope _encryptedPackageEnvelope;
 
-        /// <summary>
-        /// The currently active secure environment.
-        /// </summary>
         private SecureEnvironment _secureEnvironment;
 
-        /// <summary>
-        /// The use license the user has for the currently open package.
-        /// </summary>
         private UseLicense _useLicense;
 
-        /// <summary>
-        /// The last saved use license.
-        /// </summary>
         private UseLicense _lastSavedUseLicense;
 
-        /// <summary>
-        /// A copy of the unsigned publish license.
-        /// </summary>
         private UnsignedPublishLicense _unsignedPublishLicense;
 
-        /// <summary>
-        /// A generated unsigned publish license that has not yet been signed. Once
-        /// it is signed, it will replace the _unsignedPublishLicense above.
-        /// </summary>
         private UnsignedPublishLicense _temporaryUnsignedPublishLicense;
 
-        /// <summary>
-        /// The publish license saved in the current _encryptedPackage.
-        /// </summary>
         private PublishLicense _publishLicenseFromEnvelope;
 
-        /// <summary>
-        /// The current publish license, which may be different from
-        /// _publishLicenseFromEnvelope above if the user has committed a publishing
-        /// operation.
-        /// </summary>
         private PublishLicense _currentPublishLicense;
 
-        /// <summary>
-        /// The last saved publish license.
-        /// </summary>
         private PublishLicense _lastSavedPublishLicense;
 
-        /// <summary>
-        /// The specially formatted version of the use license describing what
-        /// rights the current user has on the document.
-        /// </summary>
         private RightsManagementLicense _rmUseLicense;
 
-        /// <summary>
-        /// The last saved RM use license.
-        /// </summary>
         private RightsManagementLicense _lastSavedRMUseLicense;
 
-        /// <summary>
-        /// The user for whom this document has been opened.
-        /// </summary>
         private RightsManagementUser _user;
 
-        /// <summary>
-        /// A dictionary of rights granted to users on this document.
-        /// </summary>
         private IDictionary<RightsManagementUser, RightsManagementLicense> _rightsDictionary;
 
-        /// <summary>
-        /// The last saved version of the dictionary of rights granted to users.
-        /// </summary>
         private IDictionary<RightsManagementUser, RightsManagementLicense> _lastSavedRightsDictionary;
 
-        /// <summary>
-        /// A dictionary of rights corresponding to the rights granted in a
-        /// temporary unsigned publish license.
-        /// </summary>
         private IDictionary<RightsManagementUser, RightsManagementLicense> _temporaryRightsDictionary;
 
-        /// <summary>
-        /// A list of all the CryptoProviders generated
-        /// </summary>
         private IList<CryptoProvider> _cryptoProviders;
 
     //Name of the RM application manifest.
@@ -1529,10 +1287,6 @@ namespace MS.Internal.Documents
 
     private const string _registryValueNameForAccountType = "AccountType";
 
-    /// <summary>
-    /// The Key/Value pair for the NOLICCACHE publishing option.  This disables
-    /// caching of the Use License in the container if present.
-    /// </summary>
     private readonly KeyValuePair<string, string> _noLicCacheKeyValuePair =
         new KeyValuePair<string, string>("NOLICCACHE", "1");
 

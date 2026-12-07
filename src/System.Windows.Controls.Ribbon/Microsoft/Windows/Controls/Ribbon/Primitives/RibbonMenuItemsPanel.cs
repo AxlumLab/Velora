@@ -235,9 +235,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return finalSize;
         }
 
-        /// <summary>
-        ///     Calls OnInitializeLayout on each of the registered StarLayoutProviders
-        /// </summary>
         private void InitializeLayoutOnStars()
         {
             foreach (IProvideStarLayoutInfoBase starProvider in _registeredStarLayoutProviders)
@@ -309,9 +306,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
         #endregion
 #endif
 
-        /// <summary>
-        ///     The parent ItemsControl
-        /// </summary>
         private ItemsControl ParentItemsControl
         {
             get

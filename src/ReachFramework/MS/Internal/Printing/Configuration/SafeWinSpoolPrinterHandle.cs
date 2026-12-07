@@ -7,9 +7,6 @@ using System.Runtime.InteropServices;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    ///     Represents a printer handle used in spooler API's like OpenPrinter
-    /// </summary>
     internal sealed class SafeWinSpoolPrinterHandle : SafeHandle
     {
         private SafeWinSpoolPrinterHandle()

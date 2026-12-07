@@ -5,17 +5,11 @@ using System.Runtime.Serialization;
 
 namespace System.Windows.Xps
 {
-    /// <summary>
-    ///
-    /// </summary>
     [Serializable]
     public class XpsSerializationException : XpsException
     {
         #region Constructors
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         XpsSerializationException(
             )
@@ -23,10 +17,6 @@ namespace System.Windows.Xps
         {
         }
 
-        /// <summary>
-        ///
-        /// </summary>
-        /// <param name="message"></param>
         public
         XpsSerializationException(
             string          message
@@ -35,11 +25,6 @@ namespace System.Windows.Xps
         {
         }
 
-        /// <summary>
-        ///
-        /// </summary>
-        /// <param name="message"></param>
-        /// <param name="innerException"></param>
         public
         XpsSerializationException(
             string              message,
@@ -49,11 +34,6 @@ namespace System.Windows.Xps
         {
         }
 
-        /// <summary>
-        ///
-        /// </summary>
-        /// <param name="info"></param>
-        /// <param name="context"></param>
         protected
         XpsSerializationException(
             SerializationInfo   info,

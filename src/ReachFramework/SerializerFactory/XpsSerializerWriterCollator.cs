@@ -27,9 +27,6 @@ namespace System.Windows.Xps.Serialization
     using System.Windows.Media;
     using System.Windows.Xps.Packaging;
 
-    /// <summary>
-    /// XpsSerializerWriterCollator is a concrete implementation for a plug-in SerializerWriterCollator. It punts everything to XpsDocumentWriter
-    /// </summary>
     internal class XpsSerializerWriterCollator : SerializerWriterCollator
     {
         #region Constructors
@@ -38,9 +35,6 @@ namespace System.Windows.Xps.Serialization
         {
         }
 
-        /// <summary>
-        /// creates a XpsSerializerWriter
-        /// </summary>
         public XpsSerializerWriterCollator(Package package,XpsDocument xpsDocument,VisualsToXpsDocument collator)
             : base()
         {
@@ -53,9 +47,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <summary>
-        /// Write a single Visual and close stream
-        /// </summary>
         public override void Write(Visual visual, PrintTicket printTicket)
         {
             CheckDisposed();
@@ -63,9 +54,6 @@ namespace System.Windows.Xps.Serialization
             _collator.Write(visual, printTicket);
         }
 
-        /// <summary>
-        /// Asynchronous Write a single Visual and close stream
-        /// </summary>
         public override void WriteAsync(Visual visual, PrintTicket printTicket, object userState)
         {
             CheckDisposed();
@@ -73,9 +61,6 @@ namespace System.Windows.Xps.Serialization
             _collator.WriteAsync(visual, printTicket, userState);
         }
 
-        /// <summary>
-        /// Close this collator
-        /// </summary>
         public override void Close()
         {
             CheckDisposed();
@@ -88,9 +73,6 @@ namespace System.Windows.Xps.Serialization
             _package = null;
         }
 
-        /// <summary>
-        /// Cancel Asynchronous Write
-        /// </summary>
         public override void CancelAsync()
         {
             CheckDisposed();
@@ -98,9 +80,6 @@ namespace System.Windows.Xps.Serialization
             _collator.CancelAsync();
         }
 
-        /// <summary>
-        /// Cancel Write
-        /// </summary>
         public override void Cancel()
         {
             CheckDisposed();

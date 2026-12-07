@@ -19,9 +19,6 @@ using MS.Utility;
 namespace System.Windows.Xps.Serialization
 {
     #region class VisualSerializer
-    /// <summary>
-    /// Visual Serializer
-    /// </summary>
     internal class VisualSerializer: IMetroDrawingContext
     {
         public const double PrecisionDPI = 9600; // Numeric values generated should be at least precise to that resolution
@@ -44,13 +41,6 @@ namespace System.Windows.Xps.Serialization
         public const int    MaxGradientStops      = 100;
 
         #region Constructor
-        /// <summary>
-        /// Constructor for DrawingContext which accepts the context with which this
-        /// instance should be affiliated.
-        /// </summary>
-        /// <param name="resWriter"> XmlWriter for resource</param>
-        /// <param name="bodyWriter"> XmlWriter for body</param>
-        /// <param name="manager"></param>
         internal VisualSerializer(System.Xml.XmlWriter resWriter, System.Xml.XmlWriter bodyWriter, PackageSerializationManager manager)
         {
             _objects = new ArrayList();
@@ -248,9 +238,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Search for cached brush
-        /// </summary>
         protected string FindBrush(Brush brush, Rect bounds)
         {
             Debug.Assert(!BrushProxy.IsEmpty(brush), "Should not be serializing empty brush");
@@ -1532,13 +1519,6 @@ namespace System.Windows.Xps.Serialization
             return true;
         }
 
-        /// <summary>
-        /// Check geometry for emptyness before generating it. Empty geometry not allowed in Metro
-        /// </summary>
-        /// <param name="pg"></param>
-        /// <param name="forFill"></param>
-        /// <param name="forStroke"></param>
-        /// <returns></returns>
         private static bool IsPathGeometryEmpty(PathGeometry pg, bool forFill, bool forStroke)
         {
             if ((pg == null) || pg.Bounds.IsEmpty)
@@ -1556,11 +1536,6 @@ namespace System.Windows.Xps.Serialization
             return IsPathFigureEmpty(pg.Figures, forFill, forStroke);
         }
 
-        /// <summary>
-        /// Returns true if input is valid in an XML file, according to specification at
-        /// http://www.w3.org/TR/2004/REC-xml-20040204/#charsets.
-        /// </summary>
-        /// <param name="c">input character</param>
         private static bool IsXmlValidChar(char c)
         {
             if (
@@ -1578,11 +1553,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Filters invalid XML characters from GlyphRun by replacing with spaces.
-        /// </summary>
-        /// <param name="glyphRun"></param>
-        /// <returns>Returns the filtered GlyphRun if modified, otherwise the original GlyphRun</returns>
         private static GlyphRun FilterXmlInvalidChar(GlyphRun glyphRun)
         {
             if (glyphRun.Characters == null)
@@ -1643,33 +1613,16 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Gets URI as string, which may be relative if pointing within same XPS document.
-        /// </summary>
-        /// <param name="uri"></param>
-        /// <returns></returns>
         private string GetUriAsString(Uri uri)
         {
             return uri.GetComponents(UriComponents.SerializationInfoString, UriFormat.SafeUnescaped);
         }
 
-        /// <summary>
-        /// Determines if common attributes need to be preserved even if the element is transparent.
-        /// </summary>
-        /// <remarks>
-        /// Attributes that need to be preserved even if the element is transparent:
-        /// - Name: May be used as link target.
-        /// - NavigateUri: Hyperlink clickable area.
-        /// </remarks>
         private bool PreserveTransparent()
         {
             return _nameAttr != null || _navigateUri != null;
         }
 
-        /// <summary>
-        /// Writes attributes common to Canvas/Path/Glyphs.
-        /// </summary>
-        /// <param name="bWriteAutomation">Also write automation properties. Glyphs does not have automation properties.</param>
         private void WriteCommonAttrs(bool bWriteAutomation)
         {
             if (_nameAttr != null)
@@ -1768,11 +1721,6 @@ namespace System.Windows.Xps.Serialization
 
 #if SPLITTING_PATH
 
-        /// <summary>
-        /// Check if a geometry is different under filling and stroking, check for IsFilled=false and IsStroked=false
-        /// </summary>
-        /// <param name="geo"></param>
-        /// <returns></returns>
         internal static bool IsGeometryPolymophic(Geometry geo)
         {
             PathGeometry pg = geo as PathGeometry;
@@ -1837,10 +1785,6 @@ namespace System.Windows.Xps.Serialization
 
 #endif
 
-        /// <summary>
-        /// Draw a Geometry with the provided Brush and/or Pen.
-        /// If both the Brush and Pen are null this call is a no-op.
-        /// </summary>
         void IMetroDrawingContext.DrawGeometry(Brush brush, Pen pen, Geometry geometry)
         {
             if (geometry == null)
@@ -1926,11 +1870,6 @@ namespace System.Windows.Xps.Serialization
             ReportLimitViolation();
         }
 
-        /// <summary>
-        /// Draw an Image into the region specified by the Rect, which may be animate.
-        /// The Image will potentially be stretched and distorted to fit the Rect.
-        /// For more fine grained control, consider filling a Rect with an ImageBrush via DrawRect.
-        /// </summary>
         void IMetroDrawingContext.DrawImage(ImageSource image, Rect rectangle)
         {
             if (image != null)
@@ -1946,9 +1885,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// For translation only transform, extract out translation
-        /// </summary>
         private static Transform ExtractTranslation(Transform trans, out double dx, out double dy)
         {
             dx = 0;
@@ -1972,12 +1908,6 @@ namespace System.Windows.Xps.Serialization
 
             return trans;
         }
-        /// <summary>
-        /// Draw a GlyphRunAsImage.
-        /// </summary>
-        /// <remarks>
-        /// This is used if GlyphRun cannot be embedded in XPS; therefore rasterization is needed.
-        /// </remarks>
         internal
         void
         DrawGlyphRunAsImage(Brush foreground, GlyphRun glyphRun)
@@ -2020,9 +1950,6 @@ namespace System.Windows.Xps.Serialization
             return (XpsFontSubsetter.DetermineEmbeddingAction(typeface.EmbeddingRights) != FontEmbeddingAction.ImageOnlyFont);
         }
 
-        /// <summary>
-        /// Draw a GlyphRun.
-        /// </summary>
         void IMetroDrawingContext.DrawGlyphRun(Brush foreground, GlyphRun glyphRun)
         {
             if (glyphRun == null)
@@ -2200,9 +2127,6 @@ namespace System.Windows.Xps.Serialization
             ReportLimitViolation();
         }
 
-        /// <summary>
-        /// Pop the most recent Push operation, which may have been a Clip, Opacity, Transform, etc.
-        /// </summary>
         void IMetroDrawingContext.Pop()
         {
             _transform   = null;

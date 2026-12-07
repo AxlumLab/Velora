@@ -21,9 +21,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents a page media type option.
-    /// </summary>
     internal class MediaTypeOption: PrintCapabilityOption
     {
         #region Constructors
@@ -37,9 +34,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the media type's value.
-        /// </summary>
         public PageMediaType Value
         {
             get
@@ -52,10 +46,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the media type to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this media type.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -70,9 +60,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page media type capability.
-    /// </summary>
     internal class PageMediaTypeCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -86,9 +73,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents page media types supported by the device.
-        /// </summary>
         public Collection<MediaTypeOption> MediaTypes
         {
             get
@@ -160,7 +144,6 @@ namespace MS.Internal.Printing.Configuration
             return;
         }
 
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         internal sealed override bool OptionPropCallback(PrintCapabilityOption baseOption, XmlPrintCapReader reader)
         {
             // no option property to handle
@@ -204,16 +187,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page media type setting.
-    /// </summary>
     internal class PageMediaTypeSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new page media type setting object.
-        /// </summary>
         internal PageMediaTypeSetting(InternalPrintTicket ownerPrintTicket)
             : base(ownerPrintTicket)
         {
@@ -232,15 +209,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the media type setting's value.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="PageMediaType"/>.
-        /// </exception>
         public PageMediaType Value
         {
             get
@@ -263,10 +231,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page media type setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this page media type setting.</returns>
         public override string ToString()
         {
             return Value.ToString();

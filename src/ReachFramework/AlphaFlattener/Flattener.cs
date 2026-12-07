@@ -16,9 +16,6 @@ using MS.Utility;
 
 namespace Microsoft.Internal.AlphaFlattener
 {
-    /// <summary>
-    /// Tree flattener and Alpha flattener.
-    /// </summary>
     internal class Flattener
     {
         #region Constructors
@@ -32,13 +29,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Public Methods
 
-        /// <summary>
-        /// General routine for adding a Primitive to DisplayList
-        /// 1) Apply transformation to Geometry, Brush, Pen
-        /// 2) Optimize Primitive
-        /// 3) Add to DisplayList
-        /// </summary>
-        /// <param name="p"></param>
         public void AddPrimitive(Primitive p)
         {
             if (p.IsTransparent)
@@ -66,15 +56,6 @@ namespace Microsoft.Internal.AlphaFlattener
             _dl.RecordPrimitive(p);
         }
 
-        /// <summary>
-        /// Flatten the structure of a primitive tree by push clip/transform/opacity onto each leaf node.
-        /// Build an index in a DisplayList.
-        /// </summary>
-        /// <param name="tree"></param>
-        /// <param name="clip"></param>
-        /// <param name="transform"></param>
-        /// <param name="opacity"></param>
-        /// <param name="opacityMask"></param>
         public void TreeFlatten(Primitive tree, Geometry clip, Matrix transform, double opacity, BrushProxy opacityMask)
         {
         More:
@@ -274,12 +255,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Resolve object overlapping in a primitive tree.
-        /// Send broken down drawing primitives to _dc.
-        /// </summary>
-        /// <param name="dc"></param>
-        /// <param name="disjoint">True if all output primitives need to be disjoint</param>
         public void AlphaFlatten(IProxyDrawingContext dc, bool disjoint)
         {
             List<PrimitiveInfo> commands = _dl.Commands;
@@ -409,10 +384,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Private Methods
 
-        /// <summary>
-        /// Remove a primitive from display list
-        /// </summary>
-        /// <param name="i"></param>
         private void DeleteCommand(int i)
         {
 #if DEBUG
@@ -525,15 +496,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return false;
         }
 
-        /// <summary>
-        /// Switch commands [i] [j], when i is covered by j
-        /// </summary>
-        /// <param name="commands">Display list</param>
-        /// <param name="i">first command</param>
-        /// <param name="pi">commands[i]</param>
-        /// <param name="j">second command</param>
-        /// <param name="pj">command[j]</param>
-        /// <param name="disconnect">Disconnect (i,j) overlap/underlay relationship</param>
         private static void SwitchCommands(List<PrimitiveInfo> commands, int i, PrimitiveInfo pi, int j, PrimitiveInfo pj, bool disconnect)
         {
             if ((pi != null) && (pj != null) && disconnect)
@@ -594,14 +556,6 @@ namespace Microsoft.Internal.AlphaFlattener
             commands[j] = pi;
         }
 
-        /// <summary>
-        /// Bug 1687865
-        /// Special optimization for annotation type of visual: lots of glyph runs covered by a single transparency geometry
-        ///    t1 ... tn g   => t1 ... tn-1 g tn'
-        ///                  => g t1' ... tn'
-        /// </summary>
-        /// <param name="commands"></param>
-        /// <param name="j"></param>
         private static void PushTransparencyDown(List<PrimitiveInfo> commands, int j)
         {
             PrimitiveInfo pj = commands[j];
@@ -650,12 +604,6 @@ namespace Microsoft.Internal.AlphaFlattener
         }
 
 
-        /// <summary>
-        /// Optimization: If a transparent primitive is covered underneath immediately by an opaque primitive,
-        /// or has nothing underneath, convert it to opaque primitive
-        /// </summary>
-        /// <param name="commands"></param>
-        /// <param name="i"></param>
         private static bool ConvertTransparentOnOpaque(List<PrimitiveInfo> commands, int i)
         {
             PrimitiveInfo pi = commands[i];
@@ -745,12 +693,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return false;
         }
 
-        /// <summary>
-        /// Optimization: If a transparent primitive is covered underneath by an opaque primitive, cut its ties with all primitives before it
-        /// </summary>
-        /// <param name="pi"></param>
-        /// <param name="commands"></param>
-        /// <param name="i"></param>
         private static void ReduceTie(PrimitiveInfo pi, List<PrimitiveInfo> commands, int i)
         {
             if ((pi.underlay != null) && !pi.primitive.IsOpaque)
@@ -801,12 +743,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return oldUnderlay;
         }
 
-        /// <summary>
-        /// Optimization phase
-        /// </summary>
-        /// <param name="commands"></param>
-        /// <param name="count"></param>
-        /// <param name="disjoint"></param>
         private void DisplayListOptimization(List<PrimitiveInfo> commands, int count, bool disjoint)
         {
 #if DEBUG
@@ -1079,14 +1015,6 @@ namespace Microsoft.Internal.AlphaFlattener
         }
 #endif
 
-        /// <summary>
-        /// Resolve overlapping for a single primitive
-        /// </summary>
-        /// <param name="primitive"></param>
-        /// <param name="overlapping"></param>
-        /// <param name="overlapHasTransparency"></param>
-        /// <param name="disjoint"></param>
-        /// <param name="desp"></param>
         private void AlphaRender(Primitive primitive, List<int> overlapping, int overlapHasTransparency, bool disjoint, string desp)
         {
             if (primitive == null)
@@ -1183,9 +1111,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Public Static Methods
 
-        /// <summary>
-        /// Flatten Primitive to ILegacyDevice
-        /// </summary>
         public static void Convert(Primitive tree, ILegacyDevice dc, double width, double height, double dpix, double dpiy,
             Nullable<OutputQuality> quality)
         {
@@ -1280,9 +1205,6 @@ namespace Microsoft.Internal.AlphaFlattener
         #endregion
     } // end of class Flattener
 
-    /// <summary>
-    /// Implement ILegacyDevice using DrawingContext
-    /// </summary>
     internal class OutputContext : ILegacyDevice
     {
         #region Private Fields
@@ -1293,9 +1215,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Constructors
 
-        /// <summary>
-        ///
-        /// </summary>
         public OutputContext(DrawingContext context)
         {
             _ctx = context;

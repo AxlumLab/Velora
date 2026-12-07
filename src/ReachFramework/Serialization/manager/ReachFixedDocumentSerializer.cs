@@ -12,22 +12,11 @@ using System.Windows.Documents;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Class defining common functionality required to
-    /// serialize a FixedDocument.
-    /// </summary>
     internal class FixedDocumentSerializer :
                    ReachSerializer
     {
         #region Constructor
 
-        /// <summary>
-        /// Constructor for class FixedDocumentSerializer
-        /// </summary>
-        /// <param name="manager">
-        /// The serialization manager, the services of which are
-        /// used later in the serialization process of the type.
-        /// </param>
         public
         FixedDocumentSerializer(
             PackageSerializationManager   manager
@@ -41,12 +30,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <summary>
-        /// The main method that is called to serialize a FixedDocument.
-        /// </summary>
-        /// <param name="serializedObject">
-        /// Instance of object to be serialized.
-        /// </param>
         public
         override
         void
@@ -74,16 +57,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        /// The main method that is called to serialize the FixedDocument
-        /// and that is usually called from within the serialization manager
-        /// when a node in the graph of objects is at a turn where it should
-        /// be serialized.
-        /// </summary>
-        /// <param name="serializedProperty">
-        /// The context of the property being serialized at this time and
-        /// it points internally to the object encapsulated by that node.
-        /// </param>
         internal
         override
         void
@@ -107,13 +80,6 @@ namespace System.Windows.Xps.Serialization
             base.SerializeObject(serializedProperty);
         }
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serizlization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void
@@ -196,13 +162,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// This method is the one that writed out the attribute within
-        /// the xml stream when serializing simple properties.
-        /// </summary>
-        /// <param name="serializablePropertyContext">
-        /// The property that is to be serialized as an attribute at this time.
-        /// </param>
         internal
         override
         void
@@ -227,13 +186,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// Converts the Value of the Attribute to a String by calling into
-        /// the appropriate type converters.
-        /// </summary>
-        /// <param name="serializablePropertyContext">
-        /// The property that is to be serialized as an attribute at this time.
-        /// </param>
         internal
         String
         GetValueOfAttributeAsString(
@@ -276,9 +228,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Properties
 
-        /// <summary>
-        /// Queries / Set the XmlWriter for a FixedDocument
-        /// </summary>
         public
         override
         XmlWriter

@@ -5,10 +5,6 @@ using System.Printing;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// This interface defines methods that are common between XpsSerializationManager and
-    /// XpsOMSerializationManager, but not common to the base class PackageSerializationManger
-    /// </summary>
     internal interface IXpsSerializationManager
     {
         void OnXPSSerializationPrintTicketRequired(object operationState);

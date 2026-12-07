@@ -5,11 +5,6 @@ using System;
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// RightsManagementLicense is a structure that describes the RM grants given to a
-    /// user.  The data in this class is critical for set, so only Critical code can
-    /// modify the rights granted or the user to whom they are granted.
-    /// </summary>
     internal sealed class RightsManagementLicense
     {
         #region Constructors (none)
@@ -24,29 +19,16 @@ namespace MS.Internal.Documents
         // Internal Methods
         //------------------------------------------------------
 
-        /// <summary>
-        /// Adds a permission to the list of permissions saved in the license.
-        /// </summary>
-        /// <param name="permission">The permission to add.</param>
         internal void AddPermission(RightsManagementPermissions permission)
         {
             _userRights |= permission;
         }
 
-        /// <summary>
-        /// Checks whether the license grants the given permission.
-        /// </summary>
-        /// <param name="permission">The permission to check for</param>
-        /// <returns>Whether or not the license grants the permission</returns>
         internal bool HasPermission(RightsManagementPermissions permission)
         {
             return (((_userRights & permission) == permission) && IsLicenseValid);
         }
 
-        /// <summary>
-        /// Converts the permissions granted to a DRX Policy class.
-        /// </summary>
-        /// <returns>The permissions granted, converted to a policy</returns>
         internal RightsManagementPolicy ConvertToPolicy()
         {
             return (RightsManagementPolicy)(_userRights);
@@ -59,10 +41,6 @@ namespace MS.Internal.Documents
         // Internal Properties
         //------------------------------------------------------
 
-        /// <summary>
-        /// Checks the validity dates of the license to see if the license is valid.
-        /// </summary>
-        /// <returns>Whether or not the license is still valid.</returns>
         internal bool IsLicenseValid
         {
             get
@@ -83,10 +61,6 @@ namespace MS.Internal.Documents
             }
         }
 
-        /// <summary>
-        /// Gets or sets the date from when the license is valid, in the UTC
-        /// time zone
-        /// </summary>
         internal DateTime ValidFrom
         {
             get { return _validFrom; }
@@ -94,10 +68,6 @@ namespace MS.Internal.Documents
             set { _validFrom = value; }
         }
 
-        /// <summary>
-        /// Gets or sets the date until when the license is valid, in the UTC
-        /// time zone
-        /// </summary>
         internal DateTime ValidUntil
         {
             get { return _validUntil; }
@@ -105,9 +75,6 @@ namespace MS.Internal.Documents
             set { _validUntil = value; }
         }
 
-        /// <summary>
-        /// Gets or sets the user for whom this license applies
-        /// </summary>
         internal RightsManagementUser LicensedUser
         {
             get { return _user; }
@@ -115,9 +82,6 @@ namespace MS.Internal.Documents
             set { _user = value; }
         }
 
-        /// <summary>
-        /// Gets or sets the permissions granted by this license
-        /// </summary>
         internal RightsManagementPermissions LicensePermissions
         {
             get { return _userRights; }
@@ -125,10 +89,6 @@ namespace MS.Internal.Documents
             set { _userRights = value; }
         }
 
-        /// <summary>
-        /// Gets or sets the name of the person to contact for more rights than
-        /// are currently granted to the user.
-        /// </summary>
         internal string ReferralInfoName
         {
             get { return _referralInfoName; }
@@ -136,10 +96,6 @@ namespace MS.Internal.Documents
             set { _referralInfoName = value; }
         }
 
-        /// <summary>
-        /// Gets or sets a URI to contact for more rights than are currently
-        /// granted to the user.
-        /// </summary>
         internal Uri ReferralInfoUri
         {
             get { return _referralInfoUri; }
@@ -160,14 +116,8 @@ namespace MS.Internal.Documents
         private RightsManagementUser _user;
         private RightsManagementPermissions _userRights;
 
-        /// <summary>
-        /// The name of the person to contact for more rights.
-        /// </summary>
         private string _referralInfoName;
 
-        /// <summary>
-        /// The URI to contact for more rights.
-        /// </summary>
         private Uri _referralInfoUri;
 
         #endregion Private Fields

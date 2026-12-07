@@ -8,9 +8,6 @@ All rights reserved.
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <remarks>
-    /// From http://msdn.microsoft.com/en-us/library/cc244659(PROT.13).aspx
-    /// </remarks>
     internal enum DevModeColor : short
     {
         DMCOLOR_MONOCHROME = 1,

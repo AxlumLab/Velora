@@ -3,10 +3,6 @@
 
 namespace System.Windows.Documents
 {
-    /// <summary>
-    /// This class is used to create ComponentResourceKeys, which require a public class.
-    /// It should remain empty, and no methods or properties should be added to it.
-    /// </summary>
     public static class PresentationUIStyleResources
     {
         //------------------------------------------------------
@@ -16,9 +12,6 @@ namespace System.Windows.Documents
         //------------------------------------------------------
 
         #region Constructors
-        /// <summary>
-        /// Initializes class-wide settings.
-        /// </summary>
         static PresentationUIStyleResources()
         {
         }

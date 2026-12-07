@@ -19,9 +19,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
     {
         #region IValueConverter Members
 
-        /// <summary>
-        ///     Returns small icon size variant (if available) of given icon.
-        /// </summary>
         public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
         {
             ImageSource imageSource = value as ImageSource;
@@ -218,9 +215,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return diff;
         }
 
-        /// <summary>
-        /// Creates a BitmapSource from an arbitrary ImageSource.
-        /// </summary>
         private static BitmapSource GenerateBitmapSource(ImageSource img, Size renderSize)
         {
             // By now we should just assume it's a vector image that we need to rasterize.

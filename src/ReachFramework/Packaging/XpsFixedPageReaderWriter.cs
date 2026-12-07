@@ -31,90 +31,31 @@ namespace System.Windows.Xps.Packaging
 {
     #region IXpsFixedPageReader interface definition
 
-    /// <summary>
-    /// Interface for reading fixed page parts from the Xps package.
-    /// </summary>
-    /// <remarks>Interface will be internal until reading/de-serialization is implemented.</remarks>
     public  interface IXpsFixedPageReader:
                       IStoryFragmentProvider
     {
         #region Public methods
 
-        /// <summary>
-        /// This method retrieves a resource part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="resourceUri">
-        /// The URI of the resource to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an instance of a XpsResource to read
-        /// the requested resource.
-        /// </returns>
         XpsResource
         GetResource(
             Uri         resourceUri
             );
 
-        /// <summary>
-        /// This method retrieves a font resource part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="uri">
-        /// The URI of the font resource to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an instance of a XpsFont to read
-        /// the requested font data.
-        /// </returns>
         XpsFont
         GetFont(
             Uri         uri
             );
 
-        /// <summary>
-        /// This method retrieves a colorContext resource part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="uri">
-        /// The URI of the colorContext resource to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an instance of a XpsColorContext to read
-        /// the requested colorContext data.
-        /// </returns>
         XpsColorContext
         GetColorContext(
             Uri         uri
             );
 
-        /// <summary>
-        /// This method retrieves a ResourceDictionary resource part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="uri">
-        /// The URI of the ResourceDictionary resource to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an instance of a XpsResourceDictionary to read
-        /// the requested ResourceDictionary data.
-        /// </returns>
         XpsResourceDictionary
         GetResourceDictionary(
             Uri         uri
             );
 
-        /// <summary>
-        /// This method retrieves a image resource part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="uri">
-        /// The URI of the image resource to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an instance of a XpsImage to read
-        /// the requested image data.
-        /// </returns>
         XpsImage
         GetImage(
             Uri         uri
@@ -124,64 +65,29 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// Gets the PrintTicket associated with this fixed page.
-        /// </summary>
-        /// <value>Value can be a PrintTicket or null.</value>
-        /// <exception cref="SR.ReachPackaging_PrintTicketAlreadyCommitted">part is null.</exception>
-        /// <exception cref="SR.ReachPackaging_NotAPrintTicket">part is null.</exception>
         PrintTicket PrintTicket { get; }
 
-        /// <summary>
-        /// Gets the URI assigned to this fixed page part.
-        /// </summary>
-        /// <value>Value is a URI for the Metro part.</value>
         Uri Uri { get; }
 
-        /// <summary>
-        /// Gets a reference to the XmlWriter for Metro part
-        /// that represent the fixed page within the package.
-        /// </summary>
         XmlReader XmlReader { get; }
 
-        /// <summary>
-        /// 0 based page numbeer with in document
-        /// </summary>
         int PageNumber { get; }
 
-        /// <summary>
-        /// This method retrieves a collection of font resource parts
-        /// </summary>
         ICollection<XpsFont>
         Fonts{ get; }
 
-        /// <summary>
-        /// This method retrieves a collection of colorContext resource parts
-        /// </summary>
         ICollection<XpsColorContext>
         ColorContexts{ get; }
 
-        /// <summary>
-        /// This method retrieves a collection of ResourceDictionary resource parts
-        /// </summary>
         ICollection<XpsResourceDictionary>
         ResourceDictionaries{ get; }
 
-        /// <summary>
-        /// This method retrieves a collection of image resource parts
-        /// </summary>
         ICollection<XpsImage>
         Images{ get; }
 
-        /// <summary>
-        /// thumbnail image associated with this page
-        /// </summary>
         XpsThumbnail
         Thumbnail{ get; }
 
-        /// <summary>
-        /// This method retrieves the associated story fragment
-        /// </summary>
         XpsStructure
         StoryFragment{ get; }
         #endregion Public properties
@@ -191,165 +97,55 @@ namespace System.Windows.Xps.Packaging
 
     #region IXpsFixedPageWriter interface definition
 
-    /// <summary>
-    /// Interface for writing fixed page parts to the xps package.
-    /// </summary>
     public interface IXpsFixedPageWriter:
                      IStoryFragmentProvider
     {
         #region Public methods
 
-        /// <summary>
-        /// This method adds a resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <param name="resourceType">
-        /// The resource type being added.
-        /// </param>
-        /// <param name="resourceUri">
-        /// The absolute path to the resouce to be added. If null
-        /// a unique resoruce path will be generated
-        /// </param>
-        /// <returns>
-        /// Returns an XpsResource instance for the newly created resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
-        /// <exception cref="ArgumentNullException">resourceName is null.</exception>
-        /// <exception cref="ArgumentException">resourceName is an empty string.</exception>
         XpsResource
         AddResource(
             Type        resourceType,
             Uri         resourceUri
             );
 
-        /// <summary>
-        /// This method adds a font resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <returns>
-        /// Returns an XpsFont instance for the newly created font resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
         XpsFont
         AddFont(
             );
 
-        /// <summary>
-        /// This method adds a font resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <param name="obfuscate">
-        /// Flag indicating whether the part should be crated
-        /// with obfuscated content type
-        /// </param>
-        /// <returns>
-        /// Returns an XpsFont instance for the newly created font resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
         XpsFont
         AddFont(
             bool        obfuscate
             );
 
-        /// <summary>
-        /// This method adds a font resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <param name="obfuscate">
-        /// Flag indicating whether the part should be crated
-        /// with obfuscated content type
-        /// </param>
-        /// <param name="addRestrictedRelationship">
-        /// Flag indicating whether restricted relationship is required
-        /// Reference 2.1.7.2 of Xps Specifiation
-        /// </param>
-        /// <returns>
-        /// Returns an XpsFont instance for the newly created font resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
         XpsFont
         AddFont(
             bool        obfuscate,
             bool        addRestrictedRelationship
             );
-        /// <summary>
-        /// This method adds a colorContext resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <returns>
-        /// Returns an XpsColorContext instance for the newly created colorContext resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
         XpsColorContext
         AddColorContext(
             );
 
-        /// <summary>
-        /// This method adds a ResourceDictionary resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <returns>
-        /// Returns an XpsResourceDictionary instance for the newly created ResourceDictionary resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
         XpsResourceDictionary
         AddResourceDictionary(
             );
 
-        /// <summary>
-        /// This method adds a image resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <param name="mimeType">
-        /// The mime type of the image resource to add.
-        /// </param>
-        /// <returns>
-        /// Returns an XpsImage instance for the newly created image resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
-        /// <exception cref="ArgumentNullException">imageType is null.</exception>
-        /// <exception cref="ArgumentException">imageType is an empty string.</exception>
         XpsImage
         AddImage(
             string      mimeType
             );
 
-        /// <summary>
-        /// This method adds a image resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <param name="imageType">
-        /// The type of the image resource to add.
-        /// </param>
-        /// <returns>
-        /// Returns an XpsImage instance for the newly created image resource.
-        /// </returns>
         XpsImage
         AddImage(
             XpsImageType      imageType
             );
 
-        /// <summary>
-        /// This method adds a thumbnail to the current DocumentSequence.
-        ///
-        /// There can only be one thumbnail attached to the DocumentSequence.
-        ///  Calling this method when there
-        /// is already a starting part causes InvalidOperationException to be
-        /// thrown.
-        /// </summary>
-        /// <returns>Returns a XpsThumbnail instance.</returns>
-       /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
         XpsThumbnail
         AddThumbnail(
             XpsImageType  imageType
             );
 
 
-        /// <summary>
-        /// This method commits any changes not already committed for this
-        /// fixed page.
-        ///
-        /// </summary>
         void
         Commit();
 
@@ -357,43 +153,14 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// Sets the PrintTicket associated with this fixed page.
-        /// </summary>
-        /// <value>
-        /// The value must be a valid PrintTicket instance.
-        ///
-        /// Note:  The PrintTicket can only be assigned to prior to if being
-        /// committed to the package.  The commit happens when a valid PrintTicket
-        /// is set and a subsequent flush on the document occurs.
-        /// </value>
-        /// <exception cref="SR.ReachPackaging_PrintTicketAlreadyCommitted">part is null.</exception>
-        /// <exception cref="SR.ReachPackaging_NotAPrintTicket">part is null.</exception>
         PrintTicket PrintTicket { set; }
 
-        /// <summary>
-        /// Gets the URI assigned to this fixed page part.
-        /// </summary>
-        /// <value>Value is a URI for the Metro part.</value>
         Uri Uri { get; }
 
-        /// <summary>
-        /// Gets a reference to the XmlWriter for Metro part
-        /// that represent the fixed page within the package.
-        /// </summary>
         XmlWriter XmlWriter { get; }
 
-        /// <summary>
-        /// 0 based page numbeer with in document
-        /// </summary>
         int PageNumber { get; }
 
-         /// <summary>
-        /// Gets a reference to a stream where Link Target
-        /// markup can be written.  Once the page is committed,
-        /// this will be placed in the appropriate section of
-        /// the Fixed document.
-        /// </summary>
         IList<String> LinkTargetStream { get; }
 
         #endregion Public properties
@@ -401,10 +168,6 @@ namespace System.Windows.Xps.Packaging
 
     #endregion IXpsFixedPageWriter interface definition
 
-    /// <summary>
-    /// This class implements the reading and writing functionality for
-    /// a fixed page within a Xps package.
-    /// </summary>
     internal sealed class XpsFixedPageReaderWriter :
                           XpsPartBase,
                           IXpsFixedPageReader,
@@ -414,27 +177,6 @@ namespace System.Windows.Xps.Packaging
     {
         #region Constructor
 
-        /// <summary>
-        /// Internal constructor for the XpsFixedPageReaderWriter class.
-        /// This class is created internally so we can keep the Xps hierarchy
-        /// completely under control when using these APIs.
-        /// </summary>
-        /// <param name="xpsManager">
-        /// The XpsManager for the current Xps package.
-        /// </param>
-        /// <param name="parent">
-        /// The parent node of this fixed page.
-        /// </param>
-        /// <param name="part">
-        /// The internal Metro part that represents this fixed page.
-        /// </param>
-        /// <param name="linkTargetStream">
-        /// A reference to a stream which collects the link targets.
-        /// </param>
-        /// <param name="pageNumber">
-        /// A 0 based nuber specifying the page number in the document
-        /// </param>
-        /// <exception cref="ArgumentNullException">part is null.</exception>
         internal
         XpsFixedPageReaderWriter(
             XpsManager                   xpsManager,
@@ -479,17 +221,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// Gets or sets the PrintTicket to be stored with this fixed page.
-        ///
-        /// NOTE:  The PrintTicket can only be set until we have created the
-        /// first resource for this fixed page.  At that point we will commit
-        /// the PrintTicket for any consumers to read and any attempt to change
-        /// it will cause an exception.
-        /// </summary>
-        /// <value>Value can be a PrintTicket or null.</value>
-        /// <exception cref="SR.ReachPackaging_PrintTicketAlreadyCommitted">part is null.</exception>
-        /// <exception cref="SR.ReachPackaging_NotAPrintTicket">part is null.</exception>
         public PrintTicket PrintTicket
         {
             get
@@ -522,10 +253,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Gets a reference to the XmlWriter for the Metro part
-        /// that represents this fixed page within the package.
-        /// </summary>
         public XmlWriter XmlWriter
         {
             get
@@ -535,10 +262,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Gets a reference to the XmlReader for the Metro part
-        /// that represents this fixed page within the package.
-        /// </summary>
         public XmlReader XmlReader
         {
             get
@@ -547,9 +270,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Gets a reference to a stream for writing link targets.
-        /// </summary>
         public IList<String> LinkTargetStream
         {
             get
@@ -558,9 +278,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// 0 based page numbeer with in document
-        /// </summary>
        public int PageNumber
         {
             get
@@ -569,10 +286,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Gets a reference to the XmlWriter for the Resource
-        /// Dictionary of this fixed page.
-        /// </summary>
         public XmlWriter ResourceDictionaryXmlWriter
         {
             get
@@ -606,9 +319,6 @@ namespace System.Windows.Xps.Packaging
         }
 
 #if RESOURCESTREAM_USING_PART
-        /// <summary>
-        ///
-        /// </summary>
         public Uri ResourceDictionaryUri
         {
             get
@@ -625,9 +335,6 @@ namespace System.Windows.Xps.Packaging
         }
 #endif
 
-        /// <summary>
-        /// This method retrieves a collection of font resource parts
-        /// </summary>
         public ICollection<XpsFont>
         Fonts
         {
@@ -638,9 +345,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// This method retrieves a collection of colorContext resource parts
-        /// </summary>
         public ICollection<XpsColorContext>
         ColorContexts
         {
@@ -652,9 +356,6 @@ namespace System.Windows.Xps.Packaging
         }
 
 
-        /// <summary>
-        /// This method retrieves a collection of resourceDictionary resource parts
-        /// </summary>
         public ICollection<XpsResourceDictionary>
         ResourceDictionaries
         {
@@ -666,9 +367,6 @@ namespace System.Windows.Xps.Packaging
         }
 
 
-        /// <summary>
-        /// This method retrieves a collection of image resource parts
-        /// </summary>
         public ICollection<XpsImage>
         Images
         {
@@ -690,9 +388,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// This method retrieves the associated story fragment
-        /// </summary>
         public
         XpsStructure
         StoryFragment
@@ -708,17 +403,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public methods
 
-        /// <summary>
-        /// This method adds a relationship for this part that
-        /// targets the specified Uri and is based on the specified
-        /// content type.
-        /// </summary>
-        /// <param name="targetUri">
-        /// Uri target for relationship.
-        /// </param>
-        /// <param name="relationshipName">
-        /// Relationship type to add.
-        /// </param>
         public
         void
         AddRelationship(
@@ -754,21 +438,6 @@ namespace System.Windows.Xps.Packaging
                                                relationshipName);
         }
 
-        /// <summary>
-        /// This method adds a resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <param name="resourceType">
-        /// The resource type being added.
-        /// </param>
-        /// <param name="resourceUri">
-        /// The absolute path to the resouce to be added. If null
-        /// a unique resource path will be generated
-        /// </param>
-        /// <returns>
-        /// Returns an XpsResource instance for the newly created resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
         public
         XpsResource
         AddResource(
@@ -840,8 +509,6 @@ namespace System.Windows.Xps.Packaging
             return xpsResource;
         }
 
-        /// <summary>
-        /// </summary>
         public
         XpsStructure
         AddStoryFragment(
@@ -878,17 +545,6 @@ namespace System.Windows.Xps.Packaging
         }
 
 
-        /// <summary>
-        /// This method retrieves a resource part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="resourceUri">
-        /// The URI of the resource to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an instance of a XpsResource to read
-        /// the requested resource.
-        /// </returns>
         public
         XpsResource
         GetResource(
@@ -922,14 +578,6 @@ namespace System.Windows.Xps.Packaging
             return xpsResource;
         }
 
-        /// <summary>
-        /// This method adds a font resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <returns>
-        /// Returns an XpsFont instance for the newly created font resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
         public
         XpsFont
         AddFont(
@@ -940,18 +588,6 @@ namespace System.Windows.Xps.Packaging
             return xpsFont;
         }
 
-        /// <summary>
-        /// This method adds a font resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <param name="obfuscate">
-        /// Flag indicating whether the part should be crated
-        /// with obfuscated content type
-        /// </param>
-        /// <returns>
-        /// Returns an XpsFont instance for the newly created font resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
         public
         XpsFont
         AddFont(
@@ -981,21 +617,6 @@ namespace System.Windows.Xps.Packaging
 }
 
 
-        /// <summary>
-        /// This method adds a font resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <param name="obfuscate">
-        /// Flag indicating whether the part should be crated
-        /// with obfuscated content type
-        /// </param>
-        /// <param name="addRestrictedRelationship">
-        /// Flag indicating whether restricted relationship is required
-        /// Reference 2.1.7.2 of Xps Specifiation
-        /// </param>
-        /// <returns>
-        /// Returns an XpsFont instance for the newly created font resource.
-        /// </returns>
         public
         XpsFont
         AddFont(
@@ -1014,14 +635,6 @@ namespace System.Windows.Xps.Packaging
 
 
 
-        /// <summary>
-        /// This method adds a colorContext resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <returns>
-        /// Returns an XpsColorContext instance for the newly created colorContext resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
         public
         XpsColorContext
         AddColorContext(
@@ -1040,14 +653,6 @@ namespace System.Windows.Xps.Packaging
             return AddColorContext(metroPart);
         }
 
-        /// <summary>
-        /// This method adds a resourceDictionary resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <returns>
-        /// Returns an XpsResourceDictionary instance for the newly created resourceDictionary resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
         public
         XpsResourceDictionary
         AddResourceDictionary(
@@ -1065,16 +670,6 @@ namespace System.Windows.Xps.Packaging
             return AddResourceDictionary(metroPart);
         }
 
-        /// <summary>
-        /// This method adds a thumbnail to the current DocumentSequence.
-        ///
-        /// There can only be one thumbnail attached to the DocumentSequence.
-        ///  Calling this method when there
-        /// is already a starting part causes InvalidOperationException to be
-        /// thrown.
-        /// </summary>
-        /// <returns>Returns a XpsThumbnail instance.</returns>
-       /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
         public
         XpsThumbnail
         AddThumbnail(
@@ -1093,17 +688,6 @@ namespace System.Windows.Xps.Packaging
             return _thumbnail;
         }
 
-        /// <summary>
-        /// This method retrieves a font resource part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="uri">
-        /// The URI of the font resource to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an instance of a XpsFont to read
-        /// the requested font data.
-        /// </returns>
         public
         XpsFont
         GetFont(
@@ -1119,17 +703,6 @@ namespace System.Windows.Xps.Packaging
             return xpsFont;
         }
 
-        /// <summary>
-        /// This method retrieves a colorContext resource part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="uri">
-        /// The URI of the colorContext resource to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an instance of a XpsColorContext to read
-        /// the requested colorContext data.
-        /// </returns>
         public
         XpsColorContext
         GetColorContext(
@@ -1145,17 +718,6 @@ namespace System.Windows.Xps.Packaging
             return xpsColorContext;
         }
 
-        /// <summary>
-        /// This method retrieves a resourceDictionary resource part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="uri">
-        /// The URI of the resourceDictionary resource to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an instance of a XpsResourceDictionary to read
-        /// the requested resourceDictionary data.
-        /// </returns>
         public
         XpsResourceDictionary
         GetResourceDictionary(
@@ -1170,21 +732,6 @@ namespace System.Windows.Xps.Packaging
             }
             return xpsResourceDictionary;
         }
-        /// <summary>
-        /// This method adds a image resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <param name="imageType">
-        /// The type of the image resource to add.  This equates to a mime
-        /// type for the image (eg.  image/jpeg, image/png, etc).
-        /// </param>
-        /// <returns>
-        /// Returns an XpsImage instance for the newly created image resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
-        /// <exception cref="ArgumentNullException">imageType is null.</exception>
-        /// <exception cref="ArgumentException">imageType is an empty string.</exception>
-        /// <exception cref="SR.ReachPackaging_UnsupportedImageType">Unsupported image type</exception>
         public
         XpsImage
         AddImage(
@@ -1194,21 +741,6 @@ namespace System.Windows.Xps.Packaging
             return AddImage( XpsManager.ImageTypeToString(imageType) );
         }
 
-        /// <summary>
-        /// This method adds a image resource part to the Xps package
-        /// and associates it with the current fixed page.
-        /// </summary>
-        /// <param name="mimeType">
-        /// The type of the image resource to add.  This equates to a mime
-        /// type for the image (eg.  image/jpeg, image/png, etc).
-        /// </param>
-        /// <returns>
-        /// Returns an XpsImage instance for the newly created image resource.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">FixedPageReader has already been disposed</exception>
-        /// <exception cref="ArgumentNullException">imageType is null.</exception>
-        /// <exception cref="ArgumentException">imageType is an empty string.</exception>
-        /// <exception cref="SR.ReachPackaging_UnsupportedImageType">Unsupported image type</exception>
         public
         XpsImage
         AddImage(
@@ -1258,17 +790,6 @@ namespace System.Windows.Xps.Packaging
 }
 
 
-        /// <summary>
-        /// This method retrieves a image resource part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="uri">
-        /// The URI of the image resource to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an instance of a XpsImage to read
-        /// the requested image data.
-        /// </returns>
         public
         XpsImage
         GetImage(
@@ -1285,13 +806,6 @@ namespace System.Windows.Xps.Packaging
             return xpsImage;
         }
 
-        /// <summary>
-        /// This method commits any changes not already committed for this
-        /// fixed page.
-        ///
-        /// NOTE:  This commits changes on the current child being editted (if
-        /// there is one).  No further changes to this child will be allowed.
-        /// </summary>
         public
         void
         Commit(
@@ -1300,10 +814,6 @@ namespace System.Windows.Xps.Packaging
             CommitInternal();
          }
 
-        /// <summary>
-        /// This method closes streams and frees memory for this
-        /// fixed page.
-        /// </summary>
         internal
         override
         void
@@ -1341,11 +851,6 @@ namespace System.Windows.Xps.Packaging
 
 
 
-        /// <summary>
-        /// Adds itself and and its reationship if it exists
-        /// Adds dependent part Uris to the passed list following the passed restrictions
-        /// dependents include pages, annotaions, properties, and signatures
-        /// </summary>
         internal
         void
         CollectSelfAndDependents(
@@ -1393,10 +898,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Adds dependent part Uris to the passed list following the passed restrictions
-        /// dependents include pages, annotaions, properties, and signatures
-        /// </summary>
         internal
         void
         CollectDependents(
@@ -1461,10 +962,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Private methods
 
-        /// <summary>
-        /// This method writes the PrintTicket associated with
-        /// this fixed document to the Metro package.
-        /// </summary>
         private
         void
         CommitPrintTicket(
@@ -1487,10 +984,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// The is methods test whether the resource cache
-        /// has been initialized and updates if necessary
-        /// </summary>
         private
         void
         UpdateResourceCache()
@@ -1502,10 +995,6 @@ namespace System.Windows.Xps.Packaging
            }
         }
 
-        /// <summary>
-        /// This method iterates the relationships and
-        /// populates the resource cache
-        /// </summary>
         private
         void
         ParseResources()
@@ -1831,15 +1320,6 @@ namespace System.Windows.Xps.Packaging
             return this.CurrentXpsManager.GeneratePart(contentType,resourceUri);
 }
 
-        /// <summary>
-        /// Parses the imageExtension and returns the correct ContentType
-        /// </summary>
-        /// <param name="imageUri">
-        /// Uri of the image to find the ContentType of
-        /// </param>
-        /// <returns>
-        /// A ContentType that matches the imageExtension
-        /// </returns>
         private
         static
         ContentType
@@ -1876,15 +1356,6 @@ namespace System.Windows.Xps.Packaging
         }
 
 
-        /// <summary>
-        /// Parses the imageExtension and returns the correct ContentType
-        /// </summary>
-        /// <param name="fontUri">
-        /// Uri of the image to find the ContentType of
-        /// </param>
-        /// <returns>
-        /// A ContentType that matches the imageExtension
-        /// </returns>
         private
         static
         ContentType
@@ -2001,9 +1472,6 @@ namespace System.Windows.Xps.Packaging
         }
 
 #if !RESOURCESTREAM_USING_PART
-        /// <summary>
-        /// Gets a reference to the XmlWriter for the fixed page data.
-        /// </summary>
         internal XmlWriter PageXmlWriter
         {
             get
@@ -2017,13 +1485,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Internal methods
 
-        /// <summary>
-        /// This method prepares the part for being committed by
-        /// joining the resource and page stream together as needed.
-        ///
-        /// NOTE:  This method is no longer needed once the Resource
-        /// Dictionary becomes a separate part.
-        /// </summary>
         internal
         void
         PrepareCommit(
@@ -2108,28 +1569,13 @@ namespace System.Windows.Xps.Packaging
         #endregion IDisposable implementation
     }
 
-    /// <summary>
-    /// An enumeration of types supported in XpsDocument
-    /// </summary>
     public
     enum
     XpsImageType
     {
-        /// <summary>
-        /// Png Format Bitmap
-        /// </summary>
         PngImageType,
-        /// <summary>
-        /// Jpeg Format Bitmap
-        /// </summary>
         JpegImageType,
-        /// <summary>
-        /// Tif Format Bitmap
-        /// </summary>
         TiffImageType,
-        /// <summary>
-        /// Windows Media Photo Images
-        /// </summary>
         WdpImageType
     };
 }

@@ -208,11 +208,6 @@ namespace Microsoft.Internal.AlphaFlattener
         }
 #endif
 
-        /// <summary>
-        /// Check if a primitive only contains white color
-        /// </summary>
-        /// <param name="p"></param>
-        /// <returns></returns>
         internal static bool IsWhitePrimitive(Primitive p)
         {
             GeometryPrimitive gp = p as GeometryPrimitive;
@@ -233,10 +228,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return false;
         }
 
-        /// <summary>
-        /// Add a primitve to display list
-        /// </summary>
-        /// <param name="p"></param>
         public void RecordPrimitive(Primitive p)
         {
             if (null == _commands)
@@ -388,10 +379,6 @@ namespace Microsoft.Internal.AlphaFlattener
         }
 #endif
 
-        /// <summary>
-        /// Find all primitive bounding box intersections
-        /// </summary>
-        /// <param name="count">Number of primitives need to be considered. The rest of primitives can be ignored as they are all opaque</param>
         public void CalculateIntersections(int count)
         {
             RectangleIntersection ri = new RectangleIntersection();

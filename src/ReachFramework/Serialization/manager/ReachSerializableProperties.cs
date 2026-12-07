@@ -22,9 +22,6 @@ namespace System.Windows.Xps.Serialization
     {
         #region Contstructor
 
-        /// <summary>
-        /// Intantiate a SerializablePropertyCollection
-        /// </summary>
         internal
         SerializablePropertyCollection(
             PackageSerializationManager manager,
@@ -47,9 +44,6 @@ namespace System.Windows.Xps.Serialization
 
         #region IEnumerable implementation
 
-        /// <summary>
-        /// return the Enumerator for the collection
-        /// </summary>
         public
         IEnumerator
         GetEnumerator(
@@ -62,9 +56,6 @@ namespace System.Windows.Xps.Serialization
 
         #region IEnumerator implementation
 
-        /// <summary>
-        /// Current object in the collection
-        /// </summary>
         public
         object
         Current
@@ -75,9 +66,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Move to the next PropertyContext
-        /// </summary>
         public
         bool
         MoveNext()
@@ -119,10 +107,6 @@ namespace System.Windows.Xps.Serialization
             return canMoveToNext;
         }
 
-        /// <summary>
-        /// Reset all necessary indices and pointers to
-        /// the beginning of the collection
-        /// </summary>
         public
         void
         Reset(
@@ -138,9 +122,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        /// Initialize this instance
-        /// </summary>
         internal
         void
         Initialize(
@@ -189,12 +170,6 @@ namespace System.Windows.Xps.Serialization
             Reset();
         }
 
-        /// <summary>
-        /// Clear all references for reuse without
-        /// instantiation. This is a way of caching
-        /// already instantiated through recycling
-        /// for future use.
-        /// </summary>
         internal void Clear()
         {
             this._simplePropertyCollection.Clear();
@@ -211,10 +186,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Private Methods
 
-        /// <summary>
-        /// Fill out the portion of the collection which
-        /// points out to the CLR properties
-        /// </summary>
         private
         void
         InitializeSerializableClrProperties(
@@ -259,10 +230,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Fill out the portion of the collection
-        /// that points out to the dependency properties
-        /// </summary>
         private
         void
         InitializeSerializableDependencyProperties(
@@ -339,17 +306,11 @@ namespace System.Windows.Xps.Serialization
     };
 
 
-    /// <summary>
-    /// A class defining a context for the serializable CLR property
-    /// </summary>
     internal class SerializablePropertyContext :
                    BasicContext
     {
         #region Constructor
 
-        /// <summary>
-        /// Constructor for SerializablePropertyContext
-        /// </summary>
         public
         SerializablePropertyContext(
             string            name,
@@ -370,9 +331,6 @@ namespace System.Windows.Xps.Serialization
             this._isComplex    = false;
         }
 
-        /// <summary>
-        /// Constructor for SerializablePropertyContext
-        /// </summary>
         internal
         SerializablePropertyContext(
             object            target,
@@ -394,9 +352,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <summary>
-        /// Detect whether it is a complex property or not.
-        /// </summary>
         public
         virtual
         bool
@@ -480,9 +435,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Properties
 
-        /// <summary>
-        /// Qyery the Target Object
-        /// </summary>
         public
         object
         TargetObject
@@ -493,9 +445,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Qyery the CLR propertyInfo structure of this property
-        /// </summary>
         public
         PropertyInfo
         PropertyInfo
@@ -513,9 +462,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        // <summary>
-        // Query / Set whether the property is Complex / Simple
-        // </summary>
         public
         bool
         IsComplex
@@ -532,9 +478,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// Query the visibility of the property
-        /// </summary>
         public
         DesignerSerializationVisibility
         Visibility
@@ -552,10 +495,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Queries the Serializer type used to serialize this
-        /// property if it happens to be a complex property
-        /// </summary>
         public
         Type
         SerializerType
@@ -573,10 +512,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Queries the TypeConverter used to convert this property
-        /// to some equivalent string
-        /// </summary>
         public
         TypeConverter
         TypeConverter
@@ -594,9 +529,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Query the default value attribute
-        /// </summary>
         public
         DefaultValueAttribute
         DefaultValueAttribute
@@ -614,9 +546,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Query the serialization attributes
-        /// </summary>
         public
         DesignerSerializationOptionsAttribute
         DesignerSerializationOptionsAttribute
@@ -635,9 +564,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        /// Query whether this is a read only or a read/write property
-        /// </summary>
         public
         bool
         IsReadOnly
@@ -656,9 +582,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Query / set the value of this property
-        /// </summary>
         public
         object
         Value
@@ -674,10 +597,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// This is the cache information about the property. Each
-        /// property discovered is saved for performance optimization
-        /// </summary>
         public
         TypePropertyCache
         TypePropertyCache
@@ -702,17 +621,11 @@ namespace System.Windows.Xps.Serialization
         #endregion Private Data
     };
 
-    /// <summary>
-    /// A class defining context for serializable Dependency Properties
-    /// </summary>
     internal class SerializableDependencyPropertyContext :
                    SerializablePropertyContext
     {
         #region Constructor
 
-        /// <summary>
-        /// Constructor for SerializableDependencyPropertyContext
-        /// </summary>
         public
         SerializableDependencyPropertyContext(
             string                      name,
@@ -723,9 +636,6 @@ namespace System.Windows.Xps.Serialization
         {
         }
 
-        /// <summary>
-        /// Constructor for SerializableDependencyPropertyContext
-        /// </summary>
         public
         SerializableDependencyPropertyContext(
             object                      target,
@@ -739,9 +649,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <summary>
-        /// Detects whether this property is complex or simple
-        /// </summary>
         public
         override
         bool
@@ -836,9 +743,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Properties
 
-        /// <summary>
-        /// return info about the dependency property
-        /// </summary>
         public
         MemberInfo
         MemberInfo
@@ -856,9 +760,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// return the dependency property
-        /// </summary>
         public
         Object
         DependencyProperty

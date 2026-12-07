@@ -6,17 +6,8 @@ using System.Windows.Input;
 
 namespace Microsoft.Windows.Input
 {
-    /// <summary>
-    ///  A helper class for executing Commands.
-    /// </summary>
     internal static class CommandHelpers
     {
-        /// <summary>
-        ///     Carries out the specified action for the CommandSource's command as a RoutedCommand if possible,
-        ///     otherwise as a regular Command.
-        /// </summary>
-        /// <param name="parameter">The parameter to the ICommandSource.</param>
-        /// <param name="commandSource">The ICommandSource being executed.</param>
         internal static void InvokeCommandSource(object parameter, object previewParameter, ICommandSource commandSource, CommandOperation operation)
         {
             ICommand command = commandSource.Command;
@@ -67,12 +58,6 @@ namespace Microsoft.Windows.Input
             }
         }
 
-        /// <summary>
-        ///     Queries CanExecute status for the CommandSource's command as a RoutedCommand if possible,
-        ///     otherwise as a regular Command.
-        /// </summary>
-        /// <param name="parameter">The parameter to the ICommandSource.</param>
-        /// <param name="commandSource">The ICommandSource being executed.</param>
         internal static bool CanExecuteCommandSource(object parameter, ICommandSource commandSource)
         {
             ICommand command = commandSource.Command;

@@ -19,9 +19,6 @@ using MS.Internal.Printing.Configuration;
 
 namespace System.Printing
 {
-    /// <summary>
-    /// Represents page imageable area capability.
-    /// </summary>
     public sealed class PageImageableArea
     {
         #region Constructors
@@ -38,9 +35,6 @@ namespace System.Printing
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the horizontal origin (in 1/96 inch unit) of the imageable area relative to the application media size.
-        /// </summary>
         public double OriginWidth
         {
             get
@@ -49,9 +43,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets the vertical origin (in 1/96 inch unit) of the imageable area relative to the application media size.
-        /// </summary>
         public double OriginHeight
         {
             get
@@ -60,10 +51,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets the horizontal distance (in 1/96 inch unit) between the origin and the bounding limit
-        /// of the application media size.
-        /// </summary>
         public double ExtentWidth
         {
             get
@@ -72,10 +59,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets the vertical distance (in 1/96 inch unit) between the origin and the bounding limit
-        /// of the application media size.
-        /// </summary>
         public double ExtentHeight
         {
             get
@@ -88,10 +71,6 @@ namespace System.Printing
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page imageable area capability to human-readable string.
-        /// </summary>
-        /// <returns>String that shows the page imageable area capability.</returns>
         public override string ToString()
         {
             return String.Format(CultureInfo.CurrentCulture, "({0}, {1}), ({2}, {3})",
@@ -110,9 +89,6 @@ namespace System.Printing
         #endregion private Fields
     }
 
-    /// <summary>
-    /// Represents supported range for page scaling factor setting.
-    /// </summary>
     public sealed class PageScalingFactorRange
     {
         #region Constructors
@@ -127,9 +103,6 @@ namespace System.Printing
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the minimum page scaling factor (in percentage unit) supported.
-        /// </summary>
         public int MinimumScale
         {
             get
@@ -138,9 +111,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets the maximum page scaling factor (in percentage unit) supported.
-        /// </summary>
         public int MaximumScale
         {
             get
@@ -153,10 +123,6 @@ namespace System.Printing
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page scaling factor range to human-readable string.
-        /// </summary>
-        /// <returns>String that shows the page scaling factor range.</returns>
         public override string ToString()
         {
             return String.Format(CultureInfo.CurrentCulture, "({0}, {1})",
@@ -173,27 +139,10 @@ namespace System.Printing
         #endregion private Fields
     }
 
-    /// <summary>
-    /// Represents a printer's printing capabilities.
-    /// </summary>
     public sealed class PrintCapabilities
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new instance of <see cref="PrintCapabilities"/> with printing capabilities
-        /// based on the XML form of PrintCapabilities.
-        /// </summary>
-        /// <param name="xmlStream"><see cref="Stream"/> object containing the XML form of PrintCapabilities.</param>
-        /// <exception cref="ArgumentNullException">
-        /// The <paramref name="xmlStream"/> parameter is null.
-        /// </exception>
-        /// <exception cref="FormatException">
-        /// The <see cref="Stream"/> object specified by <paramref name="xmlStream"/> parameter doesn't contain a
-        /// well-formed XML PrintCapabilities. The exception object's <see cref="Exception.Message"/> property describes
-        /// why the XML is not well-formed PrintCapabilities. If not null, the exception object's
-        /// <see cref="Exception.InnerException"/> property provides more details.
-        /// </exception>
         public PrintCapabilities(Stream xmlStream)
         {
             _printCap = new InternalPrintCapabilities(xmlStream);
@@ -203,12 +152,6 @@ namespace System.Printing
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="Collation"/> that represents the printer's document collate capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no document collate capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<Collation> CollationCapability
         {
             get
@@ -235,13 +178,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="DeviceFontSubstitution"/> that represents the printer's
-        /// device font substitution capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no device font substitution capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<DeviceFontSubstitution> DeviceFontSubstitutionCapability
         {
             get
@@ -269,12 +205,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="Duplexing"/> that represents the printer's job duplex capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no job duplex capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<Duplexing> DuplexingCapability
         {
             get
@@ -301,17 +231,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="InputBin"/> that represents the printer's input bin capability.
-        /// </summary>
-        /// <remarks>
-        /// Print Schema defines three input bin capabilities: JobInputBin, DocumentInputBin and PageInputBin.
-        ///
-        /// If none of the JobInputBin, DocumentInputBin or PageInputBin capability is supported by the printer,
-        /// then the returned collection will be empty. Otherwise, the returned collection will represent the printer's
-        /// input bin capability for JobInputBin if JobInputBin is supported, or for DocumentInputBin if DocumentInputBin
-        /// is supported, or for PageInputBin.
-        /// </remarks>
         public ReadOnlyCollection<InputBin> InputBinCapability
         {
             get
@@ -356,12 +275,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets the maximum job copy count the printer can support.
-        /// </summary>
-        /// <remarks>
-        /// If the printer doesn't report maximum job copy count supported, this property will return null.
-        /// </remarks>
         public Nullable<int> MaxCopyCount
         {
             get
@@ -379,9 +292,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets the horizontal dimension (in 1/96 inch unit) of the application media size relative to the PageOrientation.
-        /// </summary>
         public Nullable<double> OrientedPageMediaWidth
         {
             get
@@ -399,9 +309,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets the vertical dimension (in 1/96 inch unit) of the application media size relative to the PageOrientation.
-        /// </summary>
         public Nullable<double> OrientedPageMediaHeight
         {
             get
@@ -419,13 +326,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="OutputColor"/> that represents the printer's
-        /// page output color capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no page output color capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<OutputColor> OutputColorCapability
         {
             get
@@ -452,13 +352,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="OutputQuality"/> that represents the printer's
-        /// page output quality capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no page output quality capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<OutputQuality> OutputQualityCapability
         {
             get
@@ -485,13 +378,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="PageBorderless"/> that represents the printer's
-        /// page borderless capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no page borderless capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<PageBorderless> PageBorderlessCapability
         {
             get
@@ -518,12 +404,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageImageableArea"/> that represents the printer's page imageable area capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no page imageable area capability, this property will return null.
-        /// </remarks>
         public PageImageableArea PageImageableArea
         {
             get
@@ -552,13 +432,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="PageMediaSize"/> that represents the printer's
-        /// page media size capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no page media size capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<PageMediaSize> PageMediaSizeCapability
         {
             get
@@ -592,13 +465,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="PageMediaType"/> that represents the printer's
-        /// page media type capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no page media type capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<PageMediaType> PageMediaTypeCapability
         {
             get
@@ -625,13 +491,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="PageOrder"/> that represents the printer's
-        /// job page order capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no job page order capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<PageOrder> PageOrderCapability
         {
             get
@@ -658,13 +517,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="PageOrientation"/> that represents the printer's
-        /// page orientation capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no page orientation capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<PageOrientation> PageOrientationCapability
         {
             get
@@ -691,13 +543,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="PageResolution"/> that represents the printer's
-        /// page resolution capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no page resolution capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<PageResolution> PageResolutionCapability
         {
             get
@@ -731,13 +576,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageScalingFactorRange"/> that represents the printer's supported range
-        /// for page scaling factor.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no page scaling capability, this property will return null.
-        /// </remarks>
         public PageScalingFactorRange PageScalingFactorRange
         {
             get
@@ -800,13 +638,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of integers that represents the printer's job pages-per-sheet capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no job pages-per-sheet capability, the returned collection will be empty.
-        /// (Pages-per-sheet is to output multiple logical pages to a single physical sheet.)
-        /// </remarks>
         public ReadOnlyCollection<int> PagesPerSheetCapability
         {
             get
@@ -833,14 +664,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="PagesPerSheetDirection"/> that represents the printer's
-        /// job pages-per-sheet direction capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no job pages-per-sheet direction capability, the returned collection will be empty.
-        /// (Pages-per-sheet is to output multiple logical pages to a single physical sheet.)
-        /// </remarks>
         public ReadOnlyCollection<PagesPerSheetDirection> PagesPerSheetDirectionCapability
         {
             get
@@ -869,13 +692,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="PhotoPrintingIntent"/> that represents the printer's
-        /// page photo printing intent capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no page photo printing intent capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<PhotoPrintingIntent> PhotoPrintingIntentCapability
         {
             get
@@ -902,12 +718,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="Stapling"/> that represents the printer's job output stapling capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no job output stapling capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<Stapling> StaplingCapability
         {
             get
@@ -934,13 +744,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets a read-only collection of <see cref="TrueTypeFontMode"/> that represents the printer's
-        /// TrueType font handling mode capability.
-        /// </summary>
-        /// <remarks>
-        /// If the printer has no TrueType font handling mode capability, the returned collection will be empty.
-        /// </remarks>
         public ReadOnlyCollection<TrueTypeFontMode> TrueTypeFontModeCapability
         {
             get

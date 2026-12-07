@@ -21,15 +21,6 @@ namespace System.Windows.Markup
 {
 
 
-// <returns>
-// true if xmlNamespace is recognized
-// </returns>
-// <param name=xmlNamespace>
-// the namespace to be checked
-// </param>
-// <param name=newXmlNamespace>
-// if the passed in namespace is subsumed, then newXmlNamespace returns the subsuming namespace.
-// </param>
 internal delegate bool IsXmlNamespaceSupportedCallback(string xmlNamespace, out string newXmlNamespace);
 
 internal delegate void HandleElementCallback(int elementDepth, ref bool more);

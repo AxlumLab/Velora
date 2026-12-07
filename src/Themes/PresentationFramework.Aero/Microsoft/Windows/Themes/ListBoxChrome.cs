@@ -10,12 +10,6 @@ using System;
 
 namespace Microsoft.Windows.Themes
 {
-    /// <summary>
-    /// The ListBoxChrome element
-    /// This element is a theme-specific type that is used as an optimization
-    /// for a common complex rendering used in Aero
-    ///   
-    /// </summary>
     public sealed class ListBoxChrome : Decorator
     {
         #region Constructors
@@ -25,10 +19,6 @@ namespace Microsoft.Windows.Themes
             IsEnabledProperty.OverrideMetadata(typeof(ListBoxChrome), new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
         }
 
-        /// <summary>
-        /// Instantiates a new instance of a ListBoxChrome with no parent element.
-        /// </summary>
-        /// <ExternalAPI/>
         public ListBoxChrome()
         {
         }
@@ -37,9 +27,6 @@ namespace Microsoft.Windows.Themes
 
         #region Dynamic Properties
 
-        /// <summary>
-        /// DependencyProperty for <see cref="Background" /> property.
-        /// </summary>
         public static readonly DependencyProperty BackgroundProperty = 
                     Control.BackgroundProperty.AddOwner(
                             typeof(ListBoxChrome),
@@ -47,9 +34,6 @@ namespace Microsoft.Windows.Themes
                                     null,
                                     FrameworkPropertyMetadataOptions.AffectsRender));
 
-        /// <summary>
-        /// The Background property defines the brush used to fill the background of the button.
-        /// </summary>
         public Brush Background
         {
             get { return (Brush) GetValue(BackgroundProperty); }
@@ -57,9 +41,6 @@ namespace Microsoft.Windows.Themes
         }
 
 
-        /// <summary>
-        /// DependencyProperty for <see cref="BorderBrush" /> property.
-        /// </summary>
         public static readonly DependencyProperty BorderBrushProperty = 
                 Border.BorderBrushProperty.AddOwner(
                         typeof(ListBoxChrome),
@@ -67,18 +48,12 @@ namespace Microsoft.Windows.Themes
                                 null,
                                 FrameworkPropertyMetadataOptions.AffectsRender));
 
-        /// <summary>
-        /// The BorderBrush property defines the brush used to draw the outer border.
-        /// </summary>
         public Brush BorderBrush
         {
             get { return (Brush) GetValue(BorderBrushProperty); }
             set { SetValue(BorderBrushProperty, value); }
         }
 
-        /// <summary>
-        /// DependencyProperty for <see cref="BorderThickness" /> property.
-        /// </summary>
         public static readonly DependencyProperty BorderThicknessProperty =
                 Border.BorderThicknessProperty.AddOwner(
                         typeof(ListBoxChrome),
@@ -86,18 +61,12 @@ namespace Microsoft.Windows.Themes
                                 new Thickness(1),
                                 FrameworkPropertyMetadataOptions.AffectsRender));
 
-        /// <summary>
-        /// The BorderThickness property defines the thickness of the border.
-        /// </summary>
         public Thickness BorderThickness
         {
             get { return (Thickness)GetValue(BorderThicknessProperty); }
             set { SetValue(BorderThicknessProperty, value); }
         }
 
-        /// <summary>
-        /// DependencyProperty for <see cref="RenderMouseOver" /> property.
-        /// </summary>
         public static readonly DependencyProperty RenderMouseOverProperty =
                  DependencyProperty.Register("RenderMouseOver",
                          typeof(bool),
@@ -106,9 +75,6 @@ namespace Microsoft.Windows.Themes
                                 false,
                                 new PropertyChangedCallback(OnRenderMouseOverChanged)));
 
-        /// <summary>
-        /// When true the chrome renders with a mouse over look.
-        /// </summary>
         public bool RenderMouseOver
         {
             get { return (bool)GetValue(RenderMouseOverProperty); }
@@ -163,9 +129,6 @@ namespace Microsoft.Windows.Themes
             }
         }
 
-        /// <summary>
-        /// DependencyProperty for <see cref="RenderFocused" /> property.
-        /// </summary>
         public static readonly DependencyProperty RenderFocusedProperty =
                  DependencyProperty.Register("RenderFocused",
                          typeof(bool),
@@ -174,9 +137,6 @@ namespace Microsoft.Windows.Themes
                                 false,
                                 new PropertyChangedCallback(OnRenderFocusedChanged)));
 
-        /// <summary>
-        /// When true the chrome renders with a Focused look.
-        /// </summary>
         public bool RenderFocused
         {
             get { return (bool)GetValue(RenderFocusedProperty); }
@@ -195,11 +155,6 @@ namespace Microsoft.Windows.Themes
 
         #region Protected Methods
 
-        /// <summary>
-        /// Updates DesiredSize of the ListBoxChrome.  Called by parent UIElement.  This is the first pass of layout.
-        /// </summary>
-        /// <param name="availableSize">Available size is an "upper limit" that the return value should not exceed.</param>
-        /// <returns>The ListBoxChrome's desired size.</returns>
         protected override Size MeasureOverride(Size availableSize)
         {
             Size desired;
@@ -253,14 +208,6 @@ namespace Microsoft.Windows.Themes
             return desired;
         }
 
-        /// <summary>
-        /// ListBoxChrome computes the position of its single child inside child's Margin and calls Arrange
-        /// on the child.
-        /// </summary>
-        /// <remarks>
-        /// ListBoxChrome basically inflates the desired size of its one child by 2 on all four sides
-        /// </remarks>
-        /// <param name="finalSize">Size the ContentPresenter will assume.</param>
         protected override Size ArrangeOverride(Size finalSize)
         {
             Rect childArrangeRect = new Rect();
@@ -293,9 +240,6 @@ namespace Microsoft.Windows.Themes
         }
 
         
-        /// <summary>
-        /// Render callback.  
-        /// </summary>
         protected override void OnRender(DrawingContext dc)
         {
             Rect bounds = new Rect(0, 0, ActualWidth, ActualHeight);

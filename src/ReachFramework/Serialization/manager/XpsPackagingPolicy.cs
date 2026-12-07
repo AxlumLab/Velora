@@ -16,19 +16,10 @@ using System.Printing;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Class encapsulating both a Stream and Uri reprenting
-    /// the main important elements in a Resource
-    /// </summary>
     public class XpsResourceStream
     {
         #region Constructor
 
-        /// <summary>
-        /// Construct resource stream with the stream and uri
-        /// </summary>
-        /// <param name="stream">Stream to initialze the Resource Stream with</param>
-        /// <param name="uri">Uri of the stream</param>
         public
         XpsResourceStream(
             Stream stream,
@@ -43,9 +34,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Properties
 
-        /// <summary>
-        /// return the stream back to the caller.
-        /// </summary>
         public
         Stream
         Stream
@@ -56,9 +44,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// return the uri back to the caller.
-        /// </summary>
         public
         Uri
         Uri
@@ -73,9 +58,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <summary>
-        /// Initializes resource stream
-        /// </summary>
         public
         void
         Initialize(
@@ -94,11 +76,6 @@ namespace System.Windows.Xps.Serialization
         Uri     _uri;
     };
 
-    /// <summary>
-    /// This class is created in order to allow sharing of resources
-    /// across different parts of the package. It keeps an internal
-    /// ref count of the resource usage.
-    /// </summary>
     internal class ResourceStreamCacheItem
     {
         #region Constructor
@@ -187,19 +164,11 @@ namespace System.Windows.Xps.Serialization
     };
 
 
-    /// <summary>
-    /// Base Class representing a packaging policy. It mainly
-    /// defines methods that help acquiring readers / writers
-    /// to different part types in the reach package.
-    /// </summary>
     public abstract class BasePackagingPolicy :
                                  IDisposable
     {
         #region Constructor
 
-        /// <summary>
-        /// Instantiates a BasePackagingPolicy
-        /// </summary>
         protected
         BasePackagingPolicy(
             )
@@ -212,54 +181,36 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Base methods
 
-         /// <summary>
-         /// Acquire an Xml Writer for a DocumentSequence
-         /// </summary>
         public
         abstract
         XmlWriter
         AcquireXmlWriterForFixedDocumentSequence(
             );
 
-         /// <summary>
-         /// Release a reference to the current DocumentSequence
-         /// </summary>
         public
         abstract
         void
         ReleaseXmlWriterForFixedDocumentSequence(
             );
 
-         /// <summary>
-         /// Acquire a XmlWriter for a FixedDocument
-         /// </summary>
         public
         abstract
         XmlWriter
         AcquireXmlWriterForFixedDocument(
             );
 
-         /// <summary>
-         /// Release a reference to the current FixedDocument
-         /// </summary>
         public
         abstract
         void
         ReleaseXmlWriterForFixedDocument(
             );
 
-         /// <summary>
-         /// Acquire an XmlWriter for a FixedPage
-         /// </summary>
         public
         abstract
         XmlWriter
         AcquireXmlWriterForFixedPage(
             );
 
-         /// <summary>
-         /// Release a reference to the current XmlWriter
-         /// </summary>
         public
         abstract
         void
@@ -267,9 +218,6 @@ namespace System.Windows.Xps.Serialization
             );
 
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         abstract
         void
@@ -279,13 +227,6 @@ namespace System.Windows.Xps.Serialization
             );
 
 
-        /// <summary>
-        /// This method adds a relationship to the current active
-        /// document using the specified target and relationship name.
-        /// </summary>
-        /// <param name="targetUri">
-        /// Uri to Target for relationship.
-        /// </param>
         public
         abstract
         void
@@ -293,9 +234,6 @@ namespace System.Windows.Xps.Serialization
             Uri targetUri
             );
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         abstract
         void
@@ -303,9 +241,6 @@ namespace System.Windows.Xps.Serialization
             PrintTicket printTicket
             );
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         abstract
         XmlWriter
@@ -313,18 +248,12 @@ namespace System.Windows.Xps.Serialization
             );
 
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         abstract
         XmlWriter
         AcquireXmlWriterForResourceDictionary(
             );
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         abstract
         IList<String>
@@ -333,30 +262,18 @@ namespace System.Windows.Xps.Serialization
 
 
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         abstract
         void
         PreCommitCurrentPage(
             );
 
-        /// <summary>
-        /// Acquire a ResourceStream for a XpsFont
-        /// </summary>
         public
         abstract
         XpsResourceStream
         AcquireResourceStreamForXpsFont(
             );
 
-        /// <summary>
-        /// Acquire a ResourceStream for a XpsFont
-        /// </summary>
-        /// <param name="resourceId">
-        /// Id of Font
-        /// </param>
         public
         abstract
         XpsResourceStream
@@ -364,21 +281,12 @@ namespace System.Windows.Xps.Serialization
             String resourceId
             );
 
-        /// <summary>
-        /// Release a reference to the current XpsFont ResourceStream
-        /// </summary>
         public
         abstract
         void
         ReleaseResourceStreamForXpsFont(
             );
 
-        /// <summary>
-        /// Release a reference to the current XpsFont ResourceStream
-        /// </summary>
-        /// <param name="resourceId">
-        /// Id of Font to release
-        /// </param>
         public
         abstract
         void
@@ -386,12 +294,6 @@ namespace System.Windows.Xps.Serialization
             String resourceId
             );
 
-        /// <summary>
-        /// Acquire a ResourceStream for a XpsImage
-        /// </summary>
-        /// <param name="resourceId">
-        /// Id of XpsImage
-        /// </param>
         public
         abstract
         XpsResourceStream
@@ -399,21 +301,12 @@ namespace System.Windows.Xps.Serialization
             String resourceId
             );
 
-        /// <summary>
-        /// Release a reference of the current XpsImage ResourceStream
-        /// </summary>
         public
         abstract
         void
         ReleaseResourceStreamForXpsImage(
             );
 
-        /// <Summary>
-        /// Acquire a ResourceSTream for a XpsColorContext
-        /// </Summary>
-        /// <param name="resourceId">
-        /// A id for the ResourceStream
-        /// </param>
         public
         abstract
         XpsResourceStream
@@ -421,21 +314,12 @@ namespace System.Windows.Xps.Serialization
             String resourceId
             );
 
-        /// <Summary>
-        /// Release a reference to the current XpsColorContext ResourceStream
-        /// </Summary>
         public
         abstract
         void
         ReleaseResourceStreamForXpsColorContext(
             );
 
-        /// <Summary>
-        /// Acquire a ResoureSTream for a XpsResourceDictionary
-        /// </Summary>
-        /// <param name="resourceId">
-        /// A resource Id for the ResourceStream
-        /// </param>
         public
         abstract
         XpsResourceStream
@@ -443,9 +327,6 @@ namespace System.Windows.Xps.Serialization
             String resourceId
             );
 
-        /// <Summary>
-        /// Release a reference to the current XpsResourceDictionary
-        /// </Summary>
         public
         abstract
         void
@@ -456,9 +337,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Properties
 
-         /// <summary>
-        ///
-        /// </summary>
         public
         abstract
         Uri
@@ -467,9 +345,6 @@ namespace System.Windows.Xps.Serialization
             get;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         abstract
         Uri
@@ -488,18 +363,11 @@ namespace System.Windows.Xps.Serialization
     };
 
 
-    /// <summary>
-    /// A class implementing a Xps specific packaging policy
-    /// </summary>
     public class XpsPackagingPolicy :
                  BasePackagingPolicy
     {
         #region Constructor
 
-        /// <summary>
-        /// Instantiate a XpsPackagingPolicy class
-        /// </summary>
-        /// <exception cref="ArgumentNullException">reachPackage is NULL.</exception>
         public
         XpsPackagingPolicy(
             System.Windows.Xps.Packaging.XpsDocument xpsPackage
@@ -507,10 +375,6 @@ namespace System.Windows.Xps.Serialization
         {
         }
 
-        /// <summary>
-        /// Instantiate a XpsPackagingPolicy class
-        /// </summary>
-        /// <exception cref="ArgumentNullException">reachPackage is NULL.</exception>
         public
         XpsPackagingPolicy(
             System.Windows.Xps.Packaging.XpsDocument xpsPackage,
@@ -541,9 +405,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <Summary>
-        /// Acquire an Xml Writer for a DocumentSequence
-        /// </Summary>
         public
         override
         XmlWriter
@@ -577,9 +438,6 @@ namespace System.Windows.Xps.Serialization
             return xmlWriter;
         }
 
-        /// <Summary>
-        /// Release a reference to the current DocumentSequence
-        /// </Summary>
         public
         override
         void
@@ -609,9 +467,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        /// Acquire a XmlWriter for a FixedDocument
-        /// </Summary>
         public
         override
         XmlWriter
@@ -647,9 +502,6 @@ namespace System.Windows.Xps.Serialization
             return xmlWriter;
         }
 
-        /// <Summary>
-        /// Release a reference to the current FixedDocument
-        /// </Summary>
         public
         override
         void
@@ -684,9 +536,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        /// Acquire an XmlWriter for a FixedPage
-        /// </Summary>
         public
         override
         XmlWriter
@@ -723,9 +572,6 @@ namespace System.Windows.Xps.Serialization
             return xmlWriter;
         }
 
-        /// <Summary>
-        /// Release a reference to the current XmlWriter
-        /// </Summary>
         public
         override
         void
@@ -765,9 +611,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        /// Acquire a ResourceStream for a XpsFont
-        /// </Summary>
         public
         override
         XpsResourceStream
@@ -818,12 +661,6 @@ namespace System.Windows.Xps.Serialization
             return resourceStream;
         }
 
-        /// <Summary>
-        /// Acquire a ResourceStream for a XpsFont
-        /// </Summary>
-        /// <param name="resourceId">
-        /// Id of Resource
-        /// </param>
         public
         override
         XpsResourceStream
@@ -886,9 +723,6 @@ namespace System.Windows.Xps.Serialization
             return resourceStream;
         }
 
-        /// <Summary>
-        /// Release a reference to the current XpsFont ResourceStream
-        /// </Summary>
         public
         override
         void
@@ -918,12 +752,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        /// Release a reference to the current XpsFont ResourceStream
-        /// </Summary>
-        /// <param name="resourceId">
-        /// Id of Resource to release
-        /// </param>
         public
         override
         void
@@ -955,12 +783,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        /// Acquire a ResourceStream for a XpsImage
-        /// </Summary>
-        /// <param name="resourceId">
-        /// Id of Resource
-        /// </param>
         public
         override
         XpsResourceStream
@@ -1003,9 +825,6 @@ namespace System.Windows.Xps.Serialization
             return resourceStream;
         }
 
-        /// <Summary>
-        /// Release a reference of the current XpsImage ResourceStream
-        /// </Summary>
         public
         override
         void
@@ -1031,12 +850,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        /// Acquire a ResourceSTream for a XpsColorContext
-        /// </Summary>
-        /// <param name="resourceId">
-        /// A id for the ResourceStream
-        /// </param>
         public
         override
         XpsResourceStream
@@ -1079,9 +892,6 @@ namespace System.Windows.Xps.Serialization
             return resourceStream;
         }
 
-        /// <Summary>
-        /// Release a reference to the current XpsColorContext ResourceStream
-        /// </Summary>
         public
         override
         void
@@ -1107,12 +917,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <Summary>
-        /// Acquire a ResoureSTream for a XpsResourceDictionary
-        /// </Summary>
-        /// <param name="resourceId">
-        /// A resource Id for the ResourceStream
-        /// </param>
         public
         override
         XpsResourceStream
@@ -1155,9 +959,6 @@ namespace System.Windows.Xps.Serialization
             return resourceStream;
         }
 
-        /// <Summary>
-        /// Release a reference to the current XpsResourceDictionary
-        /// </Summary>
         public
         override
         void
@@ -1183,16 +984,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// This method adds a relationship to the current active
-        /// page using the specified target and relationship name.
-        /// </summary>
-        /// <param name="targetUri">
-        /// Uri to Target for relationship.
-        /// </param>
-        /// <param name="relationshipName">
-        /// Relationship name to add.
-        /// </param>
         public
         override
         void
@@ -1207,14 +998,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// This method adds a relationship to the current active
-        /// document using the specified target and relationship name.
-        /// </summary>
-        /// <param name="targetUri">
-        /// Uri to Target for relationship.
-        /// </param>
-        ///
         public
         override
         void
@@ -1236,13 +1019,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Persists the PrintTicket to the packaging layer
-        /// </summary>
-        /// <exception cref="ArgumentNullException">printTicket is NULL.</exception>
-        /// <param name="printTicket">
-        /// Caller supplied PrintTicket.
-        /// </param>
         public
         override
         void
@@ -1270,9 +1046,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Acquire a XmlWriter fro the current page
-        /// </summary>
         public
         override
         XmlWriter
@@ -1286,9 +1059,6 @@ namespace System.Windows.Xps.Serialization
             return ((XpsFixedPageReaderWriter)_currentFixedPageWriter).PageXmlWriter;
         }
 
-        /// <summary>
-        /// Prepare to commit the current page.
-        /// </summary>
         public
         override
         void
@@ -1302,9 +1072,6 @@ namespace System.Windows.Xps.Serialization
             ((XpsFixedPageReaderWriter)_currentFixedPageWriter).PrepareCommit();
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         XmlWriter
@@ -1318,9 +1085,6 @@ namespace System.Windows.Xps.Serialization
             return ((XpsFixedPageReaderWriter)_currentFixedPageWriter).ResourceDictionaryXmlWriter;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         IList<String>
@@ -1340,10 +1104,6 @@ namespace System.Windows.Xps.Serialization
         #region Public Properties
 
 
-        /// <summary>
-        /// Get the Uri of the Current FixedDocumentWriter. Null is returned if there is
-        /// not a current FixedDocumentWriter.
-        /// </summary>
         public
         override
         Uri
@@ -1362,10 +1122,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Get the Uri of the Current FixedPageWriter.  Null is returned if there is
-        /// not a current FixedPageWriter
-        /// </summary>
         public
         override
         Uri
@@ -1384,12 +1140,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
-        /// <summary>
-        ///
-        /// </summary>
         public
         event
         PackagingProgressEventHandler PackagingProgressEvent

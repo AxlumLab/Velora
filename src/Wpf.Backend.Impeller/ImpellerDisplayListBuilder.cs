@@ -30,6 +30,7 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
     private const byte OpDrawGlyphRun = 15;
     private const byte OpDrawInlinePath = 16;
     private const byte OpClipPath = 17;
+    private const byte OpSaveLayerFiltered = 18;
     private const int PaintByteSize = 44;
 
     private readonly ImpellerPlatformHost _host;
@@ -64,6 +65,21 @@ internal sealed class ImpellerDisplayListBuilder : IDisplayListBuilder
         WriteByteUnsafe(OpSaveLayer);
         WriteRectUnsafe(in bounds);
         WriteSingleUnsafe(opacity);
+    }
+
+    public void SaveLayer(in RectF bounds, float opacity, float blurRadius,
+        BlendMode blendMode = BlendMode.SourceOver, ColorF? tint = null)
+    {
+        EnsureActive();
+        if (!float.IsFinite(blurRadius) || blurRadius < 0) throw new ArgumentOutOfRangeException(nameof(blurRadius));
+        EnsureCapacity(1 + 16 + 4 + 4 + 4 + 1 + (tint.HasValue ? 16 : 0));
+        WriteByteUnsafe(OpSaveLayerFiltered);
+        WriteRectUnsafe(in bounds);
+        WriteSingleUnsafe(opacity);
+        WriteSingleUnsafe(blurRadius);
+        WriteUInt32Unsafe((uint)blendMode);
+        WriteByteUnsafe(tint.HasValue ? (byte)1 : (byte)0);
+        if (tint.HasValue) WriteColorUnsafe(tint.Value);
     }
 
     public void Restore()

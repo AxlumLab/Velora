@@ -16,23 +16,13 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 {
     #endregion
 
-    /// <summary>
-    ///   Implements the title panel of the Ribbon, this layouts out the Ribbon title
-    ///   and RibbonContextualTabGroup separators around the QAT and system buttons.
-    /// </summary>
     public class RibbonTitlePanel : Panel
     {
         #region Private Properties
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonTitlePanel));
 
-        /// <summary>
-        ///     This property is used to access visual style brushes defined on the Ribbon class.
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
@@ -42,11 +32,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 
         #region Protected Methods
 
-        /// <summary>
-        ///   Measures the children of the RibbonTitlePanel.
-        /// </summary>
-        /// <param name="constraint">The space available for layout.</param>
-        /// <returns>Returns the RibbonTitlePanel's desired size as determined by measurement of its children.</returns>
         protected override Size MeasureOverride(Size availableSize)
         {
             Size desiredSize = new Size();
@@ -161,11 +146,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return desiredSize;
         }
 
-        /// <summary>
-        ///   Arranges the children of the RibbonTitlePanel.
-        /// </summary>
-        /// <param name="arrangeSize">The arranged size of the TitlePanel.</param>
-        /// <returns>The size at which the TitlePanel was arranged.</returns>
         protected override Size ArrangeOverride(Size finalSize)
         {
             double x = 0.0;
@@ -231,11 +211,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 
         #region Private Methods
 
-        /// <summary>
-        ///   Calculates the x-position at which the given ContextualTabGroup should be placed on the title panel.
-        /// </summary>
-        /// <param name="group">The RibbonContextualTabGroup to position.</param>
-        /// <returns>The x-offset at which the ContextualTabGroup should be positioned.</returns>
         private double CalculateContextualTabGroupStartX(RibbonContextualTabGroup groupHeader)
         {
             double result = 0.0;

@@ -116,10 +116,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return finalSize;
         }
 
-        /// <summary>
-        ///   Draws separators for the RibbonContextualTabGroups.
-        /// </summary>
-        /// <param name="drawingContext">The drawing context to use.</param>
         protected override void OnRender(DrawingContext drawingContext)
         {
             if (!SystemParameters.HighContrast)
@@ -155,11 +151,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
         }
 
 
-        /// <summary>
-        ///     This method is invoked when the IsItemsHost property changes.
-        /// </summary>
-        /// <param name="oldIsItemsHost">The old value of the IsItemsHost property.</param>
-        /// <param name="newIsItemsHost">The new value of the IsItemsHost property.</param>
         protected override void OnIsItemsHostChanged(bool oldIsItemsHost, bool newIsItemsHost)
         {
             base.OnIsItemsHostChanged(oldIsItemsHost, newIsItemsHost);
@@ -190,23 +181,14 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 
         #region Private Members
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonContextualTabGroupsPanel));
 
-        /// <summary>
-        ///     This property is used to access visual style brushes defined on the Ribbon class.
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
         }
  
-        /// <summary>
-        ///     The parent ItemsControl
-        /// </summary>
         private RibbonContextualTabGroupItemsControl ParentItemsControl
         {
             get
@@ -215,14 +197,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        /// RibbonTabHeadersPanels (THPanel) and RibbonContextualTabGroupsPanel (CTGHPanel) Measure are interdependent.
-        /// CTGHPanel's Measure requires THPanel to be measured. Hence THPanel always call InvalidateMeasure on CTGHPanel after its Measure.
-        /// THPanel's Measure requires that CTGHPanel's containers are generated. 
-        /// If they are not, then THPanel sets this flag to indicate that it is waiting on CTGHPanel.Measure.  
-        /// CTGHPanel checks this flag and then InvalidatesMeasure on THPanel. THPanel unsets this flag after a successful Measure.
-        /// We need this flag to avoid an infinite loop between THPanel.Measure and CTGHPanel.Measure.
-        /// </summary>
         internal bool WaitingForMeasure
         {
             get;

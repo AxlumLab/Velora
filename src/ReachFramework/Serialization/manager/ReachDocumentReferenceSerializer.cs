@@ -7,16 +7,9 @@ using System.Windows.Threading;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    ///
-    /// </summary>
     internal class ReachDocumentReferenceSerializer :
                    ReachSerializer
     {
-        /// <summary>
-        /// Creates a new serailizer for a DocumentReference
-        /// </summary>
-        /// <param name="manager">serialization manager</param>
         public
         ReachDocumentReferenceSerializer(
             PackageSerializationManager   manager
@@ -31,9 +24,6 @@ namespace System.Windows.Xps.Serialization
             return null;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void

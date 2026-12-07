@@ -20,9 +20,6 @@ Author:
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Custom scaling ScaleWidth capability.
-    /// </summary>
     internal sealed class ScalingScaleWidthCapability : NonNegativeIntParameterDefinition
     {
         #region Constructors
@@ -45,9 +42,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Methods
     }
 
-    /// <summary>
-    /// Custom scaling ScaleHeight capability.
-    /// </summary>
     internal sealed class ScalingScaleHeightCapability : NonNegativeIntParameterDefinition
     {
         #region Constructors
@@ -70,9 +64,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Methods
     }
 
-    /// <summary>
-    /// Custom square scaling Scale capability.
-    /// </summary>
     internal sealed class ScalingSquareScaleCapability : NonNegativeIntParameterDefinition
     {
         #region Constructors

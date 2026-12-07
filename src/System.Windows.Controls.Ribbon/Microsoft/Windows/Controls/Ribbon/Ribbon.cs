@@ -34,11 +34,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 {
     #endregion Using declarations
 
-    /// <summary>
-    ///   The main Ribbon control which consists of multiple tabs, each of which
-    ///   containing groups of controls.  The Ribbon also provides improved context
-    ///   menus, enhanced screen tips, and keyboard shortcuts.
-    /// </summary>
     [StyleTypedProperty(Property = "ContextualTabGroupStyle", StyleTargetType = typeof(RibbonContextualTabGroup))]
     [StyleTypedProperty(Property = "TabHeaderStyle", StyleTargetType = typeof(RibbonTabHeader))]
     [TemplatePart(Name = Ribbon.ContextualTabGroupItemsControlTemplateName, Type = typeof(RibbonContextualTabGroupItemsControl))]
@@ -83,10 +78,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Constuctors
 
-        /// <summary>
-        ///   Initializes static members of the Ribbon class.  This also overrides the
-        ///   default style and adds command bindings for some Window control commands.
-        /// </summary>
         static Ribbon()
         {
             Type ownerType = typeof(Ribbon);
@@ -119,10 +110,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             EventManager.RegisterClassHandler(ownerType, FrameworkElement.ContextMenuClosingEvent, new ContextMenuEventHandler(OnContextMenuClosingThunk), true);
         }
 
-        /// <summary>
-        ///   Initializes a new instance of the Ribbon class and hooks the Loaded event
-        ///   to perform class initialization.
-        /// </summary>
         public Ribbon()
         {
             this.Loaded += new RoutedEventHandler(this.OnLoaded);
@@ -143,18 +130,12 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Events
 
-        /// <summary>
-        ///   Callbacks for the ExpandedEvent.
-        /// </summary>
         public event RoutedEventHandler Expanded
         {
             add { AddHandler(ExpandedEvent, value, false); }
             remove { RemoveHandler(ExpandedEvent, value); }
         }
 
-        /// <summary>
-        ///   Raised when the Ribbon is expanded (IsCollapsed changes to False).
-        /// </summary>
         public static readonly RoutedEvent ExpandedEvent =
                     EventManager.RegisterRoutedEvent(
                             "Expanded",
@@ -162,18 +143,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RoutedEventHandler),
                             typeof(Ribbon));
 
-        /// <summary>
-        ///   Callbacks for the CollapsedEvent.
-        /// </summary>
         public event RoutedEventHandler Collapsed
         {
             add { AddHandler(CollapsedEvent, value, false); }
             remove { RemoveHandler(CollapsedEvent, value); }
         }
 
-        /// <summary>
-        ///   Raised when the Ribbon is collapsed (IsCollapsed changes to True).
-        /// </summary>
         public static readonly RoutedEvent CollapsedEvent =
                     EventManager.RegisterRoutedEvent(
                             "Collapsed",
@@ -185,36 +160,24 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the Visibility for the Icon of the RibbonWindow that contains this Ribbon.
-        /// </summary>
         public Visibility WindowIconVisibility
         {
             get { return (Visibility)GetValue(WindowIconVisibilityProperty); }
             set { SetValue(WindowIconVisibilityProperty, value); }
         }
 
-        /// <summary>
-        /// Using a DependencyProperty as the backing store for WindowIconVisibility.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty WindowIconVisibilityProperty = DependencyProperty.Register(
             "WindowIconVisibility", 
             typeof(Visibility), 
             typeof(Ribbon), 
             new UIPropertyMetadata(Visibility.Visible, OnWindowIconVisibilityChanged));
 
-        /// <summary>
-        ///   Gets a value indicating whether the Ribbon is currently hosted in a RibbonWindow.
-        /// </summary>
         public bool IsHostedInRibbonWindow
         {
             get { return (bool)GetValue(IsHostedInRibbonWindowProperty); }
             private set { SetValue(IsHostedInRibbonWindowPropertyKey, value); }
         }
 
-        /// <summary>
-        /// DependencyPropertyKey for read only DependencyProperty IsHostedInRibbonWindow.
-        /// </summary>
         private static readonly DependencyPropertyKey IsHostedInRibbonWindowPropertyKey =
                     DependencyProperty.RegisterReadOnly(
                             "IsHostedInRibbonWindow",
@@ -222,24 +185,15 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(Ribbon),
                             new FrameworkPropertyMetadata(false));
 
-        /// <summary>
-        /// Using a DependencyProperty as the backing store for IsHostedInRibbonWindow.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty IsHostedInRibbonWindowProperty =
             IsHostedInRibbonWindowPropertyKey.DependencyProperty;
 
-        /// <summary>
-        ///   Gets or sets the Ribbon's application menu.
-        /// </summary>
         public RibbonApplicationMenu ApplicationMenu
         {
             get { return (RibbonApplicationMenu)GetValue(ApplicationMenuProperty); }
             set { SetValue(ApplicationMenuProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for ApplicationMenuProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty ApplicationMenuProperty =
                     DependencyProperty.Register(
                             "ApplicationMenu",
@@ -247,18 +201,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(Ribbon),
                             new FrameworkPropertyMetadata(null, new PropertyChangedCallback(OnApplicationMenuChanged)));
 
-        /// <summary>
-        ///   Gets or sets the Ribbon's QuickAccessToolbar.
-        /// </summary>
         public RibbonQuickAccessToolBar QuickAccessToolBar
         {
             get { return (RibbonQuickAccessToolBar)GetValue(QuickAccessToolBarProperty); }
             set { SetValue(QuickAccessToolBarProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for QuickAccessToolBarProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty QuickAccessToolBarProperty =
                     DependencyProperty.Register(
                             "QuickAccessToolBar",
@@ -293,20 +241,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             new FrameworkPropertyMetadata(null));
         
 
-        /// <summary>
-        ///   Gets or sets a value indicating whether the Ribbon is minimized.  When the Ribbon
-        ///   is minimized its tabs must be clicked in order for their contents to be displayed
-        ///   in a Popup.
-        /// </summary>
         public bool IsMinimized
         {
             get { return (bool)GetValue(IsMinimizedProperty); }
             set { SetValue(IsMinimizedProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for IsMinimizedProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty IsMinimizedProperty =
                     DependencyProperty.Register(
                             "IsMinimized",
@@ -314,18 +254,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(Ribbon),
                             new FrameworkPropertyMetadata(false, new PropertyChangedCallback(OnIsMinimizedChanged), new CoerceValueCallback(CoerceIsMinimized)));
 
-        /// <summary>
-        ///   Gets or sets a value indicating whether the RibbonTab's Popup is displayed.
-        /// </summary>
         public bool IsDropDownOpen
         {
             get { return (bool)GetValue(IsDropDownOpenProperty); }
             set { SetValue(IsDropDownOpenProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for IsDropDownOpenProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty IsDropDownOpenProperty =
                     DependencyProperty.Register(
                             "IsDropDownOpen",
@@ -333,34 +267,22 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(Ribbon),
                             new FrameworkPropertyMetadata(false, new PropertyChangedCallback(OnIsDropDownOpenChanged), new CoerceValueCallback(OnCoerceIsDropDownOpen)));
 
-        /// <summary>
-        ///   Gets/Sets a value indicating whether the Ribbon is collapsed.
-        /// </summary>
         public bool IsCollapsed
         {
             get { return (bool)GetValue(IsCollapsedProperty); }
             set { SetValue(IsCollapsedProperty, value); }
         }
 
-        /// <summary>
-        ///     Using a DependencyProperty as the backing store for IsCollapsed.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty IsCollapsedProperty =
             DependencyProperty.Register("IsCollapsed", typeof(bool), typeof(Ribbon), 
                 new FrameworkPropertyMetadata(false, new PropertyChangedCallback(OnIsCollapsedChanged), new CoerceValueCallback(CoerceIsCollapsed)));
 
-        /// <summary>
-        ///   Gets or sets the Title of the Ribbon.
-        /// </summary>
         public object Title
         {
             get { return GetValue(TitleProperty); }
             set { SetValue(TitleProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for TitleProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty TitleProperty =
                     DependencyProperty.Register(
                             "Title",
@@ -381,18 +303,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(Ribbon),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets or sets a value indicating whether to show the QuickAccessToolbar on top of the Ribbon.
-        /// </summary>
         public bool ShowQuickAccessToolBarOnTop
         {
             get { return (bool)GetValue(ShowQuickAccessToolBarOnTopProperty); }
             set { SetValue(ShowQuickAccessToolBarOnTopProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for ShowQuickAccessToolbarOnTopProperty.  This enables animation, styling, binding, etc...
-        /// </summary>
         public static readonly DependencyProperty ShowQuickAccessToolBarOnTopProperty =
                     DependencyProperty.Register(
                             "ShowQuickAccessToolBarOnTop",
@@ -400,27 +316,18 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(Ribbon),
                             new FrameworkPropertyMetadata(true));
 
-        /// <summary>
-        /// ItemsSource for ContextualTabGroups
-        /// </summary>
         public IEnumerable ContextualTabGroupsSource
         {
             get { return (IEnumerable)GetValue(ContextualTabGroupsSourceProperty);  }
             set { SetValue(ContextualTabGroupsSourceProperty, value); }
         }
 
-        /// <summary>
-        ///     The DependencyProperty for the ContextualTabGroupsSource property.
-        /// </summary>
         public static readonly DependencyProperty ContextualTabGroupsSourceProperty
                                                 = DependencyProperty.Register("ContextualTabGroupsSource",
                                                 typeof(IEnumerable),
                                                 typeof(Ribbon),
                                                 new FrameworkPropertyMetadata((IEnumerable)null, new PropertyChangedCallback(OnContextualTabGroupsSourceChanged)));
 
-        ///<summary>
-        ///  Gets a Collection of the Ribbon's RibbonContextualTabGroups.
-        ///</summary>
         [Bindable(true)]
         public Collection<RibbonContextualTabGroup> ContextualTabGroups
         {
@@ -454,18 +361,12 @@ namespace Microsoft.Windows.Controls.Ribbon
         public static readonly DependencyProperty ContextualTabGroupStyleProperty =
                         DependencyProperty.Register("ContextualTabGroupStyle", typeof(Style), typeof(Ribbon), new FrameworkPropertyMetadata(null, new PropertyChangedCallback(OnNotifyContextualTabGroupPropertyChanged)));
 
-        /// <summary>
-        ///   Gets or sets a value of the BorderBrush brush used in a "Hover" state of the Ribbon controls.
-        /// </summary>
         public Brush MouseOverBorderBrush
         {
             get { return (Brush)GetValue(MouseOverBorderBrushProperty); }
             set { SetValue(MouseOverBorderBrushProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for MouseOverBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty MouseOverBorderBrushProperty =
                     DependencyProperty.Register(
                             "MouseOverBorderBrush",
@@ -473,18 +374,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(Ribbon),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets or sets a value of the background brush used in a "Hover" state of the Ribbon controls.
-        /// </summary>
         public Brush MouseOverBackground
         {
             get { return (Brush)GetValue(MouseOverBackgroundProperty); }
             set { SetValue(MouseOverBackgroundProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for MouseOverBackground property.
-        /// </summary>
         public static readonly DependencyProperty MouseOverBackgroundProperty =
                     DependencyProperty.Register(
                             "MouseOverBackground",
@@ -492,18 +387,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(Ribbon),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets or sets a value of the BorderBrush brush used in a "Pressed" state of the Ribbon controls.
-        /// </summary>
         public Brush PressedBorderBrush
         {
             get { return (Brush)GetValue(PressedBorderBrushProperty); }
             set { SetValue(PressedBorderBrushProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for PressedBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty PressedBorderBrushProperty =
                     DependencyProperty.Register(
                             "PressedBorderBrush",
@@ -511,18 +400,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(Ribbon),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets or sets a value of the background brush used in a "Pressed" state of the Ribbon controls.
-        /// </summary>
         public Brush PressedBackground
         {
             get { return (Brush)GetValue(PressedBackgroundProperty); }
             set { SetValue(PressedBackgroundProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for PressedBackground property.
-        /// </summary>
         public static readonly DependencyProperty PressedBackgroundProperty =
                     DependencyProperty.Register(
                             "PressedBackground",
@@ -530,18 +413,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(Ribbon),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets or sets a value of the BorderBrush brush used in a "Checked" state of the Ribbon controls.
-        /// </summary>
         public Brush CheckedBorderBrush
         {
             get { return (Brush)GetValue(CheckedBorderBrushProperty); }
             set { SetValue(CheckedBorderBrushProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for CheckedBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty CheckedBorderBrushProperty =
                     DependencyProperty.Register(
                             "CheckedBorderBrush",
@@ -549,18 +426,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(Ribbon),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets or sets a value of the background brush used in a "Checked" state of the Ribbon controls.
-        /// </summary>
         public Brush CheckedBackground
         {
             get { return (Brush)GetValue(CheckedBackgroundProperty); }
             set { SetValue(CheckedBackgroundProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for CheckedBackground property.
-        /// </summary>
         public static readonly DependencyProperty CheckedBackgroundProperty =
                     DependencyProperty.Register(
                             "CheckedBackground",
@@ -568,19 +439,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(Ribbon),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets or sets a value of the BorderBrush brush used in a "Focused" state of the Ribbon controls.
-        ///   To place keyboard focus on a ribbon control, press ALT-"KeyTip letter" and navigate with arrow keys.
-        /// </summary>
         public Brush FocusedBorderBrush
         {
             get { return (Brush)GetValue(FocusedBorderBrushProperty); }
             set { SetValue(FocusedBorderBrushProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for FocusedBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty FocusedBorderBrushProperty =
                     DependencyProperty.Register(
                             "FocusedBorderBrush",
@@ -588,18 +452,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(Ribbon),
                             new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        ///   Gets or sets a value of the background brush used in a "Focused" state of the Ribbon controls.
-        /// </summary>
         public Brush FocusedBackground
         {
             get { return (Brush)GetValue(FocusedBackgroundProperty); }
             set { SetValue(FocusedBackgroundProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for FocusedBackground property.
-        /// </summary>
         public static readonly DependencyProperty FocusedBackgroundProperty =
                     DependencyProperty.Register(
                             "FocusedBackground",
@@ -633,27 +491,18 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Private Data
 
-        /// <summary>
-        ///   Cached Window hosting the Ribbon.
-        /// </summary>
         private Window _window = null;
 		
         #endregion
 
         #region Internal Properties
 
-        /// <summary>
-        ///     RibbonTitlePanel instance for this Ribbon.
-        /// </summary>
         internal RibbonTitlePanel RibbonTitlePanel
         {
             get;
             private set;
         }
         
-        /// <summary>
-        ///     RibbonContextualTabGroupItemsControl instance for this Ribbon.
-        /// </summary>
         internal RibbonContextualTabGroupItemsControl ContextualTabGroupItemsControl
         {
             get
@@ -683,9 +532,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             get { return _helpPaneHost; }
         }
 
-        /// <summary>
-        ///     A map between collection index and display index of tab items.
-        /// </summary>
         internal Dictionary<int, int> TabIndexToDisplayIndexMap
         {
             get
@@ -694,9 +540,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     A map between display index and collection index of tab items.
-        /// </summary>
         internal Dictionary<int, int> TabDisplayIndexToIndexMap
         {
             get
@@ -705,9 +548,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     RibbonTabHeaderItemsControl instance of this Ribbon.
-        /// </summary>
         internal RibbonTabHeaderItemsControl RibbonTabHeaderItemsControl
         {
             get
@@ -728,9 +568,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Public Methods
 
-        /// <summary>
-        ///   Invoked whenever the control's template is applied.
-        /// </summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -774,11 +611,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Internal Methods
 
-        /// <summary>
-        ///     A callback for handling clicks to a RibbonTabHeader.
-        /// </summary>
-        /// <param name="ribbonTab">The RibbonTabHeader that was clicked.</param>
-        /// <param name="e">The event data.</param>
         internal void NotifyMouseClickedOnTabHeader(RibbonTabHeader tabHeader, MouseButtonEventArgs e)
         {
             if (_tabHeaderItemsControl == null)
@@ -855,10 +687,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///   Notify the Ribbon that the RibbonContextualTabGroup was clicked.
-        /// </summary>
-        /// <param name="group">The RibbonContextualTabGroup that was clicked.</param>
         internal void NotifyMouseClickedOnContextualTabGroup(RibbonContextualTabGroup tabGroupHeader)
         {
             RibbonTab firstVisibleTab = tabGroupHeader.FirstVisibleTab;
@@ -872,9 +700,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Notify the Ribbon that the ContextualTabGroupHeader property changed of RibbonTab
-        /// </summary>
         internal void NotifyTabContextualTabGroupHeaderChanged()
         {
             if (_tabHeaderItemsControl != null)
@@ -888,9 +713,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Notify the Ribbon that the Header property changed on RibbonTab.
-        /// </summary>
         internal void NotifyTabHeaderChanged()
         {
             if (ItemContainerGenerator.Status == GeneratorStatus.ContainersGenerated)
@@ -915,9 +737,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Protected Properties
 
-        /// <summary>
-        ///   Gets an enumerator for the Ribbon's logical children.
-        /// </summary>
 #if RIBBON_IN_FRAMEWORK
         protected internal override IEnumerator LogicalChildren
 #else
@@ -947,12 +766,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Protected Methods
 
-        /// <summary>
-        ///   Called when the MouseWheel changes position while the mouse pointer is over the
-        ///   Ribbon.  In this case, the MouseWheelEvent is used to indicate that we should
-        ///   iterate to the previous or next tab.
-        /// </summary>
-        /// <param name="e">The event data.</param>
         protected override void OnPreviewMouseWheel(MouseWheelEventArgs e)
         {
             if (!this.IsMinimized && (SelectedIndex >= 0) && (Mouse.Captured == this || Mouse.Captured == null))
@@ -1003,17 +816,11 @@ namespace Microsoft.Windows.Controls.Ribbon
             base.OnPreviewMouseWheel(e);
         }
 
-        /// <summary>
-        ///     Generate RibbonTab as the item container.
-        /// </summary>
         protected override DependencyObject GetContainerForItemOverride()
         {
             return new RibbonTab();
         }
 
-        /// <summary>
-        ///     An item is its own container if it is a RibbonTab
-        /// </summary>
         protected override bool IsItemItsOwnContainerOverride(object item)
         {
             return (item is RibbonTab);
@@ -1066,10 +873,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             RibbonTab container = element as RibbonTab;
             container?.PrepareRibbonTab();
         }
-        /// <summary>
-        ///     Gets called when items change on this itemscontrol.
-        ///     Syncs header collection accordingly.
-        /// </summary>
         protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
         {
             base.OnItemsChanged(e);
@@ -1095,10 +898,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return new RibbonAutomationPeer(this);
         }
 
-        /// <summary>
-        ///     Gets called when selection changes.
-        /// </summary>
-        /// <param name="e"></param>
         protected override void OnSelectionChanged(SelectionChangedEventArgs e)
         {
             base.OnSelectionChanged(e);
@@ -1125,11 +924,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Private Classes
 
-        /// <summary>
-        ///     If no Header is set on RibbonTab class, a object
-        ///     of this class gets created and used by default in
-        ///     RibbonTabHeaderItemsCollection.
-        /// </summary>
         private class SingleSpaceObject
         {
             public override string ToString()
@@ -1142,11 +936,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Private Methods
 
-        /// <summary>
-        ///   Called when the source in which the Ribbon is hosted changes.
-        /// </summary>
-        /// <param name="o">The Ribbon whose source has changed.</param>
-        /// <param name="e">Event args for the change.</param>
         private static void OnSourceChangedHandler(object o, SourceChangedEventArgs e)
         {
             Ribbon rib = (Ribbon)o;
@@ -1202,12 +991,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        /// Property Changed CallBack for IconVisibility. This call back handler 
-        /// calls ChangeRibbonWindowIconVisibility which propogates the changes to the Ribbon window.
-        /// </summary>
-        /// <param name="d">The Sender</param>
-        /// <param name="e">DependencyPropertyChangedEventArgs For the changed event</param>
         private static void OnWindowIconVisibilityChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             Ribbon rib = (Ribbon) d;
@@ -1221,12 +1004,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///   Called when the IsOpen property changes.  This means that the one of the RibbonTab's
-        ///   popups was either opened or closed.
-        /// </summary>
-        /// <param name="sender">The Ribbon whose tab opened or closed its popup.</param>
-        /// <param name="e">The event data.</param>
         private static void OnIsDropDownOpenChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
         {
             Ribbon ribbon = (Ribbon)sender;
@@ -1264,13 +1041,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///   Coerces the value of the IsOpen property.  Always returns true if the Ribbon
-        ///   is not minimized.
-        /// </summary>
-        /// <param name="sender">The Ribbon whose tab state is being coerced.</param>
-        /// <param name="value">The new value of the IsOpen property, prior to any coercion attempt.</param>
-        /// <returns>The coerced value of the IsOpen property.</returns>
         private static object OnCoerceIsDropDownOpen(DependencyObject sender, object value)
         {
             Ribbon ribbon = (Ribbon)sender;
@@ -1295,11 +1065,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return null;
         }
 
-        /// <summary>
-        ///   Called when the IsMinimized property changes.  
-        /// </summary>
-        /// <param name="sender">The Ribbon being minimized or expanded.</param>
-        /// <param name="e">The event data.</param>
         private static void OnIsMinimizedChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
         {
             Ribbon ribbon = (Ribbon)sender;
@@ -1320,11 +1085,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         }
 
-        /// <summary>
-        ///   Called if the Ribbon's QuickAccessToolbar changes.
-        /// </summary>
-        /// <param name="sender">The Ribbon whose QuickAccessToolbar is changing.</param>
-        /// <param name="e">The event data.</param>
         private static void OnQuickAccessToolBarChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
         {
             Ribbon ribbon = (Ribbon)sender;
@@ -1345,11 +1105,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///   Called when the Ribbon's ApplicationMenu changes.
-        /// </summary>
-        /// <param name="sender">The Ribbon whose ApplicationMenu has changed.</param>
-        /// <param name="e">The event data.</param>
         private static void OnApplicationMenuChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
         {
             Ribbon ribbon = (Ribbon)sender;
@@ -1370,15 +1125,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///   Coerces the Title property.  Return Window.Title if value is not set.
-        /// </summary>
-        /// <param name="sender">
-        ///   The Ribbon that the Title property exists on.  When the callback is invoked,
-        ///   the property system will pass this value.
-        /// </param>
-        /// <param name="value">The new value of the Title property, prior to any coercion attempt.</param>
-        /// <returns>The coerced value of the Title property.</returns>
         private static object OnCoerceTitle(DependencyObject sender, object value)
         {
             Ribbon ribbon = (Ribbon)sender;
@@ -1399,11 +1145,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return value;
         }
 
-        /// <summary>
-        ///   Called when the IsCollapsed property changes.
-        /// </summary>
-        /// <param name="sender">The Ribbon being collapsed or expanded.</param>
-        /// <param name="e">The event data.</param>
         private static void OnIsCollapsedChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
         {
             Ribbon ribbon = (Ribbon)sender;
@@ -1422,9 +1163,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return baseValue;
         }
 
-        /// <summary>
-        ///   Called when the Ribbon's selected tab is opening in popup mode.
-        /// </summary>
         private void OnRibbonTabPopupOpening()
         {
             if (this.IsMinimized)
@@ -1433,11 +1171,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///   Called when the ContextualTabGroups collection changes.  
-        /// </summary>
-        /// <param name="sender">The Ribbon whose ContextualTabGroups collection changed.</param>
-        /// <param name="e">The event data.</param>
         private void OnContextualTabGroupsCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
             if (ContextualTabGroupsSource != null && ContextualTabGroups.Count > 0)
@@ -1475,12 +1208,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///   Called when the Ribbon is loaded.  This creates its QuickAccessToolbar and
-        ///   ApplicationMenu, and also selects the initial tab.
-        /// </summary>
-        /// <param name="sender">The Ribbon being loaded.</param>
-        /// <param name="e">The event data.</param>
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
             this.Loaded -= new RoutedEventHandler(this.OnLoaded);
@@ -1539,20 +1266,11 @@ namespace Microsoft.Windows.Controls.Ribbon
             return -1;
         }
 
-        /// <summary>
-        ///   Returns a value indicating whether a Window is a RibbonWindow.
-        /// </summary>
-        /// <param name="win">The Window to check.</param>
-        /// <returns>Returns true if the win is a RibbonWindow.</returns>
         private static bool CheckIfWindowIsRibbonWindow(Window win)
         {
             return win is RibbonWindow;
         }
 
-        /// <summary>
-        ///   Calculate the Width of the Ribbon's popup.
-        /// </summary>
-        /// <returns>The width of the popup.</returns>
         private double CalculatePopupWidth()
         {
             // 1. Calculate _popupPlacementTarget bounding rect in screen coordinates
@@ -1592,12 +1310,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return popupPlacementTarget.RenderSize.Width;
         }
 
-        /// <summary>
-        ///   Called when the Window hosting the Ribbon changes sizes.  Here we decide
-        ///   whether or nto to collapse the Ribbon.
-        /// </summary>
-        /// <param name="sender">The Window whose size has changed.</param>
-        /// <param name="e">The event data.</param>
         private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e)
         {
             CoerceValue(IsCollapsedProperty);
@@ -1608,9 +1320,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             CoerceValue(TitleProperty);
         }
 
-        /// <summary>
-        ///     Returns collection index for a given display index of tab item
-        /// </summary>
         internal int GetTabIndexForDisplayIndex(int displayIndex)
         {
             if (TabDisplayIndexToIndexMap.ContainsKey(displayIndex))
@@ -1620,11 +1329,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return -1;
         }
 
-        /// <summary>
-        ///     Returns collection index for a given display index of tab item
-        /// </summary>
-        /// <param name="index"></param>
-        /// <returns></returns>
         internal int GetTabDisplayIndexForIndex(int index)
         {
             if (TabIndexToDisplayIndexMap.ContainsKey(index))
@@ -1666,10 +1370,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Creates a default header object to host in header itemscontrol.
-        ///     This is used when RibbonTab.Header property is not set.
-        /// </summary>
         private static object CreateDefaultHeaderObject()
         {
             return new SingleSpaceObject();
@@ -1915,10 +1615,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             }
         }
 
-        /// <summary>
-        ///     Helper method to focus the header of selected tab.
-        ///     Returns success of the focus change.
-        /// </summary>
         private bool FocusSelectedTabHeader()
         {
             RibbonTabHeader tabHeader = SelectedTabHeader;
@@ -1930,11 +1626,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return false;
         }
 
-        /// <summary>
-        ///     Helper method to navigate through groups of the selected
-        ///     tab when left/right arrow keys are pressed along with CTRL.
-        ///     Returns success of such navigation.
-        /// </summary>
         private bool TabArrowKeyControlNavigate(RibbonTab tab,
             bool leftToRight,
             bool startFromCurrent,
@@ -1980,11 +1671,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return false;
         }
 
-        /// <summary>
-        ///     Helper method to navigate through items of the qat (including
-        ///     customize menu) when left/right arrow keys are pressed along with CTRL.
-        ///     Returns success of such navigation. 
-        /// </summary>
         private bool QatArrowKeyControlNavigate(bool leftToRight,
             bool startFromCurrent,
             bool cycle)
@@ -2005,9 +1691,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                 TrySetFocusOnQatItemAtIndex);
         }
 
-        /// <summary>
-        ///     Helper method to set focus on the item at given index of qat.
-        /// </summary>
         private bool TrySetFocusOnQatItemAtIndex(RibbonQuickAccessToolBar quickAccessToolBar,
             int index)
         {
@@ -2025,9 +1708,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return false;
         }
 
-        /// <summary>
-        ///     Helper method to get the index of item which has focus within.
-        /// </summary>
         private int GetFocusedQatItemIndex(RibbonQuickAccessToolBar quickAccessToolBar)
         {
             RibbonControl ribbonControl = TreeHelper.FindVisualAncestor<RibbonControl>(Keyboard.FocusedElement as DependencyObject);
@@ -2038,12 +1718,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return quickAccessToolBar.ItemContainerGenerator.IndexFromContainer(ribbonControl);
         }
 
-        /// <summary>
-        ///     Helper method to do left/right arrow key control
-        ///     navigation through items bases controls.
-        ///     e.g, RibbonTab and RibbonQuickAccessToolbar.
-        ///     Returns success of the operation.
-        /// </summary>
         private static bool ArrowKeyControlNavigate<T>(T targetControl,
             bool leftToRight,
             bool startFromCurrent,
@@ -2129,13 +1803,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return false;
         }
 
-        /// <summary>
-        ///     Helper method to determine the start item index of the
-        ///     items based controls (like RibbonQuickAccessToolbar
-        ///     and RibbonTab) to start left/right arrow control key
-        ///     navigation. A return value of Int32.MinValue means
-        ///     uninterested scenario.
-        /// </summary>
         private static int DeterminePreStartIndexForArrowControlNavigation<T>(T targetControl,
             bool startFromCurrent,
             bool leftToRight,
@@ -2192,10 +1859,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return startIndex;
         }
 
-        /// <summary>
-        ///     Method to navigate through ribbon when left/right
-        ///     arrow keys are pressed along with CTRL.
-        /// </summary>
         private bool ArrowKeyControlNavigate(bool navigateLeft,
             RibbonQuickAccessToolBar quickAccessToolBar,
             RibbonTab selectedTab,

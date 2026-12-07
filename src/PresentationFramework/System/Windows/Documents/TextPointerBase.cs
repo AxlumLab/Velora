@@ -533,11 +533,6 @@ internal static class TextPointerBase
     }
 
 
-    // <summary>
-    // Checks if there is a Environment.NewLine symbol immediately
-    // next to the position. Used only for plain text scenarios.
-    // RichText case will always return false.
-    // </summary>
     internal static bool IsNextToPlainLineBreak(ITextPointer thisPosition, LogicalDirection direction)
     {
         var textBuffer = new char[2];
@@ -576,12 +571,6 @@ internal static class TextPointerBase
         return IsNextToRichBreak(thisPosition, direction, typeof(Paragraph));
     }
 
-    // <summary>
-    // Checks if there is a "paragraph break" symbol immediately
-    // before the position. Paragraph break is either plaintext
-    // newline character or a combination equivalent to
-    // [close-paragraph;open-paragraph] tag combination
-    // </summary>
     internal static bool IsNextToAnyBreak(ITextPointer thisPosition, LogicalDirection direction)
     {
         if (!thisPosition.IsAtInsertionPosition) thisPosition = thisPosition.GetInsertionPosition(direction);

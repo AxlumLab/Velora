@@ -13,9 +13,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 {
     #endregion
 
-    /// <summary>
-    ///   Implements Ribbon's special ToolTip service.
-    /// </summary>
     internal class RibbonToolTipService
     {
         #region Constructors

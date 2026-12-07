@@ -18,9 +18,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents a photo printing intent option.
-    /// </summary>
     internal class PhotoPrintingIntentOption: PrintCapabilityOption
     {
         #region Constructors
@@ -34,9 +31,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the photo printing intent option's value.
-        /// </summary>
         public PhotoPrintingIntent Value
         {
             get
@@ -49,10 +43,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the photo printing intent option to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this photo printing intent option.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -67,9 +57,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page photo printing intent capability.
-    /// </summary>
     internal class PagePhotoPrintingIntentCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -83,9 +70,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents photo printing intent options supported by the device.
-        /// </summary>
         public Collection<PhotoPrintingIntentOption> PhotoPrintingIntentOptions
         {
             get
@@ -201,16 +185,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page photo printing intent setting.
-    /// </summary>
     internal class PagePhotoPrintingIntentSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new page photo printing intent setting object.
-        /// </summary>
         internal PagePhotoPrintingIntentSetting(InternalPrintTicket ownerPrintTicket)
             : base(ownerPrintTicket)
         {
@@ -229,15 +207,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the value of this page photo printing intent setting.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="PhotoPrintingIntent"/>.
-        /// </exception>
         public PhotoPrintingIntent Value
         {
             get
@@ -260,10 +229,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page photo printing intent setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this page photo printing intent setting.</returns>
         public override string ToString()
         {
             return Value.ToString();

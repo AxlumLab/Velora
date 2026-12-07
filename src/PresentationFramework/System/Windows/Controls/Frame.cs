@@ -183,8 +183,6 @@ namespace System.Windows.Controls
 
         // This method is called from NavService whenever the NavService's Source value is updated.
         // The INavigator uses this to update its SourceProperty.
-        // <param name="journalOrCancel">It indicates whether the NavService's Source value is as a result of
-        // calling Navigate API directly or from GoBack/GoForward, journal navigation, a cancellation</param>
         void INavigatorImpl.OnSourceUpdatedFromNavService(bool journalOrCancel)
         {
             try

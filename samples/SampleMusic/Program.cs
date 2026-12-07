@@ -94,6 +94,8 @@ public static class Program
         {
             public void Save() => inner.Save();
             public void SaveLayer(in RectF bounds, float opacity) => inner.SaveLayer(in bounds, opacity);
+            public void SaveLayer(in RectF bounds, float opacity, float blurRadius, BlendMode blendMode = BlendMode.SourceOver, ColorF? tint = null)
+                => inner.SaveLayer(in bounds, opacity, blurRadius, blendMode, tint);
             public void Restore() => inner.Restore();
             public void Translate(float dx, float dy) => inner.Translate(dx, dy);
             public void Scale(float sx, float sy) => inner.Scale(sx, sy);

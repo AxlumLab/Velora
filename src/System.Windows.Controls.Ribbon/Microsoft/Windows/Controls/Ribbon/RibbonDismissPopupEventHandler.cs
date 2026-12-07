@@ -8,8 +8,5 @@ namespace System.Windows.Controls.Ribbon
 namespace Microsoft.Windows.Controls.Ribbon
 #endif
 {
-    /// <summary>
-    ///     Event handler type for DismissPopupEvent
-    /// </summary>
     public delegate void RibbonDismissPopupEventHandler(object sender, RibbonDismissPopupEventArgs e);
 }

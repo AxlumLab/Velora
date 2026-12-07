@@ -39,6 +39,8 @@ pub struct WindowSpec {
 struct WindowRecord {
     spec: WindowSpec,
     window: Option<Arc<Window>>,
+    occluded: bool,
+    render_suspended: bool,
 }
 
 #[derive(Copy, Clone)]
@@ -131,7 +133,12 @@ impl WindowSubsystem {
 
         let window_id = {
             let mut windows = self.windows.lock().unwrap_or_else(|e| e.into_inner());
-            windows.insert(WindowRecord { spec, window: None })
+            windows.insert(WindowRecord {
+                spec,
+                window: None,
+                occluded: false,
+                render_suspended: false,
+            })
         };
 
         {
@@ -432,6 +439,44 @@ impl WindowSubsystem {
         guard.get(&window_id).map(|c| c.0)
     }
 
+    // Zero-size resize notifications mean temporarily not drawable. Keep actual
+    // metrics intact so hiding/minimizing never loses the restore dimensions.
+    fn notify_renderability(&self, window_id: u64, force: bool) -> bool {
+        let (suspended, changed) = {
+            let mut windows = self.windows.lock().unwrap_or_else(|e| e.into_inner());
+            let Some(record) = windows.get_mut(window_id) else {
+                return false;
+            };
+            let suspended = record.occluded
+                || !record.spec.visible
+                || record
+                    .window
+                    .as_ref()
+                    .map(|w| {
+                        let size = w.inner_size();
+                        w.is_minimized().unwrap_or(false) || size.width == 0 || size.height == 0
+                    })
+                    .unwrap_or(false);
+            let changed = record.render_suspended != suspended;
+            record.render_suspended = suspended;
+            (suspended, changed)
+        };
+        if force || changed {
+            if let Ok(mut metrics) = self.get_metrics(window_id) {
+                if suspended {
+                    metrics.physical_width = 0;
+                    metrics.physical_height = 0;
+                }
+                if let Some(cb) = self.get_callbacks(window_id) {
+                    if let Some(resized) = cb.on_resized {
+                        resized(cb.user_data, window_id, metrics);
+                    }
+                }
+            }
+        }
+        !suspended
+    }
+
     fn realize_window(&self, event_loop: &ActiveEventLoop, window_id: u64) {
         let spec = {
             let windows = self.windows.lock().unwrap_or_else(|e| e.into_inner());
@@ -582,6 +627,7 @@ impl ApplicationHandler<UserEvent> for WpfAppHandler<'_> {
                 if let Some(win) = self.subsystem.get_winit_window(window_id) {
                     win.set_visible(visible);
                 }
+                self.subsystem.notify_renderability(window_id, true);
             }
             UserEvent::RequestRedraw(window_id) => {
                 if let Some(win) = self.subsystem.get_winit_window(window_id) {
@@ -640,17 +686,15 @@ impl ApplicationHandler<UserEvent> for WpfAppHandler<'_> {
                         .metrics
                         .lock()
                         .unwrap_or_else(|e| e.into_inner());
-                    metrics.insert(window_id, updated);
-                }
-                if let Some(cb) = self.subsystem.get_callbacks(window_id) {
-                    if let Some(on_resized) = cb.on_resized {
-                        on_resized(cb.user_data, window_id, updated);
+                    if updated.physical_width > 0 && updated.physical_height > 0 {
+                        metrics.insert(window_id, updated);
                     }
                 }
+                self.subsystem.notify_renderability(window_id, true);
             }
             WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
                 let scale = scale_factor as f32;
-                let updated = {
+                {
                     let size = self
                         .subsystem
                         .get_winit_window(window_id)
@@ -662,18 +706,15 @@ impl ApplicationHandler<UserEvent> for WpfAppHandler<'_> {
                         .unwrap_or_else(|e| e.into_inner());
                     let entry = metrics.entry(window_id).or_default();
                     if let Some(sz) = size {
-                        entry.physical_width = sz.width as i32;
-                        entry.physical_height = sz.height as i32;
+                        if sz.width > 0 && sz.height > 0 {
+                            entry.physical_width = sz.width as i32;
+                            entry.physical_height = sz.height as i32;
+                        }
                     }
                     entry.dpi_scale_x = scale;
                     entry.dpi_scale_y = scale;
-                    *entry
-                };
-                if let Some(cb) = self.subsystem.get_callbacks(window_id) {
-                    if let Some(on_resized) = cb.on_resized {
-                        on_resized(cb.user_data, window_id, updated);
-                    }
                 }
+                self.subsystem.notify_renderability(window_id, true);
             }
             WindowEvent::CloseRequested => {
                 if let Some(cb) = self.subsystem.get_callbacks(window_id) {
@@ -682,7 +723,21 @@ impl ApplicationHandler<UserEvent> for WpfAppHandler<'_> {
                     }
                 }
             }
+            WindowEvent::Occluded(occluded) => {
+                {
+                    let mut windows = self
+                        .subsystem
+                        .windows
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner());
+                    if let Some(record) = windows.get_mut(window_id) {
+                        record.occluded = occluded;
+                    }
+                }
+                self.subsystem.notify_renderability(window_id, true);
+            }
             WindowEvent::Focused(focused) => {
+                self.subsystem.notify_renderability(window_id, false);
                 if let Some(cb) = self.subsystem.get_callbacks(window_id) {
                     if let Some(on_focus_changed) = cb.on_focus_changed {
                         on_focus_changed(cb.user_data, window_id, u8::from(focused));
@@ -835,6 +890,9 @@ impl ApplicationHandler<UserEvent> for WpfAppHandler<'_> {
                 }
             }
             WindowEvent::RedrawRequested => {
+                if !self.subsystem.notify_renderability(window_id, false) {
+                    return;
+                }
                 if let Some(cb) = self.subsystem.get_callbacks(window_id) {
                     if let Some(on_redraw_requested) = cb.on_redraw_requested {
                         on_redraw_requested(cb.user_data, window_id);

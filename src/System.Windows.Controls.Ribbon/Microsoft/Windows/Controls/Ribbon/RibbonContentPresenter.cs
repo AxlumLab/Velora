@@ -14,26 +14,16 @@ namespace Microsoft.Windows.Controls.Ribbon
 {
     #endregion Using declarations
 
-    /// <summary>
-    ///  A container for controls placed on the ribbon.
-    /// </summary>
     public class RibbonContentPresenter : ContentPresenter
     {
         #region Fields
 
-        /// <summary>
-        /// Control which is hosted by this ContentPresenter
-        /// </summary>
         private FrameworkElement _templateRoot;
 
         #endregion Fields
 
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonContentPresenter class.  
-        ///   Here we add a couple callbacks which propagate pseudeinherited proeprties to the child control.
-        /// </summary>
         static RibbonContentPresenter()
         {
             Type ownerType = typeof(RibbonContentPresenter);
@@ -57,45 +47,27 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region PseudoInheritedProperties
 
-        /// <summary>
-        ///     DependencyProperty for ControlSizeDefinition property.
-        /// </summary>
         public static readonly DependencyProperty ControlSizeDefinitionProperty = 
             RibbonControlService.ControlSizeDefinitionProperty.AddOwner(typeof(RibbonContentPresenter));
 
-        /// <summary>
-        ///     Size definition for control hosted by this RibbonContentPresenter. 
-        /// </summary>
         public RibbonControlSizeDefinition ControlSizeDefinition
         {
             get { return RibbonControlService.GetControlSizeDefinition(this); }
             set { RibbonControlService.SetControlSizeDefinition(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for IsInControlGroup property.
-        /// </summary>
         public static readonly DependencyProperty IsInControlGroupProperty = 
             RibbonControlService.IsInControlGroupProperty.AddOwner(typeof(RibbonContentPresenter));
 
-        /// <summary>
-        ///     This property indicates whether the control is part of a RibbonControlGroup.
-        /// </summary>
         public bool IsInControlGroup
         {
             get { return RibbonControlService.GetIsInControlGroup(this); }
             internal set { RibbonControlService.SetIsInControlGroup(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for IsInQuickAccessToolBar property.
-        /// </summary>
         public static readonly DependencyProperty IsInQuickAccessToolBarProperty =
             RibbonControlService.IsInQuickAccessToolBarProperty.AddOwner(typeof(RibbonContentPresenter));
 
-        /// <summary>
-        ///     This property indicates whether the control and it's child is part of a QuickAccessToolBar.
-        /// </summary>
         public bool IsInQuickAccessToolBar
         {
             get { return RibbonControlService.GetIsInQuickAccessToolBar(this); }

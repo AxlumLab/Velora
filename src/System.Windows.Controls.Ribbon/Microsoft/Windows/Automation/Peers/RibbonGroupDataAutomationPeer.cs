@@ -23,10 +23,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    /// AutomationPeer for the item in a RibbonGroup.
-    /// Supports ScrollItem and ExpandCollapse Patterns.
-    /// </summary>
     public class RibbonGroupDataAutomationPeer : ItemAutomationPeer, IScrollItemProvider, IExpandCollapseProvider
     {
         public RibbonGroupDataAutomationPeer(object item, RibbonTabAutomationPeer itemsControlPeer)
@@ -93,9 +89,6 @@ namespace Microsoft.Windows.Automation.Peers
 
         #region IExpandCollapseProvider Members
 
-        /// <summary>
-        /// Close Popup
-        /// </summary>
         void IExpandCollapseProvider.Collapse()
         {
             RibbonGroup wrapperGroup = GetWrapper() as RibbonGroup;
@@ -105,9 +98,6 @@ namespace Microsoft.Windows.Automation.Peers
             }
         }
 
-        /// <summary>
-        /// Open popup
-        /// </summary>
         void IExpandCollapseProvider.Expand()
         {
             RibbonGroup wrapperGroup = GetWrapper() as RibbonGroup;
@@ -117,9 +107,6 @@ namespace Microsoft.Windows.Automation.Peers
             }
         }
 
-        /// <summary>
-        /// Return IsDropDownOpen
-        /// </summary>
         ExpandCollapseState IExpandCollapseProvider.ExpandCollapseState
         {
             get

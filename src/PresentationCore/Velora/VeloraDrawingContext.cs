@@ -19,11 +19,15 @@ internal sealed class VeloraDrawingContext : DrawingContextWalker
 {
     private readonly IDisplayListBuilder _builder;
     private readonly Stack<double> _opacityStack = new();
+    private readonly Stack<Brush?> _maskStack = new();
+    private readonly Rect _contentBounds;
     private double _currentOpacity = 1.0;
+    [ThreadStatic] private static int s_brushDepth;
 
-    public VeloraDrawingContext(IDisplayListBuilder builder)
+    public VeloraDrawingContext(IDisplayListBuilder builder, Rect? contentBounds = null)
     {
         _builder = builder ?? throw new ArgumentNullException(nameof(builder));
+        _contentBounds = contentBounds ?? Rect.Empty;
     }
 
     internal static ColorF ToColorF(Color color, double opacityMultiplier = 1.0)
@@ -85,7 +89,9 @@ internal sealed class VeloraDrawingContext : DrawingContextWalker
                 0f,
                 spread,
                 stops);
-            paint = new PaintDesc(stops[0].Color, Gradient: grad);
+            // Stop colors already contain brush/current opacity; a neutral paint
+            // avoids multiplying the gradient by its first stop (possibly transparent).
+            paint = new PaintDesc(new ColorF(1, 1, 1, 1), Gradient: grad);
             return true;
         }
 
@@ -111,7 +117,9 @@ internal sealed class VeloraDrawingContext : DrawingContextWalker
                 radius,
                 spread,
                 stops);
-            paint = new PaintDesc(stops[0].Color, Gradient: grad);
+            // Stop colors already contain brush/current opacity; a neutral paint
+            // avoids multiplying the gradient by its first stop (possibly transparent).
+            paint = new PaintDesc(new ColorF(1, 1, 1, 1), Gradient: grad);
             return true;
         }
 
@@ -188,6 +196,12 @@ internal sealed class VeloraDrawingContext : DrawingContextWalker
 
     public override void DrawLine(Pen? pen, Point point0, Point point1)
     {
+        if (HasDashes(pen))
+        {
+            StrokePath([PathVerb.MoveTo((float)point0.X, (float)point0.Y),
+                PathVerb.LineTo((float)point1.X, (float)point1.Y)], pen!, new Rect(point0, point1));
+            return;
+        }
         if (TryCreateStrokePaint(pen, new Rect(point0, point1), out var paint))
             _builder.DrawLine(
                 new PalPointF((float)point0.X, (float)point0.Y),
@@ -206,12 +220,13 @@ internal sealed class VeloraDrawingContext : DrawingContextWalker
         if (rectangle.IsEmpty) return;
 
         var rectF = ToRectF(rectangle);
-        if (brush is ImageBrush ib)
-            DrawImageBrush(ib, rectangle, 0.0, 0.0);
+        if (brush is TileBrush tb)
+            DrawTileBrush(tb, rectangle, 0.0, 0.0);
         else if (TryCreateFillPaint(brush, rectangle, out var fillPaint))
             _builder.DrawRect(rectF, fillPaint);
 
-        if (TryCreateStrokePaint(pen, rectangle, out var strokePaint)) _builder.DrawRect(rectF, strokePaint);
+        if (HasDashes(pen)) StrokePath(RectangleVerbs(rectangle, 0, 0), pen!, rectangle);
+        else if (TryCreateStrokePaint(pen, rectangle, out var strokePaint)) _builder.DrawRect(rectF, strokePaint);
     }
 
     public override void DrawRectangle(Brush? brush, Pen? pen, Rect rectangle, AnimationClock? rectangleAnimations)
@@ -224,77 +239,222 @@ internal sealed class VeloraDrawingContext : DrawingContextWalker
         if (rectangle.IsEmpty) return;
 
         var rrect = ToRoundedRectF(rectangle, radiusX, radiusY);
-        if (brush is ImageBrush ib)
-            DrawImageBrush(ib, rectangle, radiusX, radiusY);
+        if (brush is TileBrush tb)
+            DrawTileBrush(tb, rectangle, radiusX, radiusY);
         else if (TryCreateFillPaint(brush, rectangle, out var fillPaint))
             _builder.DrawRoundedRect(rrect, fillPaint);
 
-        if (TryCreateStrokePaint(pen, rectangle, out var strokePaint)) _builder.DrawRoundedRect(rrect, strokePaint);
+        if (HasDashes(pen)) StrokePath(RectangleVerbs(rectangle, radiusX, radiusY), pen!, rectangle);
+        else if (TryCreateStrokePaint(pen, rectangle, out var strokePaint)) _builder.DrawRoundedRect(rrect, strokePaint);
     }
 
-    private void DrawImageBrush(ImageBrush ib, Rect rectangle, double radiusX, double radiusY)
+    // TileBrush content is drawn in its own coordinates and clipped at both the
+    // destination geometry and each tile, including UniformToFill overflow.
+    private void DrawTileBrush(TileBrush brush, Rect bounds, double radiusX = 0, double radiusY = 0)
     {
-        if (ib.ImageSource is not BitmapSource bs || bs.VeloraImageId.Value == 0) return;
-
-        var imgW = (double)bs.PixelWidth;
-        var imgH = (double)bs.PixelHeight;
-        if (imgW <= 0 || imgH <= 0 || rectangle.Width <= 0 || rectangle.Height <= 0) return;
-
-        var srcRect = new RectF(0f, 0f, (float)imgW, (float)imgH);
-        Rect dst;
-        switch (ib.Stretch)
+        if (s_brushDepth >= 4 || bounds.IsEmpty || bounds.Width <= 0 || bounds.Height <= 0) return;
+        if (brush is VisualBrush { AutoLayoutContent: true, Visual: UIElement element } &&
+            VisualTreeHelper.GetParent(element) == null && !element.IsArrangeValid)
         {
-            case Stretch.None:
-                dst = new Rect(
-                    rectangle.X + (rectangle.Width - imgW) * 0.5,
-                    rectangle.Y + (rectangle.Height - imgH) * 0.5,
-                    imgW,
-                    imgH);
-                break;
-            case Stretch.Uniform:
-            {
-                var scale = Math.Min(rectangle.Width / imgW, rectangle.Height / imgH);
-                var w = imgW * scale;
-                var h = imgH * scale;
-                dst = new Rect(
-                    rectangle.X + (rectangle.Width - w) * 0.5,
-                    rectangle.Y + (rectangle.Height - h) * 0.5,
-                    w,
-                    h);
-                break;
-            }
-            case Stretch.UniformToFill:
-            {
-                var scale = Math.Max(rectangle.Width / imgW, rectangle.Height / imgH);
-                var w = imgW * scale;
-                var h = imgH * scale;
-                dst = new Rect(
-                    rectangle.X + (rectangle.Width - w) * 0.5,
-                    rectangle.Y + (rectangle.Height - h) * 0.5,
-                    w,
-                    h);
-                break;
-            }
-            default: // Stretch.Fill
-                dst = rectangle;
-                break;
+            element.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            element.Arrange(new Rect(element.DesiredSize));
         }
-
-        _builder.Save();
+        var content = brush switch
+        {
+            DrawingBrush db when db.Drawing != null => db.Drawing.Bounds,
+            VisualBrush vb when vb.Visual != null => VeloraVisualRenderer.GetContentBounds(vb.Visual),
+            ImageBrush ib when ib.ImageSource is BitmapSource bs => new Rect(0, 0, bs.Width, bs.Height),
+            _ => Rect.Empty
+        };
+        if (content.IsEmpty || content.Width <= 0 || content.Height <= 0) return;
+        static Rect MapBox(Rect r, Rect basis) => new(basis.X + r.X * basis.Width,
+            basis.Y + r.Y * basis.Height, r.Width * basis.Width, r.Height * basis.Height);
+        var viewbox = brush.ViewboxUnits == BrushMappingMode.RelativeToBoundingBox
+            ? MapBox(brush.Viewbox, content) : brush.Viewbox;
+        var viewport = brush.ViewportUnits == BrushMappingMode.RelativeToBoundingBox
+            ? MapBox(brush.Viewport, bounds) : brush.Viewport;
+        if (viewbox.IsEmpty || viewport.IsEmpty || viewbox.Width <= 0 || viewbox.Height <= 0 ||
+            viewport.Width <= 0 || viewport.Height <= 0) return;
+        var sx = viewport.Width / viewbox.Width;
+        var sy = viewport.Height / viewbox.Height;
+        if (brush.Stretch == Stretch.None) sx = sy = 1;
+        else if (brush.Stretch == Stretch.Uniform) sx = sy = Math.Min(sx, sy);
+        else if (brush.Stretch == Stretch.UniformToFill) sx = sy = Math.Max(sx, sy);
+        var ax = brush.AlignmentX == AlignmentX.Left ? 0 : brush.AlignmentX == AlignmentX.Right ? 1 : .5;
+        var ay = brush.AlignmentY == AlignmentY.Top ? 0 : brush.AlignmentY == AlignmentY.Bottom ? 1 : .5;
+        var mapping = new Matrix(sx, 0, 0, sy,
+            viewport.X + (viewport.Width - viewbox.Width * sx) * ax - viewbox.X * sx,
+            viewport.Y + (viewport.Height - viewbox.Height * sy) * ay - viewbox.Y * sy);
+        var brushMatrix = Matrix.Identity;
+        var relative = brush.RelativeTransform?.Value ?? Matrix.Identity;
+        if (!relative.IsIdentity)
+        {
+            brushMatrix.Translate(-bounds.X, -bounds.Y);
+            brushMatrix.Scale(1 / bounds.Width, 1 / bounds.Height);
+            brushMatrix.Append(relative);
+            brushMatrix.Scale(bounds.Width, bounds.Height);
+            brushMatrix.Translate(bounds.X, bounds.Y);
+        }
+        brushMatrix.Append(brush.Transform?.Value ?? Matrix.Identity);
+        if (!brushMatrix.HasInverse) return;
+        var inverse = brushMatrix; inverse.Invert();
+        var coverage = Rect.Transform(bounds, inverse);
+        var tiled = brush.TileMode != TileMode.None;
+        var firstX = tiled ? Math.Floor((coverage.Left - viewport.Left) / viewport.Width) : 0;
+        var lastX = tiled ? Math.Ceiling((coverage.Right - viewport.Left) / viewport.Width) - 1 : 0;
+        var firstY = tiled ? Math.Floor((coverage.Top - viewport.Top) / viewport.Height) : 0;
+        var lastY = tiled ? Math.Ceiling((coverage.Bottom - viewport.Top) / viewport.Height) - 1 : 0;
+        // Avoid unbounded work for degenerate viewports/transforms.
+        if (!double.IsFinite(firstX + lastX + firstY + lastY) ||
+            (lastX - firstX + 1) * (lastY - firstY + 1) > 65536) return;
+        s_brushDepth++;
+        _builder.SaveLayer(ToRectF(bounds), (float)Math.Clamp(brush.Opacity * _currentOpacity, 0, 1));
+        var savedOpacity = _currentOpacity;
+        _currentOpacity = 1;
         try
         {
-            if (radiusX > 0 || radiusY > 0)
-                _builder.ClipRoundedRect(ToRoundedRectF(rectangle, radiusX, radiusY));
-            else
-                _builder.ClipRect(ToRectF(rectangle));
-
-            var opacity = (float)Math.Clamp(ib.Opacity * _currentOpacity, 0.0, 1.0);
-            _builder.DrawImage(bs.VeloraImageId, srcRect, ToRectF(dst), opacity);
+            if (radiusX > 0 || radiusY > 0) _builder.ClipRoundedRect(ToRoundedRectF(bounds, radiusX, radiusY));
+            else _builder.ClipRect(ToRectF(bounds));
+            _builder.Transform(ToMatrix3x2F(brushMatrix));
+            for (var y = firstY; y <= lastY; y++)
+            for (var x = firstX; x <= lastX; x++)
+            {
+                _builder.Save();
+                try
+                {
+                    _builder.Translate((float)(x * viewport.Width), (float)(y * viewport.Height));
+                    _builder.ClipRect(ToRectF(viewport));
+                    var flipX = (brush.TileMode == TileMode.FlipX || brush.TileMode == TileMode.FlipXY) && x % 2 != 0;
+                    var flipY = (brush.TileMode == TileMode.FlipY || brush.TileMode == TileMode.FlipXY) && y % 2 != 0;
+                    if (flipX || flipY)
+                        _builder.Transform(new Matrix3x2F(flipX ? -1 : 1, 0, 0, flipY ? -1 : 1,
+                            flipX ? (float)(2 * viewport.X + viewport.Width) : 0,
+                            flipY ? (float)(2 * viewport.Y + viewport.Height) : 0));
+                    _builder.Transform(ToMatrix3x2F(mapping));
+                    _builder.ClipRect(ToRectF(viewbox));
+                    switch (brush)
+                    {
+                        case DrawingBrush db: DrawDrawing(db.Drawing); break;
+                        case VisualBrush vb when vb.Visual != null:
+                            VeloraVisualRenderer.RenderBrushVisual(vb.Visual, _builder); break;
+                        case ImageBrush ib when ib.ImageSource is BitmapSource bs && bs.VeloraImageId.Value != 0:
+                            _builder.DrawImage(bs.VeloraImageId, new RectF(0, 0, bs.PixelWidth, bs.PixelHeight),
+                                ToRectF(content), 1); break;
+                    }
+                }
+                finally { _builder.Restore(); }
+            }
         }
         finally
         {
+            _currentOpacity = savedOpacity;
             _builder.Restore();
+            s_brushDepth--;
         }
+    }
+
+    private static bool HasDashes(Pen? pen) => pen?.DashStyle?.Dashes.Count > 0;
+
+    private static PathVerb[] RectangleVerbs(Rect r, double rx, double ry)
+    {
+        rx = Math.Clamp(rx, 0, r.Width / 2); ry = Math.Clamp(ry, 0, r.Height / 2);
+        const double k = .5522847498307936;
+        return [PathVerb.MoveTo((float)(r.Left + rx), (float)r.Top),
+            PathVerb.LineTo((float)(r.Right - rx), (float)r.Top),
+            PathVerb.CubicTo((float)(r.Right - rx + k * rx), (float)r.Top, (float)r.Right, (float)(r.Top + ry - k * ry), (float)r.Right, (float)(r.Top + ry)),
+            PathVerb.LineTo((float)r.Right, (float)(r.Bottom - ry)),
+            PathVerb.CubicTo((float)r.Right, (float)(r.Bottom - ry + k * ry), (float)(r.Right - rx + k * rx), (float)r.Bottom, (float)(r.Right - rx), (float)r.Bottom),
+            PathVerb.LineTo((float)(r.Left + rx), (float)r.Bottom),
+            PathVerb.CubicTo((float)(r.Left + rx - k * rx), (float)r.Bottom, (float)r.Left, (float)(r.Bottom - ry + k * ry), (float)r.Left, (float)(r.Bottom - ry)),
+            PathVerb.LineTo((float)r.Left, (float)(r.Top + ry)),
+            PathVerb.CubicTo((float)r.Left, (float)(r.Top + ry - k * ry), (float)(r.Left + rx - k * rx), (float)r.Top, (float)(r.Left + rx), (float)r.Top), PathVerb.Close()];
+    }
+
+    private void StrokePath(ReadOnlySpan<PathVerb> verbs, Pen pen, Rect bounds)
+    {
+        if (!TryCreateStrokePaint(pen, bounds, out var paint)) return;
+        if (!HasDashes(pen)) { _builder.DrawPath(verbs, FillRuleKind.NonZero, paint); return; }
+        var dashes = pen.DashStyle.Dashes;
+        var count = dashes.Count % 2 == 0 ? dashes.Count : dashes.Count * 2;
+        var pattern = new double[count];
+        double period = 0;
+        for (var i = 0; i < count; i++)
+        {
+            var length = dashes[i % dashes.Count] * pen.Thickness;
+            if (!double.IsFinite(length) || length < 0) return;
+            period += pattern[i] = length;
+        }
+        if (period <= 1e-9 || !double.IsFinite(period)) return;
+        paint = paint with { StrokeCap = pen.DashCap == PenLineCap.Round ? StrokeCapKind.Round :
+            pen.DashCap == PenLineCap.Square ? StrokeCapKind.Square : StrokeCapKind.Butt };
+        var result = new List<PathVerb>();
+        var index = 0; double remaining = 0;
+        var continuing = false;
+        void Reset()
+        {
+            var offset = pen.DashStyle.Offset * pen.Thickness;
+            offset = double.IsFinite(offset) ? (offset % period + period) % period : 0;
+            index = 0;
+            while (offset > 0 && offset >= pattern[index]) { offset -= pattern[index]; index = (index + 1) % count; }
+            remaining = pattern[index] - offset;
+            continuing = false;
+        }
+        void Segment(Point a, Point b)
+        {
+            var delta = b - a; var length = delta.Length;
+            if (!double.IsFinite(length) || length <= 1e-9) return;
+            double position = 0;
+            while (position < length && result.Count < 1_000_000)
+            {
+                if (remaining <= 1e-9)
+                {
+                    if ((index & 1) == 0 && pattern[index] == 0 && paint.StrokeCap != StrokeCapKind.Butt)
+                    {
+                        var dot = a + delta * (position / length);
+                        result.Add(PathVerb.MoveTo((float)dot.X, (float)dot.Y));
+                        result.Add(PathVerb.LineTo((float)(dot.X + delta.X / length * 1e-4), (float)(dot.Y + delta.Y / length * 1e-4)));
+                    }
+                    index = (index + 1) % count; remaining = pattern[index]; continuing = false;
+                    continue;
+                }
+                var take = Math.Min(remaining, length - position);
+                if ((index & 1) == 0)
+                {
+                    var start = a + delta * (position / length);
+                    var end = a + delta * ((position + take) / length);
+                    if (!continuing) result.Add(PathVerb.MoveTo((float)start.X, (float)start.Y));
+                    result.Add(PathVerb.LineTo((float)end.X, (float)end.Y));
+                    continuing = true;
+                }
+                else continuing = false;
+                position += take; remaining -= take;
+            }
+        }
+        void Cubic(Point a, Point b, Point c, Point d, int depth = 0)
+        {
+            var chord = (d - a).Length;
+            if (depth >= 12 || (b - a).Length + (c - b).Length + (d - c).Length - chord < .01)
+            { Segment(a, d); return; }
+            var ab = a + (b - a) * .5; var bc = b + (c - b) * .5; var cd = c + (d - c) * .5;
+            var abc = ab + (bc - ab) * .5; var bcd = bc + (cd - bc) * .5; var mid = abc + (bcd - abc) * .5;
+            Cubic(a, ab, abc, mid, depth + 1); Cubic(mid, bcd, cd, d, depth + 1);
+        }
+        Point current = default, first = default;
+        Reset();
+        foreach (var verb in verbs)
+        {
+            var p0 = new Point(verb.X0, verb.Y0); var p1 = new Point(verb.X1, verb.Y1); var p2 = new Point(verb.X2, verb.Y2);
+            switch (verb.Kind)
+            {
+                case PathVerbKind.MoveTo: current = first = p0; Reset(); break;
+                case PathVerbKind.LineTo: Segment(current, p0); current = p0; break;
+                case PathVerbKind.QuadTo:
+                    Cubic(current, current + (p0 - current) * (2.0 / 3), p1 + (p0 - p1) * (2.0 / 3), p1); current = p1; break;
+                case PathVerbKind.CubicTo: Cubic(current, p0, p1, p2); current = p2; break;
+                case PathVerbKind.Close: Segment(current, first); current = first; break;
+            }
+        }
+        if (result.Count > 0) _builder.DrawPath(CollectionsMarshal.AsSpan(result), FillRuleKind.NonZero, paint);
     }
 
     public override void DrawRoundedRectangle(Brush? brush, Pen? pen, Rect rectangle,
@@ -369,10 +529,17 @@ internal sealed class VeloraDrawingContext : DrawingContextWalker
         var span = CollectionsMarshal.AsSpan(verbs);
         var bounds = path.Bounds;
 
-        if (TryCreateFillPaint(brush, bounds, out var fillPaint))
+        if (brush is TileBrush tile)
+        {
+            _builder.Save();
+            try { _builder.ClipPath(span, fillRule); DrawTileBrush(tile, bounds); }
+            finally { _builder.Restore(); }
+        }
+        else if (TryCreateFillPaint(brush, bounds, out var fillPaint))
             _builder.DrawPath(span, fillRule, fillPaint);
 
-        if (TryCreateStrokePaint(pen, bounds, out var strokePaint))
+        if (HasDashes(pen)) StrokePath(span, pen!, bounds);
+        else if (TryCreateStrokePaint(pen, bounds, out var strokePaint))
             _builder.DrawPath(span, fillRule, strokePaint);
     }
 
@@ -646,6 +813,11 @@ internal sealed class VeloraDrawingContext : DrawingContextWalker
                     pushes++;
                 }
 
+                if (dg.OpacityMask != null)
+                {
+                    PushOpacityMask(dg.OpacityMask);
+                    pushes++;
+                }
                 if (dg.Opacity < 1.0)
                 {
                     PushOpacity(dg.Opacity);
@@ -677,6 +849,7 @@ internal sealed class VeloraDrawingContext : DrawingContextWalker
     {
         _builder.Save();
         _opacityStack.Push(_currentOpacity);
+        _maskStack.Push(null);
 
         if (clipGeometry is RectangleGeometry rg)
         {
@@ -700,15 +873,26 @@ internal sealed class VeloraDrawingContext : DrawingContextWalker
         }
     }
 
+    internal void DrawOpacityMask(Brush mask, Rect bounds)
+    {
+        _builder.SaveLayer(ToRectF(bounds), 1, 0, BlendMode.DestinationIn);
+        var opacity = _currentOpacity; _currentOpacity = 1;
+        try { DrawRectangle(mask, null, bounds); }
+        finally { _currentOpacity = opacity; _builder.Restore(); }
+    }
+
     public override void PushOpacityMask(Brush? opacityMask)
     {
-        _builder.Save();
+        if (opacityMask != null && !_contentBounds.IsEmpty) _builder.SaveLayer(ToRectF(_contentBounds), 1);
+        else _builder.Save();
         _opacityStack.Push(_currentOpacity);
+        _maskStack.Push(opacityMask);
     }
 
     public override void PushOpacity(double opacity)
     {
         _opacityStack.Push(_currentOpacity);
+        _maskStack.Push(null);
         var clamped = (float)Math.Clamp(opacity, 0.0, 1.0);
         _currentOpacity *= clamped;
         _builder.Save();
@@ -723,6 +907,7 @@ internal sealed class VeloraDrawingContext : DrawingContextWalker
     {
         _builder.Save();
         _opacityStack.Push(_currentOpacity);
+        _maskStack.Push(null);
         if (transform is not null && !transform.Value.IsIdentity) _builder.Transform(ToMatrix3x2F(transform.Value));
     }
 
@@ -730,18 +915,21 @@ internal sealed class VeloraDrawingContext : DrawingContextWalker
     {
         _builder.Save();
         _opacityStack.Push(_currentOpacity);
+        _maskStack.Push(null);
     }
 
     internal override void PushGuidelineY1(double coordinate)
     {
         _builder.Save();
         _opacityStack.Push(_currentOpacity);
+        _maskStack.Push(null);
     }
 
     internal override void PushGuidelineY2(double leadingCoordinate, double offsetToDrivenCoordinate)
     {
         _builder.Save();
         _opacityStack.Push(_currentOpacity);
+        _maskStack.Push(null);
     }
 
     [Obsolete(VisualTreeUtils.BitmapEffectObsoleteMessage)]
@@ -749,10 +937,13 @@ internal sealed class VeloraDrawingContext : DrawingContextWalker
     {
         _builder.Save();
         _opacityStack.Push(_currentOpacity);
+        _maskStack.Push(null);
     }
 
     public override void Pop()
     {
+        var mask = _maskStack.Count > 0 ? _maskStack.Pop() : null;
+        if (mask != null && !_contentBounds.IsEmpty) DrawOpacityMask(mask, _contentBounds);
         if (_opacityStack.Count > 0) _currentOpacity = _opacityStack.Pop();
         _builder.Restore();
     }

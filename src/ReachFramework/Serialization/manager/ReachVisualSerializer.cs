@@ -9,15 +9,9 @@ using MS.Utility;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    ///
-    /// </summary>
     internal class ReachVisualSerializer :
                    ReachSerializer
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         ReachVisualSerializer(
             PackageSerializationManager manager
@@ -26,9 +20,6 @@ namespace System.Windows.Xps.Serialization
         {
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         void
@@ -58,9 +49,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -121,9 +109,6 @@ namespace System.Windows.Xps.Serialization
             Toolbox.EmitEvent(EventTrace.Event.WClientDRXSerializeTreeEnd);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -136,9 +121,6 @@ namespace System.Windows.Xps.Serialization
             //
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         override
         XmlWriter
@@ -163,9 +145,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         bool
         SerializeDisguisedVisual(

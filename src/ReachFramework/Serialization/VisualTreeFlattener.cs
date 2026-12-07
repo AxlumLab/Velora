@@ -288,9 +288,6 @@ namespace System.Windows.Xps.Serialization
 
 #endif
 
-    /// <summary>
-    /// Main class for converting visual tree to fixed DrawingContext primitives
-    /// </summary>
     #region public class VisualTreeFlattener
     internal class VisualTreeFlattener
     {
@@ -314,10 +311,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Properties
 
-        /// <summary>
-        /// Transformation above this VisualTreeFlattener instance; currently only used
-        /// when reducing VisualBrush to DrawingBrush.
-        /// </summary>
         public Matrix InheritedTransformHint
         {
             get
@@ -334,12 +327,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Constructors
 
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name="dc"></param>
-        /// <param name="pageSize">Raw size of parent fixed page in pixels.  Does not account for margins</param>
-        /// <param name="treeWalkProgress">Used to detect visual tree cycles caused by VisualBrush</param>
         internal VisualTreeFlattener(IMetroDrawingContext dc, Size pageSize, TreeWalkProgress treeWalkProgress)
         {
             Debug.Assert(treeWalkProgress != null);
@@ -348,13 +335,6 @@ namespace System.Windows.Xps.Serialization
             _dcf = new DrawingContextFlattener(dc, pageSize, treeWalkProgress);
         }
 
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name="resWriter"></param>
-        /// <param name="bodyWriter"></param>
-        /// <param name="manager"></param>
-        /// <param name="pageSize">Raw size of parent fixed page in pixels.  Does not account for margins</param>
         internal VisualTreeFlattener(System.Xml.XmlWriter resWriter, System.Xml.XmlWriter bodyWriter, PackageSerializationManager manager, Size pageSize, TreeWalkProgress treeWalkProgress)
         {
             Debug.Assert(treeWalkProgress != null);
@@ -368,12 +348,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Private Static Methods
 
-        /// <summary>
-        /// Evalulate complexity of a Drawing
-        /// 0: empty
-        /// 1: single primitive
-        /// 2: complex
-        /// </summary>
         private static int Complexity(System.Windows.Media.Drawing drawing)
         {
             if (drawing == null)
@@ -419,11 +393,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        /// S0 header/body handling for a visual
-        /// </summary>
-        /// <param name="visual">Visual input</param>
-        /// <returns>returns true if Visual's children should be walked</returns>
         internal bool StartVisual(Visual visual)
         {
 #if DEBUG
@@ -633,10 +602,6 @@ namespace System.Windows.Xps.Serialization
             _dcf.Pop();
         }
 
-        /// <summary>
-        /// Walk of visual tree
-        /// </summary>
-        /// <param name="visual"></param>
         internal void VisualWalk(Visual visual)
         {
             if (StartVisual(visual))
@@ -654,11 +619,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Recursive walk of Drawing
-        /// </summary>
-        /// <param name="d"></param>
-        /// <param name="drawingToWorldTransform"></param>
         internal void DrawingWalk(System.Windows.Media.Drawing d, Matrix drawingToWorldTransform)
         {
             if (d == null || !Utility.IsRenderVisible(d.Bounds))
@@ -752,13 +712,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Static Methods
 
-        /// <summary>
-        /// Serialize a visual to fixed XAML
-        /// </summary>
-        /// <param name="visual"></param>
-        /// <param name="resWriter"></param>
-        /// <param name="bodyWriter"></param>
-        /// <param name="fileName"></param>
         internal static void SaveAsXml(Visual visual, System.Xml.XmlWriter resWriter, System.Xml.XmlWriter bodyWriter, String fileName)
         {
             // Check for testing hooks
@@ -816,13 +769,6 @@ namespace System.Windows.Xps.Serialization
             resWriter.WriteWhitespace("\r\n\r\n            ");
         }
 
-        /// <summary>
-        /// Walk a visual tree and flatten it to IMetroDrawingContext
-        /// </summary>
-        /// <param name="visual"></param>
-        /// <param name="dc"></param>
-        /// <param name="pageSize">Raw size of parent fixed page in pixels.  Does not account for margins</param>
-        /// <param name="treeWalkProgress">Used to detect visual tree cycles caused by VisualBrush</param>
         internal static void Walk(Visual visual, IMetroDrawingContext dc, Size pageSize, TreeWalkProgress treeWalkProgress)
         {
             VisualTreeFlattener flattener = new VisualTreeFlattener(dc, pageSize, treeWalkProgress);
@@ -830,13 +776,6 @@ namespace System.Windows.Xps.Serialization
             flattener.VisualWalk(visual);
         }
 
-        /// <summary>
-        /// Write a Geometry into XmlWriter
-        /// </summary>
-        /// <param name="bodyWriter">Destination stream</param>
-        /// <param name="geometry">Geometry to write</param>
-        /// <param name="pageSize">Raw size of parent fixed page in pixels.  Does not account for margins</param>
-        /// <returns>True if written as element, False if written as attribute</returns>
         internal static bool WritePath(System.Xml.XmlWriter bodyWriter, Geometry geometry, Size pageSize)
         {
             VisualSerializer vs = new VisualSerializer(null, bodyWriter, null);

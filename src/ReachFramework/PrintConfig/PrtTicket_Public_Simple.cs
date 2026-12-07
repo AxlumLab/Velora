@@ -17,28 +17,16 @@ using MS.Internal.Printing.Configuration;
 
 namespace System.Printing
 {
-    /// <summary>
-    /// Represents page media size setting.
-    /// </summary>
     public sealed class PageMediaSize
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new instance of <see cref="PageMediaSize"/> with the specified media size name.
-        /// </summary>
-        /// <param name="mediaSizeName">name of the media size</param>
         public PageMediaSize(PageMediaSizeName mediaSizeName)
         {
             _mediaSizeName = mediaSizeName;
             _width = _height = null;
         }
 
-        /// <summary>
-        /// Constructs a new instance of <see cref="PageMediaSize"/> with the specified dimensions.
-        /// </summary>
-        /// <param name="width">width of the physical media (in 1/96 inch unit)</param>
-        /// <param name="height">height of the physical media (in 1/96 inch unit)</param>
         public PageMediaSize(double width, double height)
         {
             _mediaSizeName = null;
@@ -46,13 +34,6 @@ namespace System.Printing
             _height = height;
         }
 
-        /// <summary>
-        /// Constructs a new instance of <see cref="PageMediaSize"/> with the specified media size name
-        /// and dimensions.
-        /// </summary>
-        /// <param name="mediaSizeName">name of the media size</param>
-        /// <param name="width">width of the physical media (in 1/96 inch unit)</param>
-        /// <param name="height">height of the physical media (in 1/96 inch unit)</param>
         public PageMediaSize(PageMediaSizeName mediaSizeName, double width, double height)
         {
             _mediaSizeName = mediaSizeName;
@@ -64,9 +45,6 @@ namespace System.Printing
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the media size name. Returns null if the media size name is not specified.
-        /// </summary>
         public Nullable<PageMediaSizeName> PageMediaSizeName
         {
             get
@@ -75,9 +53,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets the physical media width dimension (in 1/96 inch unit). Returns null if the dimension is not specified.
-        /// </summary>
         public Nullable<double> Width
         {
             get
@@ -86,9 +61,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets the physical media height dimension (in 1/96 inch unit). Returns null if the dimension is not specified.
-        /// </summary>
         public Nullable<double> Height
         {
             get
@@ -101,10 +73,6 @@ namespace System.Printing
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page media size setting to human-readable string.
-        /// </summary>
-        /// <returns>String that shows the page media size setting.</returns>
         public override string ToString()
         {
             return ((PageMediaSizeName != null) ? String.Format(CultureInfo.CurrentCulture, "{0}", PageMediaSizeName) : "Null") + " (" +
@@ -124,18 +92,10 @@ namespace System.Printing
         #endregion Private Properties
     }
 
-    /// <summary>
-    /// Represents page resolution setting.
-    /// </summary>
     public sealed class PageResolution
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new instance of <see cref="PageResolution"/> with the specified resolution values.
-        /// </summary>
-        /// <param name="resolutionX">x component of the resolution (in DPI unit)</param>
-        /// <param name="resolutionY">y component of the resolution (in DPI unit)</param>
         public PageResolution(int resolutionX, int resolutionY)
         {
             _x = resolutionX;
@@ -143,10 +103,6 @@ namespace System.Printing
             _qualitative = null;
         }
 
-        /// <summary>
-        /// Constructs a new instance of <see cref="PageResolution"/> with the specified resolution quality label.
-        /// </summary>
-        /// <param name="qualitative">quality label of the resolution</param>
         public PageResolution(PageQualitativeResolution qualitative)
         {
             _x = null;
@@ -154,13 +110,6 @@ namespace System.Printing
             _qualitative = qualitative;
         }
 
-        /// <summary>
-        /// Constructs a new instance of <see cref="PageResolution"/> with the specified resolution values
-        /// and quality label.
-        /// </summary>
-        /// <param name="resolutionX">x component of the resolution (in DPI unit)</param>
-        /// <param name="resolutionY">y component of the resolution (in DPI unit)</param>
-        /// <param name="qualitative">quality label of the resolution</param>
         public PageResolution(int resolutionX, int resolutionY, PageQualitativeResolution qualitative)
         {
             _x = resolutionX;
@@ -172,9 +121,6 @@ namespace System.Printing
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the x component of the resolution (in DPI unit). Returns null if the x component is not specified.
-        /// </summary>
         public Nullable<int> X
         {
             get
@@ -183,9 +129,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets the y component of the resolution (in DPI unit). Returns null if the y component is not specified.
-        /// </summary>
         public Nullable<int> Y
         {
             get
@@ -194,9 +137,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets the quality label of the resolution. Returns null if the quality label is not specified.
-        /// </summary>
         public Nullable<PageQualitativeResolution> QualitativeResolution
         {
             get
@@ -209,10 +149,6 @@ namespace System.Printing
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page resolution setting to human-readable string.
-        /// </summary>
-        /// <returns>String that shows the page resolution setting.</returns>
         public override string ToString()
         {
             return ((X != null) ? String.Format(CultureInfo.CurrentCulture, "{0}", X) : "Null") +
@@ -234,40 +170,16 @@ namespace System.Printing
         #endregion private Fields
     }
 
-    /// <summary>
-    /// Represents print settings.
-    /// </summary>
     public sealed class PrintTicket : System.ComponentModel.INotifyPropertyChanged
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new instance of <see cref="PrintTicket"/> with no print settings.
-        /// </summary>
         public PrintTicket()
         {
             _printTicket = new InternalPrintTicket();
             _setterCache = new Dictionary<CapabilityName, object>();
         }
 
-        /// <summary>
-        /// Constructs a new instance of <see cref="PrintTicket"/> with settings based on the XML form of PrintTicket.
-        /// </summary>
-        /// <param name="xmlStream"><see cref="Stream"/> object containing the XML form of PrintTicket.</param>
-        /// <exception cref="ArgumentNullException">
-        /// The <paramref name="xmlStream"/> parameter is null.
-        /// </exception>
-        /// <exception cref="FormatException">
-        /// The <see cref="Stream"/> object specified by <paramref name="xmlStream"/> parameter doesn't contain a
-        /// well-formed XML PrintTicket. The exception object's <see cref="Exception.Message"/> property describes
-        /// why the XML content is not well-formed PrintTicket. If not null, the exception object's
-        /// <see cref="Exception.InnerException"/> property provides more details.
-        /// </exception>
-        /// <remarks>
-        /// This constructor doesn't reset the current position of the stream back to the original position
-        /// before the constructor is called. It's the caller's responsibility to reset the stream current position
-        /// if needed.
-        /// </remarks>
         public PrintTicket(Stream xmlStream)
         {
             _printTicket = new InternalPrintTicket(xmlStream);
@@ -278,10 +190,6 @@ namespace System.Printing
 
         #region Public Methods
 
-        /// <summary>
-        /// Creates a duplicate of the current <see cref="PrintTicket"/> object.
-        /// </summary>
-        /// <returns>The duplicated <see cref="PrintTicket"/> object.</returns>
         public PrintTicket Clone()
         {
             PrintTicket clonePT = new PrintTicket(this.GetXmlStream());
@@ -289,10 +197,6 @@ namespace System.Printing
             return clonePT;
         }
 
-        /// <summary>
-        /// Gets a <see cref="MemoryStream"/> object that contains the XML form of current <see cref="PrintTicket"/> object.
-        /// </summary>
-        /// <returns>The <see cref="MemoryStream"/> object that contains the XML form of current <see cref="PrintTicket"/> object.</returns>
         public MemoryStream GetXmlStream()
         {
             ExecuteCachedSetters();
@@ -300,18 +204,6 @@ namespace System.Printing
             return _printTicket.XmlStream;
         }
 
-        /// <summary>
-        /// Saves the XML form of current <see cref="PrintTicket"/> object to the specified stream.
-        /// </summary>
-        /// <param name="outStream">The <see cref="Stream"/> object to which you want to save.</param>
-        /// <exception cref="ArgumentNullException">
-        /// The <paramref name="outStream"/> parameter is null.
-        /// </exception>
-        /// <remarks>
-        /// This function doesn't reset the current position of the stream back to the original position
-        /// before the function is called. It's the caller's responsibility to reset the stream current position
-        /// if needed.
-        /// </remarks>
         public void SaveTo(Stream outStream)
         {
             ExecuteCachedSetters();
@@ -323,18 +215,6 @@ namespace System.Printing
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the document collate setting.
-        /// </summary>
-        /// <remarks>
-        /// If the document collate setting is not specified, this property will return null.
-        /// If caller sets this property to null, document collate setting will become unspecified and
-        /// document collate setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="Collation"/> values.
-        /// </exception>
         public Nullable<Collation> Collation
         {
             get
@@ -367,18 +247,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the job copy count setting.
-        /// </summary>
-        /// <remarks>
-        /// If the job copy count setting is not specified, this property will return null.
-        /// If caller sets this property to null, job copy count setting will become unspecified and
-        /// job copy count setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not a positive value.
-        /// </exception>
         public Nullable<int> CopyCount
         {
             get
@@ -413,18 +281,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the device font substitution setting.
-        /// </summary>
-        /// <remarks>
-        /// If the device font substitution setting is not specified, this property will return null.
-        /// If caller sets this property to null, device font substitution setting will become unspecified and
-        /// device font substitution setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="DeviceFontSubstitution"/> values.
-        /// </exception>
         public Nullable<DeviceFontSubstitution> DeviceFontSubstitution
         {
             get
@@ -457,18 +313,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the job duplex setting.
-        /// </summary>
-        /// <remarks>
-        /// If the job duplex setting is not specified, this property will return null.
-        /// If caller sets this property to null, job duplex setting will become unspecified and
-        /// job duplex setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="Duplexing"/> values.
-        /// </exception>
         public Nullable<Duplexing> Duplexing
         {
             get
@@ -501,27 +345,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the input bin setting.
-        /// </summary>
-        /// <remarks>
-        /// Print Schema defines three input bin settings: JobInputBin, DocumentInputBin and PageInputBin.
-        ///
-        /// If none of the JobInputBin, DocumentInputBin or PageInputBin setting is specified in the XML form of current
-        /// <see cref="PrintTicket"/> object, then this property will return null. Otherwise, this property will return
-        /// the input bin setting for JobInputBin if JobInputBin is specified, or for DocumentInputBin if DocumentInputBin
-        /// is specified, or for PageInputBin.
-        ///
-        /// If caller sets this property to null, input bin setting will become unspecified and any JobInputBin, DocumentInputBin,
-        /// or PageInputBin setting content in the XML form of current <see cref="PrintTicket"/> object will be removed.
-        ///
-        /// If caller sets this property to a standard <see cref="InputBin"/> value, then in the XML form of current
-        /// <see cref="PrintTicket"/> object, JobInputBin setting will be set to the specified value, and any DocumentInputBin or
-        /// PageInputBin setting content will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="InputBin"/> values.
-        /// </exception>
         public Nullable<InputBin> InputBin
         {
             get
@@ -579,18 +402,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the page output color setting.
-        /// </summary>
-        /// <remarks>
-        /// If the page output color setting is not specified, this property will return null.
-        /// If caller sets this property to null, page output color setting will become unspecified and
-        /// page output color setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="OutputColor"/> values.
-        /// </exception>
         public Nullable<OutputColor> OutputColor
         {
             get
@@ -623,18 +434,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the page output quality setting.
-        /// </summary>
-        /// <remarks>
-        /// If the page output quality setting is not specified, this property will return null.
-        /// If caller sets this property to null, page output quality setting will become unspecified and
-        /// page output quality setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="OutputQuality"/> values.
-        /// </exception>
         public Nullable<OutputQuality> OutputQuality
         {
             get
@@ -667,18 +466,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the page borderless setting.
-        /// </summary>
-        /// <remarks>
-        /// If the page borderless setting is not specified, this property will return null.
-        /// If caller sets this property to null, page borderless setting will become unspecified and
-        /// page borderless setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="PageBorderless"/> values.
-        /// </exception>
         public Nullable<PageBorderless> PageBorderless
         {
             get
@@ -711,27 +498,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the page media size setting.
-        /// </summary>
-        /// <remarks>
-        /// If the page media size setting is not specified, this property will return null.
-        /// If caller sets this property to null, page media size setting will become unspecified and
-        /// page media size setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// Set call doesn't set either <see ref="PageMediaSize.PageMediaSizeName"/> property or the pair
-        /// of <see ref="PageMediaSize.Width"/> and <see ref="PageMediaSize.Height"/> properties.
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set <see ref="PageMediaSize.PageMediaSizeName"/> property is not one of the
-        /// standard <see cref="PageMediaSizeName"/> values.
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set <see ref="PageMediaSize.Width"/> property or <see ref="PageMediaSize.Height"/>
-        /// property is not a positive value.
-        /// </exception>
         public PageMediaSize PageMediaSize
         {
             get
@@ -822,18 +588,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the page media type setting.
-        /// </summary>
-        /// <remarks>
-        /// If the page media type setting is not specified, this property will return null.
-        /// If caller sets this property to null, page media type setting will become unspecified and
-        /// page media type setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="PageMediaType"/> values.
-        /// </exception>
         public Nullable<PageMediaType> PageMediaType
         {
             get
@@ -866,18 +620,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the job page order setting.
-        /// </summary>
-        /// <remarks>
-        /// If the job page order setting is not specified, this property will return null.
-        /// If caller sets this property to null, job page order setting will become unspecified and
-        /// job page order setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="PageOrder"/> values.
-        /// </exception>
         public Nullable<PageOrder> PageOrder
         {
             get
@@ -910,18 +652,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the page orientation setting.
-        /// </summary>
-        /// <remarks>
-        /// If the page orientation setting is not specified, this property will return null.
-        /// If caller sets this property to null, page orientation setting will become unspecified and
-        /// page orientation setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="PageOrientation"/> values.
-        /// </exception>
         public Nullable<PageOrientation> PageOrientation
         {
             get
@@ -954,27 +684,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the page resolution setting.
-        /// </summary>
-        /// <remarks>
-        /// If the page resolution setting is not specified, this property will return null.
-        /// If caller sets this property to null, page resolution setting will become unspecified and
-        /// page resolution setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// Set call doesn't set either <see ref="PageResolution.QualitativeResolution"/> property or the pair
-        /// of <see ref="PageResolution.X"/> and <see ref="PageResolution.Y"/> properties.
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set <see ref="PageResolution.QualitativeResolution"/> property is not one of the
-        /// standard <see cref="PageQualitativeResolution"/> values.
-        /// </exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set <see ref="PageResolution.X"/> property or <see ref="PageResolution.Y"/>
-        /// property is not a positive value.
-        /// </exception>
         public PageResolution PageResolution
         {
             get
@@ -1064,18 +773,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the page scaling factor (in percentage unit) setting.
-        /// </summary>
-        /// <remarks>
-        /// If the page scaling factor setting is not specified, this property will return null.
-        /// If caller sets this property to null, page scaling factor setting will become unspecified and
-        /// page scaling factor setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not a positive value.
-        /// </exception>
         public Nullable<int> PageScalingFactor
         {
             get
@@ -1116,19 +813,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the job pages-per-sheet setting.
-        /// </summary>
-        /// <remarks>
-        /// If the job pages-per-sheet setting is not specified, this property will return null.
-        /// If caller sets this property to null, job pages-per-sheet setting will become unspecified and
-        /// job pages-per-sheet setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// (Pages-per-sheet is to output multiple logical pages to a single physical sheet.)
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not a positive value.
-        /// </exception>
         public Nullable<int> PagesPerSheet
         {
             get
@@ -1163,19 +847,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the job pages-per-sheet direction setting.
-        /// </summary>
-        /// <remarks>
-        /// If the job pages-per-sheet direction setting is not specified, this property will return null.
-        /// If caller sets this property to null, job pages-per-sheet direction setting will become unspecified and
-        /// job pages-per-sheet direction setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// (Pages-per-sheet is to output multiple logical pages to a single physical sheet.)
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="PagesPerSheetDirection"/> values.
-        /// </exception>
         public Nullable<PagesPerSheetDirection> PagesPerSheetDirection
         {
             get
@@ -1208,18 +879,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the page photo printing intent setting.
-        /// </summary>
-        /// <remarks>
-        /// If the page photo printing intent setting is not specified, this property will return null.
-        /// If caller sets this property to null, page photo printing intent setting will become unspecified and
-        /// page photo printing intent setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="PhotoPrintingIntent"/> values.
-        /// </exception>
         public Nullable<PhotoPrintingIntent> PhotoPrintingIntent
         {
             get
@@ -1252,18 +911,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the job output stapling setting.
-        /// </summary>
-        /// <remarks>
-        /// If the job output stapling setting is not specified, this property will return null.
-        /// If caller sets this property to null, job output stapling setting will become unspecified and
-        /// job output stapling setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="Stapling"/> values.
-        /// </exception>
         public Nullable<Stapling> Stapling
         {
             get
@@ -1296,18 +943,6 @@ namespace System.Printing
             }
         }
 
-        /// <summary>
-        /// Gets or sets the TrueType font handling mode setting.
-        /// </summary>
-        /// <remarks>
-        /// If the TrueType font handling mode setting is not specified, this property will return null.
-        /// If caller sets this property to null, TrueType font handling mode setting will become unspecified and
-        /// TrueType font handling mode setting content in the XML form of current <see cref="PrintTicket"/> object
-        /// will be removed.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="TrueTypeFontMode"/> values.
-        /// </exception>
         public Nullable<TrueTypeFontMode> TrueTypeFontMode
         {
             get
@@ -1344,17 +979,8 @@ namespace System.Printing
 
         #region IPropertyChange implementation
 
-        /// <summary>
-        ///
-        /// </summary>
         public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
 
-        /// <summary>
-        /// This method is called for any public property as it is getting changed
-        /// to notify anyone registered for property change notifications that the
-        /// property has changed.
-        /// </summary>
-        /// <param name="name">The name of the property that changed.</param>
         private void NotifyPropertyChanged(string name)
         {
             if (null != PropertyChanged)
@@ -1369,9 +995,6 @@ namespace System.Printing
 
         #region Internal Properties
 
-        /// <summary>
-        /// Gets a boolean to indicate whether or not public setting in the PrinTicket has been changed by the client.
-        /// </summary>
         internal bool IsSettingChanged
         {
             get

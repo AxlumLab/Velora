@@ -3,10 +3,6 @@
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Leverages the functionality in XpsOMDocumentSequenceSerializer
-    /// to serialize a Document Sequence asynchronously
-    /// </summary>
     internal class XpsOMDocumentSequenceSerializerAsync :
                    ReachSerializerAsync
     {
@@ -40,9 +36,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void

@@ -42,12 +42,6 @@ namespace Microsoft.Internal.AlphaFlattener
         private SegmentTree _right;
         private List<int> _sList;
 
-        /// <summary>
-        /// Build a balanced Segment Tree from a sorted intersection list
-        /// </summary>
-        /// <param name="coord"></param>
-        /// <param name="from"></param>
-        /// <param name="count"></param>
         public SegmentTree(Coordinate[] coord, int from, int count)
         {
             Debug.Assert(count >= 2);

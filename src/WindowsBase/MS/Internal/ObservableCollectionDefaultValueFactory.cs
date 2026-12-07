@@ -7,10 +7,6 @@ using System.Windows;
 
 namespace MS.Internal;
 
-// <summary>
-// ObservableCollectionDefaultValueFactory is a DefaultValueFactory implementation which will
-// promote the default value to a local value if the collection is modified.
-// </summary>
 internal class ObservableCollectionDefaultValueFactory<T> : DefaultValueFactory
 {
     private readonly ObservableCollection<T> _default;

@@ -29,26 +29,11 @@ namespace System.Windows.Xps.Packaging
 {
     #region IXpsFixedDocumentReader interface definition
 
-    /// <summary>
-    /// Interface for reading fixed document parts from the Xps package.
-    /// </summary>
-    /// <remarks>Interface will be internal until reading/de-serialization is implemented.</remarks>
     public  interface IXpsFixedDocumentReader:
                       IDocumentStructureProvider
     {
         #region Public methods
 
-        /// <summary>
-        /// This method retrieves a fixed page part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="pageSource">
-        /// The URI of the fixed page to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an interface to an IXpsFixedPageReader to read
-        /// the requested fixed page.
-        /// </returns>
         IXpsFixedPageReader
         GetFixedPage(
             Uri         pageSource
@@ -58,83 +43,34 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// Gets the PrintTicket associated with this fixed document.
-        /// </summary>
-        /// <value>Value can be a PrintTicket or null.</value>
-        /// <exception cref="SR.ReachPackaging_PrintTicketAlreadyCommitted">PrintTicket has already been committed.</exception>
-        /// <exception cref="SR.ReachPackaging_NotAPrintTicket">Property is not a valid PrintTicket instance.</exception>
         PrintTicket PrintTicket { get; }
 
-        /// <summary>
-        /// Gets the URI assigned to this fixed document part.
-        /// </summary>
-        /// <value>Value is a URI for the Metro part.</value>
         Uri Uri { get; }
 
-        /// <summary>
-        /// Gets a collection of all fixed pages that are contained within
-        /// this fixed document.
-        /// </summary>
-        /// <value>
-        /// Value is a Collection containing IXpsFixedPageReader interfaces.
-        /// </value>
         ReadOnlyCollection<IXpsFixedPageReader> FixedPages { get; }
 
-        /// <summary>
-        /// 0 based document number in the document sequence
-        /// </summary>
         int DocumentNumber{ get; }
 
-        /// <summary>
-        /// A list of signature definitions associated with the document
-        /// </summary>
         ICollection<XpsSignatureDefinition>
         SignatureDefinitions{ get; }
 
-        /// <summary>
-        /// thumbnail image associated with this document
-        /// </summary>
         XpsThumbnail
         Thumbnail{ get; }
 
-        /// <summary>
-        /// Document Structure associated with this document
-        /// </summary>
         XpsStructure
         DocumentStructure{ get; }
 
 
         #endregion Public properties
 
-        /// <summary>
-        /// Adds the passed Signature Definiton to the cached
-        /// Signature Definition list
-        /// Will not be written until FlushSignatureDefinition
-        /// is called
-        /// </summary>
-        /// <param name="signatureDefinition">
-        /// the Signature Definition to be added
-        /// </param>
         void
         AddSignatureDefinition(
             XpsSignatureDefinition signatureDefinition
             );
 
-        /// <summary>
-        /// This method removes a signature definitions associated with
-        /// the FixedDocument
-        /// </summary>
-        /// <param name="signatureDefinition">
-        /// Signature Definition to remove
-        /// </param>
         void
         RemoveSignatureDefinition(XpsSignatureDefinition signatureDefinition);
 
-        /// <summary>
-        /// Writes out all modifications to Signature
-        /// Definitions as well as new Signature Definitions
-        /// </summary>
         void
         CommitSignatureDefinition();
     }
@@ -143,46 +79,20 @@ namespace System.Windows.Xps.Packaging
 
     #region IXpsFixedDocumentWriter interface definition
 
-    /// <summary>
-    /// Interface for writing fixed document parts to the xps package.
-    /// </summary>
     public interface IXpsFixedDocumentWriter:
                      IDocumentStructureProvider
     {
         #region Public methods
 
-        /// <summary>
-        /// This method adds a fixed page part to the Xps package
-        /// and associates it with the current fixed document.
-        /// </summary>
-        /// <returns>
-        /// Returns an interface to the newly created fixed page.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">The FixedDocument has already been disposed</exception>
-        /// <exception cref="SR.ReachPackaging_PanelOrSequenceAlreadyOpen">FixedPage is not completed.</exception>
         IXpsFixedPageWriter
         AddFixedPage(
             );
 
-        /// <summary>
-        /// This method adds a thumbnail to the current DocumentSequence.
-        ///
-        /// There can only be one thumbnail attached to the DocumentSequence.
-        ///  Calling this method when there
-        /// is already a starting part causes InvalidOperationException to be
-        /// thrown.
-        /// </summary>
-        /// <returns>Returns a XpsThumbnail instance.</returns>
         XpsThumbnail
         AddThumbnail(
             XpsImageType imageType
             );
 
-        /// <summary>
-        /// This method commits any changes not already committed for this
-        /// fixed document.
-        ///
-        /// </summary>
         void
         Commit(
             );
@@ -191,29 +101,10 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// Sets the PrintTicket associated with this fixed document.
-        /// </summary>
-        /// <value>
-        /// The value must be a valid PrintTicket instance.
-        ///
-        /// Note:  The PrintTicket can only be assigned to prior to if being
-        /// committed to the package.  The commit happens when a valid PrintTicket
-        /// is set and a subsequent flush on the document occurs.
-        /// </value>
-        /// <exception cref="SR.ReachPackaging_PrintTicketAlreadyCommitted">PrintTicket has already been committed.</exception>
-        /// <exception cref="SR.ReachPackaging_NotAPrintTicket">Property is not a valid PrintTicket instance.</exception>
         PrintTicket PrintTicket { set; }
 
-        /// <summary>
-        /// Gets the URI assigned to this fixed document part.
-        /// </summary>
-        /// <value>Value is a URI for the Metro part.</value>
         Uri Uri { get; }
 
-        /// <summary>
-        /// 0 based document number in the document sequence
-        /// </summary>
         int DocumentNumber{ get; }
 
         #endregion Public properties
@@ -221,10 +112,6 @@ namespace System.Windows.Xps.Packaging
 
     #endregion IXpsFixedDocumentWriter interface definition
 
-    /// <summary>
-    /// This class implements the reading and writing functionality for
-    /// a fixed document within a Xps package.
-    /// </summary>
     internal sealed class XpsFixedDocumentReaderWriter : XpsPartBase,
                           IXpsFixedDocumentReader,
                           IXpsFixedDocumentWriter,
@@ -233,24 +120,6 @@ namespace System.Windows.Xps.Packaging
     {
         #region Constructors
 
-        /// <summary>
-        /// Internal constructor for the XpsFixedDocumentReaderWriter class.
-        /// This class is created internally so we can keep the Xps hierarchy
-        /// completely under control when using these APIs.
-        /// </summary>
-        /// <param name="xpsManager">
-        /// The XpsManager for the current Xps package.
-        /// </param>
-        /// <param name="parent">
-        /// The parent node of this fixed document.
-        /// </param>
-        /// <param name="part">
-        /// The internal Metro part that represents this fixed document.
-        /// </param>
-        /// <param name="documentNumber">
-        ///  The 0 base document number in the document sequence
-        /// </param>
-        /// <exception cref="ArgumentNullException">part is null.</exception>
         internal
         XpsFixedDocumentReaderWriter(
             XpsManager    xpsManager,
@@ -283,16 +152,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Public properties
 
-        /// <summary>
-        /// Gets or sets the PrintTicket to be stored with this fixed document.
-        ///
-        /// NOTE:  The PrintTicket can only be assigned to prior to if being
-        /// committed to the package.  The commit happens when a valid PrintTicket
-        /// is set and a subsequent flush on the document occurs.
-        /// </summary>
-        /// <value>Value can be a PrintTicket or null.</value>
-        /// <exception cref="SR.ReachPackaging_PrintTicketAlreadyCommitted">PrintTicket has already been committed.</exception>
-        /// <exception cref="SR.ReachPackaging_NotAPrintTicket">Property is not a valid PrintTicket instance.</exception>
         public PrintTicket PrintTicket
         {
             get
@@ -325,16 +184,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Gets a collection of all fixed pages that are contained within
-        /// this fixed document.
-        /// </summary>
-        /// <value>
-        /// Value is a Collection containing IXpsFixedPageReader interfaces.
-        /// </value>
-        /// <remarks>
-        /// This is only internal until it is implemented.
-        /// </remarks>
         public ReadOnlyCollection<IXpsFixedPageReader> FixedPages
         {
             get
@@ -344,9 +193,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// A list of signature definitions associated with the document
-        /// </summary>
         public
         ICollection<XpsSignatureDefinition>
         SignatureDefinitions
@@ -358,9 +204,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// 0 based document number in the document sequence
-        /// </summary>
          public int DocumentNumber
          {
             get
@@ -394,15 +237,6 @@ namespace System.Windows.Xps.Packaging
         #endregion Public properties
 
         #region Public methods
-        /// <summary>
-        /// This method adds a fixed page part to the Xps package
-        /// and associates it with the current fixed document.
-        /// </summary>
-        /// <returns>
-        /// Returns an interface to the newly created fixed page.
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">The FixedDocument has already been disposed</exception>
-        /// <exception cref="SR.ReachPackaging_PanelOrSequenceAlreadyOpen">FixedPage is not completed.</exception>
         public
         IXpsFixedPageWriter
         AddFixedPage(
@@ -439,15 +273,6 @@ namespace System.Windows.Xps.Packaging
             return fixedPage;
         }
 
-        /// <summary>
-        /// This method adds a thumbnail to the current DocumentSequence.
-        ///
-        /// There can only be one thumbnail attached to the DocumentSequence.
-        ///  Calling this method when there
-        /// is already a starting part causes InvalidOperationException to be
-        /// thrown.
-        /// </summary>
-        /// <returns>Returns a XpsThumbnail instance.</returns>
         public
         XpsThumbnail
         AddThumbnail(
@@ -462,8 +287,6 @@ namespace System.Windows.Xps.Packaging
            return _thumbnail;
         }
 
-        /// <summary>
-        /// </summary>
         public
         XpsStructure
         AddDocumentStructure(
@@ -500,17 +323,6 @@ namespace System.Windows.Xps.Packaging
             return _documentStructure;
         }
 
-        /// <summary>
-        /// This method adds a relationship for this part that
-        /// targets the specified Uri and is based on the specified
-        /// content type.
-        /// </summary>
-        /// <param name="targetUri">
-        /// Uri target for relationship.
-        /// </param>
-        /// <param name="relationshipName">
-        /// Relationship type to add.
-        /// </param>
         public
         void
         AddRelationship(
@@ -545,17 +357,6 @@ namespace System.Windows.Xps.Packaging
                                                relationshipName);
         }
 
-        /// <summary>
-        /// This method retrieves a fixed page part from a Xps
-        /// package using the given URI.
-        /// </summary>
-        /// <param name="pageUri">
-        /// The URI of the fixed page to retrieve.
-        /// </param>
-        /// <returns>
-        /// Returns an interface to an IXpsFixedPageReader to read
-        /// the requested fixed page.
-        /// </returns>
         public
         IXpsFixedPageReader
         GetFixedPage(
@@ -614,13 +415,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// This method removes a signature definitions associated with
-        /// the FixedDocument
-        /// </summary>
-        /// <param name="signatureDefinition">
-        /// Signature Definition to remove
-        /// </param>
         public
         void
         RemoveSignatureDefinition(XpsSignatureDefinition signatureDefinition)
@@ -630,13 +424,6 @@ namespace System.Windows.Xps.Packaging
            _sigCollectionDirty = true;
 }
 
-        /// <summary>
-        /// This method commits any changes not already committed for this
-        /// fixed document.
-        ///
-        /// NOTE:  This commits changes to all child object under this
-        /// branch of the tree.  No further changes will be allowed.
-        /// </summary>
         public
         void
         Commit(
@@ -645,10 +432,6 @@ namespace System.Windows.Xps.Packaging
             CommitInternal();
         }
 
-        /// <summary>
-        /// This method closes streams and frees memory for this
-        /// fixed document.
-        /// </summary>
         internal
         override
         void
@@ -693,11 +476,6 @@ namespace System.Windows.Xps.Packaging
 
 
 
-        /// <summary>
-        /// Adds itself and and its reationship if it exists
-        /// Adds dependent part Uris to the passed list following the passed restrictions
-        /// dependents include pages, annotaions, properties, and signatures
-        /// </summary>
         internal
         void
         CollectSelfAndDependents(
@@ -799,9 +577,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Adds dependent part Uris to the passed list
-        /// </summary>
         internal
         void
         CollectDependents(
@@ -874,10 +649,6 @@ namespace System.Windows.Xps.Packaging
 
             xmlWriter.WriteEndElement();
         }
-        /// <summary>
-        /// This method writes the PrintTicket associated with
-        /// this fixed document to the Metro package.
-        /// </summary>
         private
         void
         CommitPrintTicket(
@@ -900,11 +671,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// CurrentPageCommitted signals that our current page
-        /// is complete and we can write out any associated link
-        /// targets and end the PageContent element.
-        /// </summary>
         internal
         void
         CurrentPageCommitted()
@@ -917,10 +683,6 @@ namespace System.Windows.Xps.Packaging
             }
         }
 
-        /// <summary>
-        /// Test if the page cache has been initialized  and
-        /// updates it if necessary
-        /// </summary>
         private
         void
         UpdatePageCache()
@@ -931,10 +693,6 @@ namespace System.Windows.Xps.Packaging
                 _hasParsedPages = true;
             }
         }
-        /// <summary>
-        /// This method parses the part pulling out the Page Referneces
-        /// and populates the _pageCache
-        /// </summary>
         private
         void
         ParsePages()
@@ -1209,10 +967,6 @@ namespace System.Windows.Xps.Packaging
 
         #region Internal properties
 
-        /// <summary>
-        /// Gets a reference to the XmlWriter for the Metro part
-        /// that represents this fixed document.
-        /// </summary>
         internal System.Xml.XmlWriter XmlWriter
         {
             get

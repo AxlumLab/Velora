@@ -8,14 +8,8 @@ using System.IO;
 namespace MS.Internal
 {
 
-    // <summary>
-    // SourceFileInfo class
-    // </summary>
     internal class SourceFileInfo 
     {
-        // <summary>
-        // Constructor
-        // </summary>
         internal SourceFileInfo(FileUnit file)
         {
             _filePath = file.Path;

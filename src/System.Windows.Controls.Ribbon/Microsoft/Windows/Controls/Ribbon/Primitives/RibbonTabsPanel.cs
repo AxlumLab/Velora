@@ -25,9 +25,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
     {
         #region Protected Methods
 
-        /// <summary>
-        ///     Measures the children
-        /// </summary>
         protected override Size MeasureOverride(Size availableSize)
         {
             UIElementCollection children = InternalChildren;
@@ -43,9 +40,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return returnSize;
         }
 
-        /// <summary>
-        ///     Arranges the children
-        /// </summary>
         protected override Size ArrangeOverride(Size finalSize)
         {
             UIElementCollection children = InternalChildren;

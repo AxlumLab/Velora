@@ -15,9 +15,6 @@ namespace System.Windows.Xps.Serialization
     {
         #region Constructor
 
-        /// <summary>
-        /// Instantiates a BasicContext
-        /// </summary>
         public
         BasicContext(
             string name,
@@ -27,11 +24,6 @@ namespace System.Windows.Xps.Serialization
             this._prefix = prefix;
         }
 
-        /// <summary>
-        /// Instantiates a BasicContext with
-        /// null Data. Data can be initialized
-        /// later.
-        /// </summary>
         public
         BasicContext()
         {
@@ -42,9 +34,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Properties
 
-        /// <summary>
-        /// Query/Set the Name of the context
-        /// </summary>
         public
         string
         Name
@@ -60,9 +49,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Query/Set the prefix of the context
-        /// </summary>
         public
         string
         Prefix
@@ -83,9 +69,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <summary>
-        /// Initialize the internal Properties
-        /// </summary>
         public
         void
         Initialize()
@@ -94,9 +77,6 @@ namespace System.Windows.Xps.Serialization
             _prefix = null;
         }
 
-        /// <summary>
-        /// Clears the internal properties
-        /// </summary>
         public
         virtual
         void

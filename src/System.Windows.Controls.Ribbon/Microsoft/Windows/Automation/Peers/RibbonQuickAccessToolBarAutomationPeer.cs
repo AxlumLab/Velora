@@ -22,9 +22,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    /// AutomationPeer for a RibbonQuickAccessToolBar
-    /// </summary>
     public class RibbonQuickAccessToolBarAutomationPeer : ItemsControlAutomationPeer, IExpandCollapseProvider
     {
         public RibbonQuickAccessToolBarAutomationPeer(RibbonQuickAccessToolBar owner)
@@ -32,11 +29,6 @@ namespace Microsoft.Windows.Automation.Peers
         {
         }
 
-        /// <summary>
-        ///  Creates peers for CustomizeMenuButton and adds them to the 
-        ///  collection of children peers.
-        /// </summary>
-        /// <returns></returns>
         protected override List<AutomationPeer> GetChildrenCore()
         {
             List<AutomationPeer> children = base.GetChildrenCore();

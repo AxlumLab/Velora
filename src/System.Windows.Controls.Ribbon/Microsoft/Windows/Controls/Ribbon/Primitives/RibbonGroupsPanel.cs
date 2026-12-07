@@ -16,9 +16,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 {
     #endregion
 
-    /// <summary>
-    ///   The panel that contains the RibbonGroups of a RibbonTab.
-    /// </summary>
     public class RibbonGroupsPanel : StackPanel, ISupportStarLayout
     {
         #region Fields
@@ -34,9 +31,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonGroupsContainer class.
-        /// </summary>
         static RibbonGroupsPanel()
         {
             OrientationProperty.OverrideMetadata(typeof(RibbonGroupsPanel), new FrameworkPropertyMetadata(Orientation.Horizontal, null, new CoerceValueCallback(CoerceOrientation)));
@@ -125,15 +119,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 
         #region Protected Methods
 
-        /// <summary>
-        ///   Measures all of the RibbonGroups, and asks them to resize themselves appropriately
-        ///   to fit within the available room in the GroupsContainer.
-        /// </summary>
-        /// <param name="availableSize">The available size that this element can give to child elements.</param>
-        /// <returns>
-        ///   The size that the groups container determines it needs during layout, based
-        ///   on its calculations of child element sizes.
-        /// </returns>
         protected override Size MeasureOverride(Size availableSize)
         {
             RibbonTab ribbonTab = ParentRibbonTab;
@@ -296,10 +281,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 
         #region Private Methods
 
-        /// <summary>
-        ///   Calculates the total width of all of the RibbonGroups in the RibbonTab.
-        /// </summary>
-        /// <returns>Returns the total width of all of the RibbonGroups in the RibbonTab.</returns>
         private double GetChildrenTotalWidth()
         {
             double result = 0;
@@ -311,10 +292,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return result;
         }
 
-        /// <summary>
-        ///     Calls OnInitializeLayout of star layout contract on
-        ///     star data providers
-        /// </summary>
         private void InitializeLayoutOnStars()
         {
             foreach (IProvideStarLayoutInfo starProvider in _registeredStarLayoutProviders)
@@ -323,11 +300,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        ///     A basic measure which doesnt deal with stars
-        ///     (to be precise if there are any stars they get
-        ///     the minimum possible space).
-        /// </summary>
         private Size BasicMeasure(Size constraint, out double remainingSpace)
         {
             InitializeLayoutOnStars();
@@ -336,10 +308,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return desiredSize;
         }
 
-        /// <summary>
-        ///     A special pass for all the stars,
-        ///     where remaining space is allocated appropriately
-        /// </summary>
         private Size StarMeasure(Size constraint,
             Size originalDesiredSize,
             RibbonTab ribbonTab,
@@ -360,9 +328,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return desiredSize;
         }
 
-        /// <summary>
-        ///     Allocation algorithm for star values.
-        /// </summary>
         private double AllocateStarValues(RibbonGroup ribbonGroup, double remainingSpace)
         {
             List<StarLayoutInfo> starInfoList = new List<StarLayoutInfo>(2);
@@ -425,10 +390,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return remainingSpace;
         }
 
-        /// <summary>
-        ///     Tries to equalize the perstarspace of star element
-        ///     constrained by their min/max constraints and available space.
-        /// </summary>
         private static void EqualizeStarValues(List<StarLayoutInfo> starInfoList,
             ref double remainingSpace,
             out int rightMostEqualizerIndex)
@@ -488,12 +449,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return spaceNeeded;
         }
 
-        /// <summary>
-        ///     Distributes the remaining space after step 1 equally among all the
-        ///     qualified member, such that they are constrained by their min/max constraints
-        ///     maintaining (but not necessarily attaining) the goal of making perstarvalue of
-        ///     all the elements as equal as possible.
-        /// </summary>
         private static void DistributeRemainingSpace(List<StarLayoutInfo> starInfoList,
             int distributionCount,
             ref double remainingSpace)

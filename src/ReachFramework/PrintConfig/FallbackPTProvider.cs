@@ -28,22 +28,10 @@ Abstract:
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Managed PrintTicket provider class that inter-ops with unmanaged DDI driver
-    /// </summary>
     internal class FallbackPTProvider : PTProviderBase
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new PrintTicket provider instance for the given device.
-        /// </summary>
-        /// <param name="deviceName">name of printer device the provider should be bound to</param>
-        /// <param name="maxVersion">max schema version supported by client</param>
-        /// <param name="clientVersion">schema version requested by client</param>
-        /// <exception cref="PrintQueueException">
-        /// The FallbackPTProvider instance failed to bind to the specified printer.
-        /// </exception>
         public FallbackPTProvider(string deviceName, int maxVersion, int clientVersion)
         {
             Toolbox.EmitEvent(EventTrace.Event.WClientDRXPTProviderStart);
@@ -80,20 +68,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Gets the PrintCapabilities relative to the given PrintTicket.
-        /// </summary>
-        /// <param name="printTicket">The stream that contains XML PrintTicket based on which PrintCapabilities should be built.</param>
-        /// <returns>Stream that contains XML PrintCapabilities.</returns>
-        /// <exception cref="ObjectDisposedException">
-        /// The PTProvider instance has already been disposed.
-        /// </exception>
-        /// <exception cref="ArgumentException">
-        /// The input PrintTicket specified by <paramref name="printTicket"/> is not well-formed.
-        /// </exception>
-        /// <exception cref="PrintQueueException">
-        /// The PTProvider instance failed to retrieve the PrintCapabilities.
-        /// </exception>
         public override MemoryStream GetPrintCapabilities(MemoryStream printTicket)
         {
             VerifyAccess();
@@ -234,24 +208,6 @@ namespace MS.Internal.Printing.Configuration
             return capabilitiesStream;
         }
 
-        /// <summary>
-        /// Merges delta PrintTicket with base PrintTicket and then validates the merged PrintTicket.
-        /// </summary>
-        /// <param name="basePrintTicket">The MemoryStream that contains base XML PrintTicket.</param>
-        /// <param name="deltaPrintTicket">The MemoryStream that contains delta XML PrintTicket.</param>
-        /// <param name="scope">scope that delta PrintTicket and result PrintTicket will be limited to</param>
-        /// <param name="conflictStatus">The returned conflict resolving status.</param>
-        /// <returns>MemoryStream that contains validated and merged PrintTicket XML.</returns>
-        /// <exception cref="ObjectDisposedException">
-        /// The PTProvider instance has already been disposed.
-        /// </exception>
-        /// <exception cref="ArgumentException">
-        /// The base PrintTicket specified by <paramref name="basePrintTicket"/> is not well-formed,
-        /// or delta PrintTicket specified by <paramref name="deltaPrintTicket"/> is not well-formed.
-        /// </exception>
-        /// <exception cref="PrintQueueException">
-        /// The PTProvider instance failed to merge and validate the input PrintTicket(s).
-        /// </exception>
         public override MemoryStream MergeAndValidatePrintTicket(MemoryStream basePrintTicket,
                                                         MemoryStream deltaPrintTicket,
                                                         PrintTicketScope scope,
@@ -280,21 +236,6 @@ namespace MS.Internal.Printing.Configuration
             return validatedTicket.XmlStream;
         }
 
-        /// <summary>
-        /// Converts the given Win32 DEVMODE into PrintTicket.
-        /// </summary>
-        /// <param name="devMode">Byte buffer containing the Win32 DEVMODE.</param>
-        /// <param name="scope">scope that the result PrintTicket will be limited to</param>
-        /// <returns>MemoryStream that contains the converted XML PrintTicket.</returns>
-        /// <exception cref="ObjectDisposedException">
-        /// The PTProvider instance has already been disposed.
-        /// </exception>
-        /// <exception cref="ArgumentException">
-        /// The DEVMODE specified by <paramref name="devMode"/> is not well-formed.
-        /// </exception>
-        /// <exception cref="PrintQueueException">
-        /// The PTProvider instance failed to convert the DEVMODE to a PrintTicket.
-        /// </exception>
         public override MemoryStream ConvertDevModeToPrintTicket(byte[] devMode, PrintTicketScope scope)
         {
             VerifyAccess();
@@ -305,22 +246,6 @@ namespace MS.Internal.Printing.Configuration
             return result.XmlStream;
         }
 
-        /// <summary>
-        /// Converts the given PrintTicket into Win32 DEVMODE.
-        /// </summary>
-        /// <param name="printTicket">MemoryStream containing the XML PrintTicket.</param>
-        /// <param name="baseType">Type of default DEVMODE to use as base of conversion.</param>
-        /// <param name="scope">scope that the input PrintTicket will be limited to</param>
-        /// <returns>Byte buffer that contains the converted Win32 DEVMODE.</returns>
-        /// <exception cref="ObjectDisposedException">
-        /// The PTProvider instance has already been disposed.
-        /// </exception>
-        /// <exception cref="ArgumentException">
-        /// The PrintTicket specified by <paramref name="printTicket"/> is not well-formed.
-        /// </exception>
-        /// <exception cref="PrintQueueException">
-        /// The PTProvider instance failed to convert the PrintTicket to a DEVMODE.
-        /// </exception>
         public override byte[] ConvertPrintTicketToDevMode(MemoryStream printTicket,
                                                   BaseDevModeType baseType,
                                                   PrintTicketScope scope)
@@ -363,12 +288,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Private Properties
 
-        /// <summary>
-        /// Namespace for OEM specific elements
-        /// </summary>
-        /// <remarks>
-        /// Based on Print Schema Reference Guide v1.0 Appendix E.2
-        /// </remarks>
         private string OemDriverNamespace
         {
             get
@@ -486,12 +405,6 @@ namespace MS.Internal.Printing.Configuration
             return new WinSpoolPrinterCapabilities(this._deviceName, this._driverName, this._portName, devMode);
         }
 
-        /// <summary>
-        /// Updates the current printer device default DEVMODE
-        /// </summary>
-        /// <param name="devModeBytes">New DEVMODE settings to apply</param>
-        /// <param name="biDirectional">If true updates the devModeBytes array with resolved merge conflicts</param>
-        /// </summary>
         private void SetDocumentProperties(byte[] devModeBytes, bool biDirectional)
         {
             long result = -1;
@@ -521,13 +434,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        ///<summary>
-        /// Obtain a DEVMODE from a printer
-        ///</summary>
-        ///<param name="pHandle">Printer handle</param>
-        ///<param name="baseType">Type of DEVMODE (printer default or user default)</param>
-        ///<param name="devModeBytes">DEVMODE bytes</param>
-        ///<returns>False if the call fails</returns>
         private DevMode GetDEVMODE(BaseDevModeType baseType)
         {
             DevMode result;
@@ -573,10 +479,6 @@ namespace MS.Internal.Printing.Configuration
             return result;
         }
 
-        /// <summary>
-        /// Gets a PRINTER_INFO_2 structure from the providers device
-        /// </summary>
-        /// <returns>A PRINTER_INFO_2 structure</returns>
         private PRINTER_INFO_2 GetPrinterInfo2W()
         {
             PRINTER_INFO_2WGetter result = new PRINTER_INFO_2WGetter();
@@ -589,10 +491,6 @@ namespace MS.Internal.Printing.Configuration
             return result.PRINTER_INFO_2;
         }
 
-        /// <summary>
-        /// Gets a PRINTER_INFO_8 or a PRINTER_INFO_9 structure from the providers device
-        /// </summary>
-        /// <returns>A PRINTER_INFO_8 or PRINTER_INFO_9 structure</returns>
         private PRINTER_INFO_8_AND_9 GetPrinterInfo8Or9W(bool getPrinterInfo8)
         {
             PRINTER_INFO_8_AND_9Getter result = new PRINTER_INFO_8_AND_9Getter();
@@ -605,12 +503,6 @@ namespace MS.Internal.Printing.Configuration
             return result.PRINTER_INFO_8_AND_9;
         }
 
-        ///<summary>
-        /// Executes an action delegate on an unmanaged buffer representing printer information
-        ///</summary>
-        ///<param name="dwLevel">Level of printer information to process</param>
-        ///<param name="action">Delegate that processes printer information</param>
-        ///<returns>False if tha call fails</returns>
         private bool GetPrinterW(uint dwLevel, Action<HGlobalBuffer> action)
         {
             uint dwNeeded = 0;
@@ -644,9 +536,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Private Methods
 
         #region Dispose Pattern
-        /// <summary>
-        /// Implement Dispose pattern to release printer handle which can't be released by GC in WOW64
-        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (_disposed)
@@ -685,9 +574,6 @@ namespace MS.Internal.Printing.Configuration
 
         private string _printTicketNamespace;
 
-        /// <summary>
-        /// boolean of whether or not this instance is disposed
-        /// </summary>
         private bool _disposed;
 
         #endregion Private Fields
@@ -704,9 +590,6 @@ namespace MS.Internal.Printing.Configuration
         {
             public PRINTER_INFO_2 PRINTER_INFO_2;
 
-            /// <summary>
-            /// A callback that copies PRINTER_INFO_2 fields from an unmanaged buffer
-            /// </summary>
             public void Callback(HGlobalBuffer pPrinterBuffer)
             {
                 // PRINTER_INFO_2 layout from http://msdn.microsoft.com/en-us/library/dd162845(VS.85).aspx
@@ -786,9 +669,6 @@ namespace MS.Internal.Printing.Configuration
         {
             public PRINTER_INFO_8_AND_9 PRINTER_INFO_8_AND_9;
 
-            /// <summary>
-            /// A callback that copies PRINTER_INFO_8_AND_9 fields from an unmanaged buffer
-            /// </summary>
             public void Callback(HGlobalBuffer pPrinterBuffer)
             {
                 // PRINTER_INFO_8 layout from http://msdn.microsoft.com/en-us/library/dd162851(VS.85).aspx

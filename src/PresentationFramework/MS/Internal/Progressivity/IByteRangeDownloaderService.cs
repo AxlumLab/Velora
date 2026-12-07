@@ -31,50 +31,24 @@ using Microsoft.Win32.SafeHandles;
 
 namespace MS.Internal.Progressivity;
 
-// <summary>
-// This interface is used to provide ByteRangeDownloader in Windows Client Applications
-// The unmanaged ByteWrapper communicates with ByteRangeDownloader through this
-// interface using COM interop.
-// </summary>
 [ComImport]
 [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 [Guid("e7b92912-c7ca-4629-8f39-0f537cfab57e")]
 internal interface IByteRangeDownloaderService
 {
-    // <summary>
-    // Initialize the downloader for byte range request
-    // </summary>
-    // <param name="url">url to be downloaded</param>
-    // <param name="tempFile">temporary file where the downloaded bytes should be saved</param>
-    // <param name="eventHandle">event handle to be raised when a byte range request is done</param>
     void InitializeByteRangeDownloader(
         [MarshalAs(UnmanagedType.LPWStr)] string url,
         [MarshalAs(UnmanagedType.LPWStr)] string tempFile,
         SafeWaitHandle eventHandle);
 
-    // <summary>
-    // Make HTTP byte range web request
-    // </summary>
-    // <param name="byteRanges">byte ranges to be downloaded; byteRanges is one dimensional
-    // array consisting pairs of offset and length</param>
-    // <param name="size">number of elements in byteRanges</param>
     void RequestDownloadByteRanges(
         [MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 1)]
         int[] byteRanges,
         int size);
 
-    // <summary>
-    // Get the byte ranges that are downloaded
-    // </summary>
-    // <param name="byteRanges">byte ranges that are downloaded; byteRanges is one dimensional
-    // array consisting pairs of offset and length</param>
-    // <param name="size">numbe of elements in byteRanges</param>
     void GetDownloadedByteRanges(
         [MarshalAs(UnmanagedType.LPArray)] out int[] byteRanges,
         [MarshalAs(UnmanagedType.I4)] out int size);
 
-    // <summary>
-    // Release the byte range downloader
-    // </summary>
     void ReleaseByteRangeDownloader();
 }

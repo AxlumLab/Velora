@@ -19,9 +19,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents an input bin option.
-    /// </summary>
     internal class InputBinOption: PrintCapabilityOption
     {
         #region Constructors
@@ -35,9 +32,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the input bin's value.
-        /// </summary>
         public InputBin Value
         {
             get
@@ -50,10 +44,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the input bin to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this input bin.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -68,9 +58,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents input bin capability.
-    /// </summary>
     internal abstract class InputBinCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -84,9 +71,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents input bins supported by the device.
-        /// </summary>
         public Collection<InputBinOption> InputBins
         {
             get
@@ -149,7 +133,6 @@ namespace MS.Internal.Printing.Configuration
             return;
         }
 
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         internal sealed override bool OptionPropCallback(PrintCapabilityOption baseOption, XmlPrintCapReader reader)
         {
             // no option property to handle
@@ -190,9 +173,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents job input bin capability.
-    /// </summary>
     internal class JobInputBinCapability : InputBinCapability
     {
         #region Constructors
@@ -231,9 +211,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Properties
     }
 
-    /// <summary>
-    /// Represents document input bin capability.
-    /// </summary>
     internal class DocumentInputBinCapability : InputBinCapability
     {
         #region Constructors
@@ -272,9 +249,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Properties
     }
 
-    /// <summary>
-    /// Represents page input bin capability.
-    /// </summary>
     internal class PageInputBinCapability : InputBinCapability
     {
         #region Constructors
@@ -314,16 +288,10 @@ namespace MS.Internal.Printing.Configuration
     }
 
 
-    /// <summary>
-    /// Represents input bin setting.
-    /// </summary>
     internal abstract class InputBinSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new input bin setting object.
-        /// </summary>
         internal InputBinSetting(InternalPrintTicket ownerPrintTicket, string featureName)
             : base(ownerPrintTicket)
         {
@@ -342,15 +310,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the input bin setting's value.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="InputBin"/>.
-        /// </exception>
         public InputBin Value
         {
             get
@@ -373,10 +332,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the input bin setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this input bin setting.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -385,9 +340,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Public Methods
     }
 
-    /// <summary>
-    /// Represents job input bin setting.
-    /// </summary>
     internal class JobInputBinSetting : InputBinSetting
     {
         #region Constructors
@@ -400,9 +352,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Constructors
     }
 
-    /// <summary>
-    /// Represents document input bin setting.
-    /// </summary>
     internal class DocumentInputBinSetting : InputBinSetting
     {
         #region Constructors
@@ -414,9 +363,6 @@ namespace MS.Internal.Printing.Configuration
 
         #endregion Constructors
     }
-    /// <summary>
-    /// Represents page input bin setting.
-    /// </summary>
     internal class PageInputBinSetting : InputBinSetting
     {
         #region Constructors

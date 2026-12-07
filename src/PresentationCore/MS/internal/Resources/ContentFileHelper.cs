@@ -10,10 +10,6 @@ using System.Windows.Resources;
 
 namespace MS.Internal.Resources;
 
-// <summary>
-//  ContentFileHelper class provides helper method to get assembly 
-//  associated content files.
-// </summary>
 internal static class ContentFileHelper
 {
     private static HashSet<string> _contentFiles;

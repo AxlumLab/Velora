@@ -20,25 +20,10 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents a device's printing capabilities.
-    /// </summary>
     internal class InternalPrintCapabilities
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new instance of the InternalPrintCapabilities class with capabilities based on the XML form of PrintCapabilities.
-        /// </summary>
-        /// <param name="xmlStream">Stream object containing the XML form of PrintCapabilities.</param>
-        /// <exception cref="ArgumentNullException">
-        /// The <paramref name="xmlStream"/> parameter is null.
-        /// </exception>
-        /// <exception cref="FormatException">
-        /// The stream object specified by <paramref name="xmlStream"/> parameter doesn't contain a well-formed XML PrintCapabilities.
-        /// The exception object's <see cref="Exception.Message"/> property describes why the XML is not well-formed. And if not
-        /// null, the exception object's <see cref="Exception.InnerException"/> property provides more details.
-        /// </exception>
         public InternalPrintCapabilities(Stream xmlStream)
         {
             // Verify input parameter
@@ -93,14 +78,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Gets a Boolean value indicating whether the device supports a specific capability.
-        /// </summary>
-        /// <param name="feature">Capability feature to check for device support.</param>
-        /// <returns>True if the capability is supported. False otherwise.</returns>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The <paramref name="feature"/> parameter is not a standard feature defined in <see cref="CapabilityName"/>.
-        /// </exception>
         public bool SupportsCapability(CapabilityName feature)
         {
             // Verify input parameter
@@ -117,13 +94,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets a <see cref="DocumentCollateCapability"/> object that specifies the device's document collate capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public DocumentCollateCapability DocumentCollateCapability
         {
             get
@@ -132,13 +102,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="JobDuplexCapability"/> object that specifies the device's job duplex capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public JobDuplexCapability JobDuplexCapability
         {
             get
@@ -147,13 +110,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="JobNUpCapability"/> object that specifies the device's job NUp capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public JobNUpCapability JobNUpCapability
         {
             get
@@ -162,13 +118,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="JobStapleCapability"/> object that specifies the device's job output stapling capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public JobStapleCapability JobStapleCapability
         {
             get
@@ -177,13 +126,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageDeviceFontSubstitutionCapability"/> object that specifies the device's page device font substitution capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public PageDeviceFontSubstitutionCapability PageDeviceFontSubstitutionCapability
         {
             get
@@ -192,13 +134,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageMediaSizeCapability"/> object that specifies the device's page media size capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public PageMediaSizeCapability PageMediaSizeCapability
         {
             get
@@ -207,13 +142,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageMediaTypeCapability"/> object that specifies the device's page media type capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public PageMediaTypeCapability PageMediaTypeCapability
         {
             get
@@ -222,13 +150,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageOrientationCapability"/> object that specifies the device's page orientation capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public PageOrientationCapability PageOrientationCapability
         {
             get
@@ -237,13 +158,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageOutputColorCapability"/> object that specifies the device's page output color capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public PageOutputColorCapability PageOutputColorCapability
         {
             get
@@ -252,13 +166,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageResolutionCapability"/> object that specifies the device's page resolution capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public PageResolutionCapability PageResolutionCapability
         {
             get
@@ -267,13 +174,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageScalingCapability"/> object that specifies the device's page scaling capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public PageScalingCapability PageScalingCapability
         {
             get
@@ -282,13 +182,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageTrueTypeFontModeCapability"/> object that specifies the device's page TrueType font handling mode capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public PageTrueTypeFontModeCapability PageTrueTypeFontModeCapability
         {
             get
@@ -297,13 +190,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="JobPageOrderCapability"/> object that specifies the device's job page ordering capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public JobPageOrderCapability JobPageOrderCapability
         {
             get
@@ -312,13 +198,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PagePhotoPrintingIntentCapability"/> object that specifies the device's page photo printing intent capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public PagePhotoPrintingIntentCapability PagePhotoPrintingIntentCapability
         {
             get
@@ -327,13 +206,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageBorderlessCapability"/> object that specifies the device's page borderless capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public PageBorderlessCapability PageBorderlessCapability
         {
             get
@@ -342,13 +214,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageOutputQualityCapability"/> object that specifies the device's page output quality capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public PageOutputQualityCapability PageOutputQualityCapability
         {
             get
@@ -357,13 +222,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="JobInputBinCapability"/> object that specifies the device's job input bins capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public JobInputBinCapability JobInputBinCapability
         {
             get
@@ -372,13 +230,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="DocumentInputBinCapability"/> object that specifies the device's document input bins capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public DocumentInputBinCapability DocumentInputBinCapability
         {
             get
@@ -387,13 +238,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageInputBinCapability"/> object that specifies the device's page input bins capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public PageInputBinCapability PageInputBinCapability
         {
             get
@@ -402,13 +246,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="JobCopyCountCapability"/> object that specifies the device's job copy count capability.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public JobCopyCountCapability JobCopyCountCapability
         {
             get
@@ -417,13 +254,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="ImageableSizeCapability"/> object that describes the imaged canvas for layout and rendering.
-        /// </summary>
-        /// <remarks>
-        /// If the device doesn't support this capability, null reference will be returned.
-        /// You should use <see cref="SupportsCapability"/> to check the capability is supported before accessing the returned reference.
-        /// </remarks>
         public ImageableSizeCapability PageImageableSizeCapability
         {
             get
@@ -436,22 +266,11 @@ namespace MS.Internal.Printing.Configuration
 
         #region Internal Methods
 
-        /// <summary>
-        /// Returns a new FormatException instance for not-well-formed PrintCapabilities XML.
-        /// </summary>
-        /// <param name="detailMsg">detailed message about the violation of well-formness</param>
-        /// <returns>the new FormatException instance</returns>
         internal static FormatException NewPrintCapFormatException(string detailMsg)
         {
             return NewPrintCapFormatException(detailMsg, null);
         }
 
-        /// <summary>
-        /// Returns a new FormatException instance for not-well-formed PrintCapabilities XML.
-        /// </summary>
-        /// <param name="detailMsg">detailed message about the violation of well-formness</param>
-        /// <param name="innerException">the exception that causes the violation of well-formness</param>
-        /// <returns>the new FormatException instance</returns>
         internal static FormatException NewPrintCapFormatException(string detailMsg, Exception innerException)
         {
             return new FormatException(String.Format(CultureInfo.CurrentCulture,
@@ -481,10 +300,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Private Methods
 
-        /// <summary>
-        /// Post-process states populated by the builder and populate aggregates states
-        /// </summary>
-        /// <exception cref="FormatException">thrown if XML PrintCapabilities is not well-formed</exception>
         private void PostBuildProcessing()
         {
             for (int i=0; i<_countLocalParamDefs; i++)

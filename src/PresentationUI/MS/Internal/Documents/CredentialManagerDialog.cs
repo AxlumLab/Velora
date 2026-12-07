@@ -8,9 +8,6 @@ using System.Windows.TrustUI;
 
 namespace MS.Internal.Documents
 {
-    /// <summary>
-    /// CredentialManagerDialog is used for choose RM credentials.
-    /// </summary>
     internal sealed partial class CredentialManagerDialog : DialogBaseForm
     {
         //------------------------------------------------------
@@ -18,9 +15,6 @@ namespace MS.Internal.Documents
         //  Constructors
         //
         //------------------------------------------------------
-        /// <summary>
-        /// The constructor
-        /// </summary>
         internal CredentialManagerDialog(IList<string> accountList, string defaultAccount, DocumentRightsManagementManager docRightsManagementManager)
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
@@ -30,9 +24,6 @@ namespace MS.Internal.Documents
         //  Public Methods
         //
         //------------------------------------------------------
-        /// <summary>
-        /// SetCredentialManagementList.
-        /// </summary>
         internal void SetCredentialManagementList(IList<string> accountList, string defaultAccount)
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
@@ -42,9 +33,6 @@ namespace MS.Internal.Documents
         //  Protected Methods
         //
         //------------------------------------------------------
-        /// <summary>
-        /// ApplyResources override.  Called to apply dialog resources.
-        /// </summary>
         protected void ApplyResources()
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");

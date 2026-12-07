@@ -12,17 +12,10 @@
 --*/
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Implements a Crc32 algorithm for calculating a
-    /// Crc32 value for any arbitrary stream of bytes.
-    /// </summary>
     internal sealed class Crc32
     {
         #region Constructor
 
-        /// <summary>
-        /// Constructs an instance of a Crc32 class.
-        /// </summary>
         public
         Crc32()
         {
@@ -33,10 +26,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public properties
 
-        /// <summary>
-        /// The Crc32 value of the bytes calculated
-        /// thus far.
-        /// </summary>
         public UInt32 Crc32Value
         {
             get
@@ -49,15 +38,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public methods
 
-        /// <summary>
-        /// Adds the specified bytes of data to the
-        /// already calculated crc32 value.  This
-        /// method can be called as many times as needed
-        /// and the Crc32 will continually keep updating.
-        /// </summary>
-        /// <param name="data">
-        /// A byte array of data.
-        /// </param>
         public
         void
         AddData(
@@ -71,22 +51,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Private static helper methods
 
-        /// <summary>
-        /// Updates the Crc32 value by adding the
-        /// supplied data bytes into the ongoing
-        /// calculation.
-        /// </summary>
-        /// <param name="data">
-        /// The data bytes used to update value.
-        /// </param>
-        /// <param name="oldCrc">
-        /// The Crc32 value prior to this data
-        /// being added.
-        /// </param>
-        /// <returns>
-        /// A new 32-bit unsigned integer representing
-        /// the new Crc32 value.
-        /// </returns>
         private
         static
         UInt32
@@ -122,14 +86,8 @@ namespace System.Windows.Xps.Serialization
 
         #region Private static data
 
-        /// <summary>
-        /// The starting Crc32 value.
-        /// </summary>
         private static UInt32 Crc32StartValue = 0xFFFFFFFF;
 
-        /// <summary>
-        /// The Crc32 precalculated data table.
-        /// </summary>
         private static UInt32[] Crc32Table = {
             0x00000000, 0x77073096, 0xee0e612c, 0x990951ba, 0x076dc419, 0x706af48f, 0xe963a535, 0x9e6495a3,
             0x0edb8832, 0x79dcb8a4, 0xe0d5e91e, 0x97d2d988, 0x09b64c2b, 0x7eb17cbd, 0xe7b82d07, 0x90bf1d91,

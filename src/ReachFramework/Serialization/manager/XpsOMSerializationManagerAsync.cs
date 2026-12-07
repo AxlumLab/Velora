@@ -444,11 +444,6 @@ namespace System.Windows.Xps.Serialization
             while (IsAsyncWorkPending());
         }
 
-        /// <remarks>
-        /// The logic in the method IsAsyncWorkPending *MUST* mirror the logic in InvokeSaveAsXamlBatchWorkItem
-        /// IsAsyncWorkPending must return true when the manager is in a state that
-        /// causes InvokeSaveAsXamlBatchWorkItem to process pending items.
-        /// <remarks>
         private
         bool
         IsAsyncWorkPending(

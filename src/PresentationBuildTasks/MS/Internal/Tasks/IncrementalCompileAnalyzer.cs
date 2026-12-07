@@ -27,14 +27,8 @@ namespace MS.Internal.Tasks
         All                = 0x0F
     }
 
-    // <summary>
-    // IncrementalCompileAnalyzer
-    // </summary>
     internal class IncrementalCompileAnalyzer  
     {
-        // <summary>
-        // ctor of IncrementalCompileAnalyzer
-        // </summary>
         internal IncrementalCompileAnalyzer(MarkupCompilePass1 mcPass1)
         {
             _mcPass1 = mcPass1;

@@ -7,14 +7,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Exposes a related set of properties that reflect a control's ability to manage a value
-    /// within a finite range.  It conveys a controls valid minimum and maximum values and its
-    /// current value.
-    ///
-    ///  Pattern requires MinValue less than MaxValue.
-    ///  MinimumValue and MaximumValue must be the same Object type as ValueAsObject.
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class RangeValuePattern : BasePattern
 #else
@@ -47,25 +39,18 @@ namespace System.Windows.Automation
 
         #region Public Constants and Readonly Fields
 
-        /// <summary>Value pattern</summary>
         public static readonly AutomationPattern Pattern = RangeValuePatternIdentifiers.Pattern;
 
-        /// <summary>Property ID: Value - Value of a value control, as a double</summary>
         public static readonly AutomationProperty ValueProperty = RangeValuePatternIdentifiers.ValueProperty;
 
-        /// <summary>Property ID: IsReadOnly - Indicates that the value can only be read, not modified.</summary>
         public static readonly AutomationProperty IsReadOnlyProperty = RangeValuePatternIdentifiers.IsReadOnlyProperty;
 
-        /// <summary>Property ID: Maximum value</summary>
         public static readonly AutomationProperty MinimumProperty = RangeValuePatternIdentifiers.MinimumProperty;
 
-        /// <summary>Property ID: Maximum value</summary>
         public static readonly AutomationProperty MaximumProperty = RangeValuePatternIdentifiers.MaximumProperty;
 
-        /// <summary>Property ID: LargeChange - Indicates a value to be added to or subtracted from the Value property when the element is moved a large distance.</summary>
         public static readonly AutomationProperty LargeChangeProperty = RangeValuePatternIdentifiers.LargeChangeProperty;
 
-        /// <summary>Property ID: SmallChange - Indicates a value to be added to or subtracted from the Value property when the element is moved a small distance.</summary>
         public static readonly AutomationProperty SmallChangeProperty = RangeValuePatternIdentifiers.SmallChangeProperty;
 
         #endregion Public Constants and Readonly Fields
@@ -78,10 +63,6 @@ namespace System.Windows.Automation
         //------------------------------------------------------
 
         #region Public Methods
-        /// <summary>
-        /// Request to set the value that this UI element is representing
-        /// </summary>
-        /// <param name="value">Value to set the UI to, as a double</param>
         public void SetValue(double value)
         {
             // Test the Enabled state prior to the more general Read-Only state.
@@ -110,21 +91,6 @@ namespace System.Windows.Automation
         //------------------------------------------------------
 
         #region Public Properties
-        /// <summary>
-        /// This member allows access to previously requested
-        /// cached properties for this element. The returned object
-        /// has accessors for each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// Cached property values must have been previously requested
-        /// using a CacheRequest. If you try to access a cached
-        /// property that was not previously requested, an InvalidOperation
-        /// Exception will be thrown.
-        ///
-        /// To get the value of a property at the current point in time,
-        /// access the property via the Current accessor instead of
-        /// Cached.
-        /// </remarks>
         public RangeValuePatternInformation Cached
         {
             get
@@ -134,22 +100,6 @@ namespace System.Windows.Automation
             }
         }
 
-        /// <summary>
-        /// This member allows access to current property values
-        /// for this element. The returned object has accessors for
-        /// each property defined for this pattern.
-        /// </summary>
-        /// <remarks>
-        /// This pattern must be from an AutomationElement with a
-        /// Full reference in order to get current values. If the
-        /// AutomationElement was obtained using AutomationElementMode.None,
-        /// then it contains only cached data, and attempting to get
-        /// the current value of any property will throw an InvalidOperationException.
-        ///
-        /// To get the cached value of a property that was previously
-        /// specified using a CacheRequest, access the property via the
-        /// Cached accessor instead of Current.
-        /// </remarks>
         public RangeValuePatternInformation Current
         {
             get
@@ -200,11 +150,6 @@ namespace System.Windows.Automation
 
         #region Nested Classes
 
-        /// <summary>
-        /// This class provides access to either Cached or Current
-        /// properties on a pattern via the pattern's .Cached or
-        /// .Current accessors.
-        /// </summary>
         public struct RangeValuePatternInformation
         {
             //------------------------------------------------------
@@ -232,7 +177,6 @@ namespace System.Windows.Automation
 
             #region Public Properties
 
-            ///<summary>Value of a value control</summary>
             public double Value
             {
                 get
@@ -261,8 +205,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            ///<summary>Indicates that the value can only be read, not modified.
-            ///returns True if the control is read-only</summary>
             public bool IsReadOnly
             {
                 get
@@ -271,7 +213,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            ///<summary>maximum value </summary>
             public double Maximum
             {
                 get
@@ -300,7 +241,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            ///<summary>minimum value</summary>
             public double Minimum
             {
                 get
@@ -330,10 +270,6 @@ namespace System.Windows.Automation
             }
 
 
-            ///<summary>
-            /// Gets a value to be added to or subtracted from the Value property
-            /// when the element is moved a large distance.
-            /// </summary>
             public double LargeChange
             {
                 get
@@ -362,10 +298,6 @@ namespace System.Windows.Automation
                 }
             }
 
-            ///<summary>
-            /// Gets a value to be added to or subtracted from the Value property
-            /// when the element is moved a small distance.
-            /// </summary>
             public double SmallChange
             {
                 get

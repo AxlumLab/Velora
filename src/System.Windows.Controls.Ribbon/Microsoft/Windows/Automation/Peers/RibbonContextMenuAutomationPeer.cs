@@ -20,9 +20,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    /// AutomationPeer for a RibbonContextMenu
-    /// </summary>
     public class RibbonContextMenuAutomationPeer : ItemsControlAutomationPeer
     {
         public RibbonContextMenuAutomationPeer(RibbonContextMenu owner)

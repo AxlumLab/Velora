@@ -17,61 +17,28 @@ using MS.Utility;
 
 namespace Microsoft.Internal.AlphaFlattener
 {
-    /// <summary>
-    ///
-    /// </summary>
     internal static class Configuration
     {
-        /// <summary>
-        /// Treat all alpha as opaque
-        /// </summary>
         public static bool ForceAlphaOpaque;    // = false;
 
-        /// <summary>
-        /// Blend all alpha with white background
-        /// </summary>
         public static bool BlendAlphaWithWhite; // = false;
 
-        /// <summary>
-        /// Controls how one cycle of gradient brush into N rings/slides of solid color
-        /// </summary>
         public static double GradientDecompositionDensity = 1;
 
 #if DEBUG
-        /// <summary>
-        /// Print out more trace information for checked build
-        /// </summary>
         public static int Verbose; // = 0;
 
-        /// <summary>
-        /// Serializes flattened primitives to XAML as debugging information.
-        /// </summary>
         public static bool SerializePrimitives = false;
 #endif
 
-        /// <summary>
-        /// Displays debugging text at the top in GDI page output.
-        /// </summary>
         public static bool DisplayPageDebugHeader = true;
 
-        /// <summary>
-        /// Maximum number of brushes to decompose before choosing rasterization
-        /// </summary>
         public static int DecompositionDepth = 3;
 
-        /// <summary>
-        /// Maximum number of transparency layers to consider before ignore alpha flattening
-        /// </summary>
         public static int MaximumTransparencyLayer = 12;
 
-        /// <summary>
-        /// Resolution for rasterization when brushes are too complicated
-        /// </summary>
         public static int RasterizationDPI = 150;
 
-        /// <summary>
-        /// Output file to be passed to StartDoc
-        /// </summary>
         public static string OutputFile; // = null;
 
      // public static bool ForceGrayScale    ; //= false;
@@ -79,9 +46,6 @@ namespace Microsoft.Internal.AlphaFlattener
      // public static bool PreserveText      ; //= false;
      // public static bool SupportAlphaBlend ; //= false;
 
-        /// <summary>
-        /// Maximum number of gradient steps allowed in gradient decomposition
-        /// </summary>
         public const int MaxGradientSteps = 4096;
 
         public static bool SetValue(string key, object val)
@@ -131,12 +95,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Estimate the cost of rasterizing an area
-        /// </summary>
-        /// <param name="width"></param>
-        /// <param name="height"></param>
-        /// <returns></returns>
         internal static double RasterizationCost(double width, double height)
         {
             return  1024 + width / 96 * RasterizationDPI *
@@ -171,11 +129,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Public Methods
 
-        /// <summary>
-        /// Gets Avalon Pen represented by this PenProxy.
-        /// </summary>
-        /// <param name="ignoreBrushProxy">Ignores internal BrushProxy</param>
-        /// <returns></returns>
         public Pen GetPen(bool ignoreBrushProxy)
         {
             if (ignoreBrushProxy)
@@ -258,12 +211,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Public Static Methods
 
-        /// <summary>
-        /// Creates a PenProxy wrapper.
-        /// </summary>
-        /// <param name="pen"></param>
-        /// <param name="bounds"></param>
-        /// <returns>May return null if Brush is an empty brush</returns>
         public static PenProxy CreatePen(Pen pen, Rect bounds)
         {
             Debug.Assert(pen != null, "pen expected");
@@ -286,17 +233,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Creates a PenProxy wrapper around a user-provided Pen.
-        /// </summary>
-        /// <param name="pen"></param>
-        /// <param name="bounds"></param>
-        /// <param name="brushToWorldTransformHint">Transformation hint to help determine rasterization bitmap size if needed</param>
-        /// <param name="treeWalkProgress">Used to detect visual tree cycles caused by VisualBrush</param>
-        /// <returns>May return null if Brush is an empty brush</returns>
-        /// <remarks>
-        /// Attempts to simplify Pen.Brush via BrushProxy.ReduceBrush.
-        /// </remarks>
         public static PenProxy CreateUserPen(Pen pen, Rect bounds, Matrix brushToWorldTransformHint, TreeWalkProgress treeWalkProgress)
         {
             Debug.Assert(pen != null, "pen expected");
@@ -319,14 +255,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Determines if a pen is equivalent to a null pen.
-        /// </summary>
-        /// <param name="pen"></param>
-        /// <remarks>
-        /// A pen with a transparent brush is not considered empty unless Thickness is 0, since
-        /// the non-zero thickness will shrink the geometry fill despite being invisible.
-        /// </remarks>
         public static bool IsNull(Pen pen)
         {
             if (pen == null || pen.Thickness == 0)
@@ -357,10 +285,6 @@ namespace Microsoft.Internal.AlphaFlattener
             _opacity = 1.0;
         }
 
-        /// <summary>
-        /// Private constructor called by CreateBrush.
-        /// </summary>
-        /// <param name="brush"></param>
         private BrushProxy(Brush brush)
         {
             _brush   = brush;
@@ -397,11 +321,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return str;
         }
 
-        /// <summary>
-        /// Returns false if the brush has become empty.
-        /// </summary>
-        /// <param name="bounds"></param>
-        /// <returns></returns>
         public bool MakeBrushAbsolute(Rect bounds)
         {
             bool copied = false;
@@ -521,10 +440,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return true;
         }
 
-        /// <summary>
-        /// Add current brush to an ArrayList of BrushProxy
-        /// </summary>
-        /// <param name="bp"></param>
         public void AddTo(BrushProxy bp)
         {
             if (_brush != null)
@@ -585,10 +500,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return this;
         }
 
-        /// <summary>
-        /// Check if a brush is opaque
-        /// </summary>
-        /// <returns>True if brush is totally opaque (opacity==1)</returns>
         public bool IsOpaque()
         {
             if ((_opacityMask != null) && !_opacityMask.IsOpaque())
@@ -684,10 +595,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return false;
         }
 
-        /// <summary>
-        /// Check if a brush is totally transparent
-        /// </summary>
-        /// <returns></returns>
         public bool IsTransparent()
         {
             if (_brush is SolidColorBrush)
@@ -826,12 +733,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return result;
         }
 
-        /// <summary>
-        /// Calculate the blended brush of two brushes, the brush which can achieve the same
-        /// result as drawing two brushes seperately
-        /// </summary>
-        /// <param name="brushB"></param>
-        /// <returns></returns>
         public BrushProxy BlendBrush(BrushProxy brushB)
         {
             if (brushB.IsOpaque())
@@ -978,10 +879,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return brushPixels;
         }
 
-        /// <summary>
-        /// Convert Color + TileBrush + Color into a self-contained DrawingBrush for drawing with Avalon
-        /// </summary>
-        /// <returns></returns>
         public Brush GetRealBrush()
         {
             // do self-contained brush update
@@ -990,14 +887,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return _brush;
         }
 
-        /// <summary>
-        /// Updates the Avalon brush, possibly making it self-contained.
-        /// </summary>
-        /// <remarks>
-        /// Self-contained updates generate a Brush that can be used by itself during rendering.
-        /// Otherwise properties of BrushProxy are needed to properly render, and thus the update
-        /// will only be useful for Primitive.OnRender.
-        /// </remarks>
         public void UpdateRealBrush(bool selfContained)
         {
             double oldOpacity = _opacity;
@@ -1084,11 +973,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return depth;
         }
 
-        /// <summary>
-        /// Gets cost of printing this brush, roughly the number of pixels rasterized.
-        /// </summary>
-        /// <param name="size">Size of fill region.</param>
-        /// <returns>Returns 0 if no pixels are rasterized and no complicatd flattening expected.</returns>
         public double GetDrawingCost(Size size)
         {
             if (Utility.IsTransparent(_opacity))
@@ -1175,14 +1059,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Determines if TileBrush viewport covers rectangle bounds.
-        /// </summary>
-        /// <param name="bounds"></param>
-        /// <returns></returns>
-        /// <remarks>
-        /// Coordinates are in world space.
-        /// </remarks>
         public bool IsViewportCoverBounds(Rect bounds)
         {
             bool result = true;
@@ -1206,13 +1082,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return result;
         }
 
-        /// <summary>
-        /// Determines if TileBrush is tiled with respect to geometry bounds in world space.
-        /// </summary>
-        /// <remarks>
-        /// TileBrush is tiled if TileMode is not None, and viewport doesn't cover entire bounds.
-        /// </remarks>
-        /// <returns></returns>
         public bool IsTiled(Rect bounds)
         {
             bool result = false;
@@ -1234,9 +1103,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return result;
         }
 
-        /// <summary>
-        /// Unfolded DrawingBrush converted to Primitive.
-        /// </summary>
         public Primitive GetDrawingPrimitive()
         {
             if (_drawing == null)
@@ -1258,12 +1124,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return _drawing;
         }
 
-        /// <summary>
-        /// Render a Geometry using a BrushProxy, handling OpacityMask properly
-        /// </summary>
-        /// <param name="dc"></param>
-        /// <param name="pen"></param>
-        /// <param name="geo"></param>
         public void DrawGeometry(DrawingContext dc, Pen pen, Geometry geo)
         {
             if (_brushList != null)
@@ -1300,10 +1160,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Private Methods
 
-        /// <summary>
-        /// Builds an Avalon Brush from BrushProxy.
-        /// </summary>
-        /// <returns></returns>
         private Brush BuildBrush()
         {
             Brush brush;
@@ -1362,14 +1218,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return brush;
         }
 
-        /// <summary>
-        /// Gets brush's fill region bounds.
-        /// </summary>
-        /// <returns></returns>
-        /// <remarks>
-        /// Empty resulting bounds indicates that bounds aren't needed, and that this brush
-        /// should simply fill entire target region. This is the case with SolidColorBrushes.
-        /// </remarks>
         private Rect GetBrushFillBounds()
         {
             Rect bounds = Rect.Empty;
@@ -1399,12 +1247,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return bounds;
         }
 
-        /// <summary>
-        /// Creates drawing brush from drawing and fill region bounds.
-        /// </summary>
-        /// <param name="drawing"></param>
-        /// <param name="bounds"></param>
-        /// <returns></returns>
         private static DrawingBrush CreateDrawingBrush(Drawing drawing, Rect bounds)
         {
             DrawingBrush brush = Utility.CreateNonInheritingDrawingBrush(drawing);
@@ -1427,10 +1269,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return brush;
         }
 
-        /// <summary>
-        /// Builds brush that is opacity mask.
-        /// </summary>
-        /// <returns></returns>
         private Brush BuildOpacityBrush()
         {
             DrawingGroup drawing = new DrawingGroup
@@ -1484,9 +1322,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return CreateDrawingBrush(drawing, bounds);
         }
 
-        /// <summary>
-        /// Renders drawing brush Primitive to DrawingBrush.
-        /// </summary>
         private Brush BuildRegularBrush()
         {
             DrawingGroup drawing = new DrawingGroup();
@@ -1588,14 +1423,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return CreateDrawingBrush(drawing, bounds);
         }
 
-        /// <summary>
-        /// Check if a Drawing is opaque within a rectangular area.
-        /// Being opaque means rendering using it will not depending on any background color.
-        /// </summary>
-        /// <param name="p"></param>
-        /// <param name="viewbox"></param>
-        /// <param name="transform">Approximate transformation from Drawing to world space</param>
-        /// <returns>True if the drawing is definitely opaque within viewbox</returns>
         private bool IsDrawingOpaque(Primitive p, Geometry viewbox, Matrix transform)
         {
             if (p == null)
@@ -1649,18 +1476,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return false;
         }
 
-        /// <summary>
-        /// Check if a Drawing is transparent within a rectangular area.
-        /// Being opaque means rendering using it will not depending on any background color.
-        /// </summary>
-        /// <param name="p"></param>
-        /// <param name="viewbox">Viewbox in world space, must have drawingToWorldTransformHint applied</param>
-        /// <param name="drawingToWorldTransformHint">Approximate transformation from Drawing to world space</param>
-        /// <returns>True if the drawing is definitely transparent within viewbox</returns>
-        /// <remarks>
-        /// Fix bug 1505766: drawingToWorldTransformHint is used to transform primitives to world space before doing
-        /// geometric comparisons. Comparing geometry that's too small may result in false emptiness detection.
-        /// </remarks>
         private bool IsDrawingTransparent(Primitive p, Geometry viewbox, Matrix drawingToWorldTransformHint)
         {
             if (p == null)
@@ -1718,13 +1533,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return false;
         }
 
-        /// <summary>
-        /// Determines if a TileBrush brush completely fills target region.
-        /// A completely filling brush eliminates need to fill region with
-        /// background color prior to rendering the brush.
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <returns></returns>
         internal static bool IsTileCompleteCover(TileBrush brush)
         {
             Debug.Assert(brush.ViewboxUnits == BrushMappingMode.Absolute);
@@ -1751,12 +1559,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return result;
         }
 
-        /// <summary>
-        /// Blend an ImageBrush with a solid color
-        /// </summary>
-        /// <param name="color"></param>
-        /// <param name="pre"></param>
-        /// <returns></returns>
         private BrushProxy BlendImage(Color color, bool pre)
         {
             ImageBrush ib = _brush.CloneCurrentValue() as ImageBrush;
@@ -1807,31 +1609,12 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Blend a non-filling TileBrush (such as when Stretch == None) with a solid color
-        /// </summary>
-        /// <param name="color"></param>
-        /// <param name="pre"></param>
-        /// <returns></returns>
         private BrushProxy BlendTileBrush(Color color, bool pre)
         {
             // fill the region not covered by TileBrush content with the color
             return BlendComplexColor(color, pre);
         }
 
-        /// <summary>
-        /// Performs a blend of color with brush for generic case that results in complex BrushProxy
-        /// that needs reduction to Avalon brush.
-        /// </summary>
-        /// <param name="color"></param>
-        /// <param name="pre"></param>
-        /// <returns></returns>
-        /// <remarks>
-        /// For some brush types (DrawingBrush, TileBrush where content doesn't completely
-        /// fill target geometry), we can't easily blend color directly into brush. Instead we
-        /// save color in BeforeFill and AfterFill, and upon rendering we build a DrawingBrush
-        /// composed of the fill colors and the original brush.
-        /// </remarks>
         private BrushProxy BlendComplexColor(Color color, bool pre)
         {
             BrushProxy b = this.Clone();
@@ -1848,13 +1631,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return b;
         }
 
-        /// <summary>
-        /// Blends a gradient brush stop color with solid color.
-        /// </summary>
-        /// <param name="color"></param>
-        /// <param name="stopColor"></param>
-        /// <param name="pre"></param>
-        /// <returns></returns>
         private Color BlendStopColor(Color color, Color stopColor, bool pre)
         {
             Color result;
@@ -1878,12 +1654,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return result;
         }
 
-        /// <summary>
-        /// Calculates the number of stops blending two existing stops to generate.
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <param name="firstIndex">Index of first stop</param>
-        /// <param name="secondIndex">Index of second stop</param>
         private static int CalculateBlendingStopCount(
             GradientBrush brush,
             int firstIndex,
@@ -1956,13 +1726,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Blend a gradient brush with a solid color
-        /// </summary>
-        /// <param name="color"></param>
-        /// <param name="pre"></param>
-        /// <param name="interpolationMode"></param>
-        /// <returns></returns>
         private BrushProxy BlendGradient(Color color, bool pre, ColorInterpolationMode interpolationMode)
         {
             GradientBrush g = _brush as GradientBrush;
@@ -2119,12 +1882,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return bp;
         }
 
-        /// <summary>
-        /// Blend a solid color brush with the first or last brush in a brush list.
-        /// </summary>
-        /// <param name="b"></param>
-        /// <param name="first"></param>
-        /// <returns></returns>
         private BrushProxy BlendBrushList(BrushProxy b, bool first)
         {
             Debug.Assert(b._brush is SolidColorBrush, "SolidColorBrush expected");
@@ -2186,12 +1943,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Check if brushA 'supercedes' brushB
-        /// </summary>
-        /// <param name="brushA"></param>
-        /// <param name="brushB"></param>
-        /// <returns></returns>
         private static bool Supercede(Brush brushA, Brush brushB)
         {
             TileBrush tA = brushA as TileBrush;
@@ -2301,12 +2052,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return false;
         }
 
-        /// <summary>
-        /// Blend a 'compatible' brush with an ImageBrush to form a new ImageBrush
-        /// </summary>
-        /// <param name="brushB">Brush to blend with</param>
-        /// <param name="pre"></param>
-        /// <returns>New brush if successful</returns>
         private BrushProxy BlendImageBrush(BrushProxy brushB, bool pre)
         {
             ImageBrush ib = _brush as ImageBrush;
@@ -2379,14 +2124,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return null;
         }
 
-        /// <summary>
-        /// Blend GradientStopCollection if two GradientBrushes has the same GradientStop positions
-        /// </summary>
-        /// <param name="a"></param>
-        /// <param name="opacityOnlyA"></param>
-        /// <param name="b"></param>
-        /// <param name="opacityOnlyB"></param>
-        /// <returns></returns>
         private static GradientStopCollection BlendGradientStops(GradientBrush a, bool opacityOnlyA, GradientBrush b, bool opacityOnlyB)
         {
             if (a.ColorInterpolationMode != b.ColorInterpolationMode)
@@ -2444,11 +2181,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return null;
         }
 
-        /// <summary>
-        /// Blend two LinearGradientBrushes together, if they are compatible
-        /// </summary>
-        /// <param name="brushB"></param>
-        /// <returns></returns>
         private BrushProxy BlendLinearGradientBrush(BrushProxy brushB)
         {
             LinearGradientBrush lbA = this._brush as LinearGradientBrush;
@@ -2533,11 +2265,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return null;
         }
 
-        /// <summary>
-        /// Blend two RadialGradientBrushes together, if they are compatible
-        /// </summary>
-        /// <param name="brushB"></param>
-        /// <returns></returns>
         private BrushProxy BlendRadialGradientBrush(BrushProxy brushB)
         {
             RadialGradientBrush rbA = this._brush as RadialGradientBrush;
@@ -2633,16 +2360,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return false;
         }
 
-        /// <summary>
-        /// Performs core work in constructing BrushProxy wrapper.
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <param name="bounds"></param>
-        /// <returns></returns>
-        /// <remarks>
-        /// Handles opaque white/black brushes, but otherwise does not attempt to simplify
-        /// or check for empty brush.
-        /// </remarks>
         private static BrushProxy CreateBrushCore(Brush brush, Rect bounds)
         {
             Debug.Assert(brush != null, "null brush");
@@ -2702,13 +2419,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return brushProxy;
         }
 
-        /// <summary>
-        /// Creates a BrushProxy wrapper around SolidColorBrush.
-        /// </summary>
-        /// <param name="color"></param>
-        /// <remarks>SolidColorBrushes are the only types of brushes that can be specified without fill bounds due
-        /// to the uniformity of the fill. Otherwise bounds are needed for proper rebuilding of brushes in BuildBrush.</remarks>
-        /// <returns></returns>
         public static BrushProxy CreateColorBrush(Color color)
         {
             if (Utility.IsTransparent(color.ScA))
@@ -2721,12 +2431,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Creates a BrushProxy wrapper around Brush.
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <param name="bounds">Bounds of region Brush will be filling; used to convert Brush to use absolute coordinates.</param>
-        /// <returns>May return null if empty brush.</returns>
         public static BrushProxy CreateBrush(Brush brush, Rect bounds)
         {
             if (IsEmpty(brush))
@@ -2739,12 +2443,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Creates a BrushProxy opacity mask wrapper around Brush.
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <param name="bounds">Bounds of region Brush will be filling; used to convert Brush to use absolute coordinates.</param>
-        /// <returns>May return null if empty brush.</returns>
         public static BrushProxy CreateOpacityMaskBrush(Brush brush, Rect bounds)
         {
             if (IsEmpty(brush))
@@ -2760,17 +2458,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Creates a BrushProxy wrapper around Brush provided by user.
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <param name="bounds"></param>
-        /// <param name="brushToWorldTransformHint">Transformation hint to help determine rasterization bitmap size if needed</param>
-        /// <param name="treeWalkProgress">Used to detect visual tree cycles caused by VisualBrush</param>
-        /// <returns>May return null if empty brush.</returns>
-        /// <remarks>
-        /// Attempts to simplify brush via BrushProxy.ReduceBrush.
-        /// </remarks>
         public static BrushProxy CreateUserBrush(Brush brush, Rect bounds, Matrix brushToWorldTransformHint, TreeWalkProgress treeWalkProgress)
         {
             // simplify brushes so we don't have to handle as many corner cases. this also
@@ -2787,19 +2474,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Returns true if brush is equivalent to a transparent brush.
-        /// should rename to IsTransparent someday
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <remarks>
-        /// A transparent brush is not the same as a null brush, specifically when set as the opacity mask.
-        /// A null opacity mask specifies that the object is opaque, whereas a transparent opacity mask
-        /// specifies a transparent object.
-        ///
-        /// Can handle all brush types.
-        /// </remarks>
-        /// <returns></returns>
         public static bool IsEmpty(Brush brush)
         {
             if (brush == null)
@@ -2912,15 +2586,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return false;
         }
 
-        /// <summary>
-        /// Simplifies the brush.
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <param name="bounds"></param>
-        /// <param name="brushToWorldTransformHint"></param>
-        /// <param name="pageSize">Fixed page dimension</param>
-        /// <param name="treeWalkProgress">Used to detect visual tree cycles caused by VisualBrush</param>
-        /// <returns></returns>
         public static Brush ReduceBrush(Brush brush, Rect bounds, Matrix brushToWorldTransformHint, Size pageSize, TreeWalkProgress treeWalkProgress)
         {
             if (brush == null || IsEmpty(brush))
@@ -3381,12 +3046,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Color fill prior to brush fill.
-        /// </summary>
-        /// <remarks>
-        /// Not affected by brush opacity.
-        /// </remarks>
         public Color BeforeFill
         {
             get
@@ -3395,12 +3054,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Color fill after brush fill.
-        /// </summary>
-        /// <remarks>
-        /// Not affected by brush opacity.
-        /// </remarks>
         public Color AfterFill
         {
             get
@@ -3553,9 +3206,6 @@ namespace Microsoft.Internal.AlphaFlattener
         #endregion
     }
 
-    /// <summary>
-    /// DrawingVisual for rasterizing a BrushProxy into a bitmap
-    /// </summary>
     internal class FillVisual : DrawingVisual
     {
         public FillVisual(BrushProxy brush, Matrix mat, int width, int height) : base()
@@ -3617,10 +3267,6 @@ namespace Microsoft.Internal.AlphaFlattener
         }
     }
 
-    /// <summary>
-    /// Represending color using 4 floating point numbers.
-    /// We need to store temp out of [0..1] range color even in SRgb mode
-    /// </summary>
     internal struct MyColor
     {
         #region Public Fields
@@ -3761,13 +3407,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Public Methods
 
-        /// <summary>
-        /// Gets a color when gradient brush has invalid endpoints.
-        /// </summary>
-        /// <returns></returns>
-        /// <remarks>
-        /// This currently retrieves the last color to match Avalon in some cases.
-        /// </remarks>
         public Color GetInvalidGradientColor()
         {
             return _color[_count - 1].ToColor(_ciMode);
@@ -3847,11 +3486,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return Color.FromArgb(0, 255, 255, 255);
         }
 
-        /// <summary>
-        /// Estimate color distance.
-        /// Same colors have distance of 0.
-        /// (1, 1, 1, 1) and (0, 0, 0, 0) have distance of 2.
-        /// </summary>
         private static double Distance(MyColor c0, MyColor c1)
         {
             double sum = 0;
@@ -3866,10 +3500,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return Math.Sqrt(sum);
         }
 
-        /// <summary>
-        /// Estimate total color distance for gradient stops between [0..1]
-        /// </summary>
-        /// <returns></returns>
         public double ColorDistance()
         {
             double distance = 0;
@@ -3973,9 +3603,6 @@ namespace Microsoft.Internal.AlphaFlattener
         #endregion
     }
 
-    /// <summary>
-    /// Break linear gradient brush fill into slides with solid colors
-    /// </summary>
     internal class LinearGradientFlattener
     {
         #region Constructors
@@ -4110,14 +3737,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return geometry;
         }
 
-        /// <summary>
-        /// Creates a transformation that places gradient vector (StartPoint -> EndPoint) onto the x-axis,
-        /// with StartPoint at the origin.
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <param name="transform">Output transformation of gradient vector onto x-axis.</param>
-        /// <param name="gradientVectorLength">Length of the gradient vector.</param>
-        /// <returns>Returns false if gradient doesn't have a direction, and therefore the brush should be treated as invalid.</returns>
         private static bool TransformGradientToXAxis(
             LinearGradientBrush brush,
             out Matrix transform,
@@ -4163,9 +3782,6 @@ namespace Microsoft.Internal.AlphaFlattener
         #endregion
     }
 
-    /// <summary>
-    /// Break radial gradient fill into rings of solid colors
-    /// </summary>
     internal class RadialGradientFlattener
     {
         #region Constructors

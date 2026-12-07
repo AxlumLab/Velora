@@ -12,9 +12,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 {
     #endregion
 
-    /// <summary>
-    ///   Provides a familiar name for XAML usage for a collection of RibbonGroupSizeDefinitions.
-    /// </summary>
     public class RibbonGroupSizeDefinitionBaseCollection : FreezableCollection<RibbonGroupSizeDefinitionBase>
     {
         #region Freezable

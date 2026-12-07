@@ -11,9 +11,6 @@ namespace System.Windows.Xps.Serialization
     internal class XpsTokenContext :
                    System.ComponentModel.ITypeDescriptorContext
     {
-        /// <summary>
-        ///     Constructor for XpsTokenContext
-        /// </summary>
         public
         XpsTokenContext(
             PackageSerializationManager   serializationManager,
@@ -32,9 +29,6 @@ namespace System.Windows.Xps.Serialization
                                         null;
         }
 
-        /// <summary>
-        ///     Constructor for XpsTokenContext
-        /// </summary>
         public
         XpsTokenContext(
             PackageSerializationManager   serializationManager,
@@ -52,18 +46,12 @@ namespace System.Windows.Xps.Serialization
             this.dependencyProperty   = null;
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         void
         OnComponentChanged()
         {
         }
 
-        // <summary>
-        //
-        // </summary>
         public
         bool
         OnComponentChanging()
@@ -72,9 +60,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        // <summary>
-        //
-        // </summary>
         public
         object
         GetService(
@@ -93,9 +78,6 @@ namespace System.Windows.Xps.Serialization
             return serviceObject;
         }
 
-        // <summary>
-        //
-        // </summary>
         public
         System.ComponentModel.IContainer
         Container
@@ -106,9 +88,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        // <summary>
-        //
-        // </summary>
         public
         object
         Instance
@@ -120,9 +99,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        // <summary>
-        //
-        // </summary>
         public
         PropertyInfo
         PropertyInfo
@@ -134,9 +110,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        // <summary>
-        //
-        // </summary>
         public
         DependencyProperty
         DependencyProperty
@@ -147,9 +120,6 @@ namespace System.Windows.Xps.Serialization
           }
         }
 
-        // <summary>
-        //
-        // </summary>
         public
         object
         TargetObject
@@ -160,9 +130,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        // <summary>
-        //
-        // </summary>
         public
         PropertyDescriptor
         PropertyDescriptor

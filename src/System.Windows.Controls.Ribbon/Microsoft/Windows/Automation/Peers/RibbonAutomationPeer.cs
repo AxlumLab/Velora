@@ -23,10 +23,6 @@ namespace Microsoft.Windows.Automation.Peers
 
     #endregion
 
-    /// <summary>
-    /// AutomationPeer for Ribbon
-    /// Supports Selection, ExpandCollapse and Scroll Patterns
-    /// </summary>
     public class RibbonAutomationPeer : SelectorAutomationPeer, IExpandCollapseProvider, ISelectionProvider
     {
         public RibbonAutomationPeer(Ribbon owner)
@@ -228,9 +224,6 @@ namespace Microsoft.Windows.Automation.Peers
 
         #region ISelectionProvider Members
 
-        /// <summary>
-        /// Ribbon has one and only one Tab selected.
-        /// </summary>
         bool ISelectionProvider.IsSelectionRequired 
         {
             get
@@ -251,25 +244,16 @@ namespace Microsoft.Windows.Automation.Peers
 
         #region IExpandCollapseProvider Members
 
-        /// <summary>
-        /// Set Ribbon.IsMinimized to true
-        /// </summary>
         public void Collapse()
         {
             OwningRibbon.IsMinimized = true;
         }
 
-        /// <summary>
-        /// Set Ribbon.IsMinimized to false
-        /// </summary>
         public void Expand()
         {
             OwningRibbon.IsMinimized = false;
         }
 
-        /// <summary>
-        /// Return Ribbon.IsMinimized
-        /// </summary>
         public ExpandCollapseState ExpandCollapseState
         {
             get 

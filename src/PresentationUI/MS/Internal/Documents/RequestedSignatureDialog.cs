@@ -12,9 +12,6 @@ namespace MS.Internal.Documents
         //  Constructors
         //
         //------------------------------------------------------
-        /// <summary>
-        /// Constructor
-        /// </summary>
         internal RequestedSignatureDialog(DocumentSignatureManager docSigManager)
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");
@@ -24,9 +21,6 @@ namespace MS.Internal.Documents
         //  Protected Methods
         //
         //------------------------------------------------------
-        /// <summary>
-        /// ApplyResources
-        /// </summary>
         protected void ApplyResources()
         {
             throw new global::System.PlatformNotSupportedException("Velora native implementation is not available for this operation.");

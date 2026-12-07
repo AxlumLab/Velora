@@ -6,9 +6,6 @@ using MS.Internal.Automation;
 
 namespace System.Windows.Automation
 {
-    /// <summary>
-    /// Condition that checks whether a pattern is currently present for a LogicalElement
-    /// </summary>
 #if (INTERNAL_COMPILE)
     internal class NotCondition : Condition
 #else
@@ -23,10 +20,6 @@ namespace System.Windows.Automation
 
         #region Constructors
 
-        /// <summary>
-        /// Constructor to create a condition that negates the specified condition
-        /// </summary>
-        /// <param name="condition">Condition to negate</param>
         public NotCondition( Condition condition )
         {
             ArgumentNullException.ThrowIfNull(condition);
@@ -50,9 +43,6 @@ namespace System.Windows.Automation
 
         #region Public Properties
 
-        /// <summary>
-        /// Returns the sub condition that this condition is negating.
-        /// </summary>
         public Condition Condition
         {
             get

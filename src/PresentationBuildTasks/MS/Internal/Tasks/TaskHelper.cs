@@ -16,18 +16,11 @@ using MS.Utility;
 
 namespace MS.Internal.Tasks
 {
-    //<summary>
-    // TaskHelper which implements some helper methods.
-    //</summary>
     internal static class TaskHelper
     {
 
 
 
-        // <summary>
-        // Output the Logo information to the logger for a given task
-        // (Console or registered Loggers).
-        // </summary>
         internal static void DisplayLogo(TaskLoggingHelper log, string taskName)
         {
             string acPath = Assembly.GetExecutingAssembly().Location;
@@ -42,12 +35,6 @@ namespace MS.Internal.Tasks
         }
 
 
-        // <summary>
-        // Create the full file path with the right root path
-        // </summary>
-        // <param name="thePath">The original file path</param>
-        // <param name="rootPath">The root path</param>
-        // <returns>The new fullpath</returns>
         internal static string CreateFullFilePath(string thePath, string rootPath)
         {
             // make it an absolute path if not already so
@@ -61,16 +48,6 @@ namespace MS.Internal.Tasks
             return thePath;
         }
 
-        // <summary>
-        // This helper returns the "relative" portion of a path
-        // to a given "root"
-        // - both paths need to be rooted
-        // - if no match > return empty string
-        // E.g.: path1 = C:\foo\bar\
-        //       path2 = C:\foo\bar\baz
-        //
-        //       return value = "baz"
-        // </summary>
         internal static string GetRootRelativePath(string path1, string path2)
         {
             string relPath = "";
@@ -93,14 +70,6 @@ namespace MS.Internal.Tasks
             return relPath;
         }
 
-        // <summary>
-        // Convert a string to a Boolean value using exactly the same rules as
-        // MSBuild uses when it assigns project properties to Boolean CLR properties
-        // in a task class.
-        // </summary>
-        // <param name="str">The string value to convert</param>
-        // <returns>true if str is "true", "yes", or "on" (case-insensitive),
-        // otherwise false.</returns>
         internal static bool BooleanStringValue(string str)
         {
             bool  isBoolean = false;
@@ -119,11 +88,6 @@ namespace MS.Internal.Tasks
         }
 
 
-        // <summary>
-        // return a lower case string
-        // </summary>
-        // <param name="str"></param>
-        // <returns></returns>
         internal static string GetLowerString(string str)
         {
             string lowerStr = null;

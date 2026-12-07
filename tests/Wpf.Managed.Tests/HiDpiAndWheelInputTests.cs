@@ -117,10 +117,26 @@ public sealed class HiDpiAndWheelInputTests
         public WindowMetrics GetMetrics(WindowId window) => metrics;
     }
 
+    private sealed class MockDispatcherBackend : IDispatcherBackend
+    {
+        private ulong _nextId;
+        private readonly Dictionary<ulong, Action> _timers = new();
+        public void WakeUp() { }
+        public void RequestExit() { }
+        public void RunEventLoop(Action onTick) => throw new NotSupportedException();
+        public ulong ScheduleTimer(ulong delayMs, Action callback)
+        {
+            var id = ++_nextId;
+            _timers.Add(id, callback);
+            return id;
+        }
+        public void CancelTimer(ulong timerId) => _timers.Remove(timerId);
+    }
+
     private sealed class MockPlatformHost(IWindowBackend windows, IRenderBackend rendering) : IPlatformHost
     {
         public uint AbiVersion => 1;
-        public IDispatcherBackend Dispatcher => throw new NotSupportedException();
+        public IDispatcherBackend Dispatcher { get; } = new MockDispatcherBackend();
         public IWindowBackend Windows => windows;
         public IRenderBackend Rendering => rendering;
         public ITextBackend Text { get; } = new MockTextBackend();

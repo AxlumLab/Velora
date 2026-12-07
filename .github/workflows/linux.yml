@@ -46,6 +46,6 @@ jobs:
           dotnet test Velora.slnx --no-build
       - name: Run existing headless smoke checks
         run: |
-          for sample in HelloImpeller HelloWpfXplat HelloMvvmXaml HelloThemes HelloVeloraXaml HelloVeloraAot; do
+          for sample in HelloImpeller HelloWpfXplat HelloMvvmXaml HelloThemes HelloVeloraXaml HelloVeloraAot VeloraGallery; do
             dotnet run --project "samples/$sample/$sample.csproj" --no-build -- --headless-smoke
           done

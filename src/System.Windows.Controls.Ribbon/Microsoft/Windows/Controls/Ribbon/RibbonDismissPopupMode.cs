@@ -8,9 +8,6 @@ namespace System.Windows.Controls.Ribbon
 namespace Microsoft.Windows.Controls.Ribbon
 #endif
 {
-    /// <summary>
-    /// An enumeration of modes for DismissPopupEvent.
-    /// </summary>
     public enum RibbonDismissPopupMode
     {
         Always,

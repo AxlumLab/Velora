@@ -14,19 +14,12 @@ using System.Windows.Xps.Serialization;
 
 namespace Microsoft.Internal.AlphaFlattener
 {
-    /// <summary>
-    /// Base Primitive class
-    /// </summary>
     internal abstract class Primitive
     {
         #region Private Fields
 
         private Geometry   _clip;      // changes coordinate spaces throughout printing
 
-        /// <summary>
-        /// Primitive opacity, possibly pushed from parent primitives.
-        /// For example, parent Canvas opacity is pushed to children primitives when possible.
-        /// </summary>
         private double     _opacity;
 
         private BrushProxy _opacityMask;
@@ -55,33 +48,16 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Public Abstract Methods
 
-        /// <summary>
-        /// Render to a DrawingContext
-        /// </summary>
-        /// <param name="ctx"></param>
         public abstract void OnRender(DrawingContext ctx);
 
-        /// <summary>
-        /// Get the exact outline of drawing with Transform applied
-        /// </summary>
-        /// <returns></returns>
         public abstract Geometry GetShapeGeometry();
 
-        /// <summary>
-        /// Exclude area covered by a Geometry or clip to it
-        /// </summary>
-        /// <param name="g"></param>
         public abstract void Exclude(Geometry g);
 
         public abstract BrushProxy BlendBrush(BrushProxy brush);
 
         public abstract void BlendOverImage(ImageProxy image, Matrix trans);
 
-        /// <summary>
-        /// Blend a Drawing which is used as OpacityMask with a solid color
-        /// </summary>
-        /// <param name="color"></param>
-        /// <returns></returns>
         public abstract Primitive BlendOpacityMaskWithColor(BrushProxy color);
 
         #endregion
@@ -106,15 +82,11 @@ namespace Microsoft.Internal.AlphaFlattener
         {
         }
 
-        /// <returns>True if not empty</returns>
         public virtual bool Optimize()
         {
             return true;
         }
 
-        /// <summary>
-        /// Gets primitive-wide opacity, which is applied to entire primitive when rendering.
-        /// </summary>
         public virtual double GetOpacity()
         {
             return Opacity;
@@ -128,22 +100,11 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Public Methods
 
-        /// <summary>
-        /// Returns a shallow copy of the primitive.
-        /// </summary>
-        /// <returns></returns>
         public Primitive Clone()
         {
             return MemberwiseClone() as Primitive;
         }
 
-        /// <summary>
-        /// Returns a deep copy of the primitive.
-        /// </summary>
-        /// <remarks>
-        /// Also clones the primitive tree.
-        /// </remarks>
-        /// <returns></returns>
         public Primitive DeepClone()
         {
             Primitive clone = Clone();
@@ -153,10 +114,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return clone;
         }
 
-        /// <summary>
-        /// Get exact outline of drawing after clipping
-        /// </summary>
-        /// <returns></returns>
         public Geometry GetClippedShapeGeometry()
         {
             Geometry shape = GetShapeGeometry();
@@ -176,10 +133,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return shape;
         }
 
-        /// <summary>
-        /// Gets bounding box in world space.
-        /// </summary>
-        /// <returns></returns>
         public Rect GetRectBounds(bool needed)
         {
             Rect rect = Rect.Empty;
@@ -198,11 +151,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return rect;
         }
 
-        /// <summary>
-        /// Estimates the cost of flattening and GDIExporter rasterization.
-        /// </summary>
-        /// <param name="worldTransform">Transformation from primitive space to world.</param>
-        /// <returns>Returns 0 if primitive incurs no cost whatsoever.</returns>
         public double GetDrawingCost(Matrix worldTransform)
         {
             if (Utility.IsTransparent(Opacity))
@@ -228,13 +176,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Public Properties
 
-        /// <summary>
-        /// Primitive clip geometry.
-        /// </summary>
-        /// <remarks>
-        /// Prior to tree flattening, Clip is in primitive space. The flattening process transforms
-        /// Clip to world space.
-        /// </remarks>
         public Geometry Clip
         {
             get
@@ -303,13 +244,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Internal Static Methods
 
-        /// <summary>
-        /// Converts a Drawing object to a Primitive.
-        /// </summary>
-        /// <param name="d"></param>
-        /// <param name="drawingToWorldTransformHint">Drawing-to-world transformation;
-        /// used to estimate world bounds of Drawing objects for use as rasterization bitmap dimensions.</param>
-        /// <returns></returns>
         internal static Primitive DrawingToPrimitive(System.Windows.Media.Drawing d, Matrix drawingToWorldTransformHint)
         {
             if (d == null || !Utility.IsRenderVisible(d.Bounds))
@@ -590,9 +524,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Extract opacity from OpacityMask to Opacity when possible
-        /// </summary>
         protected void ExtractOpacity()
         {
             if ((OpacityMask != null) && (OpacityMask.Brush != null))
@@ -612,12 +543,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Protected Virtual/Abstract Methods
 
-        /// <summary>
-        /// Clones instance members of this Primitive.
-        /// </summary>
-        /// <remarks>
-        /// Derived implementations must cal base implementation.
-        /// </remarks>
         protected virtual void CloneMembers()
         {
             if (_opacityMask != null)
@@ -626,26 +551,14 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Gets primitive bounds in world space.
-        /// </summary>
         protected abstract Rect GetBoundsCore();
 
-        /// <summary>
-        /// Gets base cost of drawing this primitive, which should include flattening and GDI
-        /// rasterization cost.
-        /// </summary>
-        /// <param name="worldTransform">Transformation from primitive space to world.</param>
-        /// <returns></returns>
         protected abstract double GetBaseDrawingCost(Matrix worldTransform);
 
         #endregion
     } // end of class Primitive
 
 
-    /// <summary>
-    /// Geometry Primitive
-    /// </summary>
     internal class GeometryPrimitive : Primitive
     {
         #region Private Fields
@@ -665,9 +578,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Public Methods
 
-        /// <summary>
-        /// Change stroking to filling widened path
-        /// </summary>
         public void Widen()
         {
             if (Pen != null)
@@ -682,18 +592,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Gets information for tiling the content of a TileBrush.
-        /// </summary>
-        /// <param name="brush">Brush whose content we're manually tiling</param>
-        /// <param name="bounds">Bounds of brush fill region</param>
-        /// <param name="startTile">Receives bounds of first tile</param>
-        /// <param name="startScaleX">x-scaling factor for start tile; used to flip the tile</param>
-        /// <param name="startScaleY">y-scaling factor for start tile; used to flip the tile</param>
-        /// <param name="scaleFlipX">Factor to multiply scaling factor by whenever moving in x-direction</param>
-        /// <param name="scaleFlipY">Factor to multiply scaling factor by whenever moving in y-direction</param>
-        /// <param name="rowCount">Number of rows in tiling</param>
-        /// <param name="columnCount">Number of columns in tiling</param>
         private static void GetTilingInformation(
             TileBrush brush,
             Rect bounds,
@@ -775,10 +673,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Unfolds DrawingBrush tiles into one or more primitives.
-        /// </summary>
-        /// <returns>Returns a primitive that replaces the current GeometryPrimitive, or null if not visible.</returns>
         public Primitive UnfoldDrawingBrush()
         {
             if (_pen != null && _pen.StrokeBrush != null && _pen.StrokeBrush.Brush is DrawingBrush)
@@ -1000,12 +894,6 @@ namespace Microsoft.Internal.AlphaFlattener
 
         #region Public Properties
 
-        /// <summary>
-        /// Geometry fill brush.
-        /// </summary>
-        /// <remarks>
-        /// Must be transformed by Transform to get world-space brush.
-        /// </remarks>
         public BrushProxy Brush
         {
             get
@@ -1303,9 +1191,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Push transform to geometry
-        /// </summary>
         public override void ApplyTransform()
         {
             Debug.Assert((Brush != null) || (Pen != null), "empty primitive");
@@ -1338,9 +1223,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Remove gaps whened filled by a TileBrush with no tiling and None/Uniform stretch
-        /// </summary>
         public override bool Optimize()
         {
             AbsorbOpacity();
@@ -1974,9 +1856,6 @@ namespace Microsoft.Internal.AlphaFlattener
         #endregion
     } // end of class ImagePrimitive
 
-    /// <summary>
-    /// CanvasPrimitive
-    /// </summary>
     internal class CanvasPrimitive : Primitive
     {
         #region Private Fields
@@ -2131,9 +2010,6 @@ namespace Microsoft.Internal.AlphaFlattener
         #endregion
     } // end of class CanvasPrimitive
 
-    /// <summary>
-    /// Primitive related information during flattening
-    /// </summary>
     internal class PrimitiveInfo       // >= 44 bytes
     {
 #if DEBUG
@@ -2167,9 +2043,6 @@ namespace Microsoft.Internal.AlphaFlattener
         }
 #endif
 
-        /// <summary>
-        /// Gets approximate primitive bounds with clipping applied.
-        /// </summary>
         public Rect GetClippedBounds()
         {
             Rect bounds = this.bounds;
@@ -2182,11 +2055,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return bounds;
         }
 
-        /// <summary>
-        /// Current primitive is underneath p. Return true if current primitive fully contains p in shape and color
-        /// </summary>
-        /// <param name="p"></param>
-        /// <returns></returns>
         public bool FullyCovers(PrimitiveInfo p)
         {
             if (bounds.Contains(p.bounds))

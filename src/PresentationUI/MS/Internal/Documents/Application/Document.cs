@@ -9,44 +9,6 @@ using System.IO;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// Defines the common contract for all underlying documents in XpsViewer.
-    /// </summary>
-    /// <remarks>
-    /// Responsibility:
-    /// This class imposes a contract which provides for:
-    ///
-    ///  - chaining dependencies
-    ///  - expose stream which providers may manipulate at each level
-    ///  - disposing of resources in order of dependency
-    ///
-    /// Design Comments:
-    /// Packages are dependent on EncryptedPackages who are dependent on FileStreams
-    /// however all these classes are very different in function.  However they
-    /// share a need for understanding dependencies and all use streams (some
-    /// consuming, some publshing and others both).
-    ///
-    /// Providing a chain ensures dependent operations are executed in order.
-    ///
-    /// The design of exsiting components also requires us to define three common
-    /// types of streams (Source - the original data, Workspace - a type of change
-    /// log, Destination - the place to save changes).
-    ///
-    /// Examples:
-    ///  - FileController need to substitue streams as as we can not edit in
-    ///    place and may not be able to re-open files on some OSes (hence
-    ///    IsRebindNeed).
-    ///
-    ///  - Protected documents need to decrypt the underlying FileStream before
-    ///    passing them up to the PackageDocument. (hence Source).
-    ///
-    ///  - As Package does not allow us to discard changes we need a seperate stream
-    ///    for working on packages (hence Workspace).
-    ///
-    ///  - When Protected documents have a key change (PublishLicense) they need
-    ///    to read from the source, and write to the destination at the same time
-    ///    (hence Destination & IsFileCopySafe).
-    /// </remarks>
     internal abstract class Document : IChainOfDependenciesNode<Document>, IDisposable
 {
     #region Constructors
@@ -54,10 +16,6 @@ namespace MS.Internal.Documents.Application
     // Constructors
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// Constructor allows the chaining of dependencies.
-    /// </summary>
-    /// <param name="dependency">A document we are dependent on.</param>
     internal Document(Document dependency)
     {
         _dependency = dependency;
@@ -84,9 +42,6 @@ namespace MS.Internal.Documents.Application
     // IChainOfDependenciesNode<Document> Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="MS.Internal.Documents.Application.IChainOfDependenciesNode<T>"/>
-    /// </summary>
     Document IChainOfDependenciesNode<Document>.Dependency
     {
         get
@@ -104,9 +59,6 @@ namespace MS.Internal.Documents.Application
     // IDisposable Members
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// <see cref="System.IDisposable"/>
-    /// </summary>
     public void Dispose()
     {
         Trace.SafeWrite(
@@ -124,9 +76,6 @@ namespace MS.Internal.Documents.Application
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>
-    /// <see cref="System.IDisposable"/>
-    /// </summary>
     protected virtual void Dispose(bool disposing)
     {
         if (disposing)
@@ -146,33 +95,21 @@ namespace MS.Internal.Documents.Application
     // Internal Properties
     //--------------------------------------------------------------------------
 
-    /// <summary>
-    /// A stream with the data for the source document.
-    /// </summary>
     internal abstract Stream Source
     {
         get;
     }
 
-    /// <summary>
-    /// A stream to store working information for edits.
-    /// </summary>
     internal abstract Stream Workspace
     {
         get;
     }
 
-    /// <summary>
-    /// A stream to publish the changes to when saving.
-    /// </summary>
     internal abstract Stream Destination
     {
         get;
     }
 
-    /// <summary>
-    /// An underlying document we are dependent on.
-    /// </summary>
     internal Document Dependency
     {
         get
@@ -184,9 +121,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// When true copying the data at the file level is valid.
-    /// </summary>
     internal bool IsFileCopySafe
     {
         get
@@ -205,10 +139,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// When true, the destination file is exactly identical to the source file
-    /// byte-for-byte.
-    /// </summary>
     internal bool IsDestinationIdenticalToSource
     {
         get
@@ -228,9 +158,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// When true the source data has changed and we should rebind.
-    /// </summary>
     internal bool IsRebindNeeded
     {
         get
@@ -249,9 +176,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// When true the source location has changed and we should reload.
-    /// </summary>
     internal bool IsReloadNeeded
     {
         get
@@ -270,9 +194,6 @@ namespace MS.Internal.Documents.Application
         }
     }
 
-    /// <summary>
-    /// The location of this document.
-    /// </summary>
     internal Uri Uri
     {
         get
@@ -299,10 +220,6 @@ namespace MS.Internal.Documents.Application
     // Private Methods
     //--------------------------------------------------------------------------
 #if DEBUG
-    /// <summary>
-    /// Will assert if any documents are left undisposed in the application
-    /// domain.
-    /// </summary>
     private void AssertIfNotDisposed()
     {
         Invariant.Assert(
@@ -313,10 +230,6 @@ namespace MS.Internal.Documents.Application
                 this));
     }
 
-    /// <summary>
-    /// Will throw if the object has been disposed.
-    /// </summary>
-    /// <exception cref="System.ObjectDisposedException"/>
     private void ThrowIfDisposed()
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);

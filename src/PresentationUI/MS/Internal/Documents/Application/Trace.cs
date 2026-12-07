@@ -7,9 +7,6 @@ using System.Globalization;
 
 namespace MS.Internal.Documents.Application
 {
-    /// <summary>
-    /// Utility class for Trace switches and methods for XpsViewer.
-    /// <summary>
     internal static class Trace
     {
         #region Internal Methods

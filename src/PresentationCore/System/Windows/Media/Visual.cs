@@ -2842,11 +2842,6 @@ public abstract class Visual : DependencyObject, DUCE.IResource
     }
 
 
-    // <summary>
-    // This handler reconfigures the bitmap effects pipeline whenever anything changes. It is
-    // responsible for figuring out if a legacy effect can be emulated on the new pipeline or
-    // not.
-    // </summary>
     internal void BitmapEffectEmulationChanged(object sender, EventArgs args)
     {
         var bed = UserProvidedBitmapEffectData.GetValue(this);

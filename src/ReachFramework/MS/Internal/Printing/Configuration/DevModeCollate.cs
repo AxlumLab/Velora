@@ -8,19 +8,10 @@ All rights reserved.
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <remarks>
-    /// From http://msdn.microsoft.com/en-us/library/cc244659(PROT.13).aspx
-    /// </remarks>
     internal enum DevModeCollate : short
     {
-        /// <summary>
-        /// Do not collate when printing multiple copies.
-        /// </summary>
         DMCOLLATE_FALSE = 0,
 
-        /// <summary>
-        /// Collate when printing multiple copies.
-        /// </summary>
         DMCOLLATE_TRUE = 1
     }
 }

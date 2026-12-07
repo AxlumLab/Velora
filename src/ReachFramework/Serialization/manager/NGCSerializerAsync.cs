@@ -13,13 +13,6 @@ namespace System.Windows.Xps.Serialization
     {
         #region Constructor
 
-        /// <summary>
-        /// Constructor for class ReachSerializer
-        /// </summary>
-        /// <param name="manager">
-        /// The serializtion manager, the services of which are
-        /// used later for the serialization process of the type.
-        /// </param>
         public
         NGCSerializerAsync(
             PackageSerializationManager   manager
@@ -68,13 +61,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// The main method that is called to serialize the object of
-        /// that given type.
-        /// </summary>
-        /// <param name="serializedObject">
-        /// Instance of object to be serialized.
-        /// </param>
         public
         override
         void
@@ -90,16 +76,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        /// The main method that is called to serialize the object of
-        /// that given type and that is usually called from within the
-        /// serialization manager when a node in the graph of objects is
-        /// at a turn where it should be serialized.
-        /// </summary>
-        /// <param name="serializedProperty">
-        /// The context of the property being serialized at this time and
-        /// it points internally to the object encapsulated by that node.
-        /// </param>
         internal
         override
         void
@@ -152,9 +128,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         virtual
         void
@@ -228,9 +201,6 @@ namespace System.Windows.Xps.Serialization
             );*/
 
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         virtual
         void
@@ -243,23 +213,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        ///     Serialize the properties within the object
-        ///     context into METRO
-        /// </summary>
-        /// <remarks>
-        ///     Method follows these steps
-        ///     1. Serializes the instance as string content
-        ///         if is not meant to be a complex value. Else ...
-        ///     2. Serialize Properties as attributes
-        ///     3. Serialize Complex Properties as separate parts
-        ///         through calling separate serializers
-        ///     Also this is the virtual to override custom attributes or
-        ///     contents need to be serialized
-        /// </remarks>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         override
         void
@@ -276,13 +229,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// This method is the one that writes out the attribute within
-        /// the xml stream when serializing simple properites.
-        /// </summary>
-        /// <param name="serializablePropertyContext">
-        /// The property that is to be serialized as an attribute at this time.
-        /// </param>
         internal
         override
         void
@@ -297,20 +243,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Private Methods
 
-        /// <summary>
-        /// This method is the one that parses down the object at hand
-        /// to discover all the properties that are expected to be serialized
-        /// at that object level.
-        /// the xml stream when serializing simple properties.
-        /// </summary>
-        /// <param name="serializedObject">
-        /// The instance of the object being serialized.
-        /// </param>
-        /// <param name="serializedProperty">
-        /// The instance of property on the parent object from which this
-        /// object stemmed. This could be null if this is the node object
-        /// or the object has no parent.
-        /// </param>
         private
         SerializableObjectContext
         DiscoverObjectData(
@@ -346,9 +278,6 @@ namespace System.Windows.Xps.Serialization
             return serializableObjectContext;
         }
 
-        /// <summary>
-        /// Trigger all properties serialization
-        /// </summary>
         private
         void
         SerializeProperties(
@@ -408,9 +337,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Trigger serializing one property at a time.
-        /// </summary>
         private
         void
         SerializeProperty(
@@ -445,9 +371,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Properties
 
-        /// <summary>
-        /// Query the SerializationManager used by this serializer.
-        /// </summary>
         public
         override
         PackageSerializationManager
@@ -479,15 +402,9 @@ namespace System.Windows.Xps.Serialization
         #endregion Private Data members
     };
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcFixedDocumentSerializerAsync :
                    NGCSerializerAsync
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcFixedDocumentSerializerAsync(
             PackageSerializationManager   manager
@@ -525,9 +442,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -557,9 +471,6 @@ namespace System.Windows.Xps.Serialization
             serializer.SerializeObject(fd.Pages);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -583,15 +494,9 @@ namespace System.Windows.Xps.Serialization
         }
     };
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcDocumentPaginatorSerializerAsync :
                    NGCSerializerAsync
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcDocumentPaginatorSerializerAsync(
             PackageSerializationManager manager
@@ -635,9 +540,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -669,9 +571,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -737,15 +636,9 @@ namespace System.Windows.Xps.Serialization
     };
 
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcFixedPageSerializerAsync :
                    NGCSerializerAsync
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcFixedPageSerializerAsync(
             PackageSerializationManager   manager
@@ -784,9 +677,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -821,9 +711,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -851,15 +738,9 @@ namespace System.Windows.Xps.Serialization
         }
     };
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcDocumentPageSerializerAsync :
                    NGCSerializerAsync
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcDocumentPageSerializerAsync(
             PackageSerializationManager   manager
@@ -898,9 +779,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -933,9 +811,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -966,15 +841,9 @@ namespace System.Windows.Xps.Serialization
         }
     };
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcReachVisualSerializerAsync :
                    NGCSerializerAsync
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcReachVisualSerializerAsync(
             PackageSerializationManager   manager
@@ -984,9 +853,6 @@ namespace System.Windows.Xps.Serialization
             ArgumentNullException.ThrowIfNull(manager);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -1001,9 +867,6 @@ namespace System.Windows.Xps.Serialization
             //
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -1018,9 +881,6 @@ namespace System.Windows.Xps.Serialization
                 NgcSerializationManager.WalkVisual(visual);
             }
         }
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -1040,15 +900,9 @@ namespace System.Windows.Xps.Serialization
     };
 
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcDocumentSequenceSerializerAsync :
                    NGCSerializerAsync
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcDocumentSequenceSerializerAsync(
             PackageSerializationManager manager
@@ -1095,9 +949,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -1131,9 +982,6 @@ namespace System.Windows.Xps.Serialization
             ReachSerializer serializer = NgcSerializationManager.GetSerializer(fds.References);
             serializer.SerializeObject(fds.References);
         }
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -1155,15 +1003,9 @@ namespace System.Windows.Xps.Serialization
         }
      };
 
-    /// <summary>
-    ///
-    /// </summary>
     internal class NgcDocumentReferenceCollectionSerializerAsync :
                    NGCSerializerAsync
     {
-        /// <summary>
-        ///
-        /// </summary>
         public
         NgcDocumentReferenceCollectionSerializerAsync(
             PackageSerializationManager manager
@@ -1209,9 +1051,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -1240,9 +1079,6 @@ namespace System.Windows.Xps.Serialization
             NgcSerializationManager.OperationStack.Push(context);
         }
 
-        /// <summary>
-        ///
-        /// </summary>
         internal
         override
         void
@@ -1284,9 +1120,6 @@ namespace System.Windows.Xps.Serialization
         }
 
 
-        /// <summary>
-        ///     Called to serialize a single DocumentReference
-        /// </summary>
         private
         void
         SerializeDocumentReference(

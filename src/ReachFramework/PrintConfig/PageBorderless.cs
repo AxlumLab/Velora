@@ -19,9 +19,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents a borderless option.
-    /// </summary>
     internal class BorderlessOption: PrintCapabilityOption
     {
         #region Constructors
@@ -35,9 +32,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the borderless option's value.
-        /// </summary>
         public PageBorderless Value
         {
             get
@@ -50,10 +44,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the borderless option to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this borderless option.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -68,9 +58,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page borderless capability.
-    /// </summary>
     internal class PageBorderlessCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -84,9 +71,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents borderless options supported by the device.
-        /// </summary>
         public Collection<BorderlessOption> BorderlessOptions
         {
             get
@@ -202,16 +186,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page borderless setting.
-    /// </summary>
     internal class PageBorderlessSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new page borderless setting object.
-        /// </summary>
         internal PageBorderlessSetting(InternalPrintTicket ownerPrintTicket)
             : base(ownerPrintTicket)
         {
@@ -230,15 +208,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the value of this page borderless setting.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="PageBorderless"/>.
-        /// </exception>
         public PageBorderless Value
         {
             get
@@ -261,10 +230,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page borderless setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this page borderless setting.</returns>
         public override string ToString()
         {
             return Value.ToString();

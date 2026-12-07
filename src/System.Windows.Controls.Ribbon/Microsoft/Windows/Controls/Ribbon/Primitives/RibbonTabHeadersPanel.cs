@@ -13,16 +13,10 @@ namespace System.Windows.Controls.Ribbon.Primitives
 namespace Microsoft.Windows.Controls.Ribbon.Primitives
 #endif
 {
-    /// <summary>
-    ///     The items panel for RibbonTabHeaderItemsControl
-    /// </summary>
     public class RibbonTabHeadersPanel : Panel, IScrollInfo
     {
         #region Protected Methods
 
-        /// <summary>
-        ///     Measure
-        /// </summary>
         protected override Size MeasureOverride(Size availableSize)
         {
             // Note: The logic below assumes that the TabHeaders belonging to inactive
@@ -167,9 +161,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return desiredSize;
         }
 
-        /// <summary>
-        ///     Arrange
-        /// </summary>
         protected override Size ArrangeOverride(Size finalSize)
         {
             // Note: The logic below assumes that the TabHeaders belonging to inactive
@@ -223,10 +214,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return finalSize;
         }
 
-        /// <summary>
-        ///     Draw the separators if needed.
-        /// </summary>
-        /// <param name="drawingContext"></param>
         protected override void OnRender(DrawingContext drawingContext)
         {
             UIElementCollection children = InternalChildren;
@@ -260,11 +247,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             base.OnRender(drawingContext);
         }
 
-        /// <summary>
-        ///     This method is invoked when the IsItemsHost property changes.
-        /// </summary>
-        /// <param name="oldIsItemsHost">The old value of the IsItemsHost property.</param>
-        /// <param name="newIsItemsHost">The new value of the IsItemsHost property.</param>
         protected override void OnIsItemsHostChanged(bool oldIsItemsHost, bool newIsItemsHost)
         {
             base.OnIsItemsHostChanged(oldIsItemsHost, newIsItemsHost);
@@ -295,9 +277,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 
         #region Properties
 
-        /// <summary>
-        ///     The parent RibbonTabHeaderItemsControl
-        /// </summary>
         private RibbonTabHeaderItemsControl ParentTabHeaderItemsControl
         {
             get
@@ -312,15 +291,9 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        ///     DependencyProperty for Ribbon property.
-        /// </summary>
         public static readonly DependencyProperty RibbonProperty =
             RibbonControlService.RibbonProperty.AddOwner(typeof(RibbonTabHeadersPanel));
 
-        /// <summary>
-        ///     This property is used to access Ribbon
-        /// </summary>
         public Ribbon Ribbon
         {
             get { return RibbonControlService.GetRibbon(this); }
@@ -358,9 +331,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 
         #region Private Methods
 
-        /// <summary>
-        ///     Measures all the children with original constraints.
-        /// </summary>
         private Size InitialMeasure(Size constraint,
             out double totalDefaultPaddingAllTabHeaders,
             out double totalDefaultPaddingRegularTabHeaders,
@@ -418,9 +388,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return desiredSize;
         }
 
-        /// <summary>
-        ///     Measures all the children with final constraints
-        /// </summary>
         private Size FinalMeasure(Size constraint,
             double reducePaddingContextualTabHeader,
             double reducePaddingRegularTabHeader,
@@ -526,11 +493,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return Math.Max(_tabHeaderMinWidth, maxTabHeaderWidth);
         }
 
-        /// <summary>
-        /// This algorithm calculates the extra Padding that can be assigned to a contextual tab. 
-        /// </summary>
-        /// <param name="spaceAvailable"></param>
-        /// <returns></returns>
         private double CalculateMaxPadding(double spaceAvailable)
         {
             UIElementCollection children = InternalChildren;
@@ -586,10 +548,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             return maxDesiredPadding;
         }
 
-        /// <summary>
-        /// Called whenever RibbonTabHeaders are measured
-        /// Sums up DesiredSize.Width of each RibbonTabHeader belonging to a ContextualTabGroup and stores it as ContextualTabGroup.TabsDesiredWidth.
-        /// </summary>
         private void NotifyDesiredWidthChanged()
         {
             // Invalidate ContextualTabHeadersPanel
@@ -624,11 +582,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        ///     Set show tooltips depending on whether the tab header is clipped or not.
-        /// </summary>
-        /// <param name="showRegularTabHeaderToolTips"></param>
-        /// <param name="showContextualTabHeaderToolTips"></param>
         private void UpdateToolTips(bool showRegularTabHeaderToolTips, bool showContextualTabHeaderToolTips)
         {
             UIElementCollection children = InternalChildren;
@@ -646,15 +599,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             public int Index { get; set; }
         }
 
-        /// <summary>
-        ///     Arranges regular tab headers and builds a map of
-        ///     RibbonTab.ContextualTabGroupHeader to list of RibbonTabHeaders
-        /// </summary>
-        /// <param name="arrangeSize"></param>
-        /// <param name="ribbon"></param>
-        /// <param name="contextualTabHeaders"></param>
-        /// <param name="displayIndex"></param>
-        /// <param name="childX"></param>
         private void ArrangeRegularTabHeaders(Size arrangeSize,
             Ribbon ribbon,
             Dictionary<object, List<RibbonTabHeaderAndIndex>> contextualTabHeaders,
@@ -698,9 +642,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
             }
         }
 
-        /// <summary>
-        ///     Arranges contextual tab headers
-        /// </summary>
         private void ArrangeContextualTabHeaders(Size arrangeSize,
             Ribbon ribbon,
             Dictionary<object, List<RibbonTabHeaderAndIndex>> contextualTabHeaders,
@@ -756,9 +697,6 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
 
         #endregion
 
-        /// <summary>
-        /// Gets or sets how much width is available in this Panel. 
-        /// </summary>
         internal double SpaceAvailable
         {
             get;

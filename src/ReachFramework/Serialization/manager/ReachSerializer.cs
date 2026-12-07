@@ -12,22 +12,11 @@ using System.Xml;
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Base class defining common functionalities required to
-    /// serialize one type.
-    /// </summary>
     internal abstract class ReachSerializer :
                             IDisposable
     {
         #region Constructor
 
-        /// <summary>
-        /// Constructor for class ReachSerializer
-        /// </summary>
-        /// <param name="manager">
-        /// The serializtion manager, the services of which are
-        /// used later for the serialization process of the type.
-        /// </param>
         public
         ReachSerializer(
             PackageSerializationManager   manager
@@ -38,9 +27,6 @@ namespace System.Windows.Xps.Serialization
             _xmlWriter            = null;
         }
 
-        /// <summary>
-        /// Constructor for class ReachSerializer
-        /// </summary>
         internal
         ReachSerializer(
             )
@@ -53,13 +39,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Methods
 
-        /// <summary>
-        /// The main method that is called to serialize the object of
-        /// that given type.
-        /// </summary>
-        /// <param name="serializedObject">
-        /// Instance of object to be serialized.
-        /// </param>
         public
         virtual
         void
@@ -109,16 +88,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Internal Methods
 
-        /// <summary>
-        /// The main method that is called to serialize the object of
-        /// that given type and that is usually called from within the
-        /// serialization manager when a node in the graph of objects is
-        /// at a turn where it should be serialized.
-        /// </summary>
-        /// <param name="serializedProperty">
-        /// The context of the property being serialized at this time and
-        /// it points internally to the object encapsulated by that node.
-        /// </param>
         internal
         virtual
         void
@@ -166,13 +135,6 @@ namespace System.Windows.Xps.Serialization
 
         }
 
-        /// <summary>
-        /// The method is called once the object data is discovered at that
-        /// point of the serialization process.
-        /// </summary>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         abstract
         void
@@ -181,23 +143,6 @@ namespace System.Windows.Xps.Serialization
             );
 
 
-        /// <summary>
-        ///     Serialize the properties within the object
-        ///     context into METRO
-        /// </summary>
-        /// <remarks>
-        ///     Method follows these steps
-        ///     1. Serializes the instance as string content
-        ///         if is not meant to be a complex value. Else ...
-        ///     2. Serialize Properties as attributes
-        ///     3. Serialize Complex Properties as separate parts
-        ///         through calling separate serializers
-        ///     Also this is the virtual to override custom attributes or
-        ///     contents need to be serialized
-        /// </remarks>
-        /// <param name="serializableObjectContext">
-        /// The context of the object to be serialized at this time.
-        /// </param>
         internal
         virtual
         void
@@ -214,13 +159,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// This method is the one that writes out the attribute within
-        /// the xml stream when serializing simple properites.
-        /// </summary>
-        /// <param name="serializablePropertyContext">
-        /// The property that is to be serialized as an attribute at this time.
-        /// </param>
         internal
         virtual
         void
@@ -235,20 +173,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Private Methods
 
-        /// <summary>
-        /// This method is the one that parses down the object at hand
-        /// to discover all the properties that are expected to be serialized
-        /// at that object level.
-        /// the xml stream when serializing simple properties.
-        /// </summary>
-        /// <param name="serializedObject">
-        /// The instance of the object being serialized.
-        /// </param>
-        /// <param name="serializedProperty">
-        /// The instance of property on the parent object from which this
-        /// object stemmed. This could be null if this is the node object
-        /// or the object has no parent.
-        /// </param>
         private
         SerializableObjectContext
         DiscoverObjectData(
@@ -284,9 +208,6 @@ namespace System.Windows.Xps.Serialization
             return serializableObjectContext;
         }
 
-        /// <summary>
-        /// Trigger all properties serialization
-        /// </summary>
         private
         void
         SerializeProperties(
@@ -313,9 +234,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Trigger serializing one property at a time.
-        /// </summary>
         private
         void
         SerializeProperty(
@@ -350,9 +268,6 @@ namespace System.Windows.Xps.Serialization
 
         #region Public Properties
 
-        /// <summary>
-        /// Query / Set Xml Writer for the equivelan part
-        /// </summary>
         public
         virtual
         XmlWriter
@@ -369,9 +284,6 @@ namespace System.Windows.Xps.Serialization
             }
         }
 
-        /// <summary>
-        /// Query the SerializationManager used by this serializer.
-        /// </summary>
         public
         virtual
         PackageSerializationManager

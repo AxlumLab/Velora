@@ -11,9 +11,6 @@ using System.Printing;
 
 namespace Microsoft.Internal.AlphaFlattener
 {
-    /// <summary>
-    /// Implementation of IProxyDrawingContext interface which stores primitives to a DisplayList
-    /// </summary>
     internal class DisplayListDrawingContext : IProxyDrawingContext
     {
         #region Private Fields
@@ -191,12 +188,6 @@ namespace Microsoft.Internal.AlphaFlattener
         #endregion
     }
 
-    /// <summary>
-    /// Implement of IProxyDrawingContext on white background.
-    ///   1) BrushProxy/PenProxy is broken down to Avalon Brush/Pen.
-    ///   2) All transparency as blended with white.
-    ///   3) Output is sent to ILegacyDevice interfiace.
-    /// </summary>
     internal class BrushProxyDecomposer : IProxyDrawingContext
     {
 #if DEBUG
@@ -464,13 +455,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return result;
         }
 
-        /// <summary>
-        /// Fill a geometry using a list of brushes
-        /// </summary>
-        /// <param name="one">First brush to use</param>
-        /// <param name="brushes">Brush list</param>
-        /// <param name="from">Index to get the second brush</param>
-        /// <param name="geometry">Geometry to fill</param>
         private bool FillGeometry(BrushProxy one, ArrayList brushes, int from, Geometry geometry)
         {
             Debug.Assert(one != null);
@@ -552,12 +536,6 @@ namespace Microsoft.Internal.AlphaFlattener
             return false;
         }
 
-        /// <summary>
-        /// Check if rasterizing an area is more effective
-        /// </summary>
-        /// <param name="brush"></param>
-        /// <param name="shape"></param>
-        /// <returns>True if rasterizing is more cost effective</returns>
         private bool BetterRasterize(BrushProxy brush, Geometry shape)
         {
             if ((brush == null) || (brush.BrushList == null))
@@ -589,9 +567,6 @@ namespace Microsoft.Internal.AlphaFlattener
             }
         }
 
-        /// <summary>
-        /// Rasterize filling a geometry shape using a BrushProxy and render to _dc
-        /// </summary>
         private void RasterizeGeometry(BrushProxy brush, Geometry shape)
         {
             Debug.Assert(brush != null, "brush expected");

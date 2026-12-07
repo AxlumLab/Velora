@@ -20,16 +20,10 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents Print Ticket settings.
-    /// </summary>
     internal class InternalPrintTicket
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new instance of the InternalPrintTicket class with no settings.
-        /// </summary>
         public InternalPrintTicket()
         {
             #if _DEBUG
@@ -46,18 +40,6 @@ namespace MS.Internal.Printing.Configuration
             SetupNamespaceManager();
         }
 
-        /// <summary>
-        /// Constructs a new instance of the InternalPrintTicket class with settings based on the XML form of PrintTicket.
-        /// </summary>
-        /// <param name="xmlStream">Stream object containing the XML form of PrintTicket.</param>
-        /// <exception cref="ArgumentNullException">
-        /// The <paramref name="xmlStream"/> parameter is null.
-        /// </exception>
-        /// <exception cref="FormatException">
-        /// The stream object specified by <paramref name="xmlStream"/> parameter doesn't contain a well-formed XML PrintTicket.
-        /// The exception object's <see cref="Exception.Message"/> property describes why the XML is not well-formed.
-        /// And if not null, the exception object's <see cref="Exception.InnerException"/> property provides more details.
-        /// </exception>
         public InternalPrintTicket(Stream xmlStream)
         {
             // Verify input parameter
@@ -125,10 +107,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Creates a duplicate of this InternalPrintTicket object.
-        /// </summary>
-        /// <returns>The duplicated InternalPrintTicket object.</returns>
         public InternalPrintTicket Clone()
         {
             // Design Guideline says do not implement ICloneable since that interface doesn't
@@ -139,13 +117,6 @@ namespace MS.Internal.Printing.Configuration
             return clonePT;
         }
 
-        /// <summary>
-        /// Saves this InternalPrintTicket object to the specified stream.
-        /// </summary>
-        /// <param name="outStream">The stream to which you want to save.</param>
-        /// <exception cref="ArgumentNullException">
-        /// The <paramref name="outStream"/> parameter is null.
-        /// </exception>
         public void SaveTo(Stream outStream)
         {
             // Verify input parameter
@@ -163,9 +134,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets a <see cref="DocumentCollateSetting"/> object that specifies the document collate setting.
-        /// </summary>
         public DocumentCollateSetting DocumentCollate
         {
             get
@@ -179,9 +147,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="JobDuplexSetting"/> object that specifies the job duplex setting.
-        /// </summary>
         public JobDuplexSetting JobDuplex
         {
             get
@@ -195,9 +160,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="JobNUpSetting"/> object that specifies the job NUp setting.
-        /// </summary>
         public JobNUpSetting JobNUp
         {
             get
@@ -211,9 +173,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="JobStapleSetting"/> object that specifies the job output stapling setting.
-        /// </summary>
         public JobStapleSetting JobStaple
         {
             get
@@ -227,9 +186,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageDeviceFontSubstitutionSetting"/> object that specifies the page device font substitution setting.
-        /// </summary>
         public PageDeviceFontSubstitutionSetting PageDeviceFontSubstitution
         {
             get
@@ -243,9 +199,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageMediaSizeSetting"/> object that specifies the page media size setting.
-        /// </summary>
         public PageMediaSizeSetting PageMediaSize
         {
             get
@@ -259,9 +212,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageMediaTypeSetting"/> object that specifies the page media type setting.
-        /// </summary>
         public PageMediaTypeSetting PageMediaType
         {
             get
@@ -275,9 +225,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageOrientationSetting"/> object that specifies the page orientation setting.
-        /// </summary>
         public PageOrientationSetting PageOrientation
         {
             get
@@ -291,9 +238,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageOutputColorSetting"/> object that specifies the page output color setting.
-        /// </summary>
         public PageOutputColorSetting PageOutputColor
         {
             get
@@ -307,9 +251,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageResolutionSetting"/> object that specifies the page resolution setting.
-        /// </summary>
         public PageResolutionSetting PageResolution
         {
             get
@@ -323,9 +264,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageScalingSetting"/> object that specifies the page scaling setting.
-        /// </summary>
         public PageScalingSetting PageScaling
         {
             get
@@ -339,9 +277,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageTrueTypeFontModeSetting"/> object that specifies the page TrueType font handling mode setting.
-        /// </summary>
         public PageTrueTypeFontModeSetting PageTrueTypeFontMode
         {
             get
@@ -355,9 +290,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="JobPageOrderSetting"/> object that specifies the job page order setting.
-        /// </summary>
         public JobPageOrderSetting JobPageOrder
         {
             get
@@ -371,9 +303,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PagePhotoPrintingIntentSetting"/> object that specifies the page photo printing intent setting.
-        /// </summary>
         public PagePhotoPrintingIntentSetting PagePhotoPrintingIntent
         {
             get
@@ -387,9 +316,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageBorderlessSetting"/> object that specifies the page borderless setting.
-        /// </summary>
         public PageBorderlessSetting PageBorderless
         {
             get
@@ -403,9 +329,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="PageOutputQualitySetting"/> object that specifies the page output quality setting.
-        /// </summary>
         public PageOutputQualitySetting PageOutputQuality
         {
             get
@@ -419,9 +342,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="JobInputBinSetting"/> object that specifies the job input bin setting.
-        /// </summary>
         public JobInputBinSetting JobInputBin
         {
             get
@@ -435,9 +355,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="DocumentInputBinSetting"/> object that specifies the document input bin setting.
-        /// </summary>
         public DocumentInputBinSetting DocumentInputBin
         {
             get
@@ -450,9 +367,6 @@ namespace MS.Internal.Printing.Configuration
                 return _documentInputBin;
             }
         }
-        /// <summary>
-        /// Gets a <see cref="PageInputBinSetting"/> object that specifies the page input bin setting.
-        /// </summary>
         public PageInputBinSetting PageInputBin
         {
             get
@@ -466,9 +380,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="JobCopyCountSetting"/> object that specifies the job copy count setting.
-        /// </summary>
         public JobCopyCountSetting JobCopyCount
         {
             get
@@ -482,9 +393,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Gets a <see cref="MemoryStream"/> object that contains the XML form of this PrintTicket object.
-        /// </summary>
         public MemoryStream XmlStream
         {
             get
@@ -502,22 +410,11 @@ namespace MS.Internal.Printing.Configuration
 
         #region Internal Methods
 
-        /// <summary>
-        /// Returns a new FormatException instance for not-well-formed PrintTicket XML.
-        /// </summary>
-        /// <param name="detailMsg">detailed message about the violation of well-formness</param>
-        /// <returns>the new FormatException instance</returns>
         internal static FormatException NewPTFormatException(string detailMsg)
         {
             return NewPTFormatException(detailMsg, null);
         }
 
-        /// <summary>
-        /// Returns a new FormatException instance for not-well-formed PrintTicket XML.
-        /// </summary>
-        /// <param name="detailMsg">detailed message about the violation of well-formness</param>
-        /// <param name="innerException">the exception that causes the violation of well-formness</param>
-        /// <returns>the new FormatException instance</returns>
         internal static FormatException NewPTFormatException(string detailMsg, Exception innerException)
         {
             return new FormatException(String.Format(CultureInfo.CurrentCulture,

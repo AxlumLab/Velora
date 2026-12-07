@@ -20,9 +20,6 @@ using System.Printing;
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Represents an output color option.
-    /// </summary>
     internal class OutputColorOption: PrintCapabilityOption
     {
         #region Constructors
@@ -36,9 +33,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the output color option's value.
-        /// </summary>
         public OutputColor Value
         {
             get
@@ -51,10 +45,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the output color option to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this output color option.</returns>
         public override string ToString()
         {
             return Value.ToString();
@@ -69,9 +59,6 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page output color capability.
-    /// </summary>
     internal class PageOutputColorCapability : PrintCapabilityFeature
     {
         #region Constructors
@@ -85,9 +72,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets the collection object that represents output color options supported by the device.
-        /// </summary>
         public Collection<OutputColorOption> OutputColors
         {
             get
@@ -160,7 +144,6 @@ namespace MS.Internal.Printing.Configuration
             return;
         }
 
-        /// <exception cref="XmlException">XML is not well-formed.</exception>
         internal sealed override bool OptionPropCallback(PrintCapabilityOption baseOption, XmlPrintCapReader reader)
         {
             // no option property to handle
@@ -204,16 +187,10 @@ namespace MS.Internal.Printing.Configuration
         #endregion Internal Fields
     }
 
-    /// <summary>
-    /// Represents page output color setting.
-    /// </summary>
     internal class PageOutputColorSetting : PrintTicketFeature
     {
         #region Constructors
 
-        /// <summary>
-        /// Constructs a new page output color setting object.
-        /// </summary>
         internal PageOutputColorSetting(InternalPrintTicket ownerPrintTicket)
             : base(ownerPrintTicket)
         {
@@ -232,15 +209,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Properties
 
-        /// <summary>
-        /// Gets or sets the output color setting's value.
-        /// </summary>
-        /// <remarks>
-        /// If the setting is not specified yet, getter will return 0.
-        /// </remarks>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// The value to set is not one of the standard <see cref="OutputColor"/>.
-        /// </exception>
         public OutputColor Value
         {
             get
@@ -263,10 +231,6 @@ namespace MS.Internal.Printing.Configuration
 
         #region Public Methods
 
-        /// <summary>
-        /// Converts the page output color setting to human-readable string.
-        /// </summary>
-        /// <returns>A string that represents this page output color setting.</returns>
         public override string ToString()
         {
             return Value.ToString();

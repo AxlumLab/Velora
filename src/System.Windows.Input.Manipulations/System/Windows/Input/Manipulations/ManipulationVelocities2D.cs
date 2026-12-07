@@ -5,16 +5,6 @@ using System.Diagnostics;
 
 namespace System.Windows.Input.Manipulations
 {
-    /// <summary>
-    /// Represents a set of velocities calculated by the manipulation and inertia processors.
-    /// </summary>
-    /// <remarks>
-    /// A <strong>ManipulationVelocities2D</strong> object is used in the event arguments of
-    /// <strong><see cref="T:System.Windows.Input.Manipulations.Manipulation2DDeltaEventArgs"/></strong>
-    /// and
-    /// <strong><see cref="T:System.Windows.Input.Manipulations.Manipulation2DCompletedEventArgs"/></strong>
-    /// to inform the event handler of the velocities involved in the manipulation.
-    /// </remarks>
     public class ManipulationVelocities2D
     {
         private readonly Lazy<float> linearVelocityX;
@@ -22,60 +12,33 @@ namespace System.Windows.Input.Manipulations
         private readonly Lazy<float> angularVelocity;
         private readonly Lazy<float> expansionVelocity;
 
-        /// <summary>
-        /// Gets a ManipulationVelocities2D with all velocities set to zero.
-        /// </summary>
         public static readonly ManipulationVelocities2D Zero = new ManipulationVelocities2D(0, 0, 0, 0);
 
-        /// <summary>
-        /// Gets the velocity along the x-axis, in coordinate units per millisecond.
-        /// </summary>
         public float LinearVelocityX
         {
             get { return this.linearVelocityX.Value; }
         }
 
-        /// <summary>
-        /// Gets the velocity along the y-axis, in coordinate units per millisecond.
-        /// </summary>
         public float LinearVelocityY
         {
             get { return this.linearVelocityY.Value; }
         }
 
-        /// <summary>
-        /// Gets the angular velocity, in radians per millisecond.
-        /// </summary>
         public float AngularVelocity
         {
             get { return this.angularVelocity.Value; }
         }
 
-        /// <summary>
-        /// Gets the expansion velocity along the x-axis, in coordinate
-        /// units per millisecond.
-        /// </summary>
         public float ExpansionVelocityX
         {
             get { return this.expansionVelocity.Value; }
         }
 
-        /// <summary>
-        /// Gets the expansion velocity along the y-axis, in coordinate
-        /// units per millisecond.
-        /// </summary>
         public float ExpansionVelocityY
         {
             get { return this.expansionVelocity.Value; }
         }
 
-        /// <summary>
-        /// Internal constructor that takes explicit (non-lazily-calculated) values.
-        /// </summary>
-        /// <param name="linearVelocityX"></param>
-        /// <param name="linearVelocityY"></param>
-        /// <param name="angularVelocity"></param>
-        /// <param name="expansionVelocity"></param>
         internal ManipulationVelocities2D(
             float linearVelocityX,
             float linearVelocityY,
@@ -93,13 +56,6 @@ namespace System.Windows.Input.Manipulations
             this.expansionVelocity = new Lazy<float>(expansionVelocity);
         }
 
-        /// <summary>
-        /// Internal constructor that allows for lazy evaluation of velocities.
-        /// </summary>
-        /// <param name="getLinearVelocityX"></param>
-        /// <param name="getLinearVelocityY"></param>
-        /// <param name="getAngularVelocity"></param>
-        /// <param name="getExpansionVelocity"></param>
         internal ManipulationVelocities2D(
             Func<float> getLinearVelocityX,
             Func<float> getLinearVelocityY,

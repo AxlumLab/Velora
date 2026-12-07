@@ -3,10 +3,6 @@
 
 namespace System.Windows.Xps.Serialization
 {
-    /// <summary>
-    /// Class defining common functionality required to
-    /// serialize a Document Sequence.
-    /// </summary>
     internal class XpsOMDocumentSequenceSerializer :
                    ReachSerializer
     {

@@ -11,9 +11,6 @@ All rights reserved.
 
 namespace MS.Internal.Printing.Configuration
 {
-    /// <summary>
-    /// Helper class to obtain printer capabilities from the WINSPOOL API
-    /// </summary>
     internal class WinSpoolPrinterCapabilities
     {
         public WinSpoolPrinterCapabilities(string deviceName, string driverName, string portName, DevMode devMode)
@@ -39,18 +36,6 @@ namespace MS.Internal.Printing.Configuration
             this._devMode = null;
         }
 
-        /// <summary>
-        /// Gets printer settings from GetDeviceCaps
-        /// </summary>
-        /// <param name="logicalPixelsX">LOGPIXELSX device capability</param>
-        /// <param name="logicalPixelsY">LOGPIXELSY device capability</param>
-        /// <param name="physicalWidth">PHYSICALWIDTH device capability</param>
-        /// <param name="physicalHeight">PHYSICALHEIGHT device capability</param>
-        /// <param name="physicalOffsetX">PHYSICALOFFSETX device capability</param>
-        /// <param name="physicalOffsetY">PHYSICALOFFSETY device capability</param>
-        /// <param name="horizontalResolution">HORZRES device capability</param>
-        /// <param name="verticalResolution">VERTRES device capability</param>
-        /// <returns>True if the call succedes</returns>
         public bool TryGetDeviceCapabilities(
             out int logicalPixelsX, out int logicalPixelsY,
             out int physicalWidth, out int physicalHeight,
@@ -93,11 +78,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Get the minimum page width and height
-        /// </summary>
-        /// <param name="minPageWidth">Is set to the minimum page width</param>
-        /// <param name="minPageHeight">Is set to the minimum page height</param>
         public void GetMinExtent(out int minPageWidth, out int minPageHeight)
         {
             uint minExtent = GetIntCapability(DeviceCapability.DC_MINEXTENT);
@@ -105,11 +85,6 @@ namespace MS.Internal.Printing.Configuration
             minPageHeight = (int)((minExtent & 0xFFFF0000) >> 16);
         }
 
-        /// <summary>
-        /// Get the maximum page width and height
-        /// </summary>
-        /// <param name="maxPaperWidth">Is set to the maximum page width</param>
-        /// <param name="maxPaperHeight">Is set to the maximum page height</param>
         public void GetMaxExtent(out int maxPaperWidth, out int maxPaperHeight)
         {
             uint maxExtent = GetIntCapability(DeviceCapability.DC_MAXEXTENT);
@@ -117,73 +92,46 @@ namespace MS.Internal.Printing.Configuration
             maxPaperHeight = (int)((maxExtent & 0xFFFF0000) >> 16);
         }
 
-        /// <summary>
-        /// Get the DC_COLLATE capability
-        /// </summary>
         public bool CanCollate
         {
             get { return GetBoolCapability(DeviceCapability.DC_COLLATE); }
         }
 
-        /// <summary>
-        /// Get DC_COLORDEVICE the capability
-        /// </summary>
         public bool HasColor
         {
             get { return GetBoolCapability(DeviceCapability.DC_COLORDEVICE); }
         }
 
-        /// <summary>
-        /// Get the minimum number of copies the device can print per job
-        /// </summary>
         public int MinCopies
         {
             get { return 1; }
         }
 
-        /// <summary>
-        /// Get DC_COPIES the capability
-        /// </summary>
         public int MaxCopies
         {
             get { return (int)GetIntCapability(DeviceCapability.DC_COPIES); }
         }
 
-        /// <summary>
-        /// Get DC_DUPLEX the capability
-        /// </summary>
         public bool CanDuplex
         {
             get { return GetBoolCapability(DeviceCapability.DC_DUPLEX); }
         }
 
-        /// <summary>
-        /// Get DM_ICMINTENT the capability
-        /// </summary>
         public bool HasICMIntent
         {
             get { return GetBoolCapability(DevModeFields.DM_ICMINTENT); }
         }
 
-        /// <summary>
-        /// Get DM_ICMMETHOD the capability
-        /// </summary>
         public bool HasICMMethod
         {
             get { return GetBoolCapability(DevModeFields.DM_ICMMETHOD); }
         }
 
-        /// <summary>
-        /// Get the array of DC_BINS capability
-        /// </summary>
         public IList<short> Bins
         {
             get { return GetArrayCapability<short>(DeviceCapability.DC_BINS, ReadWORDArray); }
         }
 
-        /// <summary>
-        /// Get the array of DC_BINNAMES capability
-        /// </summary>
         public IList<string> BinNames
         {
             get
@@ -198,17 +146,11 @@ namespace MS.Internal.Printing.Configuration
             get { return GetArrayCapability<uint>(DeviceCapability.DC_NUP, ReadDWORDArray); }
         }
 
-        /// <summary>
-        /// Get the array of DC_PAPERS capability
-        /// </summary>
         public IList<short> Papers
         {
             get { return GetArrayCapability<short>(DeviceCapability.DC_PAPERS, ReadWORDArray); }
         }
 
-        /// <summary>
-        /// Get the array of DC_PAPERNAMES capability
-        /// </summary>
         public IList<string> PaperNames
         {
             get
@@ -218,25 +160,16 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Get the array of DC_PAPERSIZE capability
-        /// </summary>
         public IList<DC_PAPER_SIZE> PaperSizes
         {
             get { return GetArrayCapability<DC_PAPER_SIZE>(DeviceCapability.DC_PAPERSIZE, ReadDC_PAPER_SIZEArray); }
         }
 
-        /// <summary>
-        /// Get the array of DC_PAPERSIZE capability
-        /// </summary>
         public IList<uint> MediaTypes
         {
             get { return GetArrayCapability<uint>(DeviceCapability.DC_MEDIATYPES, ReadDWORDArray); }
         }
 
-        /// <summary>
-        /// Get the array of DC_MEDIATYPENAMES capability
-        /// </summary>
         public IList<string> MediaTypeNames
         {
             get
@@ -246,33 +179,21 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Get the DC_ORIENTATION capability
-        /// </summary>
         public int LandscapeOrientation
         {
             get { return (int)GetIntCapability(DeviceCapability.DC_ORIENTATION); }
         }
 
-        /// <summary>
-        /// Get the array of DC_ENUMRESOLUTIONS capability
-        /// </summary>
         public IList<DC_RESOLUTION> Resolutions
         {
             get { return GetArrayCapability<DC_RESOLUTION>(DeviceCapability.DC_ENUMRESOLUTIONS, ReadDC_RESOLUTIONArray); }
         }
 
-        /// <summary>
-        /// Get the DM_SCALE capability
-        /// </summary>
         public bool CanScale
         {
             get { return GetBoolCapability(DevModeFields.DM_SCALE); }
         }
 
-        /// <summary>
-        /// Get the DC_TRUETYPE capability
-        /// </summary>
         public bool TrueType
         {
             get { return GetBoolCapability(DeviceCapability.DC_TRUETYPE); }
@@ -287,14 +208,6 @@ namespace MS.Internal.Printing.Configuration
             }
         }
 
-        /// <summary>
-        /// Get the default paper width and height
-        /// </summary>
-        /// <param name="defaultDevMode">devMode that contains the code for the default paper size</param>
-        /// <param name="mediaSizeCodes">List of supported paperSizeCodes</param>
-        /// <param name="mediaSizes">List of supported paperSize widths and heights</param>
-        /// <param name="defaultPaperSize">Out parameter that recieves the default paper width and height</param>
-        /// <returns>True if the call succeded</returns>
         public bool GetDefaultPaperSize(DevMode defaultDevMode, IList<short> paperSizeCodes, IList<DC_PAPER_SIZE> paperSizes, out DC_PAPER_SIZE defaultPaperSize)
         {
             defaultPaperSize = new DC_PAPER_SIZE();
@@ -369,42 +282,18 @@ namespace MS.Internal.Printing.Configuration
             return (capability & this._dmFields) == capability;
         }
 
-        /// <summary>
-        /// Gets a device capability represented as an integer
-        /// </summary>
-        /// <param name="capability">Capability to retrieve</param>
-        /// <returns>value of capability specified in capability argument</returns>
         private uint GetIntCapability(DeviceCapability capability)
         {
             return UnsafeNativeMethods.DeviceCapabilitiesW(this._deviceName, this._portName, capability, SafeMemoryHandle.Null, this._devMode);
         }
 
-        /// <summary>
-        /// Gets a device capability represented as an array
-        /// </summary>
-        /// <typeparam name="T">Capability item type</typeparam>
-        /// <param name="capability">Capability to retrieve</param>
-        /// <param name="readItem">Delegate to marshal a single capability item from unmanaged memory</param>
-        /// <returns>An array of capabilities specified by the capability arg or null if the call fails</returns>
         private T[] GetArrayCapability<T>(DeviceCapability capability, ReadArray<T> readItem) where T : struct
         {
             return GetArrayCapability<T>(capability, readItem, Marshal.SizeOf(typeof(T)));
         }
 
-        /// <summary>
-        /// Delegate to marshal a single capability item from unmanaged memory
-        /// </summary>
-        /// <typeparam name="T">Capability item type</typeparam>
-        /// <param name="src">Pointer to unmanaged memory</param>
-        /// <param name="itemByteSize">Bytes per item</param>
-        /// <returns>Capability marshaled from src</returns>
         private delegate T[] ReadArray<T>(HGlobalBuffer buffer, int itemByteSize);
 
-        /// <summary>
-        /// Gets a device capability represented as an array
-        /// </summary>
-        /// <param name="capability">Capability to retrieve</param>
-        /// <returns>value of capability specified in capability argument</returns>
         private T[] GetArrayCapability<T>(DeviceCapability capability, ReadArray<T> readArray, int itemByteSize)
         {
             uint numOutputs = UnsafeNativeMethods.DeviceCapabilitiesW(this._deviceName, this._portName, capability, SafeMemoryHandle.Null, this._devMode);

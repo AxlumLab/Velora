@@ -7,17 +7,11 @@ using System.Runtime.Serialization;
 
 namespace System.Windows.Reach
 {
-    /// <summary>
-    ///
-    /// </summary>
     [Serializable]
     public class ReachSerializationException : ReachException
     {
         #region Constructors
 
-        /// <summary>
-        ///
-        /// </summary>
         public
         ReachSerializationException(
             )
@@ -25,10 +19,6 @@ namespace System.Windows.Reach
         {
         }
 
-        /// <summary>
-        ///
-        /// </summary>
-        /// <param name="message"></param>
         public
         ReachSerializationException(
             string          message
@@ -37,11 +27,6 @@ namespace System.Windows.Reach
         {
         }
 
-        /// <summary>
-        ///
-        /// </summary>
-        /// <param name="message"></param>
-        /// <param name="innerException"></param>
         public
         ReachSerializationException(
             string              message,
@@ -51,11 +36,6 @@ namespace System.Windows.Reach
         {
         }
 
-        /// <summary>
-        ///
-        /// </summary>
-        /// <param name="info"></param>
-        /// <param name="context"></param>
         protected
         ReachSerializationException(
             SerializationInfo   info,

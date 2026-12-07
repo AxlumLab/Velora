@@ -22,19 +22,12 @@ namespace Microsoft.Windows.Controls.Ribbon
 
     #endregion
 
-    /// <summary>
-    ///   A SplitButton which can be placed in the Ribbon.
-    ///   This button can be Checked, fire a Command and have a Submenu hosting RibbonMenuItems and RibbonGallery. 
-    /// </summary>
     [TemplatePart(Name = RibbonSplitButton.HeaderButtonTemplatePartName, Type = typeof(ButtonBase))]
     [TemplatePart(Name = RibbonMenuButton.ToggleButtonTemplatePartName, Type = typeof(RibbonToggleButton))]
     public class RibbonSplitButton : RibbonMenuButton , ICommandSource
     {
         #region Constructors
 
-        /// <summary>
-        ///   Initializes static members of the RibbonSplitButton class.  It also overrides the default style.
-        /// </summary>
         static RibbonSplitButton()
         {
             Type ownerType = typeof(RibbonSplitButton);
@@ -74,30 +67,18 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Visual States
 
-        /// <summary>
-        ///     DependencyProperty for CheckedBackground property.
-        /// </summary>
         public static readonly DependencyProperty CheckedBackgroundProperty =
             RibbonControlService.CheckedBackgroundProperty.AddOwner(typeof(RibbonSplitButton));
 
-        /// <summary>
-        ///     Control background brush used in a "Checked" state of the RibbonSplitButton.
-        /// </summary>
         public Brush CheckedBackground
         {
             get { return RibbonControlService.GetCheckedBackground(this); }
             set { RibbonControlService.SetCheckedBackground(this, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for CheckedBorderBrush property.
-        /// </summary>
         public static readonly DependencyProperty CheckedBorderBrushProperty =
             RibbonControlService.CheckedBorderBrushProperty.AddOwner(typeof(RibbonSplitButton));
 
-        /// <summary>
-        ///     Control border brush used to paint a "Checked" RibbonSplitButton.
-        /// </summary>
         public Brush CheckedBorderBrush
         {
             get { return RibbonControlService.GetCheckedBorderBrush(this); }
@@ -108,108 +89,72 @@ namespace Microsoft.Windows.Controls.Ribbon
         
         #region ToolTip Properties
 
-        /// <summary>
-        ///     DependencyProperty for DropDownToolTipTitle property.
-        /// </summary>
         public static readonly DependencyProperty DropDownToolTipTitleProperty =
             DependencyProperty.Register("DropDownToolTipTitle",
             typeof(string),
             typeof(RibbonSplitButton), 
             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnDropDownToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Title text for the tooltip on the DropDown portion of the RibbonSplitButton
-        /// </summary>
         public string DropDownToolTipTitle
         {
             get { return (string)GetValue(DropDownToolTipTitleProperty); }
             set { SetValue(DropDownToolTipTitleProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for DropDownToolTipDescription property.
-        /// </summary>
         public static readonly DependencyProperty DropDownToolTipDescriptionProperty =
             DependencyProperty.Register("DropDownToolTipDescription",
             typeof(string),
             typeof(RibbonSplitButton), 
             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnDropDownToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Description text for the tooltip on the DropDown portion of the RibbonSplitButton
-        /// </summary>
         public string DropDownToolTipDescription
         {
             get { return (string)GetValue(DropDownToolTipDescriptionProperty); }
             set { SetValue(DropDownToolTipDescriptionProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for DropDownToolTipImageSource property.
-        /// </summary>
         public static readonly DependencyProperty DropDownToolTipImageSourceProperty =
             DependencyProperty.Register("DropDownToolTipImageSource",
             typeof(ImageSource),
             typeof(RibbonSplitButton), 
             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnDropDownToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Image source for the tooltip on the DropDown portion of the RibbonSplitButton
-        /// </summary>
         public ImageSource DropDownToolTipImageSource
         {
             get { return (ImageSource)GetValue(DropDownToolTipImageSourceProperty); }
             set { SetValue(DropDownToolTipImageSourceProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for DropDownToolTipFooterTitle property.
-        /// </summary>
         public static readonly DependencyProperty DropDownToolTipFooterTitleProperty =
             DependencyProperty.Register("DropDownToolTipFooterTitle",
             typeof(string),
             typeof(RibbonSplitButton),
             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnDropDownToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Title text for the footer of tooltip on the DropDown portion of the RibbonSplitButton
-        /// </summary>
         public string DropDownToolTipFooterTitle
         {
             get { return (string)GetValue(DropDownToolTipFooterTitleProperty); }
             set { SetValue(DropDownToolTipFooterTitleProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for DropDownToolTipFooterDescription property.
-        /// </summary>
         public static readonly DependencyProperty DropDownToolTipFooterDescriptionProperty =
             DependencyProperty.Register("DropDownToolTipFooterDescription",
             typeof(string),
             typeof(RibbonSplitButton),
             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnDropDownToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Description text for the footer of the tooltip on the DropDown portion of the RibbonSplitButton
-        /// </summary>
         public string DropDownToolTipFooterDescription
         {
             get { return (string)GetValue(DropDownToolTipFooterDescriptionProperty); }
             set { SetValue(DropDownToolTipFooterDescriptionProperty, value); }
         }
 
-        /// <summary>
-        ///     DependencyProperty for DropDownToolTipFooterImageSource property.
-        /// </summary>
         public static readonly DependencyProperty DropDownToolTipFooterImageSourceProperty =
             DependencyProperty.Register("DropDownToolTipFooterImageSource",
             typeof(ImageSource),
             typeof(RibbonSplitButton),
             new FrameworkPropertyMetadata(new PropertyChangedCallback(OnDropDownToolTipPropertyChanged)));
 
-        /// <summary>
-        ///     Image source for the footer of the tooltip on the DropDown portion of the RibbonSplitButton
-        /// </summary>
         public ImageSource DropDownToolTipFooterImageSource
         {
             get { return (ImageSource)GetValue(DropDownToolTipFooterImageSourceProperty); }
@@ -226,14 +171,8 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Button Properties
 
-        /// <summary>
-        ///     Event corresponds to left mouse button click
-        /// </summary>
         public static readonly RoutedEvent ClickEvent = MenuItem.ClickEvent.AddOwner(typeof(RibbonSplitButton));
 
-        /// <summary>
-        ///     Add / Remove Click handler
-        /// </summary>
         public event RoutedEventHandler Click
         {
             add
@@ -251,20 +190,12 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region SplitButton Properties
 
-        /// <summary>
-        ///   A property indicating the relative position of the RibbonSplitButton's label.
-        /// </summary>
         public RibbonSplitButtonLabelPosition LabelPosition
         {
             get { return (RibbonSplitButtonLabelPosition)GetValue(LabelPositionProperty); }
             set { SetValue(LabelPositionProperty, value); }
         }
 
-        /// <summary>
-        ///   Using a DependencyProperty as the backing store for LabelPositionProperty.  This enables animation, styling, binding, etc...
-        ///     Flags:              None
-        ///     Default Value:      Header
-        /// </summary>
         public static readonly DependencyProperty LabelPositionProperty =
                     DependencyProperty.Register(
                             "LabelPosition",
@@ -272,11 +203,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                             typeof(RibbonSplitButton),
                             new FrameworkPropertyMetadata(RibbonSplitButtonLabelPosition.Header));
 
-        /// <summary>
-        ///     The DependencyProperty for the IsCheckable property.
-        ///     Flags:              None
-        ///     Default Value:      false
-        /// </summary>
         public static readonly DependencyProperty IsCheckableProperty =
                 DependencyProperty.Register(
                         "IsCheckable",
@@ -284,20 +210,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                         typeof(RibbonSplitButton),
                         new FrameworkPropertyMetadata(false));
 
-        /// <summary>
-        ///     IsCheckable determines the user ability to check/uncheck the RibbonSplitButton.
-        /// </summary>
         public bool IsCheckable
         {
             get { return (bool)GetValue(IsCheckableProperty); }
             set { SetValue(IsCheckableProperty, value); }
         }
 
-        /// <summary>
-        ///     The DependencyProperty for the IsChecked property.
-        ///     Flags:              None
-        ///     Default Value:      false
-        /// </summary>
         public static readonly DependencyProperty IsCheckedProperty =
                 DependencyProperty.Register(
                         "IsChecked",
@@ -306,9 +224,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, new PropertyChangedCallback(OnIsCheckedChanged)));
                                 
 
-        /// <summary>
-        ///     When the RibbonSplitButton is checked.
-        /// </summary>
         public bool IsChecked
         {
             get { return (bool)GetValue(IsCheckedProperty); }
@@ -319,18 +234,12 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region Commands
 
-        /// <summary>
-        /// Get or set the Command property
-        /// </summary>
         public ICommand Command
         {
             get { return (ICommand)GetValue(CommandProperty); }
             set { SetValue(CommandProperty, value); }
         }
 
-        /// <summary>
-        ///     The DependencyProperty for RoutedCommand
-        /// </summary>
         public static readonly DependencyProperty CommandProperty =
                 DependencyProperty.Register(
                         "Command",
@@ -338,18 +247,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                         typeof(RibbonSplitButton),
                         new FrameworkPropertyMetadata((ICommand)null, RibbonHelper.OnCommandChanged));
 
-        /// <summary>
-        /// Get or set the CommandParameter property
-        /// </summary>
         public object CommandParameter
         {
             get { return GetValue(CommandParameterProperty); }
             set { SetValue(CommandParameterProperty, value); }
         }
 
-        /// <summary>
-        /// The DependencyProperty for the CommandParameter
-        /// </summary>
         public static readonly DependencyProperty CommandParameterProperty =
                 DependencyProperty.Register(
                         "CommandParameter",
@@ -358,20 +261,12 @@ namespace Microsoft.Windows.Controls.Ribbon
                         new FrameworkPropertyMetadata((object)null));
 
 
-        /// <summary>
-        /// Get or set the CommandTarget property
-        /// </summary>
         public IInputElement CommandTarget
         {
             get { return (IInputElement)GetValue(CommandTargetProperty); }
             set { SetValue(CommandTargetProperty, value); }
         }
 
-        /// <summary>
-        ///     The DependencyProperty for Target property
-        ///     Flags:              None
-        ///     Default Value:      null
-        /// </summary>
         public static readonly DependencyProperty CommandTargetProperty =
                 DependencyProperty.Register(
                         "CommandTarget",
@@ -456,11 +351,6 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         #region QAT
 
-        /// <summary>
-        ///     The DependencyProperty for the HeaderQuickAccessToolBarIdProperty property.
-        ///     Flags:              None
-        ///     Default Value:      null
-        /// </summary>
         public static readonly DependencyProperty HeaderQuickAccessToolBarIdProperty =
                 DependencyProperty.Register(
                         "HeaderQuickAccessToolBarId",
@@ -468,10 +358,6 @@ namespace Microsoft.Windows.Controls.Ribbon
                         typeof(RibbonSplitButton),
                         new FrameworkPropertyMetadata(null));
 
-        /// <summary>
-        /// Identifier for the Header part of the RibbonSplitButton when in QuickAccessToolBar.
-        /// Set this property to allow Header to be added to QuickAccessToolBar by itself.
-        /// </summary>
         public object HeaderQuickAccessToolBarId
         {
             get { return GetValue(HeaderQuickAccessToolBarIdProperty); }

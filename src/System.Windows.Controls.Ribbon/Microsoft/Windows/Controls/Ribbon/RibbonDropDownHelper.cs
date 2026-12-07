@@ -17,9 +17,6 @@ namespace System.Windows.Controls.Ribbon
 namespace Microsoft.Windows.Controls.Ribbon
 #endif
 {
-    /// <summary>
-    ///     A static class which defines various helper methods for DropDown Resizing in Ribbon controls.
-    /// </summary>
     internal static class RibbonDropDownHelper
     {
         public static void OnPopupResizeStarted(FrameworkElement itemsPresenter)
@@ -149,11 +146,6 @@ namespace Microsoft.Windows.Controls.Ribbon
             return result;
         }
 
-        /// <summary>
-        /// Cache the screen bounds of the monitor in which the targetElement is rendered.
-        /// </summary>
-        /// <param name="itemsPresenter"></param>
-        /// <returns></returns>
         public static Rect GetScreenBounds(FrameworkElement targetElement, Popup popup)
         {
             if (targetElement != null)

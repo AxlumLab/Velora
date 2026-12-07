@@ -10,9 +10,6 @@ All rights reserved.
 
 namespace MS.Internal.Printing
 {
-    /// <summary>
-    /// Internal API for testing
-    /// </summary>
     internal static class TestHook
     {
         public static void EnableFallbackPrinting(bool value)
